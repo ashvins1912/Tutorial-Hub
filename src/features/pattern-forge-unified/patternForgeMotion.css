@@ -1,0 +1,27 @@
+/* Pattern Forge motion layer — uses the existing slate/sky theme. */
+.pf-motion-shell { --pf-motion-accent: #0ea5e9; --pf-motion-duration: 220ms; }
+.pf-motion-shell > * { animation: pf-shell-enter 420ms cubic-bezier(.2,.75,.25,1) both; }
+.pf-motion-shell > *:nth-child(2) { animation-delay: 35ms; }
+.pf-motion-shell > *:nth-child(3) { animation-delay: 70ms; }
+.pf-motion-panel { transition: border-color var(--pf-motion-duration) ease, box-shadow var(--pf-motion-duration) ease, transform var(--pf-motion-duration) ease; }
+.pf-motion-panel:hover { border-color: rgb(14 165 233 / 30%); box-shadow: 0 12px 32px rgb(15 23 42 / 5%); }
+.dark .pf-motion-panel:hover { box-shadow: 0 14px 34px rgb(0 0 0 / 18%); }
+.pf-topic-row { position: relative; transition: background-color 180ms ease, padding-left 180ms ease; }
+.pf-topic-row::before { content: ""; position: absolute; left: 0; top: 16%; bottom: 16%; width: 3px; border-radius: 0 4px 4px 0; background: var(--pf-motion-accent); transform: scaleY(0); transform-origin: center; transition: transform 180ms ease; }
+.pf-topic-row:has(.text-sky-900)::before { transform: scaleY(1); }
+.pf-topic-row:hover { padding-left: 1.15rem; }
+.pf-stage-button { position: relative; overflow: hidden; transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+.pf-stage-button:hover { transform: translateY(-2px); }
+.pf-stage-button:focus-visible, .pf-topic-row:focus-visible { outline: 2px solid var(--pf-motion-accent); outline-offset: 2px; }
+.pf-stage-progress { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+.pf-stage-progress__track { height: 4px; flex: 1; overflow: hidden; border-radius: 999px; background: rgb(148 163 184 / 22%); }
+.pf-stage-progress__fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #0ea5e9); transition: width 420ms cubic-bezier(.2,.75,.25,1); }
+.pf-stage-progress__label { flex: none; color: rgb(100 116 139); font: 500 10px/1.2 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+.pf-stage-content { animation: pf-stage-enter 340ms cubic-bezier(.2,.75,.25,1) both; transform-origin: 50% 12%; }
+@keyframes pf-shell-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pf-stage-enter { from { opacity: 0; transform: translateY(10px) scale(.995); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+ .pf-motion-shell > *, .pf-stage-content { animation: none !important; }
+ .pf-motion-panel, .pf-topic-row, .pf-stage-button, .pf-stage-progress__fill { transition: none !important; }
+ .pf-topic-row:hover, .pf-stage-button:hover { transform: none; padding-left: inherit; }
+}

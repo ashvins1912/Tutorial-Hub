@@ -22,6 +22,7 @@ import { TraceVisualizationPlayer } from './components/TraceVisualizationPlayer'
 import { StageImplementView } from './components/StageImplementView';
 import { StagePracticeView } from './components/StagePracticeView';
 import { StageMasterView } from './components/StageMasterView';
+import './patternForgeMotion.css';
 
 interface UnifiedPatternForgeWorkspaceProps {
   externalTopicId?: string | null;
@@ -105,7 +106,7 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
   );
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div className="pf-motion-shell max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Workspace Header Bar */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div className="space-y-1.5">
@@ -162,7 +163,7 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
       {activeWorkspaceTab === 'learn' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Rail: 28-Pattern Canonical Curriculum */}
-          <aside className="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <aside className="pf-motion-panel pf-motion-sidebar lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
             <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -204,7 +205,7 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
                     key={topic.id}
                     type="button"
                     onClick={() => setActiveTopicId(topic.id, 'understand')}
-                    className={`w-full text-left px-4 py-3 transition-colors ${
+                    className={`pf-topic-row w-full text-left px-4 py-3 transition-colors ${
                       isSelected
                         ? 'bg-sky-50/80 dark:bg-sky-950/40'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -246,7 +247,7 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
           {/* Main 5-Stage Learning Surface */}
           <div className="lg:col-span-9 space-y-6">
             {/* Active Topic Metadata & 5-Stage Lifecycle Bar */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="pf-motion-panel pf-topic-header rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -287,7 +288,7 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
                       key={stage.id}
                       type="button"
                       onClick={() => setActiveStage(stage.id)}
-                      className={`text-left px-3 py-2.5 rounded-lg border transition-colors ${
+                      className={`pf-stage-button text-left px-3 py-2.5 rounded-lg border transition-colors ${
                         active
                           ? 'border-sky-500 bg-sky-50/80 dark:bg-sky-950/40 text-sky-900 dark:text-sky-100'
                           : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
@@ -306,9 +307,16 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
                   );
                 })}
               </nav>
+              <div className="pf-stage-progress" role="progressbar" aria-label="Learning stage progress" aria-valuemin={1} aria-valuemax={FIVE_STAGE_LIFECYCLE.length} aria-valuenow={FIVE_STAGE_LIFECYCLE.findIndex((stage) => stage.id === activeStage) + 1}>
+                <div className="pf-stage-progress__track">
+                  <div className="pf-stage-progress__fill" style={{ width: `${((FIVE_STAGE_LIFECYCLE.findIndex((stage) => stage.id === activeStage) + 1) / FIVE_STAGE_LIFECYCLE.length) * 100}%` }} />
+                </div>
+                <span className="pf-stage-progress__label">Stage {FIVE_STAGE_LIFECYCLE.findIndex((stage) => stage.id === activeStage) + 1} of {FIVE_STAGE_LIFECYCLE.length}</span>
+              </div>
             </div>
 
             {/* Active Stage Content */}
+            <div key={activeStage} className="pf-stage-content">
             {activeStage === 'understand' && (
               <StageUnderstandView
                 topic={activeTopic}
@@ -335,13 +343,14 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
               />
             )}
             {activeStage === 'master' && <StageMasterView topic={activeTopic} />}
+            </div>
           </div>
         </div>
       )}
 
       {/* TAB 2: ADAPTIVE REVISION QUEUE */}
       {activeWorkspaceTab === 'revisions' && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+        <section className="pf-motion-panel rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
           <div className="space-y-1">
             <h2 className="text-xl font-display font-semibold text-slate-900 dark:text-slate-100">
               Adaptive Spaced-Revision Queue (Day 1 · 3 · 7 · 14 · 30)
