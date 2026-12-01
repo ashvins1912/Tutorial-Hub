@@ -14,6 +14,7 @@ import { SprintTask } from '../../types/dsa';
 import { useSprintStore } from '../../store/useSprintStore';
 import { usePatternForgeStore } from '../../store/usePatternForgeStore';
 import { BIG_TECH_36_PROBLEMS } from '../../../server/seed/bigTechTopicSeed';
+import { JavaDSA16WeekPlan } from './JavaDSA16WeekPlan';
 
 const TASK_TYPE_LABELS: Record<SprintTask['taskType'], string> = {
   PatternWarmup: 'PATTERN WARMUP',
@@ -63,6 +64,7 @@ export function SprintWarRoomDashboard() {
           <Play className="w-3.5 h-3.5" aria-hidden="true" />
           Launch 14-Day Company Sprint
         </button>
+        <div className="mt-8 text-left"><JavaDSA16WeekPlan /></div>
       </div>
     );
   }
@@ -104,6 +106,7 @@ export function SprintWarRoomDashboard() {
 
   return (
     <div className="space-y-6">
+      <JavaDSA16WeekPlan />
       {sprintBannerMessage && (
         <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-medium text-emerald-800 dark:text-emerald-200">
           <span>{sprintBannerMessage}</span>
