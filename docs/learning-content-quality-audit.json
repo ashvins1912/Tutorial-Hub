@@ -103,8 +103,7 @@
         "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts",
         "src/features/ai-academy/components/AIAcademyProductionRagLab.tsx",
         "src/features/ai-academy/services/aiAcademyProductionRag.ts",
-        "server/services/ragEmbeddingProvider.ts",
-        "server/routes/aiAcademyRagRoutes.ts"
+        "server/services/ragEmbeddingProvider.ts"
       ],
       "reviewFocus": [
         "Concept depth",
