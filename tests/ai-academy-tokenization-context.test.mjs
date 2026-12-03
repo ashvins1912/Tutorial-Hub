@@ -44,5 +44,5 @@ test('invalid budget values are safely clamped', () => {
   const result = budgetContext([], Number.NaN, Number.POSITIVE_INFINITY);
   assert.equal(result.budget, 1);
   assert.equal(result.reservedOutput, 0);
-  assert.equal(result.inputBudget, 0);
+  assert.equal(result.inputBudget, 1);
 });
