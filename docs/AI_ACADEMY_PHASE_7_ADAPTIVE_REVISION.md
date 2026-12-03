@@ -16,7 +16,7 @@ The first verified quiz attempt creates a one-day checkpoint. Each subsequent co
 | 4 | 14 days |
 | 5 | 30 days |
 
-A wrong answer resets the learner to the one-day reinforcement stage. The schedule is deterministic and transparent; it is a practical initial policy, not a calibrated model of an individual's memory.
+A wrong answer resets the learner to the one-day reinforcement stage. A correct attempt made before the currently scheduled due date does not advance the stage, preventing repeated same-day quiz submissions from skipping the retention schedule. The schedule is deterministic and transparent; it is a practical initial policy, not a calibrated model of an individual's memory.
 
 ## API contract
 
