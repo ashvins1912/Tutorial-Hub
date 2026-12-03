@@ -28,7 +28,8 @@
     "test:ai-academy-revision": "node --import tsx --test tests/ai-academy-revision.test.mjs",
     "test:ai-academy-study-streak": "node --import tsx --test tests/ai-academy-study-streak.test.mjs",
     "test:ai-academy-coach": "node --import tsx --test tests/ai-academy-coach.test.mjs",
-    "test:ai-academy-adaptive-path": "node --import tsx --test tests/ai-academy-adaptive-path.test.mjs"
+    "test:ai-academy-adaptive-path": "node --import tsx --test tests/ai-academy-adaptive-path.test.mjs",
+    "test:ai-academy-rag-lab": "node --import tsx --test tests/ai-academy-rag-lab.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -2,9 +2,9 @@ name: Validate Tutorial Hub
 
 on:
   pull_request:
-    branches: [main, phase-7-2-mainline-resolved, phase-7-2-daily-learning-planner, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio]
+    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-7-2-mainline-resolved, phase-7-2-daily-learning-planner, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio]
   push:
-    branches: [main, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, phase-7-3-mainline-resolved, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**']
+    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, phase-7-3-mainline-resolved, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**']
 
 jobs:
   validate:
@@ -36,6 +36,8 @@ jobs:
         run: npm run test:ai-academy-study-streak
       - name: Test AI Academy adaptive pathway decisions
         run: npm run test:ai-academy-adaptive-path
+      - name: Test AI Academy offline RAG retrieval lab
+        run: npm run test:ai-academy-rag-lab
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot

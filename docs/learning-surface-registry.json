@@ -29,7 +29,8 @@
     "tests/dsa/master-interview-inventory.test.mjs",
     "tests/learning-engine/pattern-forge-pilot.test.mjs",
     "tests/ai-academy-coach.test.mjs",
-    "tests/ai-academy-adaptive-path.test.mjs"
+    "tests/ai-academy-adaptive-path.test.mjs",
+    "tests/ai-academy-rag-lab.test.mjs"
   ],
   "surfaces": [
     {
@@ -97,7 +98,8 @@
       "componentPaths": [
         "src/features/ai-academy/components/AIEngineeringAcademy.tsx",
         "src/features/ai-academy/components/AIAcademyIntelligentCoach.tsx",
-        "src/features/ai-academy/components/AIAcademyAdaptivePathway.tsx"
+        "src/features/ai-academy/components/AIAcademyAdaptivePathway.tsx",
+        "src/features/ai-academy/components/AIAcademyRagRetrievalLab.tsx"
       ],
       "dataSources": [
         "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
@@ -106,7 +108,8 @@
         "src/features/ai-academy/data/aiEngineeringRagSystems.ts",
         "src/features/ai-academy/data/aiEngineeringMcpSystems.ts",
         "src/features/ai-academy/services/aiAcademyCoachPlan.ts",
-        "src/features/ai-academy/services/aiAcademyAdaptivePath.ts"
+        "src/features/ai-academy/services/aiAcademyAdaptivePath.ts",
+        "src/features/ai-academy/services/aiAcademyRagLab.ts"
       ],
       "apiRoutes": [
         "server/routes/aiAcademyProgressRoutes.ts"
@@ -115,7 +118,8 @@
         "tests/content-authoring/ai-academy-curriculum.test.mjs",
         "tests/content-authoring/ai-academy-progress.test.mjs",
         "tests/ai-academy-coach.test.mjs",
-        "tests/ai-academy-adaptive-path.test.mjs"
+        "tests/ai-academy-adaptive-path.test.mjs",
+        "tests/ai-academy-rag-lab.test.mjs"
       ]
     },
     {
