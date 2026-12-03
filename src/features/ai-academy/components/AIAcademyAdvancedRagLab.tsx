@@ -13,7 +13,7 @@ export function AIAcademyAdvancedRagLab() {
   const [method, setMethod] = useState<RetrievalMethod>('hybrid');
   const [topK, setTopK] = useState(5);
   const [topic, setTopic] = useState('all');
-  const [level, setLevel] = useState('all');
+  const [level, setLevel] = useState<'all' | 'foundation' | 'intermediate' | 'advanced'>('all');
   const [rerank, setRerank] = useState(true);
   const results = useMemo(() => retrieveAdvancedRag({ query, method, topK, topic, level, rerank }), [query, method, topK, topic, level, rerank]);
   const evaluation = useMemo(() => evaluateRetrieval(method, topK, rerank), [method, topK, rerank]);
