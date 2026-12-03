@@ -23,6 +23,7 @@ import learningEngineRoutes from './server/routes/learningEngineRoutes';
 import aiAcademyProgressRoutes from './server/routes/aiAcademyProgressRoutes';
 import aiAcademyRagRoutes from './server/routes/aiAcademyRagRoutes';
 import productionRagRoutes from './server/routes/productionRagRoutes';
+import { ProductionRagDocument } from './server/models/ProductionRagDocument';
 import { AIAcademyProgress } from './server/models/AIAcademyProgress';
 import { AIAcademyRateLimit } from './server/models/AIAcademyRateLimit';
 import codeExecutionRoutes from './server/routes/codeExecutionRoutes';
@@ -37,7 +38,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   await connectMongo();
-  if (isMongoConnected()) await Promise.all([AIAcademyProgress.init(), AIAcademyRateLimit.init()]);
+  if (isMongoConnected()) await Promise.all([AIAcademyProgress.init(), AIAcademyRateLimit.init(), ProductionRagDocument.init()]);
   await seedCatalogToDb();
   await seedMasterInterviewProblems();
   await seedVerifiedProblemBatches();
