@@ -59,6 +59,8 @@ router.post('/documents', async (req, res) => {
   try {
     const existing = await ProductionRagDocument.findOne({ userId: req.authUser!.id, contentHash }).lean();
     if (existing) return res.status(409).json({ code: 'RAG_DOCUMENT_DUPLICATE', message: 'This exact source is already in your knowledge base.' });
+    const documentCount = await ProductionRagDocument.countDocuments({ userId: req.authUser!.id });
+    if (documentCount >= 50) return res.status(409).json({ code: 'RAG_DOCUMENT_LIMIT_REACHED', message: 'A private knowledge base can contain up to 50 sources in this learning prototype.' });
     const sourceId = new Types.ObjectId().toString();
     const chunks = chunkRagText(sourceId, content);
     if (!chunks.length || chunks.length > 100) return res.status(400).json({ code: 'RAG_DOCUMENT_TOO_LARGE', message: 'This source produces too many chunks. Split it into smaller documents.' });
@@ -146,7 +148,9 @@ router.post('/ask', async (req, res) => {
     ], generationConfig);
     const usedIds = [...new Set([...answer.matchAll(/\[(S\d+)\]/g)].map((match) => match[1]))];
     const citations = usedIds.map((id) => evidence.find((item) => item.id === id)).filter(Boolean);
-    return res.json({ answer, citations, retrievedCount: evidence.length, model: generationConfig.model });
+    const allowedIds = new Set(citations.map((item) => item!.id));
+    const safeAnswer = answer.replace(/\\[(S\\d+)\\]/g, (label, id: string) => allowedIds.has(id) ? label : '');
+    return res.json({ answer: safeAnswer, citations, retrievedCount: evidence.length, model: generationConfig.model });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'RAG answer generation failed.';
     const timeout = error instanceof Error && error.name === 'AbortError';
