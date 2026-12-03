@@ -13,7 +13,7 @@ function shiftDateKey(key: string, days: number): string {
 }
 
 export function buildAiAcademyStudyStreak(
-  records: Array<{ completedAt?: Date | string | null; lastReviewedAt?: Date | string | null; practiceCompletedAt?: Date | string | null }>,
+  records: Array<{ completedAt?: Date | string | null; lastReviewedAt?: Date | string | null; practiceCompletedAt?: Date | string | null; reviewHistory?: Array<{ attemptedAt: Date | string }> }>,
   now = new Date(),
   timeZone = 'UTC',
 ) {
@@ -23,7 +23,8 @@ export function buildAiAcademyStudyStreak(
 
   const activeDays = new Set<string>();
   for (const record of records) {
-    for (const value of [record.completedAt, record.lastReviewedAt, record.practiceCompletedAt]) {
+    const activityDates = [record.completedAt, record.lastReviewedAt, record.practiceCompletedAt, ...(record.reviewHistory ?? []).map((entry) => entry.attemptedAt)];
+    for (const value of activityDates) {
       if (!value) continue;
       const date = new Date(value);
       if (Number.isFinite(date.getTime())) activeDays.add(dateKey(date, safeTimeZone));
