@@ -808,6 +808,34 @@
         "Objective-linked practice, debugging and unseen-transfer assessment",
         "Accessibility review of interactive traces and stage controls"
       ]
+    },
+    {
+      "surfaceId": "os-internals",
+      "title": "Operating systems internals studio",
+      "priority": "P2",
+      "inventoryStatus": "mapped",
+      "contentStatus": "not_assessed",
+      "verificationStatus": "not_assessed",
+      "reviewedSourcePaths": [],
+      "reviewFocus": [
+        "Conceptual accuracy",
+        "Worked examples and execution flows",
+        "Practice and assessment coverage"
+      ],
+      "knownEvidence": {
+        "mappedComponents": 1,
+        "mappedDataSources": 0,
+        "mappedApiRoutes": 0,
+        "mappedTestFiles": 0
+      },
+      "requiredEvidence": [
+        "topic-and-subtopic inventory",
+        "lesson-level quality scorecard",
+        "technical accuracy review",
+        "example or simulator fixture validation",
+        "objective-linked assessment",
+        "accessibility review where interactive"
+      ]
     }
   ]
 }

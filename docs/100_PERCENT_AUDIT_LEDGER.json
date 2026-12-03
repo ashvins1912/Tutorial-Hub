@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "registryBlobSha": "c27cc39cf21772661427d3311555078fedf1079b",
-    "registrySurfaceCount": 22,
-    "contentSourcePathCount": 154,
+    "registryBlobSha": "d4168aa8b359d1d92125cf782dcc9121eb1e67c4",
+    "registrySurfaceCount": 23,
+    "contentSourcePathCount": 155,
     "testSourcePathCount": 26,
-    "allRegisteredPathCount": 180
+    "allRegisteredPathCount": 181
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -245,6 +245,17 @@
     {
       "surfaceId": "pattern-forge",
       "title": "Pattern Forge unified five-stage learning workspace",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "os-internals",
+      "title": "Operating systems internals studio",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -626,8 +637,8 @@
         "component"
       ],
       "surfaceIds": [
-        "skill-tree",
-        "roadmap"
+        "roadmap",
+        "skill-tree"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -1112,6 +1123,20 @@
       "evidence": []
     },
     {
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "path": "src/components/os/OperatingSystemsStudio.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "os-internals"
+      ]
+    },
+    {
       "path": "src/components/PairProgrammingCanvas.jsx",
       "roles": [
         "component"
@@ -1425,8 +1450,8 @@
         "data"
       ],
       "surfaceIds": [
-        "solver",
-        "algorithms"
+        "algorithms",
+        "solver"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -1496,8 +1521,8 @@
         "data"
       ],
       "surfaceIds": [
-        "workspace",
-        "skill-tree"
+        "skill-tree",
+        "workspace"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -1511,8 +1536,8 @@
         "data"
       ],
       "surfaceIds": [
-        "workspace",
-        "skill-tree"
+        "skill-tree",
+        "workspace"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -1652,8 +1677,8 @@
         "data"
       ],
       "surfaceIds": [
-        "roadmap",
-        "pattern-forge"
+        "pattern-forge",
+        "roadmap"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -2436,8 +2461,8 @@
     {
       "path": "tests/content-authoring/ai-academy-curriculum.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "ai-academy"
@@ -2451,8 +2476,8 @@
     {
       "path": "tests/content-authoring/ai-academy-progress.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "ai-academy"
@@ -2478,8 +2503,8 @@
     {
       "path": "tests/content-authoring/code-execution.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "knowledge-engine"
@@ -2591,8 +2616,8 @@
     {
       "path": "tests/content-authoring/generation.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "knowledge-engine"
@@ -2630,8 +2655,8 @@
     {
       "path": "tests/content-authoring/learning-progress.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "profile"
@@ -2645,8 +2670,8 @@
     {
       "path": "tests/content-authoring/learning-runtime.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "knowledge-engine"
@@ -2698,8 +2723,8 @@
     {
       "path": "tests/content-authoring/published-lesson-security.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "knowledge-engine"
@@ -2725,12 +2750,12 @@
     {
       "path": "tests/dsa/arrays-batch-01.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
-        "workspace",
-        "algorithms"
+        "algorithms",
+        "workspace"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -2741,12 +2766,12 @@
     {
       "path": "tests/dsa/master-interview-inventory.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
-        "workspace",
-        "roadmap"
+        "roadmap",
+        "workspace"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -2771,8 +2796,8 @@
     {
       "path": "tests/learning-engine/pattern-forge-pilot.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "pattern-forge"
