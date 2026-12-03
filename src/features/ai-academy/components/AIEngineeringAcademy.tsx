@@ -8,7 +8,7 @@ import { LiveTrafficFlowSimulator } from '../../../components/shared/LiveTraffic
 import { SegmentedTabBar } from '../../../components/ui';
 import { AIAcademyRevisionPanel } from './AIAcademyRevisionPanel';
 import { AIAcademyDailyPlanner } from './AIAcademyDailyPlanner';
-import { AIAcademyLearningCoach } from './AIAcademyLearningCoach';
+import { AIAcademyIntelligentCoach } from './AIAcademyIntelligentCoach';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -224,9 +224,8 @@ export function AIEngineeringAcademy() {
           }}
         />
 
-        <AIAcademyLearningCoach
+        <AIAcademyIntelligentCoach
           lessons={allLessons}
-          refreshToken={revisionRefresh}
           completed={progress.completed}
           quizPassed={progress.quizCorrect}
           records={progress.records}
