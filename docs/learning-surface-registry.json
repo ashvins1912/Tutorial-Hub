@@ -93,21 +93,24 @@
       "qualityState": "inventory",
       "verificationState": "not_assessed",
       "componentPaths": [
-        "src/features/ai-academy/components/AIEngineeringAcademy.tsx"
+        "src/features/ai-academy/components/AIEngineeringAcademy.tsx",
+        "src/features/ai-academy/components/AIAcademyLearningCoach.tsx"
       ],
       "dataSources": [
         "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
         "src/features/ai-academy/data/aiEngineeringDeepDiveLessons.ts",
         "src/features/ai-academy/data/aiEngineeringExtraLessons.ts",
         "src/features/ai-academy/data/aiEngineeringRagSystems.ts",
-        "src/features/ai-academy/data/aiEngineeringMcpSystems.ts"
+        "src/features/ai-academy/data/aiEngineeringMcpSystems.ts",
+        "server/services/aiAcademyLearningCoach.ts"
       ],
       "apiRoutes": [
         "server/routes/aiAcademyProgressRoutes.ts"
       ],
       "testFiles": [
         "tests/content-authoring/ai-academy-curriculum.test.mjs",
-        "tests/content-authoring/ai-academy-progress.test.mjs"
+        "tests/content-authoring/ai-academy-progress.test.mjs",
+        "tests/ai-academy-learning-coach.test.mjs"
       ]
     },
     {
