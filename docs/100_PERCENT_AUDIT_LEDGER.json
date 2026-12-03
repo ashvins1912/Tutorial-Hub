@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "registryBlobSha": "c366ac4bf7e333d7bf97ecf816f1793be5346d8c",
     "registrySurfaceCount": 23,
-    "contentSourcePathCount": 159,
-    "testSourcePathCount": 28,
-    "allRegisteredPathCount": 187
+    "contentSourcePathCount": 176,
+    "testSourcePathCount": 35,
+    "allRegisteredPathCount": 211
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -42,7 +41,12 @@
       "contentUnitsDispositioned": 0,
       "requiredStatesTotal": null,
       "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
+      "unresolvedFindings": [
+        "Phase 9.2 embedding-space fixtures are pedagogical and must not be presented as model-generated embeddings.",
+        "Phase 9.3 transformer attention Q/K/V parameters are pedagogical fixtures, not trained weights; full transformer-layer behavior remains outside this lab.",
+        "Phase 9.4 dense retrieval and reranking are transparent deterministic teaching heuristics, not a trained embedding model or production cross-encoder; benchmark judgments are hand-authored.",
+        "Phase 9.5 live embeddings require server-side provider configuration; the vector-store demo is ephemeral in-memory. Production needs durable tenant-scoped storage and a shared rate limiter."
+      ]
     },
     {
       "surfaceId": "workspace",
@@ -267,6 +271,20 @@
   ],
   "paths": [
     {
+      "path": "server/models/ProductionRagDocument.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "server/modules/content-authoring/contentAuthoring.routes.ts",
       "roles": [
         "api"
@@ -282,6 +300,20 @@
     },
     {
       "path": "server/routes/aiAcademyProgressRoutes.ts",
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "server/routes/aiAcademyRagRoutes.ts",
       "roles": [
         "api"
       ],
@@ -408,6 +440,20 @@
       "evidence": []
     },
     {
+      "path": "server/routes/productionRagRoutes.ts",
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "server/routes/profileRoutes.ts",
       "roles": [
         "api"
@@ -484,6 +530,48 @@
       ],
       "surfaceIds": [
         "sprint"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "server/services/productionRag.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "server/services/ragEmbeddingProvider.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "server/services/ragGenerationProvider.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -2095,12 +2183,96 @@
       ]
     },
     {
+      "path": "src/features/ai-academy/components/AIAcademyAdvancedRagLab.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/features/ai-academy/components/AIAcademyEmbeddingSpaceLab.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/features/ai-academy/components/AIAcademyEndToEndRagApp.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": [],
       "path": "src/features/ai-academy/components/AIAcademyIntelligentCoach.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
+      "path": "src/features/ai-academy/components/AIAcademyPersistentRagWorkspace.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/features/ai-academy/components/AIAcademyProductionRagLab.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "path": "src/features/ai-academy/components/AIAcademyRagRetrievalLab.tsx",
       "roles": [
         "component"
       ],
@@ -2207,12 +2379,82 @@
       ]
     },
     {
+      "path": "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": [],
       "path": "src/features/ai-academy/services/aiAcademyCoachPlan.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
+      "path": "src/features/ai-academy/services/aiAcademyEmbeddingLab.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/features/ai-academy/services/aiAcademyEndToEndRag.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/features/ai-academy/services/aiAcademyProductionRag.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "path": "src/features/ai-academy/services/aiAcademyRagLab.ts",
       "roles": [
         "data"
       ],
@@ -2516,6 +2758,21 @@
       ]
     },
     {
+      "path": "tests/ai-academy-advanced-rag-lab.test.mjs",
+      "roles": [
+        "test",
+        "global-test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -2529,6 +2786,93 @@
       "surfaceIds": [
         "ai-academy"
       ]
+    },
+    {
+      "path": "tests/ai-academy-embedding-lab.test.mjs",
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "tests/ai-academy-end-to-end-rag.test.mjs",
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "tests/ai-academy-persistent-rag.test.mjs",
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "tests/ai-academy-production-rag.test.mjs",
+      "roles": [
+        "test",
+        "global-test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "path": "tests/ai-academy-rag-lab.test.mjs",
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
+      "path": "tests/ai-academy-transformer-lab.test.mjs",
+      "roles": [
+        "global-test"
+      ],
+      "surfaceIds": [],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
     },
     {
       "path": "tests/content-authoring/100-percent-audit-ledger.test.mjs",

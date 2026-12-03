@@ -21,6 +21,9 @@ import communityRoutes from './server/routes/communityRoutes';
 import learningProgressRoutes from './server/routes/learningProgressRoutes';
 import learningEngineRoutes from './server/routes/learningEngineRoutes';
 import aiAcademyProgressRoutes from './server/routes/aiAcademyProgressRoutes';
+import aiAcademyRagRoutes from './server/routes/aiAcademyRagRoutes';
+import productionRagRoutes from './server/routes/productionRagRoutes';
+import { ProductionRagDocument } from './server/models/ProductionRagDocument';
 import { AIAcademyProgress } from './server/models/AIAcademyProgress';
 import { AIAcademyRateLimit } from './server/models/AIAcademyRateLimit';
 import codeExecutionRoutes from './server/routes/codeExecutionRoutes';
@@ -35,7 +38,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   await connectMongo();
-  if (isMongoConnected()) await Promise.all([AIAcademyProgress.init(), AIAcademyRateLimit.init()]);
+  if (isMongoConnected()) await Promise.all([AIAcademyProgress.init(), AIAcademyRateLimit.init(), ProductionRagDocument.init()]);
   await seedCatalogToDb();
   await seedMasterInterviewProblems();
   await seedVerifiedProblemBatches();
@@ -54,6 +57,8 @@ async function startServer() {
   app.use('/api/learning-progress', learningProgressRoutes);
   app.use('/api/learning', learningEngineRoutes);
   app.use('/api/ai-academy/progress', aiAcademyProgressRoutes);
+  app.use('/api/ai-academy/rag', aiAcademyRagRoutes);
+  app.use('/api/ai-academy/rag/workspace', productionRagRoutes);
   app.use('/api/code-execution', codeExecutionRoutes);
 
   // Cognitive Brain-Training & Spaced Repetition API

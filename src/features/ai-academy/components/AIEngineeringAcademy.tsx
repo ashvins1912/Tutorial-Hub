@@ -10,6 +10,13 @@ import { AIAcademyRevisionPanel } from './AIAcademyRevisionPanel';
 import { AIAcademyDailyPlanner } from './AIAcademyDailyPlanner';
 import { AIAcademyIntelligentCoach } from './AIAcademyIntelligentCoach';
 import { AIAcademyAdaptivePathway } from './AIAcademyAdaptivePathway';
+import { AIAcademyRagRetrievalLab } from './AIAcademyRagRetrievalLab';
+import { AIAcademyEmbeddingSpaceLab } from './AIAcademyEmbeddingSpaceLab';
+import { AIAcademyTransformerAttentionLab } from './AIAcademyTransformerAttentionLab';
+import { AIAcademyAdvancedRagLab } from './AIAcademyAdvancedRagLab';
+import { AIAcademyProductionRagLab } from './AIAcademyProductionRagLab';
+import { AIAcademyEndToEndRagApp } from './AIAcademyEndToEndRagApp';
+import { AIAcademyPersistentRagWorkspace } from './AIAcademyPersistentRagWorkspace';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -260,6 +267,12 @@ export function AIEngineeringAcademy() {
           }}
         />
 
+        <AIAcademyRagRetrievalLab />
+        <AIAcademyEmbeddingSpaceLab />
+        <AIAcademyTransformerAttentionLab />
+        <AIAcademyAdvancedRagLab />
+        <AIAcademyProductionRagLab />
+
         <AIAcademyRevisionPanel
           lessons={allLessons}
           refreshToken={revisionRefresh}
@@ -384,6 +397,8 @@ export function AIEngineeringAcademy() {
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>Quiz mastery: {progress.quizCorrect.includes(lesson.id) ? 'Passed' : 'Not passed yet'} · {progressStatus}</span><button type="button" onClick={() => { setAnswer(null); setSubmitted(false); setQuizResult(null); setActiveStep(0); setTab('learn'); setCopied(false); }} className="inline-flex items-center gap-1.5 hover:text-slate-900 dark:hover:text-white"><RotateCcw className="w-3.5 h-3.5"/> Reset lesson view</button></div>
           </main>
         </div>
+        <AIAcademyEndToEndRagApp />
+        <AIAcademyPersistentRagWorkspace />
       </div>
     </div>
   );
