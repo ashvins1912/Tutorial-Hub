@@ -38,7 +38,7 @@ test('grounded answer cites source passages and abstains without evidence', () =
   const chunks = sources.flatMap((source) => chunkSource(source));
   const hits = lexicalSearch('pgvector SQL metadata filters', chunks, 5);
   const answer = buildGroundedAnswer('pgvector SQL metadata filters', hits);
-  assert.match(answer.answer, /\\[S1\\]/);
+  assert.match(answer.answer, /\[S1\]/);
   assert.equal(answer.citations[0].title, 'PostgreSQL guide');
   assert.match(buildGroundedAnswer('quantum teleportation', []).answer, /cannot answer/i);
 });
