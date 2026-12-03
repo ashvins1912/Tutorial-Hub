@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 23,
-    "contentSourcePathCount": 171,
-    "testSourcePathCount": 34,
-    "allRegisteredPathCount": 205
+    "contentSourcePathCount": 176,
+    "testSourcePathCount": 35,
+    "allRegisteredPathCount": 211
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -271,6 +271,20 @@
   ],
   "paths": [
     {
+      "path": "server/models/ProductionRagDocument.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "server/modules/content-authoring/contentAuthoring.routes.ts",
       "roles": [
         "api"
@@ -426,6 +440,20 @@
       "evidence": []
     },
     {
+      "path": "server/routes/productionRagRoutes.ts",
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "server/routes/profileRoutes.ts",
       "roles": [
         "api"
@@ -510,7 +538,35 @@
       "evidence": []
     },
     {
+      "path": "server/services/productionRag.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "server/services/ragEmbeddingProvider.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "server/services/ragGenerationProvider.ts",
       "roles": [
         "data"
       ],
@@ -2183,6 +2239,20 @@
       ]
     },
     {
+      "path": "src/features/ai-academy/components/AIAcademyPersistentRagWorkspace.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "src/features/ai-academy/components/AIAcademyProductionRagLab.tsx",
       "roles": [
         "component"
@@ -2734,6 +2804,21 @@
     },
     {
       "path": "tests/ai-academy-end-to-end-rag.test.mjs",
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "tests/ai-academy-persistent-rag.test.mjs",
       "roles": [
         "global-test",
         "test"
