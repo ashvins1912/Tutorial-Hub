@@ -9,6 +9,7 @@ export interface IAIAcademyProgress extends Document {
   quizPassed: boolean;
   quizLastCorrect: boolean | null;
   lastAccessedAt: Date;
+  practiceCompletedAt: Date | null;
   revisionStageIndex: number;
   revisionIntervalDays: number;
   nextReviewAt: Date | null;
@@ -26,6 +27,7 @@ const AIAcademyProgressSchema = new Schema<IAIAcademyProgress>({
   quizPassed: { type: Boolean, default: false },
   quizLastCorrect: { type: Boolean, default: null },
   lastAccessedAt: { type: Date, default: Date.now },
+  practiceCompletedAt: { type: Date, default: null },
   revisionStageIndex: { type: Number, min: -1, max: 4, default: -1 },
   revisionIntervalDays: { type: Number, enum: [0, 1, 3, 7, 14, 30], default: 0 },
   nextReviewAt: { type: Date, default: null },
