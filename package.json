@@ -26,7 +26,8 @@
     "test:pattern-forge:state": "node --import tsx --test tests/pattern-forge/*.test.mjs",
     "audit:learner-sentences": "node scripts/audit-learner-content-sentence-inventory.mjs",
     "test:ai-academy-revision": "node --import tsx --test tests/ai-academy-revision.test.mjs",
-    "test:ai-academy-study-streak": "node --import tsx --test tests/ai-academy-study-streak.test.mjs"
+    "test:ai-academy-study-streak": "node --import tsx --test tests/ai-academy-study-streak.test.mjs",
+    "test:ai-academy-coach": "node --import tsx --test tests/ai-academy-coach.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
