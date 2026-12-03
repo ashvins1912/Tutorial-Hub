@@ -13,6 +13,7 @@ import { AIAcademyAdaptivePathway } from './AIAcademyAdaptivePathway';
 import { AIAcademyRagRetrievalLab } from './AIAcademyRagRetrievalLab';
 import { AIAcademyEmbeddingSpaceLab } from './AIAcademyEmbeddingSpaceLab';
 import { AIAcademyTransformerAttentionLab } from './AIAcademyTransformerAttentionLab';
+import { AIAcademyAdvancedRagLab } from './AIAcademyAdvancedRagLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -266,6 +267,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyRagRetrievalLab />
         <AIAcademyEmbeddingSpaceLab />
         <AIAcademyTransformerAttentionLab />
+        <AIAcademyAdvancedRagLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
