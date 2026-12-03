@@ -104,7 +104,6 @@
         "src/features/ai-academy/components/AIAcademyProductionRagLab.tsx",
         "src/features/ai-academy/services/aiAcademyProductionRag.ts",
         "server/services/ragEmbeddingProvider.ts",
-        "server/routes/aiAcademyRagRoutes.ts",
         "src/features/ai-academy/components/AIAcademyEndToEndRagApp.tsx",
         "src/features/ai-academy/services/aiAcademyEndToEndRag.ts"
       ],
