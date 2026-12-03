@@ -35,7 +35,8 @@
     "test:ai-academy-advanced-rag": "node --import tsx --test tests/ai-academy-advanced-rag-lab.test.mjs",
     "test:ai-academy-production-rag": "node --import tsx --test tests/ai-academy-production-rag.test.mjs",
     "test:ai-academy-end-to-end-rag": "node --import tsx --test tests/ai-academy-end-to-end-rag.test.mjs",
-    "test:ai-academy-persistent-rag": "node --import tsx --test tests/ai-academy-persistent-rag.test.mjs"
+    "test:ai-academy-persistent-rag": "node --import tsx --test tests/ai-academy-persistent-rag.test.mjs",
+    "test:ai-academy-tokenization-context": "node --import tsx --test tests/ai-academy-tokenization-context.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
