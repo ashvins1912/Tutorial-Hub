@@ -39,12 +39,16 @@ import { withStudioBoundary } from './hoc';
 import { CopyButton, SegmentedTabBar } from './ui';
 import { TopicBridgeBar } from './shared/TopicBridgeBar';
 import { AiMlHarnessHandbookView } from './ai/AiMlHarnessHandbookView';
+import { AiWeightsAndOpsHub } from './ai/AiWeightsAndOpsHub';
 
 const AiDfdVisualizer = withStudioBoundary(AiDfdVisualizerBase, {
   studioName: 'AI Architecture DFD Visualizer',
 });
 const BoundedAiMlHarnessHandbookView = withStudioBoundary(AiMlHarnessHandbookView, {
   studioName: 'ML, LLM, Spring AI & Agent Harness Handbooks',
+});
+const BoundedAiWeightsAndOpsHub = withStudioBoundary(AiWeightsAndOpsHub, {
+  studioName: 'Weights, Embeddings, Attention, Alignment & LangOps/ACL Lab',
 });
 
 interface AiEngineeringProgress {
@@ -61,7 +65,7 @@ const EMPTY_AI_PROGRESS: AiEngineeringProgress = {
   inspectedNodes: [],
 };
 
-type WorkspaceTab = 'ontology-dfd' | 'patterns' | 'lab' | 'quiz' | 'handbooks';
+type WorkspaceTab = 'weights-ops' | 'ontology-dfd' | 'patterns' | 'lab' | 'quiz' | 'handbooks';
 type RoadmapPace = 'fast-3m' | 'deep-6m';
 
 export function AiEngineeringStudio() {
@@ -71,7 +75,7 @@ export function AiEngineeringStudio() {
     EMPTY_AI_PROGRESS
   );
   const [activePhaseId, setActivePhaseId] = useState<AiPhaseId>(AI_ENGINEERING_PHASES[0].id);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('ontology-dfd');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('weights-ops');
   const [patternSearch, setPatternSearch] = useState('');
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -490,7 +494,14 @@ export function AiEngineeringStudio() {
             ariaLabel="Phase learning sections"
             activeTab={activeTab}
             onChange={setActiveTab}
+            wrap
             tabs={[
+              {
+                id: 'weights-ops',
+                label: 'Weights, Attention, Alignment & LangOps / ACL',
+                shortLabel: 'Weights & LangOps',
+                icon: Cpu,
+              },
               { id: 'ontology-dfd', label: 'Ontology & Interactive DFD', icon: Layers },
               {
                 id: 'patterns',
@@ -992,6 +1003,8 @@ export function AiEngineeringStudio() {
           })}
         </div>
       )}
+
+      {activeTab === 'weights-ops' && <BoundedAiWeightsAndOpsHub />}
 
       {activeTab === 'handbooks' && <BoundedAiMlHarnessHandbookView />}
 

@@ -200,7 +200,7 @@ function createFreshBrainProfile(): UserBrainProfile {
 }
 
 export const usePatternForgeStore = create<PatternForgeState>((set, get) => ({
-  activeView: 'os-internals',
+  activeView: 'ai-engineering',
   activeAlgorithmId: 'prefix-sum-hash',
   activeAlgorithmTab: 'mental',
   algorithmsStudioMode: 'studio',
