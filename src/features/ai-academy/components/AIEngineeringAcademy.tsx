@@ -7,12 +7,13 @@ import { FlightMermaidViewer } from '../../../components/flight/FlightMermaidVie
 import { LiveTrafficFlowSimulator } from '../../../components/shared/LiveTrafficFlowSimulator';
 import { SegmentedTabBar } from '../../../components/ui';
 import { AIAcademyRevisionPanel } from './AIAcademyRevisionPanel';
+import { AIAcademyDailyPlanner } from './AIAcademyDailyPlanner';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
-type ProgressState = { completed: string[]; quizCorrect: string[] };
+type ProgressState = { completed: string[]; quizCorrect: string[]; practiceCompleted: string[] };
 
 function emptyProgress(): ProgressState {
-  return { completed: [], quizCorrect: [] };
+  return { completed: [], quizCorrect: [], practiceCompleted: [] };
 }
 
 export function AIEngineeringAcademy() {
@@ -47,6 +48,7 @@ export function AIEngineeringAcademy() {
         setProgress({
           completed: Array.isArray(payload.progress?.completed) ? payload.progress.completed : [],
           quizCorrect: Array.isArray(payload.progress?.quizPassed) ? payload.progress.quizPassed : [],
+          practiceCompleted: Array.isArray(payload.progress?.records) ? payload.progress.records.filter((record: { practiceCompletedAt?: string | null }) => Boolean(record.practiceCompletedAt)).map((record: { lessonId: string }) => record.lessonId) : [],
         });
         setProgressStatus('Progress synced to your account.');
       } catch {
@@ -112,6 +114,23 @@ export function AIEngineeringAcademy() {
       setProgress((old) => ({ ...old, completed: old.completed.includes(lesson.id) ? old.completed : [...old.completed, lesson.id] }));
       setProgressStatus('Lesson completion saved to your account.');
     } catch { setProgressStatus('Progress service unavailable. Completion was not saved.'); }
+  };
+  const markPracticeComplete = async () => {
+    if (progress.practiceCompleted.includes(lesson.id)) return;
+    try {
+      const response = await apiFetch('/api/ai-academy/progress/' + encodeURIComponent(lesson.id), {
+        method: 'PUT', body: JSON.stringify({ action: 'practice' }),
+      });
+      if (!response.ok) {
+        setProgressStatus(response.status === 401 ? 'Sign in to save practical completion.' : 'Could not save practical completion. Please retry.');
+        return;
+      }
+      setProgress((old) => ({ ...old, practiceCompleted: old.practiceCompleted.includes(lesson.id) ? old.practiceCompleted : [...old.practiceCompleted, lesson.id] }));
+      setRevisionRefresh((value) => value + 1);
+      setProgressStatus('Practical exercise completion saved to your account.');
+    } catch {
+      setProgressStatus('Progress service unavailable. Practical completion was not saved.');
+    }
   };
   const submitQuiz = async () => {
     if (answer === null || submitted) return;
@@ -185,6 +204,20 @@ export function AIEngineeringAcademy() {
             <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-sky-600 rounded-full transition-all" style={{ width: `${completion}%` }}/></div>
           </div>
         </section>
+
+        <AIAcademyDailyPlanner
+          lessons={allLessons}
+          refreshToken={revisionRefresh}
+          onOpenLesson={(id, targetTab) => {
+            const target = allLessons.find((item) => item.id === id);
+            if (target) {
+              const targetPhase = AI_ENGINEERING_CURRICULUM.find((item) => item.modules.some((module) => module.lessons.some((lessonItem) => lessonItem.id === id)));
+              if (targetPhase) setPhaseId(targetPhase.id);
+              selectLesson(target);
+              setTab(targetTab);
+            }
+          }}
+        />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
@@ -305,7 +338,7 @@ export function AIEngineeringAcademy() {
 
               {tab === 'quiz' && <div className="mt-5 max-w-3xl space-y-4"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300"><ListChecks className="w-4 h-4"/> Check your reasoning</div><h3 className="text-base font-semibold leading-7">{lesson.question.prompt}</h3><div className="space-y-2">{lesson.question.options.map((option,index) => <button key={option} type="button" disabled={submitted} onClick={() => setAnswer(index)} className={`w-full text-left rounded-lg border p-3 text-sm ${submitted && quizResult === true && index === answer ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30' : answer === index ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/30' : 'border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>{String.fromCharCode(65+index)}. {option}</button>)}</div><button type="button" disabled={answer===null || submitted} onClick={submitQuiz} className="rounded-lg bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 px-4 py-2.5 text-xs font-bold disabled:opacity-40">Submit answer</button>{submitted && <div className={`rounded-xl p-4 text-sm leading-6 ${quizResult ? 'bg-emerald-50 dark:bg-emerald-950/30' : 'bg-amber-50 dark:bg-amber-950/30'}`}><div className="font-bold mb-1">{quizResult ? 'Correct — verified by the server.' : 'Not quite. Review the explanation.'}</div>{lesson.question.explanation}</div>}</div>}
 
-              {tab === 'project' && <div className="mt-5 space-y-4"><div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 p-4"><div className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 mb-2">Practical task</div><p className="text-sm leading-7">{lesson.project}</p></div><div><h3 className="font-bold text-sm mb-2">Definition of done</h3><ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300"><li>□ I can explain the approach without reading the lesson.</li><li>□ I can implement the core steps and test normal and edge cases.</li><li>□ I can describe at least one failure mode and how I would detect it.</li><li>□ I can explain when I would choose a different approach.</li></ul></div><button type="button" onClick={markComplete} className="rounded-lg bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold">Mark lesson complete</button></div>}
+              {tab === 'project' && <div className="mt-5 space-y-4"><div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 p-4"><div className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 mb-2">Practical task</div><p className="text-sm leading-7">{lesson.project}</p></div><div><h3 className="font-bold text-sm mb-2">Definition of done</h3><ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300"><li>□ I can explain the approach without reading the lesson.</li><li>□ I can implement the core steps and test normal and edge cases.</li><li>□ I can describe at least one failure mode and how I would detect it.</li><li>□ I can explain when I would choose a different approach.</li></ul></div><div className="flex flex-wrap gap-2"><button type="button" onClick={markPracticeComplete} disabled={progress.practiceCompleted.includes(lesson.id)} className="rounded-lg bg-sky-700 text-white px-4 py-2.5 text-xs font-bold disabled:opacity-50">{progress.practiceCompleted.includes(lesson.id) ? 'Practical completed' : 'Mark practical task complete'}</button><button type="button" onClick={markComplete} className="rounded-lg bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold">Mark lesson complete</button></div></div>}
             </section>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>Quiz mastery: {progress.quizCorrect.includes(lesson.id) ? 'Passed' : 'Not passed yet'} · {progressStatus}</span><button type="button" onClick={() => { setAnswer(null); setSubmitted(false); setQuizResult(null); setActiveStep(0); setTab('learn'); setCopied(false); }} className="inline-flex items-center gap-1.5 hover:text-slate-900 dark:hover:text-white"><RotateCcw className="w-3.5 h-3.5"/> Reset lesson view</button></div>
           </main>
