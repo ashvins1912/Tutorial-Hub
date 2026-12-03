@@ -113,7 +113,7 @@ router.post('/ask', async (req, res) => {
   const embeddingConfig = readEmbeddingProviderConfig();
   const generationConfig = readRagGenerationConfig();
   if (!embeddingConfig) return res.status(503).json({ code: 'RAG_EMBEDDING_PROVIDER_NOT_CONFIGURED', message: 'Embedding provider is not configured on the server.' });
-  if (!generationConfig) return res.status(503).json({ code: 'RAG_GENERATION_PROVIDER_NOT_CONFIGURED', message: 'Configure RAG_GENERATION_BASE_URL, RAG_GENERATION_MODEL and RAG_GENERATION_API_KEY on the server.' });
+  if (!generationConfig) return res.status(503).json({ code: 'RAG_GENERATION_PROVIDER_NOT_CONFIGURED', message: 'Configure RAG_GENERATION_BASE_URL and RAG_GENERATION_MODEL; hosted providers also require RAG_GENERATION_API_KEY.' });
   try {
     const documents = await ProductionRagDocument.find({ userId: req.authUser!.id })
       .sort({ updatedAt: -1 }).limit(50).select('title chunks').lean();
