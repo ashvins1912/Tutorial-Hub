@@ -34,7 +34,7 @@ The practical completion action is an explicit learner attestation, not an autom
 
 ## Daily time target
 
-Learners can adjust the daily time target (30, 45, 60 or 90 minutes) in the workspace. It is a planning target, not a hard cap; the displayed mission may be shorter or longer depending on due revisions and task estimates.
+Learners can adjust the daily time target (30, 45, 60 or 90 minutes) in the workspace. The preference is remembered in the current browser on that device; it is not yet synchronized across devices. It is a planning target, not a hard cap; the displayed mission may be shorter or longer depending on due revisions and task estimates.
 
 ## Validation
 
