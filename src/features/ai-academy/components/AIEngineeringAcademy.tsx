@@ -14,6 +14,7 @@ import { AIAcademyRagRetrievalLab } from './AIAcademyRagRetrievalLab';
 import { AIAcademyEmbeddingSpaceLab } from './AIAcademyEmbeddingSpaceLab';
 import { AIAcademyTransformerAttentionLab } from './AIAcademyTransformerAttentionLab';
 import { AIAcademyAdvancedRagLab } from './AIAcademyAdvancedRagLab';
+import { AIAcademyProductionRagLab } from './AIAcademyProductionRagLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -268,6 +269,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyEmbeddingSpaceLab />
         <AIAcademyTransformerAttentionLab />
         <AIAcademyAdvancedRagLab />
+        <AIAcademyProductionRagLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
