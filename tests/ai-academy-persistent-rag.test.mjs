@@ -80,4 +80,5 @@ test('workspace routes authenticate and scope document reads, writes and deletes
   assert.match(source, /ProductionRagDocument\.find\(\{ userId: req\.authUser!\.id \}\)/);
   assert.match(source, /userId: req\.authUser!\.id, title, sourceType, contentHash/);
   assert.match(source, /_id: req\.params\.documentId, userId: req\.authUser!\.id/);
+  assert.ok(source.includes('answer.replace(/\\[(S\\d+)\\]/g'));
 });
