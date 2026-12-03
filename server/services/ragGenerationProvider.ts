@@ -1,4 +1,4 @@
-export type RagGenerationConfig = { baseUrl: string; apiKey: string; model: string; timeoutMs?: number };
+export type RagGenerationConfig = { baseUrl: string; apiKey?: string; model: string; timeoutMs?: number };
 export type RagGenerationMessage = { role: 'system' | 'user'; content: string };
 
 function safeGenerationUrl(value: string): URL {
@@ -14,8 +14,11 @@ export function readRagGenerationConfig(env: NodeJS.ProcessEnv = process.env): R
   const baseUrl = env.RAG_GENERATION_BASE_URL?.trim();
   const model = env.RAG_GENERATION_MODEL?.trim();
   const apiKey = env.RAG_GENERATION_API_KEY?.trim();
-  if (!baseUrl || !model || !apiKey) return null;
-  return { baseUrl: safeGenerationUrl(baseUrl).toString(), model, apiKey, timeoutMs: 30000 };
+  if (!baseUrl || !model) return null;
+  const url = safeGenerationUrl(baseUrl);
+  const localHost = ['localhost', '127.0.0.1', '::1'].includes(url.hostname);
+  if (!localHost && !apiKey) return null;
+  return { baseUrl: url.toString(), model, apiKey: apiKey || undefined, timeoutMs: 30000 };
 }
 
 export async function generateGroundedRagAnswer(
@@ -29,7 +32,7 @@ export async function generateGroundedRagAnswer(
   try {
     const response = await fetcher(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + config.apiKey },
+      headers: { 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: 'Bearer ' + config.apiKey } : {}) },
       body: JSON.stringify({ model: config.model, messages, temperature: 0.1, max_tokens: 900 }),
       signal: controller.signal,
     });
