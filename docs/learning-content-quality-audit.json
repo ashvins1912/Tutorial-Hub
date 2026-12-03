@@ -107,10 +107,10 @@
         "Outcome-linked assessment"
       ],
       "knownEvidence": {
-        "mappedComponents": 4,
-        "mappedDataSources": 8,
+        "mappedComponents": 5,
+        "mappedDataSources": 9,
         "mappedApiRoutes": 1,
-        "mappedTestFiles": 5
+        "mappedTestFiles": 6
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
