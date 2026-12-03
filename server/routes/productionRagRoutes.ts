@@ -149,7 +149,7 @@ router.post('/ask', async (req, res) => {
     const usedIds = [...new Set([...answer.matchAll(/\[(S\d+)\]/g)].map((match) => match[1]))];
     const citations = usedIds.map((id) => evidence.find((item) => item.id === id)).filter(Boolean);
     const allowedIds = new Set(citations.map((item) => item!.id));
-    const safeAnswer = answer.replace(/\\[(S\\d+)\\]/g, (label, id: string) => allowedIds.has(id) ? label : '');
+    const safeAnswer = answer.replace(/\[(S\d+)\]/g, (label, id: string) => allowedIds.has(id) ? label : '');
     return res.json({ answer: safeAnswer, citations, retrievedCount: evidence.length, model: generationConfig.model });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'RAG answer generation failed.';
