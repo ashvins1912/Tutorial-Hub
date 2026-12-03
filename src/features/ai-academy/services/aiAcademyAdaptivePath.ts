@@ -74,7 +74,7 @@ export function buildAiAcademyAdaptivePath(
       : !selectedEvidence.quizPassed || selectedEvidence.score < 40 ? 'guided'
         : selectedEvidence.score < 75 ? 'standard' : 'stretch';
   const reason = due
-    ? \`A \${due.intervalDays}-day spaced-recall checkpoint is due. Retrieve the concept before moving to new material.\`
+    ? 'A ' + due.intervalDays + '-day spaced-recall checkpoint is due. Retrieve the concept before moving to new material.'
     : weak
       ? 'Recent incorrect evidence suggests a short recovery loop: review the explanation, retrieve the answer, then retry.'
       : selectedEvidence.completed && !selectedEvidence.practiceDone
