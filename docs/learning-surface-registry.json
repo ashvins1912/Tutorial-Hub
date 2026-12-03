@@ -32,7 +32,8 @@
     "tests/ai-academy-adaptive-path.test.mjs",
     "tests/ai-academy-rag-lab.test.mjs",
     "tests/ai-academy-embedding-lab.test.mjs",
-    "tests/ai-academy-transformer-lab.test.mjs"
+    "tests/ai-academy-transformer-lab.test.mjs",
+    "tests/ai-academy-advanced-rag-lab.test.mjs"
   ],
   "surfaces": [
     {
@@ -102,7 +103,8 @@
         "src/features/ai-academy/components/AIAcademyIntelligentCoach.tsx",
         "src/features/ai-academy/components/AIAcademyAdaptivePathway.tsx",
         "src/features/ai-academy/components/AIAcademyRagRetrievalLab.tsx",
-        "src/features/ai-academy/components/AIAcademyEmbeddingSpaceLab.tsx"
+        "src/features/ai-academy/components/AIAcademyEmbeddingSpaceLab.tsx",
+        "src/features/ai-academy/components/AIAcademyAdvancedRagLab.tsx"
       ],
       "dataSources": [
         "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
@@ -113,7 +115,8 @@
         "src/features/ai-academy/services/aiAcademyCoachPlan.ts",
         "src/features/ai-academy/services/aiAcademyAdaptivePath.ts",
         "src/features/ai-academy/services/aiAcademyRagLab.ts",
-        "src/features/ai-academy/services/aiAcademyEmbeddingLab.ts"
+        "src/features/ai-academy/services/aiAcademyEmbeddingLab.ts",
+        "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts"
       ],
       "apiRoutes": [
         "server/routes/aiAcademyProgressRoutes.ts"
@@ -124,7 +127,8 @@
         "tests/ai-academy-coach.test.mjs",
         "tests/ai-academy-adaptive-path.test.mjs",
         "tests/ai-academy-rag-lab.test.mjs",
-        "tests/ai-academy-embedding-lab.test.mjs"
+        "tests/ai-academy-embedding-lab.test.mjs",
+        "tests/ai-academy-advanced-rag-lab.test.mjs"
       ]
     },
     {
