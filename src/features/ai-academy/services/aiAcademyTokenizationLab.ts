@@ -9,9 +9,9 @@ export function tokenizeApproximate(input: string): TokenPiece[] {
   const pieces: TokenPiece[] = [];
   // Unicode-aware lexical units. Long words are split into six-code-point chunks
   // to illustrate subword fragmentation; this is not a BPE/WordPiece vocabulary.
-  const units = input.match(/[\\p{L}\\p{N}]+|[^\\s\\p{L}\\p{N}]/gu) ?? [];
+  const units = input.match(/[\p{L}\p{N}]+|[^\s\p{L}\p{N}]/gu) ?? [];
   for (const unit of units) {
-    const kind = /^[\\p{L}\\p{N}]+$/u.test(unit) ? 'word' : 'punctuation';
+    const kind = /^[\p{L}\p{N}]+$/u.test(unit) ? 'word' : 'punctuation';
     if (kind === 'punctuation') {
       pieces.push({ text: unit, kind, index: pieces.length });
       continue;
