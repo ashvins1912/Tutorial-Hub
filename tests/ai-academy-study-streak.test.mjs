@@ -5,7 +5,7 @@ import { buildAiAcademyStudyStreak } from '../server/services/aiAcademyStudyStre
 test('streak uses learner timezone instead of UTC date boundaries', () => {
   const now = new Date('2026-12-03T01:00:00.000Z');
   const result = buildAiAcademyStudyStreak([
-    { completedAt: '2026-12-02T19:30:00.000Z' },
+    { reviewHistory: [{ attemptedAt: '2026-12-02T19:30:00.000Z' }] },
     { practiceCompletedAt: '2026-12-01T19:30:00.000Z' },
   ], now, 'Asia/Kolkata');
   assert.equal(result.currentStreak, 2);
