@@ -3,6 +3,8 @@ import {
   BookOpen,
   CalendarClock,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Eye,
   GraduationCap,
@@ -53,6 +55,7 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
   const getTopicMastery = useUnifiedLearningStore((s) => s.getTopicMastery);
 
   const [sidebarFilter, setSidebarFilter] = useState<'all' | 'pilot' | 'inventory'>('all');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   // Consume each external navigation request at most once. A parent callback may
   // legitimately change identity after it clears the request; that must not cause
   // this effect to dispatch another store update.
@@ -106,146 +109,194 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
   );
 
   return (
-    <div className="pf-motion-shell max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Workspace Header Bar */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div className="space-y-1.5">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Tutorial Hub Unified Learning Engine · v{PATTERN_FORGE_CURRICULUM.version} ·{' '}
-            {governanceAudit.publishedCount} Published Pilot Patterns · {governanceAudit.totalTopics} Canonical Patterns Registered
+    <div className="pf-motion-shell mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className={`grid grid-cols-1 items-start gap-6 ${
+        isSidebarCollapsed
+          ? 'lg:grid-cols-[4rem_minmax(0,1fr)]'
+          : 'lg:grid-cols-[17rem_minmax(0,1fr)]'
+      }`}>
+        <aside className="pf-motion-panel min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className={`flex items-center border-b border-slate-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 dark:border-slate-800 dark:from-sky-950/50 dark:via-slate-900 dark:to-indigo-950/40 ${
+            isSidebarCollapsed ? 'justify-center p-2' : 'justify-between gap-2 p-3'
+          }`}>
+            {!isSidebarCollapsed && (
+              <span className="min-w-0 truncate text-sm font-bold text-slate-950 dark:text-white">
+                Pattern Forge
+              </span>
+            )}
+            <button
+              type="button"
+              aria-label={isSidebarCollapsed ? 'Expand left sidebar' : 'Collapse left sidebar'}
+              aria-expanded={!isSidebarCollapsed}
+              aria-controls="pf-sidebar-content"
+              onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white/80 hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            >
+              {isSidebarCollapsed
+                ? <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}
+            </button>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Pattern Forge — Reference Learning Experience
-          </h1>
-        </div>
 
-        {/* Workspace Mode Switcher */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-          <button
-            type="button"
-            onClick={() => setActiveWorkspaceTab('learn')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-              activeWorkspaceTab === 'learn'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            Five-Stage Workspace
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveWorkspaceTab('revisions')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-              activeWorkspaceTab === 'revisions'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Revision Queue ({revisionList.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveWorkspaceTab('governance')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-              activeWorkspaceTab === 'governance'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Quality Governance</span>
-          </button>
-        </div>
-      </div>
-
-      {/* TAB 1: FIVE-STAGE LEARNING WORKSPACE */}
-      {activeWorkspaceTab === 'learn' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Rail: 28-Pattern Canonical Curriculum */}
-          <aside className="pf-motion-panel pf-motion-sidebar lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
-                  28-Pattern Curriculum
-                </span>
-                <span className="font-mono text-slate-500 tabular-nums">
-                  {filteredTopics.length} shown
-                </span>
+          <div id="pf-sidebar-content" hidden={isSidebarCollapsed} className="space-y-4 p-4">
+            <div className="space-y-2 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Tutorial Hub · Learning Engine
               </div>
-
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-950 text-[11px]">
-                {([
-                  ['all', 'All (28)'],
-                  ['pilot', 'Pilot (3)'],
-                  ['inventory', 'Queue (25)'],
-                ] as const).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setSidebarFilter(key)}
-                    className={`py-1 rounded font-medium transition-colors whitespace-nowrap ${
-                      sidebarFilter === key
-                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Build durable problem-solving skills through a guided, five-stage path.
+              </p>
+              <div className="flex flex-wrap gap-1.5 text-[10px]">
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 font-medium text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  {governanceAudit.publishedCount} pilots
+                </span>
+                <span className="rounded-md bg-slate-100 px-2 py-1 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  v{PATTERN_FORGE_CURRICULUM.version}
+                </span>
               </div>
             </div>
+          </div>
 
-            <div className="max-h-[720px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-              {filteredTopics.map((topic) => {
-                const isSelected = topic.id === activeTopic.id;
-                const topicMastery = getTopicMastery(topic.id);
-                return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => setActiveTopicId(topic.id, 'understand')}
-                    className={`pf-topic-row w-full text-left px-4 py-3 transition-colors ${
-                      isSelected
-                        ? 'bg-sky-50/80 dark:bg-sky-950/40'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                    }`}
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span
-                        className={`text-xs font-semibold truncate ${
+            <nav
+              aria-label="Pattern Forge workspace"
+              className={`grid gap-1 p-2 ${isSidebarCollapsed ? 'grid-cols-3 lg:grid-cols-1' : ''}`}
+            >
+              <button
+                type="button"
+                aria-label="Learn"
+                aria-current={activeWorkspaceTab === 'learn' ? 'page' : undefined}
+                onClick={() => setActiveWorkspaceTab('learn')}
+                title="Learn"
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                  isSidebarCollapsed ? 'justify-center px-0' : ''
+                } ${
+                  activeWorkspaceTab === 'learn'
+                    ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {!isSidebarCollapsed && <span>Learn</span>}
+              </button>
+              <button
+                type="button"
+                aria-label={`Revisions, ${revisionList.length}`}
+                aria-current={activeWorkspaceTab === 'revisions' ? 'page' : undefined}
+                onClick={() => setActiveWorkspaceTab('revisions')}
+                title="Revisions"
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                  isSidebarCollapsed ? 'justify-center px-0' : 'justify-between'
+                } ${
+                  activeWorkspaceTab === 'revisions'
+                    ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span className={`flex items-center ${isSidebarCollapsed ? '' : 'gap-3'}`}>
+                  <CalendarClock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {!isSidebarCollapsed && <span>Revisions</span>}
+                </span>
+                {!isSidebarCollapsed && <span className="tabular-nums">{revisionList.length}</span>}
+              </button>
+              <button
+                type="button"
+                aria-label="Quality governance"
+                aria-current={activeWorkspaceTab === 'governance' ? 'page' : undefined}
+                onClick={() => setActiveWorkspaceTab('governance')}
+                title="Governance"
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                  isSidebarCollapsed ? 'justify-center px-0' : ''
+                } ${
+                  activeWorkspaceTab === 'governance'
+                    ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {!isSidebarCollapsed && <span>Governance</span>}
+              </button>
+            </nav>
+
+            {!isSidebarCollapsed && activeWorkspaceTab === 'learn' && (
+              <section aria-label="Curriculum topics" className="border-t border-slate-100 pt-4 dark:border-slate-800">
+                <div className="mb-3 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  Curriculum · {filteredTopics.length} patterns
+                </div>
+                <div className="grid grid-cols-3 gap-1 border-b border-slate-200 pb-3 text-[10px] dark:border-slate-800 sm:text-[11px]">
+                  {([
+                    ['all', 'All (28)'],
+                    ['pilot', 'Pilot (3)'],
+                    ['inventory', 'Queue (25)'],
+                  ] as const).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setSidebarFilter(key)}
+                      className={`rounded-md py-1.5 font-medium transition-colors whitespace-nowrap ${
+                        sidebarFilter === key
+                          ? 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200'
+                          : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="-mx-4 divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredTopics.map((topic) => {
+                    const isSelected = topic.id === activeTopic.id;
+                    const topicMastery = getTopicMastery(topic.id);
+                    return (
+                      <button
+                        key={topic.id}
+                        type="button"
+                        onClick={() => setActiveTopicId(topic.id, 'understand')}
+                        className={`pf-topic-row w-full text-left px-4 py-3 transition-colors ${
                           isSelected
-                            ? 'text-sky-900 dark:text-sky-200'
-                            : 'text-slate-900 dark:text-slate-100'
+                            ? 'bg-sky-50/80 dark:bg-sky-950/40'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
                         }`}
                       >
-                        {String(topic.number).padStart(2, '0')}. {topic.shortTitle}
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0">
-                        {topicMastery.overallScorePct > 0 ? `${topicMastery.overallScorePct}%` : ''}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      <span
-                        className={
-                          topic.verificationStatus === 'Published'
-                            ? 'text-emerald-700 dark:text-emerald-400 font-medium'
-                            : 'text-slate-500 dark:text-slate-400'
-                        }
-                      >
-                        {topic.verificationStatus}
-                      </span>
-                      <span className="mx-1" aria-hidden="true">·</span>
-                      <span>{topicMastery.level}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </aside>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span
+                            className={`text-xs font-semibold truncate ${
+                              isSelected
+                                ? 'text-sky-900 dark:text-sky-200'
+                                : 'text-slate-900 dark:text-slate-100'
+                            }`}
+                          >
+                            {String(topic.number).padStart(2, '0')}. {topic.shortTitle}
+                          </span>
+                          <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0">
+                            {topicMastery.overallScorePct > 0 ? `${topicMastery.overallScorePct}%` : ''}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                          <span
+                            className={
+                              topic.verificationStatus === 'Published'
+                                ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }
+                          >
+                            {topic.verificationStatus}
+                          </span>
+                          <span className="mx-1" aria-hidden="true">·</span>
+                          <span>{topicMastery.level}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+        </aside>
 
-          {/* Main 5-Stage Learning Surface */}
-          <div className="lg:col-span-9 space-y-6">
+        <main className="min-w-0 space-y-6">
+      {activeWorkspaceTab === 'learn' && (
+          <div className="min-w-0 space-y-6">
             {/* Active Topic Metadata & 5-Stage Lifecycle Bar */}
             <div className="pf-motion-panel pf-topic-header rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -345,7 +396,6 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
             {activeStage === 'master' && <StageMasterView topic={activeTopic} />}
             </div>
           </div>
-        </div>
       )}
 
       {/* TAB 2: ADAPTIVE REVISION QUEUE */}
@@ -498,6 +548,8 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
           </div>
         </section>
       )}
+        </main>
+      </div>
     </div>
   );
 };

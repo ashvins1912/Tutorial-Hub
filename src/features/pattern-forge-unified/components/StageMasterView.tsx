@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   CalendarClock,
@@ -10,16 +10,19 @@ import {
 import type { LearningTopic } from '../../../../shared/learningContract';
 import { SPACED_REVISION_INTERVALS } from '../../../../shared/masteryEngine';
 import { useUnifiedLearningStore } from '../useUnifiedLearningStore';
+import { useTopicMastery } from '../useTopicMastery';
 
 interface StageMasterViewProps {
   topic: LearningTopic;
 }
 
 export const StageMasterView: React.FC<StageMasterViewProps> = ({ topic }) => {
-  const mastery = useUnifiedLearningStore((s) => s.getTopicMastery(topic.id));
+  const mastery = useTopicMastery(topic);
   const revision = useUnifiedLearningStore((s) => s.revisionsByTopic[topic.id] ?? null);
-  const assessmentHistory = useUnifiedLearningStore((s) =>
-    s.assessmentHistory.filter((a) => a.topicId === topic.id)
+  const allAssessmentHistory = useUnifiedLearningStore((s) => s.assessmentHistory);
+  const assessmentHistory = useMemo(
+    () => allAssessmentHistory.filter((attempt) => attempt.topicId === topic.id),
+    [allAssessmentHistory, topic.id]
   );
   const submitAssessmentAttempt = useUnifiedLearningStore((s) => s.submitAssessmentAttempt);
   const submitRevisionAttempt = useUnifiedLearningStore((s) => s.submitRevisionAttempt);

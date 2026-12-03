@@ -13,6 +13,7 @@ import {
 import type { LearningTopic, TracePointer } from '../../../../shared/learningContract';
 import { buildLearningTrace } from '../../../../shared/traceEngine';
 import { useUnifiedLearningStore } from '../useUnifiedLearningStore';
+import { useTopicMastery } from '../useTopicMastery';
 
 interface TraceVisualizationPlayerProps {
   topic: LearningTopic;
@@ -32,7 +33,7 @@ export const TraceVisualizationPlayer: React.FC<TraceVisualizationPlayerProps> =
   onAdvanceStage,
 }) => {
   const recordEvidence = useUnifiedLearningStore((s) => s.recordEvidence);
-  const mastery = useUnifiedLearningStore((s) => s.getTopicMastery(topic.id));
+  const mastery = useTopicMastery(topic);
 
   const [selectedTraceId, setSelectedTraceId] = useState<string>(topic.traceIds[0] ?? '');
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});

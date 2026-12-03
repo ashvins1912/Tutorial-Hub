@@ -16,6 +16,17 @@ test('selecting the already-active Pattern Forge topic is a no-op', () => {
   unsubscribe();
 });
 
+test('topic mastery selector returns a stable summary until its evidence changes', () => {
+  const getTopicMastery = useUnifiedLearningStore.getState().getTopicMastery;
+  const first = getTopicMastery('hashmap-hashset-lookup');
+
+  assert.strictEqual(
+    getTopicMastery('hashmap-hashset-lookup'),
+    first,
+    'unchanged evidence must not produce a new Zustand selector snapshot'
+  );
+});
+
 test('hydration is idempotent after the store has hydrated', async () => {
   const store = useUnifiedLearningStore;
   const before = store.getState();

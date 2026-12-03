@@ -1,20 +1,40 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import {
   ArrowLeft,
+  BrainCircuit,
   BookOpen,
+  Bot,
   Briefcase,
+  Box,
+  ChevronLeft,
+  ChevronRight,
+  Cloud,
   ClipboardCheck,
   Compass,
+  Database,
   FileCode2,
+  GitBranch,
+  GraduationCap,
+  HardDrive,
+  Languages,
+  Layers,
+  Lightbulb,
   LogOut,
+  Menu,
   Moon,
+  Network,
   NotebookPen,
+  Plane,
   Plus,
+  Search,
+  Shapes,
   Sun,
+  Timer,
   User,
+  Users,
   X,
 } from 'lucide-react';
-import { usePatternForgeStore, TopView } from './store/usePatternForgeStore';
+import { usePatternForgeStore, type TopView } from './store/usePatternForgeStore';
 import { useSprintStore } from './store/useSprintStore';
 import { useContentBootstrapStore } from './store/useContentBootstrapStore';
 import { useAuth } from './auth/AuthContext';
@@ -185,6 +205,8 @@ export default function App() {
   const activeSprintTaskContext = useSprintStore((s) => s.activeSprintTaskContext);
 
   const [workspaceMode, setWorkspaceMode] = useState<'curriculum' | 'classic-lab'>('curriculum');
+  const [isPrimaryNavCollapsed, setIsPrimaryNavCollapsed] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [jumpTopicId, setJumpTopicId] = useState<string | null>(null);
   const consumeExternalTopic = useCallback(() => setJumpTopicId(null), []);
   const [drillModalOpen, setDrillModalOpen] = useState(false);
@@ -409,26 +431,31 @@ export default function App() {
           ? 'schemas'
           : hubSubTab;
 
-  const navItems: { id: TopView; label: string; isActive: boolean }[] = [
-    { id: 'pattern-forge', label: 'Pattern Forge', isActive: activeView === 'pattern-forge' },
-    { id: 'solver', label: 'Logic Solver', isActive: activeView === 'solver' },
-    { id: 'knowledge-engine', label: 'Concept Engine', isActive: activeView === 'knowledge-engine' },
-    { id: 'ai-academy', label: 'AI Academy', isActive: activeView === 'ai-academy' },
-    { id: 'workspace', label: 'Curriculum', isActive: activeView === 'workspace' },
-    { id: 'algorithms', label: 'Algorithms', isActive: activeView === 'algorithms' },
-    { id: 'fuzzy-search', label: 'N-Gram Lab', isActive: activeView === 'fuzzy-search' },
-    { id: 'ood', label: 'OOPs & OOD', isActive: activeView === 'ood' },
-    { id: 'ai-engineering', label: 'AI Engineer', isActive: activeView === 'ai-engineering' },
-    { id: 'system-design', label: 'System Design', isActive: isHubView },
-    { id: 'os-internals', label: 'Operating Systems', isActive: activeView === 'os-internals' },
-    { id: 'db-internals', label: 'DB Internals', isActive: activeView === 'db-internals' },
-    { id: 'devops-cloud', label: 'DevOps & Cloud', isActive: activeView === 'devops-cloud' },
-    { id: 'flight-simulator', label: 'Flight Sim', isActive: activeView === 'flight-simulator' },
-    { id: 'languages', label: 'Languages', isActive: activeView === 'languages' },
-    { id: 'full-stack', label: 'Full-Stack Lab', isActive: activeView === 'full-stack' },
-    { id: 'roadmap', label: 'Topic Bank', isActive: activeView === 'roadmap' },
-    { id: 'sprint', label: 'Sprint', isActive: activeView === 'sprint' },
-    { id: 'community', label: 'Community', isActive: activeView === 'community' },
+  const navItems: {
+    id: TopView;
+    label: string;
+    isActive: boolean;
+    icon: ComponentType<{ className?: string }>;
+  }[] = [
+    { id: 'pattern-forge', label: 'Pattern Forge', isActive: activeView === 'pattern-forge', icon: BookOpen },
+    { id: 'solver', label: 'Logic Solver', isActive: activeView === 'solver', icon: BrainCircuit },
+    { id: 'knowledge-engine', label: 'Concept Engine', isActive: activeView === 'knowledge-engine', icon: Lightbulb },
+    { id: 'ai-academy', label: 'AI Academy', isActive: activeView === 'ai-academy', icon: GraduationCap },
+    { id: 'workspace', label: 'Curriculum', isActive: activeView === 'workspace', icon: Layers },
+    { id: 'algorithms', label: 'Algorithms', isActive: activeView === 'algorithms', icon: GitBranch },
+    { id: 'fuzzy-search', label: 'N-Gram Lab', isActive: activeView === 'fuzzy-search', icon: Search },
+    { id: 'ood', label: 'OOPs & OOD', isActive: activeView === 'ood', icon: Box },
+    { id: 'ai-engineering', label: 'AI Engineer', isActive: activeView === 'ai-engineering', icon: Bot },
+    { id: 'system-design', label: 'System Design', isActive: isHubView, icon: Network },
+    { id: 'os-internals', label: 'Operating Systems', isActive: activeView === 'os-internals', icon: HardDrive },
+    { id: 'db-internals', label: 'DB Internals', isActive: activeView === 'db-internals', icon: Database },
+    { id: 'devops-cloud', label: 'DevOps & Cloud', isActive: activeView === 'devops-cloud', icon: Cloud },
+    { id: 'flight-simulator', label: 'Flight Sim', isActive: activeView === 'flight-simulator', icon: Plane },
+    { id: 'languages', label: 'Languages', isActive: activeView === 'languages', icon: Languages },
+    { id: 'full-stack', label: 'Full-Stack Lab', isActive: activeView === 'full-stack', icon: Shapes },
+    { id: 'roadmap', label: 'Topic Bank', isActive: activeView === 'roadmap', icon: BookOpen },
+    { id: 'sprint', label: 'Sprint', isActive: activeView === 'sprint', icon: Timer },
+    { id: 'community', label: 'Community', isActive: activeView === 'community', icon: Users },
   ];
 
   const handleSelectNav = (id: TopView) => {
@@ -438,6 +465,7 @@ export default function App() {
       setHubSubTab('system-design');
     }
     setActiveView(id);
+    setIsMobileNavOpen(false);
   };
 
   const isCurriculumFullBleed = activeView === 'workspace' && workspaceMode === 'curriculum';
@@ -447,38 +475,41 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col transition-colors">
-      {/* Clean 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xs">
-        <div className="max-w-[1920px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 lg:gap-5">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-950/95">
+        <div className="mx-auto flex h-14 max-w-[1920px] items-center justify-between gap-3 px-3 sm:h-16 sm:px-6">
           <button
             type="button"
             onClick={() => handleSelectNav('pattern-forge')}
-            className="text-base sm:text-lg font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 text-left"
+            className="text-left text-base font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg"
           >
             PatternForge DSA
           </button>
 
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex min-w-0 flex-1 items-center gap-3 lg:gap-4 xl:gap-5 overflow-x-auto no-scrollbar px-1"
-          >
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectNav(item.id)}
-                className={`text-xs lg:text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 ${
-                  item.isActive
-                    ? 'text-slate-900 dark:text-slate-100 border-sky-600 dark:border-sky-400'
-                    : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen((open) => !open)}
+              aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileNavOpen}
+              aria-controls="primary-sidebar-navigation"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-900 lg:hidden"
+            >
+              {isMobileNavOpen
+                ? <X className="h-4 w-4" aria-hidden="true" />
+                : <Menu className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPrimaryNavCollapsed((collapsed) => !collapsed)}
+              aria-label={isPrimaryNavCollapsed ? 'Expand left navigation' : 'Collapse left navigation'}
+              aria-expanded={!isPrimaryNavCollapsed}
+              aria-controls="primary-sidebar-navigation"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-900 lg:inline-flex"
+            >
+              {isPrimaryNavCollapsed
+                ? <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}
+            </button>
             <button
               type="button"
               onClick={() => setActiveView('profile')}
@@ -545,53 +576,90 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile Primary Nav Strip */}
-      <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => handleSelectNav(item.id)}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 ${
-              item.isActive
-                ? 'bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => setActiveView('profile')}
-          className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 ${
-            activeView === 'profile'
-              ? 'bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950'
-              : 'text-slate-600 dark:text-slate-400'
-          }`}
+      <div className={`mx-auto grid w-full max-w-[1920px] flex-1 items-start gap-4 px-3 py-4 sm:px-6 ${
+        isPrimaryNavCollapsed
+          ? 'lg:grid-cols-[4.25rem_minmax(0,1fr)]'
+          : 'lg:grid-cols-[17rem_minmax(0,1fr)]'
+      }`}>
+        <aside
+          id="primary-sidebar-navigation"
+          className={`${isMobileNavOpen ? 'block' : 'hidden'} min-w-0 self-start rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto`}
         >
-          Profile & Stats
-        </button>
-      </div>
+          <div className="flex items-center justify-between border-b border-slate-100 px-3 py-3 dark:border-slate-800 lg:hidden">
+            <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Primary navigation
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen(false)}
+              aria-label="Close navigation menu"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="Primary navigation" className="space-y-1 p-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectNav(item.id)}
+                  aria-current={item.isActive ? 'page' : undefined}
+                  title={isPrimaryNavCollapsed ? item.label : undefined}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                    isPrimaryNavCollapsed ? 'lg:justify-center lg:px-0' : ''
+                  } ${
+                    item.isActive
+                      ? 'bg-sky-600 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className={isPrimaryNavCollapsed ? 'lg:hidden' : ''}>{item.label}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView('profile');
+                setIsMobileNavOpen(false);
+              }}
+              aria-current={activeView === 'profile' ? 'page' : undefined}
+              title={isPrimaryNavCollapsed ? 'Profile & Stats' : undefined}
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                isPrimaryNavCollapsed ? 'lg:justify-center lg:px-0' : ''
+              } ${
+                activeView === 'profile'
+                  ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className={isPrimaryNavCollapsed ? 'lg:hidden' : ''}>Profile &amp; Stats</span>
+            </button>
+          </nav>
+        </aside>
 
-      {/* Feedback Banner */}
+        <div className="min-w-0">
       {promotionToast && (
-        <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-3">
-          <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-medium text-emerald-800 dark:text-emerald-200">
+        <div className="mb-4">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
             <span>{promotionToast}</span>
             <button
               type="button"
               onClick={clearPromotionToast}
               aria-label="Dismiss notification"
-              className="p-1 rounded hover:bg-emerald-100 dark:hover:bg-emerald-900"
+              className="rounded p-1 hover:bg-emerald-100 dark:hover:bg-emerald-900"
             >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
-      {/* Main View Router */}
       {activeView === 'pattern-forge' ? (
         <main className="flex-1 w-full">
           <UnifiedPatternForgeWorkspace
@@ -921,6 +989,8 @@ export default function App() {
           )}
         </main>
       )}
+        </div>
+      </div>
 
       {/* Modals & Drawers */}
       <PatternRecognitionQuizModal

@@ -23,6 +23,7 @@ import {
   type SuiteExecutionReport,
 } from '../../../lib/sandboxTestRunner';
 import { useUnifiedLearningStore } from '../useUnifiedLearningStore';
+import { useTopicMastery } from '../useTopicMastery';
 
 interface StagePracticeViewProps {
   topic: LearningTopic;
@@ -44,7 +45,7 @@ export const StagePracticeView: React.FC<StagePracticeViewProps> = ({
   onAdvanceStage,
 }) => {
   const recordEvidence = useUnifiedLearningStore((s) => s.recordEvidence);
-  const mastery = useUnifiedLearningStore((s) => s.getTopicMastery(topic.id));
+  const mastery = useTopicMastery(topic);
 
   const [categoryFilter, setCategoryFilter] = useState<'all' | PracticeCategory>('all');
   const [blindMode, setBlindMode] = useState(true);

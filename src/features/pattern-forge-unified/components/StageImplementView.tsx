@@ -17,6 +17,7 @@ import {
   type SuiteExecutionReport,
 } from '../../../lib/sandboxTestRunner';
 import { useUnifiedLearningStore } from '../useUnifiedLearningStore';
+import { useTopicMastery } from '../useTopicMastery';
 
 interface StageImplementViewProps {
   topic: LearningTopic;
@@ -34,7 +35,7 @@ export const StageImplementView: React.FC<StageImplementViewProps> = ({
   onAdvanceStage,
 }) => {
   const recordEvidence = useUnifiedLearningStore((s) => s.recordEvidence);
-  const mastery = useUnifiedLearningStore((s) => s.getTopicMastery(topic.id));
+  const mastery = useTopicMastery(topic);
 
   const coreProblems = topic.problems.filter((p) => p.category !== 'debugging');
   const [selectedProblemId, setSelectedProblemId] = useState<string>(coreProblems[0]?.id ?? '');

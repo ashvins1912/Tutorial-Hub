@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 import type { LearningTopic } from '../../../../shared/learningContract';
 import { useUnifiedLearningStore } from '../useUnifiedLearningStore';
+import { useTopicMastery } from '../useTopicMastery';
 
 interface StageUnderstandViewProps {
   topic: LearningTopic;
@@ -15,7 +16,7 @@ export const StageUnderstandView: React.FC<StageUnderstandViewProps> = ({
   onAdvanceStage,
 }) => {
   const recordEvidence = useUnifiedLearningStore((s) => s.recordEvidence);
-  const mastery = useUnifiedLearningStore((s) => s.getTopicMastery(topic.id));
+  const mastery = useTopicMastery(topic);
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
 

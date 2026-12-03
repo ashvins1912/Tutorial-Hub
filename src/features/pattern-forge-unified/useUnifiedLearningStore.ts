@@ -108,6 +108,10 @@ interface UnifiedLearningStoreState {
 }
 
 const initialLocal = readLocalPayload();
+const topicMasteryCache = new Map<
+  string,
+  { evidence: MasteryEvidence | undefined; summary: TopicMasterySummary }
+>();
 
 // Share one in-flight hydration request across StrictMode effect replays and
 // accidental workspace remounts. Without this guard, overlapping requests can
@@ -196,11 +200,16 @@ export const useUnifiedLearningStore = create<UnifiedLearningStoreState>((set, g
   },
 
   getTopicMastery: (topicId) => {
+    const evidence = get().evidenceByTopic[topicId];
+    const cached = topicMasteryCache.get(topicId);
+    if (cached && cached.evidence === evidence) return cached.summary;
+
     const topic = getLearningTopicById(topicId);
-    const existing =
-      get().evidenceByTopic[topicId] ??
-      createEmptyMasteryEvidence(topicId, topic?.version.version ?? '1.0.0');
-    return computeTopicMastery(existing, topic?.problems);
+    const masteryEvidence =
+      evidence ?? createEmptyMasteryEvidence(topicId, topic?.version.version ?? '1.0.0');
+    const summary = computeTopicMastery(masteryEvidence, topic?.problems);
+    topicMasteryCache.set(topicId, { evidence, summary });
+    return summary;
   },
 
   recordEvidence: async (payload) => {
