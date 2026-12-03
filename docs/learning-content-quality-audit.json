@@ -101,7 +101,12 @@
         "src/features/ai-academy/data/aiEngineeringMcpSystems.ts",
         "src/features/ai-academy/components/AIAcademyAdvancedRagLab.tsx",
         "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts",
-        "tests/ai-academy-advanced-rag-lab.test.mjs"
+        "tests/ai-academy-advanced-rag-lab.test.mjs",
+        "src/features/ai-academy/components/AIAcademyProductionRagLab.tsx",
+        "src/features/ai-academy/services/aiAcademyProductionRag.ts",
+        "server/services/ragEmbeddingProvider.ts",
+        "server/routes/aiAcademyRagRoutes.ts",
+        "tests/ai-academy-production-rag.test.mjs"
       ],
       "reviewFocus": [
         "Concept depth",
@@ -110,10 +115,10 @@
         "Outcome-linked assessment"
       ],
       "knownEvidence": {
-        "mappedComponents": 6,
-        "mappedDataSources": 10,
-        "mappedApiRoutes": 1,
-        "mappedTestFiles": 7
+        "mappedComponents": 7,
+        "mappedDataSources": 12,
+        "mappedApiRoutes": 2,
+        "mappedTestFiles": 8
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
