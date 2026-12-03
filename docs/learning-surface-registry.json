@@ -560,6 +560,21 @@
       "testFiles": [
         "tests/learning-engine/pattern-forge-pilot.test.mjs"
       ]
+    },
+    {
+      "id": "os-internals",
+      "title": "Operating systems internals studio",
+      "kind": "specialist-academy",
+      "navigation": "primary",
+      "summary": "Learn operating-system fundamentals through structured explanations, execution flows and practical systems concepts.",
+      "qualityState": "inventory",
+      "verificationState": "not_assessed",
+      "componentPaths": [
+        "src/components/os/OperatingSystemsStudio.tsx"
+      ],
+      "dataSources": [],
+      "apiRoutes": [],
+      "testFiles": []
     }
   ]
 }
