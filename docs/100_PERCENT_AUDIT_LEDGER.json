@@ -3,9 +3,9 @@
   "baseline": {
     "registryBlobSha": "18f6129a7c054410391d2fd4885a1201f943a4da",
     "registrySurfaceCount": 23,
-    "contentSourcePathCount": 161,
-    "testSourcePathCount": 29,
-    "allRegisteredPathCount": 190
+    "contentSourcePathCount": 163,
+    "testSourcePathCount": 30,
+    "allRegisteredPathCount": 193
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -2097,6 +2097,20 @@
       ]
     },
     {
+      "path": "src/features/ai-academy/components/AIAcademyEmbeddingSpaceLab.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -2235,6 +2249,20 @@
       "surfaceIds": [
         "ai-academy"
       ]
+    },
+    {
+      "path": "src/features/ai-academy/services/aiAcademyEmbeddingLab.ts",
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
     },
     {
       "reviewStatus": "not_reviewed",
@@ -2559,6 +2587,21 @@
       "surfaceIds": [
         "ai-academy"
       ]
+    },
+    {
+      "path": "tests/ai-academy-embedding-lab.test.mjs",
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
     },
     {
       "reviewStatus": "not_reviewed",
