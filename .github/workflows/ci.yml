@@ -56,6 +56,8 @@ jobs:
         run: npm run test:ai-academy-tokenization-context
       - name: Test AI Academy agent tool-calling orchestration
         run: npm run test:ai-academy-agent-tools
+      - name: Test AI Academy MCP protocol engineering
+        run: npm run test:ai-academy-mcp-protocol
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
