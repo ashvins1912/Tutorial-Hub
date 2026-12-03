@@ -43,7 +43,7 @@ export function AIAcademyAdaptivePathway({ lessons, completed, quizPassed, recor
         <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-3 mt-4">
           <div className="rounded-xl border border-violet-200 dark:border-violet-900 bg-violet-50/60 dark:bg-violet-950/20 p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={\`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide \${modeTone[path.mode]}\`}>{modeLabel[path.mode]} mode</span>
+              <span className={'rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ' + modeTone[path.mode]}>{modeLabel[path.mode]} mode</span>
               <span className="text-[10px] text-slate-500">{next.priority} priority · about {next.minutes} min</span>
             </div>
             <h3 className="text-lg font-bold mt-3">{next.title}</h3>
