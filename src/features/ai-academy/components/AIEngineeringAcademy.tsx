@@ -61,7 +61,7 @@ export function AIEngineeringAcademy() {
     };
     void loadProgress();
     return () => { active = false; };
-  }, []);
+  }, [revisionRefresh]);
 
   const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === phaseId) ?? AI_ENGINEERING_CURRICULUM[0];
   const allLessons = AI_ENGINEERING_CURRICULUM.flatMap((p) => p.modules.flatMap((m) => m.lessons));
