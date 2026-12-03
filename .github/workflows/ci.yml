@@ -2,9 +2,9 @@ name: Validate Tutorial Hub
 
 on:
   pull_request:
-    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-7-2-mainline-resolved, phase-7-2-daily-learning-planner, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio]
+    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-9-2-embedding-space-explorer, phase-7-2-mainline-resolved, phase-7-2-daily-learning-planner, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio]
   push:
-    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, phase-7-3-mainline-resolved, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**']
+    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-9-2-embedding-space-explorer, phase-9-3-transformer-attention-visualizer-v2, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, phase-7-3-mainline-resolved, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**']
 
 jobs:
   validate:
