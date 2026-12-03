@@ -6,6 +6,7 @@ import { AI_ACADEMY_QUIZ_ANSWERS } from '../data/aiAcademyQuizAnswers';
 import { consumeAcademyProgressRequest } from '../services/aiAcademyRateLimit';
 import { advanceAiAcademyRevision, buildAiAcademyReviewQueue } from '../services/aiAcademyRevision';
 import { buildAiAcademyStudyStreak } from '../services/aiAcademyStudyStreak';
+import { buildAiAcademyLearningCoach } from '../services/aiAcademyLearningCoach';
 
 const router = express.Router();
 router.use(requireAuth);
@@ -25,6 +26,24 @@ export function gradeAcademyAnswer(lessonId: string, answer: unknown): boolean |
 export function isKnownAcademyLesson(lessonId: string): boolean {
   return lessonIds.has(lessonId);
 }
+
+router.get('/coach', async (req: Request, res: Response) => {
+  if (!isMongoConnected()) return unavailable(res, 'AI Academy coaching is temporarily unavailable.');
+  try {
+    const rate = await consumeAcademyProgressRequest(req.authUser!.id);
+    if (!rate.allowed) {
+      res.set('Retry-After', String(rate.retryAfterSeconds));
+      return res.status(429).json({ code: 'PROGRESS_RATE_LIMITED', message: 'Too many progress requests. Please retry shortly.' });
+    }
+    const records = await AIAcademyProgress.find({ userId: req.authUser!.id })
+      .sort({ lastAccessedAt: -1 }).limit(500).lean();
+    const coach = buildAiAcademyLearningCoach(records, [...lessonIds]);
+    return res.json(coach);
+  } catch (error) {
+    console.error('[AI Academy] Learning coach failed:', error instanceof Error ? error.message : 'unknown error');
+    return unavailable(res, 'Learning coach recommendations could not be generated. Please retry.');
+  }
+});
 
 router.get('/', async (req: Request, res: Response) => {
   if (!isMongoConnected()) {
