@@ -6,7 +6,7 @@ import {
 import { cosineSimilarity, InMemoryVectorStore, PGVECTOR_SCHEMA_SQL, RAG_STORE_GUIDANCE } from '../src/features/ai-academy/services/aiAcademyProductionRag.ts';
 
 test('embedding configuration is opt-in and rejects insecure remote endpoints', () => {
-  assert.equal(readEmbeddingProviderConfig({}).model, undefined);
+  assert.equal(readEmbeddingProviderConfig({}), null);
   assert.throws(() => readEmbeddingProviderConfig({ RAG_EMBEDDING_BASE_URL: 'http://example.com/v1/embeddings', RAG_EMBEDDING_MODEL: 'test' }), /HTTPS/);
   assert.equal(readEmbeddingProviderConfig({ RAG_EMBEDDING_BASE_URL: 'http://localhost:11434/v1/embeddings', RAG_EMBEDDING_MODEL: 'nomic-embed-text' }).model, 'nomic-embed-text');
 });
