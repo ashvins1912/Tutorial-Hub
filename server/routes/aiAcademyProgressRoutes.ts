@@ -4,6 +4,7 @@ import { isMongoConnected } from '../db/connectMongo';
 import { AIAcademyProgress } from '../models/AIAcademyProgress';
 import { AI_ACADEMY_QUIZ_ANSWERS } from '../data/aiAcademyQuizAnswers';
 import { consumeAcademyProgressRequest } from '../services/aiAcademyRateLimit';
+import { advanceAiAcademyRevision, buildAiAcademyReviewQueue } from '../services/aiAcademyRevision';
 
 const router = express.Router();
 router.use(requireAuth);
@@ -36,12 +37,20 @@ router.get('/', async (req: Request, res: Response) => {
     }
     const records = await AIAcademyProgress.find({ userId: req.authUser!.id })
       .sort({ lastAccessedAt: -1 }).limit(500).lean();
+    const reviewQueue = buildAiAcademyReviewQueue(records);
+    const dueReviews = reviewQueue.filter((item) => item.status === 'due');
     const completed = records.filter((item) => item.completed).map((item) => item.lessonId);
     const quizPassed = records.filter((item) => item.quizPassed).map((item) => item.lessonId);
     const publicRecords = records.map(({ userId: _userId, ...record }) => record);
     const totalLessons = lessonIds.size;
     return res.json({
       progress: { completed, quizPassed, records: publicRecords },
+      reviewQueue,
+      reviewSummary: {
+        due: dueReviews.length,
+        scheduled: reviewQueue.length - dueReviews.length,
+        total: reviewQueue.length,
+      },
       summary: {
         totalLessons,
         completedLessons: completed.length,
@@ -98,6 +107,24 @@ router.put('/:lessonId', async (req: Request, res: Response) => {
       res.set('Retry-After', String(rate.retryAfterSeconds));
       return res.status(429).json({ code: 'PROGRESS_RATE_LIMITED', message: 'Too many progress requests. Please retry shortly.' });
     }
+    if (body.action === 'quiz') {
+      const previous = await AIAcademyProgress.findOne({ userId: req.authUser!.id, lessonId }).lean();
+      const revision = advanceAiAcademyRevision({
+        revisionStageIndex: previous?.revisionStageIndex ?? -1,
+        revisionIntervalDays: previous?.revisionIntervalDays ?? 0,
+        nextReviewAt: previous?.nextReviewAt ?? null,
+        lastReviewedAt: previous?.lastReviewedAt ?? null,
+        consecutiveCorrectReviews: previous?.consecutiveCorrectReviews ?? 0,
+        reviewHistory: previous?.reviewHistory ?? [],
+      }, set.quizLastCorrect === true, now);
+      set.revisionStageIndex = revision.revisionStageIndex;
+      set.revisionIntervalDays = revision.revisionIntervalDays;
+      set.nextReviewAt = revision.nextReviewAt;
+      set.lastReviewedAt = revision.lastReviewedAt;
+      set.consecutiveCorrectReviews = revision.consecutiveCorrectReviews;
+      set.reviewHistory = revision.reviewHistory;
+    }
+
     const record = await AIAcademyProgress.findOneAndUpdate(
       { userId: req.authUser!.id, lessonId }, update,
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
@@ -108,7 +135,16 @@ router.put('/:lessonId', async (req: Request, res: Response) => {
     return res.json({
       ok: true,
       record: publicRecord,
-      grading: body.action === 'quiz' ? { correct: record.quizLastCorrect, passed: record.quizPassed } : undefined,
+      grading: body.action === 'quiz' ? {
+        correct: record.quizLastCorrect,
+        passed: record.quizPassed,
+        revision: {
+          intervalDays: record.revisionIntervalDays,
+          nextReviewAt: record.nextReviewAt,
+          stageIndex: record.revisionStageIndex,
+          consecutiveCorrectReviews: record.consecutiveCorrectReviews,
+        },
+      } : undefined,
     });
   } catch (error) {
     console.error('[AI Academy] Progress write failed:', error instanceof Error ? error.message : 'unknown error');

@@ -6,6 +6,7 @@ import { apiFetch } from '../../../lib/apiFetch';
 import { FlightMermaidViewer } from '../../../components/flight/FlightMermaidViewer';
 import { LiveTrafficFlowSimulator } from '../../../components/shared/LiveTrafficFlowSimulator';
 import { SegmentedTabBar } from '../../../components/ui';
+import { AIAcademyRevisionPanel } from './AIAcademyRevisionPanel';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
 type ProgressState = { completed: string[]; quizCorrect: string[] };
@@ -18,6 +19,7 @@ export function AIEngineeringAcademy() {
   const counts = getAcademyCounts();
   const [progress, setProgress] = useState<ProgressState>(emptyProgress);
   const [progressStatus, setProgressStatus] = useState('Loading account progress…');
+  const [revisionRefresh, setRevisionRefresh] = useState(0);
   const [quizResult, setQuizResult] = useState<boolean | null>(null);
   const [phaseId, setPhaseId] = useState(AI_ENGINEERING_CURRICULUM[0].id);
   const [lessonId, setLessonId] = useState(AI_ENGINEERING_CURRICULUM[0].modules[0].lessons[0].id);
@@ -125,6 +127,7 @@ export function AIEngineeringAcademy() {
       const correct = payload.grading?.correct === true;
       setQuizResult(correct);
       setSubmitted(true);
+      setRevisionRefresh((value) => value + 1);
       if (payload.grading?.passed) setProgress((old) => ({ ...old, quizCorrect: old.quizCorrect.includes(lesson.id) ? old.quizCorrect : [...old.quizCorrect, lesson.id] }));
       setProgressStatus(correct ? 'Quiz result verified and saved to your account.' : 'Quiz attempt saved. Review the explanation and try again.');
     } catch { setProgressStatus('Quiz service unavailable. Your answer was not saved.'); }
@@ -182,6 +185,19 @@ export function AIEngineeringAcademy() {
             <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-sky-600 rounded-full transition-all" style={{ width: `${completion}%` }}/></div>
           </div>
         </section>
+
+        <AIAcademyRevisionPanel
+          lessons={allLessons}
+          refreshToken={revisionRefresh}
+          onOpenLesson={(id) => {
+            const target = allLessons.find((item) => item.id === id);
+            if (target) {
+              const targetPhase = AI_ENGINEERING_CURRICULUM.find((item) => item.modules.some((module) => module.lessons.some((lessonItem) => lessonItem.id === id)));
+              if (targetPhase) setPhaseId(targetPhase.id);
+              selectLesson(target);
+            }
+          }}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2">
           {AI_ENGINEERING_CURRICULUM.map((item, index) => {
