@@ -98,7 +98,9 @@
         "src/features/ai-academy/data/aiEngineeringDeepDiveLessons.ts",
         "src/features/ai-academy/data/aiEngineeringExtraLessons.ts",
         "src/features/ai-academy/data/aiEngineeringRagSystems.ts",
-        "src/features/ai-academy/data/aiEngineeringMcpSystems.ts"
+        "src/features/ai-academy/data/aiEngineeringMcpSystems.ts",
+        "src/features/ai-academy/components/AIAcademyAdvancedRagLab.tsx",
+        "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts"
       ],
       "reviewFocus": [
         "Concept depth",
@@ -107,10 +109,10 @@
         "Outcome-linked assessment"
       ],
       "knownEvidence": {
-        "mappedComponents": 5,
-        "mappedDataSources": 9,
+        "mappedComponents": 6,
+        "mappedDataSources": 10,
         "mappedApiRoutes": 1,
-        "mappedTestFiles": 6
+        "mappedTestFiles": 7
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
