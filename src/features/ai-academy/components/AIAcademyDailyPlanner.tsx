@@ -46,11 +46,20 @@ function formatDuration(value: string) {
 
 export function AIAcademyDailyPlanner({ lessons, refreshToken, onOpenLesson }: Props) {
   const [payload, setPayload] = useState<PlannerPayload>({});
-  const [goalMinutes, setGoalMinutes] = useState(60);
+  const [goalMinutes, setGoalMinutes] = useState(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('ai-academy-daily-goal-minutes'));
+      return [30, 45, 60, 90].includes(saved) ? saved : 60;
+    } catch { return 60; }
+  });
   const [status, setStatus] = useState('Preparing your learning day…');
   const [loading, setLoading] = useState(false);
   const today = localDateKey();
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+  useEffect(() => {
+    try { window.localStorage.setItem('ai-academy-daily-goal-minutes', String(goalMinutes)); } catch { /* Storage may be unavailable; keep the in-memory preference. */ }
+  }, [goalMinutes]);
 
   useEffect(() => {
     let active = true;
