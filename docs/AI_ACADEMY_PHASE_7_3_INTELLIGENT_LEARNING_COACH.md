@@ -15,9 +15,9 @@ The displayed coverage score is deliberately labelled a progress signal, not a v
 
 ## Architecture
 - Reuses the authenticated progress payload already loaded by the Academy.
-- Pure progress-scoring logic lives in `src/features/ai-academy/services/aiAcademyCoachPlan.ts`; recommendation logic is served by the authenticated `/api/ai-academy/progress/coach` endpoint.
-- The unified UI lives in `AIAcademyLearningCoach.tsx` and combines server recommendations with transparent mastery signals.
-- No schema migration, worker, paid API, notification provider, or deployment change.
+- - Pure, deterministic recommendation and progress-scoring logic lives in `src/features/ai-academy/services/aiAcademyCoachPlan.ts`.
+- The UI lives in `AIAcademyIntelligentCoach.tsx` and uses the existing authenticated progress payload.
+- No schema migration, new endpoint, worker, paid API, notification provider, or deployment change.
 - Existing lesson IDs, curriculum content, quiz keys, revision scheduler, planner, and progress records remain unchanged.
 
 ## Validation
