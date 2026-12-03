@@ -44,6 +44,7 @@ const AIAcademyProgressSchema = new Schema<IAIAcademyProgress>({
 
 AIAcademyProgressSchema.index({ userId: 1, lessonId: 1 }, { unique: true });
 AIAcademyProgressSchema.index({ userId: 1, lastAccessedAt: -1 });
+AIAcademyProgressSchema.index({ userId: 1, nextReviewAt: 1 });
 
 export const AIAcademyProgress: mongoose.Model<IAIAcademyProgress> =
   (mongoose.models.AIAcademyProgress as mongoose.Model<IAIAcademyProgress> | undefined) ||
