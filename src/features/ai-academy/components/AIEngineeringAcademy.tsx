@@ -8,12 +8,14 @@ import { LiveTrafficFlowSimulator } from '../../../components/shared/LiveTraffic
 import { SegmentedTabBar } from '../../../components/ui';
 import { AIAcademyRevisionPanel } from './AIAcademyRevisionPanel';
 import { AIAcademyDailyPlanner } from './AIAcademyDailyPlanner';
+import { AIAcademyIntelligentCoach } from './AIAcademyIntelligentCoach';
+import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
-type ProgressState = { completed: string[]; quizCorrect: string[]; practiceCompleted: string[] };
+type ProgressState = { completed: string[]; quizCorrect: string[]; practiceCompleted: string[]; records: CoachRecord[]; reviewQueue: CoachReview[] };
 
 function emptyProgress(): ProgressState {
-  return { completed: [], quizCorrect: [], practiceCompleted: [] };
+  return { completed: [], quizCorrect: [], practiceCompleted: [], records: [], reviewQueue: [] };
 }
 
 export function AIEngineeringAcademy() {
@@ -49,6 +51,8 @@ export function AIEngineeringAcademy() {
           completed: Array.isArray(payload.progress?.completed) ? payload.progress.completed : [],
           quizCorrect: Array.isArray(payload.progress?.quizPassed) ? payload.progress.quizPassed : [],
           practiceCompleted: Array.isArray(payload.progress?.records) ? payload.progress.records.filter((record: { practiceCompletedAt?: string | null }) => Boolean(record.practiceCompletedAt)).map((record: { lessonId: string }) => record.lessonId) : [],
+          records: Array.isArray(payload.progress?.records) ? payload.progress.records : [],
+          reviewQueue: Array.isArray(payload.reviewQueue) ? payload.reviewQueue : [],
         });
         setProgressStatus('Progress synced to your account.');
       } catch {
@@ -57,7 +61,7 @@ export function AIEngineeringAcademy() {
     };
     void loadProgress();
     return () => { active = false; };
-  }, []);
+  }, [revisionRefresh]);
 
   const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === phaseId) ?? AI_ENGINEERING_CURRICULUM[0];
   const allLessons = AI_ENGINEERING_CURRICULUM.flatMap((p) => p.modules.flatMap((m) => m.lessons));
@@ -209,6 +213,23 @@ export function AIEngineeringAcademy() {
         <AIAcademyDailyPlanner
           lessons={allLessons}
           refreshToken={revisionRefresh}
+          onOpenLesson={(id, targetTab) => {
+            const target = allLessons.find((item) => item.id === id);
+            if (target) {
+              const targetPhase = AI_ENGINEERING_CURRICULUM.find((item) => item.modules.some((module) => module.lessons.some((lessonItem) => lessonItem.id === id)));
+              if (targetPhase) setPhaseId(targetPhase.id);
+              selectLesson(target);
+              setTab(targetTab);
+            }
+          }}
+        />
+
+        <AIAcademyIntelligentCoach
+          lessons={allLessons}
+          completed={progress.completed}
+          quizPassed={progress.quizCorrect}
+          records={progress.records}
+          reviewQueue={progress.reviewQueue}
           onOpenLesson={(id, targetTab) => {
             const target = allLessons.find((item) => item.id === id);
             if (target) {
