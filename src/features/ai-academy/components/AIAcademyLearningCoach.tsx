@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BrainCircuit, BookOpen, Code2, RefreshCw, Sparkles, Target } from 'lucide-react';
 import { apiFetch } from '../../../lib/apiFetch';
 import type { AcademyLesson } from '../data/aiEngineeringCurriculum';
+import { buildAiAcademyCoachPlan, type CoachRecord, type CoachReview } from '../services/aiAcademyCoachPlan';
 type CoachItem = { id: string; lessonId: string; kind: 'recover' | 'revise' | 'practice' | 'continue'; priority: 'high' | 'medium' | 'low'; reason: string; action: 'quiz' | 'learn' | 'project' };
 type CoachPayload = { headline: string; summary: string; recommendations: CoachItem[]; signals: { lessonsStarted: number; lessonsCompleted: number; quizAttempts: number; needsReinforcement: number } };
-type Props = { lessons: AcademyLesson[]; refreshToken: number; onOpenLesson: (lessonId: string, tab: 'learn' | 'quiz' | 'project') => void };
-export function AIAcademyLearningCoach({ lessons, refreshToken, onOpenLesson }: Props) {
+type Props = { lessons: AcademyLesson[]; refreshToken: number; completed: string[]; quizPassed: string[]; records: CoachRecord[]; reviewQueue: CoachReview[]; onOpenLesson: (lessonId: string, tab: 'learn' | 'quiz' | 'project') => void };
+export function AIAcademyLearningCoach({ lessons, refreshToken, completed, quizPassed, records, reviewQueue, onOpenLesson }: Props) {
+  const plan = useMemo(() => buildAiAcademyCoachPlan(lessons, completed, quizPassed, records, reviewQueue), [lessons, completed, quizPassed, records, reviewQueue]);
   const [data, setData] = useState<CoachPayload | null>(null);
   const [status, setStatus] = useState('Building recommendations from your progress…');
   const [loading, setLoading] = useState(true);
@@ -39,7 +41,12 @@ export function AIAcademyLearningCoach({ lessons, refreshToken, onOpenLesson }: 
       </div>
       <div className="mt-2 text-[10px] text-slate-500" role="status">{loading ? 'Updating coach…' : status}</div>
     </div>
-    <div className="p-4 sm:p-5">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-4 sm:p-5">
+      <div className="rounded-xl border border-violet-200 dark:border-violet-900 p-3"><div className="text-[10px] uppercase font-bold text-slate-500">Learning coverage signal</div><div className="text-xl font-bold mt-1">{plan.mastery.average}%</div><div className="text-[10px] text-slate-500">{plan.mastery.masteredCount} of {plan.mastery.totalLessons} lessons at 80%+</div></div>
+      <div className="rounded-xl border border-violet-200 dark:border-violet-900 p-3"><div className="text-[10px] uppercase font-bold text-slate-500">Strongest evidence</div><div className="text-sm font-semibold mt-2">{plan.strength?.title ?? 'Keep building evidence'}</div><div className="text-[10px] text-slate-500">{plan.strength ? `${plan.strength.score}% progress signal` : 'Pass a quiz and complete a practical task'}</div></div>
+      <div className="rounded-xl border border-violet-200 dark:border-violet-900 p-3"><div className="text-[10px] uppercase font-bold text-slate-500">Focus area</div><div className="text-sm font-semibold mt-2">{plan.focus?.title ?? 'No weak topic detected yet'}</div><div className="text-[10px] text-slate-500">{plan.focus ? 'Reinforce this concept' : 'Keep testing recall and application'}</div></div>
+    </div>
+    <div className="px-4 sm:px-5 pb-4 sm:pb-5">
       {data?.recommendations.length ? <div className="space-y-2">{data.recommendations.map((item) => {
         const lesson = lessons.find((candidate) => candidate.id === item.lessonId);
         if (!lesson) return null;
@@ -50,7 +57,7 @@ export function AIAcademyLearningCoach({ lessons, refreshToken, onOpenLesson }: 
           <button type="button" onClick={() => onOpenLesson(item.lessonId, item.action)} className="rounded-lg bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950 px-3 py-2 text-[11px] font-bold">{item.action === 'quiz' ? 'Practice recall' : item.action === 'project' ? 'Open exercise' : 'Open lesson'}</button>
         </div>;
       })}</div> : <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-sm text-slate-500 flex items-center gap-2"><Target className="w-4 h-4"/>{loading ? 'Analysing your learning signals…' : 'You are up to date. Explore another lesson or revisit a completed concept to deepen mastery.'}</div>}
-      <p className="mt-3 text-[10px] text-slate-500">Recommendations are transparent, rule-based signals from your account progress—not an opaque AI score. They never change your progress automatically.</p>
+      <p className="mt-3 text-[10px] text-slate-500">Recommendations are transparent, rule-based signals from your account progress—not an opaque AI score. The coverage indicator is not a validated assessment of professional competence.</p>
     </div>
   </section>;
 }
