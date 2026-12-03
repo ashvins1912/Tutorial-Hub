@@ -16,6 +16,7 @@ import { AIAcademyTransformerAttentionLab } from './AIAcademyTransformerAttentio
 import { AIAcademyAdvancedRagLab } from './AIAcademyAdvancedRagLab';
 import { AIAcademyProductionRagLab } from './AIAcademyProductionRagLab';
 import { AIAcademyEndToEndRagApp } from './AIAcademyEndToEndRagApp';
+import { AIAcademyPersistentRagWorkspace } from './AIAcademyPersistentRagWorkspace';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -397,6 +398,7 @@ export function AIEngineeringAcademy() {
           </main>
         </div>
         <AIAcademyEndToEndRagApp />
+        <AIAcademyPersistentRagWorkspace />
       </div>
     </div>
   );
