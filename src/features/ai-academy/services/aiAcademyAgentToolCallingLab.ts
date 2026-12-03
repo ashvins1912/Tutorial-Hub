@@ -110,6 +110,7 @@ export function runAgentToolCalls(calls: ToolCall[], options: AgentRunOptions): 
   let stopped = false;
 
   calls.slice(0, 8).forEach((call, index) => {
+    if (stopped) return;
     const tool = call.tool as AgentToolName;
     const step = index + 1;
     if (!call.id || seen.has(call.id)) {
