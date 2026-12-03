@@ -30,6 +30,8 @@ jobs:
         run: npm install
       - name: Type-check
         run: npm run lint
+      - name: Test AI Academy adaptive revision scheduler
+        run: npm run test:ai-academy-revision
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
