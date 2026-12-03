@@ -35,7 +35,8 @@
     "tests/ai-academy-transformer-lab.test.mjs",
     "tests/ai-academy-advanced-rag-lab.test.mjs",
     "tests/ai-academy-production-rag.test.mjs",
-    "tests/ai-academy-end-to-end-rag.test.mjs"
+    "tests/ai-academy-end-to-end-rag.test.mjs",
+    "tests/ai-academy-persistent-rag.test.mjs"
   ],
   "surfaces": [
     {
@@ -108,7 +109,8 @@
         "src/features/ai-academy/components/AIAcademyEmbeddingSpaceLab.tsx",
         "src/features/ai-academy/components/AIAcademyAdvancedRagLab.tsx",
         "src/features/ai-academy/components/AIAcademyProductionRagLab.tsx",
-        "src/features/ai-academy/components/AIAcademyEndToEndRagApp.tsx"
+        "src/features/ai-academy/components/AIAcademyEndToEndRagApp.tsx",
+        "src/features/ai-academy/components/AIAcademyPersistentRagWorkspace.tsx"
       ],
       "dataSources": [
         "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
@@ -123,11 +125,15 @@
         "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts",
         "src/features/ai-academy/services/aiAcademyProductionRag.ts",
         "server/services/ragEmbeddingProvider.ts",
-        "src/features/ai-academy/services/aiAcademyEndToEndRag.ts"
+        "src/features/ai-academy/services/aiAcademyEndToEndRag.ts",
+        "server/models/ProductionRagDocument.ts",
+        "server/services/productionRag.ts",
+        "server/services/ragGenerationProvider.ts"
       ],
       "apiRoutes": [
         "server/routes/aiAcademyProgressRoutes.ts",
-        "server/routes/aiAcademyRagRoutes.ts"
+        "server/routes/aiAcademyRagRoutes.ts",
+        "server/routes/productionRagRoutes.ts"
       ],
       "testFiles": [
         "tests/content-authoring/ai-academy-curriculum.test.mjs",
@@ -138,7 +144,8 @@
         "tests/ai-academy-embedding-lab.test.mjs",
         "tests/ai-academy-advanced-rag-lab.test.mjs",
         "tests/ai-academy-production-rag.test.mjs",
-        "tests/ai-academy-end-to-end-rag.test.mjs"
+        "tests/ai-academy-end-to-end-rag.test.mjs",
+        "tests/ai-academy-persistent-rag.test.mjs"
       ]
     },
     {
