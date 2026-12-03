@@ -31,7 +31,8 @@
     "tests/ai-academy-coach.test.mjs",
     "tests/ai-academy-adaptive-path.test.mjs",
     "tests/ai-academy-rag-lab.test.mjs",
-    "tests/ai-academy-embedding-lab.test.mjs"
+    "tests/ai-academy-embedding-lab.test.mjs",
+    "tests/ai-academy-transformer-lab.test.mjs"
   ],
   "surfaces": [
     {
