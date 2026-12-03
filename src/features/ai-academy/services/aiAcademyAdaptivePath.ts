@@ -51,11 +51,12 @@ export function buildAiAcademyAdaptivePath(
   const weak = evidence.filter((item) => item.hasEvidence && (
     item.recentIncorrect > 0 || byId.get(item.lessonId)?.quizLastCorrect === false
   )).sort((a, b) => b.recentIncorrect - a.recentIncorrect || a.score - b.score)[0];
+  const needsPractice = lessons.find((lesson) => completed.has(lesson.id) && !byId.get(lesson.id)?.practiceCompletedAt);
   const nextIncomplete = lessons.find((lesson) => !completed.has(lesson.id));
   const fallback = lessons.filter((lesson) => byId.has(lesson.id))
     .sort((a, b) => (evidence.find((item) => item.lessonId === a.id)?.score ?? 0)
       - (evidence.find((item) => item.lessonId === b.id)?.score ?? 0))[0];
-  const selectedId = due?.lessonId ?? weak?.lessonId ?? nextIncomplete?.id ?? fallback?.id;
+  const selectedId = due?.lessonId ?? weak?.lessonId ?? needsPractice?.id ?? nextIncomplete?.id ?? fallback?.id;
   const selected = lessons.find((lesson) => lesson.id === selectedId);
   if (!selected) return {
     recommendation: null as AdaptiveRecommendation | null, mode: 'guided' as AdaptiveMode,
