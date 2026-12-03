@@ -12,7 +12,7 @@ The planner builds a lightweight daily mission from the learner's account progre
 2. **Lesson target:** the next incomplete lesson in canonical curriculum order.
 3. **Practical exercise:** the first completed lesson whose practical task has not yet been marked complete, or the next lesson if no completed lesson has an outstanding practical task.
 
-Task links open the existing lesson in the appropriate Learn, Quiz or Apply tab. The plan is derived from existing canonical lesson IDs and server-owned progress; it does not create duplicate curriculum content.
+Task links open the existing lesson in the appropriate Learn, Quiz or Apply tab. Milestones completed during the current local day remain visible as completed tasks while the next target is introduced, so daily progress does not disappear when the plan advances. The plan is derived from existing canonical lesson IDs and server-owned progress; it does not create duplicate curriculum content.
 
 ## Study streak definition
 
