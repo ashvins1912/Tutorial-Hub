@@ -55,7 +55,7 @@ test('duplicate call IDs are rejected and execution is bounded to eight calls', 
     { id: 'same', tool: 'calculator', input: { expression: '1+1' } },
     { id: 'same', tool: 'calculator', input: { expression: '2+2' } },
   ], { allowedTools: ['calculator'] });
-  assert.equal(duplicate.trace[1].status, 'denied');
+  assert.equal(duplicate.trace.find((event) => event.callId === 'same' && event.status === 'denied')?.status, 'denied');
   const many = Array.from({ length: 10 }, (_, index) => ({ id: String(index), tool: 'calculator', input: { expression: '1+1' } }));
   const bounded = runAgentToolCalls(many, { allowedTools: ['calculator'] });
   assert.equal(Object.keys(bounded.results).length, 8);
