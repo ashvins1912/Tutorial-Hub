@@ -47,6 +47,10 @@ test('generation configuration requires HTTPS and a server-side API key', () => 
     RAG_GENERATION_MODEL: 'qwen2.5:3b',
     RAG_GENERATION_API_KEY: 'local-key',
   })?.model, 'qwen2.5:3b');
+  assert.equal(readRagGenerationConfig({
+    RAG_GENERATION_BASE_URL: 'http://localhost:11434/v1/chat/completions',
+    RAG_GENERATION_MODEL: 'qwen2.5:3b',
+  })?.model, 'qwen2.5:3b');
 });
 
 test('OpenAI-compatible generation adapter sends the configured model and parses answer', async () => {
@@ -74,6 +78,6 @@ test('workspace routes authenticate and scope document reads, writes and deletes
   const source = readFileSync(new URL('../server/routes/productionRagRoutes.ts', import.meta.url), 'utf8');
   assert.match(source, /router\.use\(requireAuth\)/);
   assert.match(source, /ProductionRagDocument\.find\(\{ userId: req\.authUser!\.id \}\)/);
-  assert.match(source, /userId: req\.authUser!\.id, contentHash/);
+  assert.match(source, /userId: req\.authUser!\.id, title, sourceType, contentHash/);
   assert.match(source, /_id: req\.params\.documentId, userId: req\.authUser!\.id/);
 });
