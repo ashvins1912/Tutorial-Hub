@@ -100,8 +100,7 @@
         "src/features/ai-academy/data/aiEngineeringRagSystems.ts",
         "src/features/ai-academy/data/aiEngineeringMcpSystems.ts",
         "src/features/ai-academy/components/AIAcademyAdvancedRagLab.tsx",
-        "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts",
-        "tests/ai-academy-advanced-rag-lab.test.mjs"
+        "src/features/ai-academy/services/aiAcademyAdvancedRagLab.ts"
       ],
       "reviewFocus": [
         "Concept depth",
