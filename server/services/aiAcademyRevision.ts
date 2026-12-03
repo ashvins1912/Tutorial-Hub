@@ -15,11 +15,19 @@ export function advanceAiAcademyRevision(
   correct: boolean,
   now = new Date(),
 ): AiAcademyRevisionState {
-  const stageIndex = correct
-    ? Math.min(AI_ACADEMY_REVISION_INTERVALS.length - 1, Math.max(0, current.revisionStageIndex + 1))
-    : 0;
-  const intervalDays = AI_ACADEMY_REVISION_INTERVALS[stageIndex];
-  const nextReviewAt = new Date(now.getTime() + intervalDays * 86_400_000);
+  const existingDueAt = current.nextReviewAt ? new Date(current.nextReviewAt) : null;
+  const correctTooEarly = correct && existingDueAt && existingDueAt.getTime() > now.getTime();
+  const stageIndex = correctTooEarly
+    ? current.revisionStageIndex
+    : correct
+      ? Math.min(AI_ACADEMY_REVISION_INTERVALS.length - 1, Math.max(0, current.revisionStageIndex + 1))
+      : 0;
+  const intervalDays = correctTooEarly
+    ? current.revisionIntervalDays as AiAcademyRevisionInterval
+    : AI_ACADEMY_REVISION_INTERVALS[stageIndex];
+  const nextReviewAt = correctTooEarly
+    ? existingDueAt!
+    : new Date(now.getTime() + intervalDays * 86_400_000);
   const history = [
     ...current.reviewHistory.slice(-29),
     { attemptedAt: now, correct, intervalDays, stageIndex },
@@ -28,8 +36,8 @@ export function advanceAiAcademyRevision(
     revisionStageIndex: stageIndex,
     revisionIntervalDays: intervalDays,
     nextReviewAt,
-    lastReviewedAt: now,
-    consecutiveCorrectReviews: correct ? current.consecutiveCorrectReviews + 1 : 0,
+    lastReviewedAt: correctTooEarly ? current.lastReviewedAt : now,
+    consecutiveCorrectReviews: correctTooEarly ? current.consecutiveCorrectReviews : correct ? current.consecutiveCorrectReviews + 1 : 0,
     reviewHistory: history,
   };
 }
