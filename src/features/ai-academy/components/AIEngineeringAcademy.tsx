@@ -11,6 +11,7 @@ import { AIAcademyDailyPlanner } from './AIAcademyDailyPlanner';
 import { AIAcademyIntelligentCoach } from './AIAcademyIntelligentCoach';
 import { AIAcademyAdaptivePathway } from './AIAcademyAdaptivePathway';
 import { AIAcademyRagRetrievalLab } from './AIAcademyRagRetrievalLab';
+import { AIAcademyEmbeddingSpaceLab } from './AIAcademyEmbeddingSpaceLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -262,6 +263,7 @@ export function AIEngineeringAcademy() {
         />
 
         <AIAcademyRagRetrievalLab />
+        <AIAcademyEmbeddingSpaceLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
