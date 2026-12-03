@@ -22,6 +22,7 @@ import learningProgressRoutes from './server/routes/learningProgressRoutes';
 import learningEngineRoutes from './server/routes/learningEngineRoutes';
 import aiAcademyProgressRoutes from './server/routes/aiAcademyProgressRoutes';
 import aiAcademyRagRoutes from './server/routes/aiAcademyRagRoutes';
+import productionRagRoutes from './server/routes/productionRagRoutes';
 import { AIAcademyProgress } from './server/models/AIAcademyProgress';
 import { AIAcademyRateLimit } from './server/models/AIAcademyRateLimit';
 import codeExecutionRoutes from './server/routes/codeExecutionRoutes';
@@ -56,6 +57,7 @@ async function startServer() {
   app.use('/api/learning', learningEngineRoutes);
   app.use('/api/ai-academy/progress', aiAcademyProgressRoutes);
   app.use('/api/ai-academy/rag', aiAcademyRagRoutes);
+  app.use('/api/ai-academy/rag/workspace', productionRagRoutes);
   app.use('/api/code-execution', codeExecutionRoutes);
 
   // Cognitive Brain-Training & Spaced Repetition API
