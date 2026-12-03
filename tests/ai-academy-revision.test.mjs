@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceAiAcademyRevision, buildAiAcademyReviewQueue } from '../../server/services/aiAcademyRevision';
+import { advanceAiAcademyRevision, buildAiAcademyReviewQueue } from '../server/services/aiAcademyRevision';
 
 test('first successful recall schedules the one-day checkpoint', () => {
   const now = new Date('2026-12-03T12:00:00.000Z');
