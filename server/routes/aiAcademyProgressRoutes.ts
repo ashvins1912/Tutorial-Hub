@@ -5,6 +5,7 @@ import { AIAcademyProgress } from '../models/AIAcademyProgress';
 import { AI_ACADEMY_QUIZ_ANSWERS } from '../data/aiAcademyQuizAnswers';
 import { consumeAcademyProgressRequest } from '../services/aiAcademyRateLimit';
 import { advanceAiAcademyRevision, buildAiAcademyReviewQueue } from '../services/aiAcademyRevision';
+import { buildAiAcademyStudyStreak } from '../services/aiAcademyStudyStreak';
 
 const router = express.Router();
 router.use(requireAuth);
@@ -38,6 +39,8 @@ router.get('/', async (req: Request, res: Response) => {
     const records = await AIAcademyProgress.find({ userId: req.authUser!.id })
       .sort({ lastAccessedAt: -1 }).limit(500).lean();
     const reviewQueue = buildAiAcademyReviewQueue(records);
+    const requestedTimeZone = typeof req.query.timeZone === 'string' ? req.query.timeZone.slice(0, 64) : 'UTC';
+    const studyStreak = buildAiAcademyStudyStreak(records, new Date(), requestedTimeZone);
     const dueReviews = reviewQueue.filter((item) => item.status === 'due');
     const completed = records.filter((item) => item.completed).map((item) => item.lessonId);
     const quizPassed = records.filter((item) => item.quizPassed).map((item) => item.lessonId);
@@ -46,6 +49,7 @@ router.get('/', async (req: Request, res: Response) => {
     return res.json({
       progress: { completed, quizPassed, records: publicRecords },
       reviewQueue,
+      studyStreak,
       reviewSummary: {
         due: dueReviews.length,
         scheduled: reviewQueue.length - dueReviews.length,
@@ -76,7 +80,7 @@ router.put('/:lessonId', async (req: Request, res: Response) => {
     return res.status(400).json({ code: 'INVALID_PROGRESS_PAYLOAD' });
   }
   const keys = Object.keys(body);
-  if (body.action === 'complete') {
+  if (body.action === 'complete' || body.action === 'practice') {
     if (keys.some((key) => key !== 'action')) return res.status(400).json({ code: 'INVALID_PROGRESS_PAYLOAD' });
   } else if (body.action === 'quiz') {
     if (keys.some((key) => key !== 'action' && key !== 'answer') || !keys.includes('answer')) {
@@ -93,6 +97,8 @@ router.put('/:lessonId', async (req: Request, res: Response) => {
   if (body.action === 'complete') {
     set.completed = true;
     set.completedAt = now;
+  } else if (body.action === 'practice') {
+    set.practiceCompletedAt = now;
   } else {
     const correct = gradeAcademyAnswer(lessonId, body.answer);
     if (correct === null) return res.status(400).json({ code: 'INVALID_QUIZ_ANSWER' });
