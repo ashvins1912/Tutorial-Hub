@@ -33,10 +33,10 @@ export function getAgentToolCatalog() {
 }
 
 function calculate(expression: string): number {
-  if (!/^[0-9+*/().%\\s-]+$/.test(expression) || !expression.trim()) throw new Error('Only basic arithmetic characters are accepted.');
+  if (!/^[0-9+*/().%\s-]+$/.test(expression) || !expression.trim()) throw new Error('Only basic arithmetic characters are accepted.');
   // No eval: parse a deliberately small arithmetic grammar.
-  const tokens = expression.match(/\\d+(?:\\.\\d+)?|[()+*/%-]/g) ?? [];
-  if (tokens.join('') !== expression.replace(/\\s/g, '')) throw new Error('Invalid arithmetic expression.');
+  const tokens = expression.match(/\d+(?:\\.\d+)?|[()+*/%-]/g) ?? [];
+  if (tokens.join('') !== expression.replace(/\s/g, '')) throw new Error('Invalid arithmetic expression.');
   let index = 0;
   const parsePrimary = (): number => {
     if (tokens[index] === '-') { index++; return -parsePrimary(); }
@@ -88,7 +88,7 @@ function executeTool(tool: AgentToolName, input: Record<string, unknown>): ToolR
       { title: 'Context windows', text: 'Reserve output capacity and prioritize current instructions over old history.' },
       { title: 'Tool calling', text: 'Validate tool names, schemas, permissions and results at every boundary.' },
     ];
-    return { ok: true, output: docs.filter((doc) => (doc.title + ' ' + doc.text).toLowerCase().includes(query.split(/\\s+/)[0])).slice(0, 3) };
+    return { ok: true, output: docs.filter((doc) => (doc.title + ' ' + doc.text).toLowerCase().includes(query.split(/\s+/)[0])).slice(0, 3) };
   }
   if (tool === 'read_profile') {
     const field = input.field;
