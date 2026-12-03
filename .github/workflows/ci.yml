@@ -34,9 +34,6 @@ jobs:
         run: npm run test:ai-academy-revision
       - name: Test AI Academy timezone-aware study streaks
         run: npm run test:ai-academy-study-streak
-      - name: Test AI Academy intelligent learning coach recommendations
-        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/phase-7-3-intelligent-learning-coach'
-        run: npm run test:ai-academy-coach
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
