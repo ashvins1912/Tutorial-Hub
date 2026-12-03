@@ -33,7 +33,8 @@
     "test:ai-academy-embedding-lab": "node --import tsx --test tests/ai-academy-embedding-lab.test.mjs",
     "test:ai-academy-transformer-lab": "node --import tsx --test tests/ai-academy-transformer-lab.test.mjs",
     "test:ai-academy-advanced-rag": "node --import tsx --test tests/ai-academy-advanced-rag-lab.test.mjs",
-    "test:ai-academy-production-rag": "node --import tsx --test tests/ai-academy-production-rag.test.mjs"
+    "test:ai-academy-production-rag": "node --import tsx --test tests/ai-academy-production-rag.test.mjs",
+    "test:ai-academy-end-to-end-rag": "node --import tsx --test tests/ai-academy-end-to-end-rag.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
