@@ -18,8 +18,10 @@ export function chunkSource(source: RagSource, maxWords = 120, overlapWords = 20
   while (start < words.length) {
     let end = Math.min(words.length, start + size);
     if (end < words.length) {
-      const boundary = words.slice(start + Math.floor(size * 0.55), end).findLastIndex((word) => /[.!?]$/.test(word));
-      if (boundary >= 0) end = start + Math.floor(size * 0.55) + boundary + 1;
+      const boundaryStart = start + Math.floor(size * 0.55);
+      let boundary = -1;
+      for (let index = boundaryStart; index < end; index += 1) if (/[.!?]$/.test(words[index])) boundary = index;
+      if (boundary >= 0) end = boundary + 1;
     }
     const text = words.slice(start, end).join(' ');
     chunks.push({ id: source.id + ':chunk:' + (chunks.length + 1), sourceId: source.id, sourceTitle: source.title, text, ordinal: chunks.length + 1, start, end });
