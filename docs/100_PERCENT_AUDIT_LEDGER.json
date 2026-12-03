@@ -3,8 +3,8 @@
   "baseline": {
     "registrySurfaceCount": 23,
     "contentSourcePathCount": 169,
-    "testSourcePathCount": 32,
-    "allRegisteredPathCount": 201
+    "testSourcePathCount": 33,
+    "allRegisteredPathCount": 202
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -2733,6 +2733,21 @@
       "surfaceIds": [
         "ai-academy"
       ]
+    },
+    {
+      "path": "tests/ai-academy-transformer-lab.test.mjs",
+      "roles": [
+        "test",
+        "global-test"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
     },
     {
       "path": "tests/content-authoring/100-percent-audit-ledger.test.mjs",
