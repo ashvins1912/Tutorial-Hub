@@ -42,7 +42,9 @@
       "contentUnitsDispositioned": 0,
       "requiredStatesTotal": null,
       "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
+      "unresolvedFindings": [
+        "Phase 9.2 embedding-space fixtures are pedagogical and must not be presented as model-generated embeddings."
+      ]
     },
     {
       "surfaceId": "workspace",
