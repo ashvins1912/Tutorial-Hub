@@ -80,11 +80,11 @@ export function AIAcademyDailyPlanner({ lessons, refreshToken, onOpenLesson }: P
   const tasks = useMemo(() => {
     const completedIds = new Set(payload.progress?.completed ?? []);
     const records = new Map((payload.progress?.records ?? []).map((record) => [record.lessonId, record]));
-    const due = (payload.reviewQueue ?? []).filter((item) => item.status === 'due').slice(0, 3);
+    const due = (payload.reviewQueue ?? []).filter((item) => item.status === 'due').slice(0, 2);
     const reviewedToday = (payload.progress?.records ?? []).filter((record) =>
       record.lastReviewedAt && localDateKey(new Date(record.lastReviewedAt)) === today &&
       !(due.some((item) => item.lessonId === record.lessonId))
-    ).slice(0, 3);
+    ).slice(0, Math.max(0, 2 - due.length));
     const reviewTasks: Task[] = [
       ...due.map((item) => ({
         id: 'review-' + item.lessonId, type: 'revision' as const,
@@ -100,12 +100,34 @@ export function AIAcademyDailyPlanner({ lessons, refreshToken, onOpenLesson }: P
       })),
     ];
     const nextLesson = lessons.find((lesson) => !completedIds.has(lesson.id));
+    const completedLessonTasks: Task[] = (payload.progress?.records ?? [])
+      .filter((record) => record.completedAt && localDateKey(new Date(record.completedAt)) === today)
+      .slice(0, 2)
+      .map((record) => {
+        const lesson = lessons.find((item) => item.id === record.lessonId);
+        return {
+          id: 'lesson-done-' + record.lessonId, type: 'lesson' as const,
+          title: lesson?.title ?? record.lessonId, description: 'Lesson completed today',
+          minutes: lesson ? formatDuration(lesson.duration) : 20, lessonId: record.lessonId,
+          done: true, action: 'Review lesson', tab: 'learn' as const,
+        };
+      });
     const lessonTask: Task[] = nextLesson ? [{
       id: 'lesson-' + nextLesson.id, type: 'lesson',
       title: nextLesson.title, description: 'Your next curriculum target · ' + nextLesson.level,
       minutes: formatDuration(nextLesson.duration), lessonId: nextLesson.id,
       done: false, action: 'Continue lesson', tab: 'learn',
     }] : [];
+    const completedPracticeTasks: Task[] = (payload.progress?.records ?? [])
+      .filter((record) => record.practiceCompletedAt && localDateKey(new Date(record.practiceCompletedAt)) === today)
+      .slice(0, 2)
+      .map((record) => ({
+        id: 'practice-done-' + record.lessonId, type: 'practice' as const,
+        title: 'Build: ' + (lessons.find((item) => item.id === record.lessonId)?.title ?? record.lessonId),
+        description: 'Practical exercise completed today',
+        minutes: 20, lessonId: record.lessonId,
+        done: true, action: 'Review practical', tab: 'project' as const,
+      }));
     const practiceLesson = lessons.find((lesson) => {
       const record = records.get(lesson.id);
       return completedIds.has(lesson.id) && !record?.practiceCompletedAt;
@@ -115,11 +137,9 @@ export function AIAcademyDailyPlanner({ lessons, refreshToken, onOpenLesson }: P
       title: 'Build: ' + practiceLesson.title,
       description: practiceLesson.project.slice(0, 180),
       minutes: 20, lessonId: practiceLesson.id,
-      done: Boolean(records.get(practiceLesson.id)?.practiceCompletedAt &&
-        localDateKey(new Date(records.get(practiceLesson.id)!.practiceCompletedAt!)) === today),
-      action: 'Open practical', tab: 'project',
+      done: false, action: 'Open practical', tab: 'project',
     }] : [];
-    return [...reviewTasks, ...lessonTask, ...practiceTask].slice(0, 6);
+    return [...reviewTasks, ...completedLessonTasks, ...lessonTask, ...completedPracticeTasks, ...practiceTask].slice(0, 8);
   }, [payload, lessons, today]);
 
   const completedMinutes = tasks.filter((task) => task.done).reduce((sum, task) => sum + task.minutes, 0);
