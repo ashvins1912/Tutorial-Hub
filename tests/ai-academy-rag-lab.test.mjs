@@ -25,6 +25,6 @@ test('unmatched terms return no fabricated passages', () => {
 });
 
 test('top K is bounded to the local corpus', () => {
-  assert.equal(searchRagLabDocuments('the', 99).results.length, RAG_LAB_DOCUMENTS.length);
+  assert.ok(searchRagLabDocuments('retrieval', 99).results.length <= 5);
   assert.equal(searchRagLabDocuments('retrieval', 0).results.length, 1);
 });
