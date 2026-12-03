@@ -112,6 +112,7 @@ export function AIEngineeringAcademy() {
         return;
       }
       setProgress((old) => ({ ...old, completed: old.completed.includes(lesson.id) ? old.completed : [...old.completed, lesson.id] }));
+      setRevisionRefresh((value) => value + 1);
       setProgressStatus('Lesson completion saved to your account.');
     } catch { setProgressStatus('Progress service unavailable. Completion was not saved.'); }
   };
