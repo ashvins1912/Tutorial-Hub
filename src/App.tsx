@@ -132,6 +132,10 @@ const PublishedLessonView = withLazyStudio(
   () => import('./features/intelligent-engine/components/PublishedLessonView').then((m) => ({ default: m.PublishedLessonView })),
   { studioName: 'Published Lesson' }
 );
+const OperatingSystemsStudio = withLazyStudio(
+  () => import('./components/os/OperatingSystemsStudio').then((m) => ({ default: m.OperatingSystemsStudio })),
+  { studioName: 'Operating Systems Mastery Studio' }
+);
 const DatabaseInternalsStudio = withLazyStudio(
   () => import('./components/database/DatabaseInternalsStudio').then((m) => ({ default: m.DatabaseInternalsStudio })),
   { studioName: 'Database Internals Studio' }
@@ -416,6 +420,7 @@ export default function App() {
     { id: 'ood', label: 'OOPs & OOD', isActive: activeView === 'ood' },
     { id: 'ai-engineering', label: 'AI Engineer', isActive: activeView === 'ai-engineering' },
     { id: 'system-design', label: 'System Design', isActive: isHubView },
+    { id: 'os-internals', label: 'Operating Systems', isActive: activeView === 'os-internals' },
     { id: 'db-internals', label: 'DB Internals', isActive: activeView === 'db-internals' },
     { id: 'devops-cloud', label: 'DevOps & Cloud', isActive: activeView === 'devops-cloud' },
     { id: 'flight-simulator', label: 'Flight Sim', isActive: activeView === 'flight-simulator' },
@@ -745,6 +750,8 @@ export default function App() {
           {activeView === 'ood' && <OodPrinciplesStudio />}
 
           {activeView === 'ai-engineering' && <AiEngineeringStudio />}
+
+          {activeView === 'os-internals' && <OperatingSystemsStudio />}
 
           {activeView === 'db-internals' && <DatabaseInternalsStudio />}
 

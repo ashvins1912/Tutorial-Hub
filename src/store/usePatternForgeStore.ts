@@ -22,6 +22,7 @@ export type TopView =
   | 'sprint'
   | 'roadmap'
   | 'system-design'
+  | 'os-internals'
   | 'db-internals'
   | 'devops-cloud'
   | 'flight-simulator'
@@ -199,7 +200,7 @@ function createFreshBrainProfile(): UserBrainProfile {
 }
 
 export const usePatternForgeStore = create<PatternForgeState>((set, get) => ({
-  activeView: 'pattern-forge',
+  activeView: 'os-internals',
   activeAlgorithmId: 'prefix-sum-hash',
   activeAlgorithmTab: 'mental',
   algorithmsStudioMode: 'studio',
