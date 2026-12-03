@@ -43,7 +43,8 @@
       "requiredStatesTotal": null,
       "requiredStatesDispositioned": 0,
       "unresolvedFindings": [
-        "Phase 9.2 embedding-space fixtures are pedagogical and must not be presented as model-generated embeddings."
+        "Phase 9.2 embedding-space fixtures are pedagogical and must not be presented as model-generated embeddings.",
+        "Phase 9.3 transformer attention Q/K/V parameters are pedagogical fixtures, not trained weights; full transformer-layer behavior remains outside this lab."
       ]
     },
     {
