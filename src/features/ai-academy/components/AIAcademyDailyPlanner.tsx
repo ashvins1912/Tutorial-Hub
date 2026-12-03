@@ -40,7 +40,7 @@ function localDateKey(date = new Date()) {
 }
 
 function formatDuration(value: string) {
-  const match = value.match(/(\\d+)/);
+  const match = value.match(/(\d+)/);
   return match ? Math.max(10, Math.min(90, Number(match[1]))) : 30;
 }
 
