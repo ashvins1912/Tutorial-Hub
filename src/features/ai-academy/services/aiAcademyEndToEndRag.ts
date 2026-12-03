@@ -9,7 +9,7 @@ export function tokenize(text: string): string[] {
 }
 
 export function chunkSource(source: RagSource, maxWords = 120, overlapWords = 20): RagChunk[] {
-  const words = source.text.trim().split(/\\s+/).filter(Boolean);
+  const words = source.text.trim().split(/\s+/).filter(Boolean);
   if (!source.id.trim() || !source.title.trim() || words.length === 0) return [];
   const size = Math.max(40, Math.min(300, Math.floor(maxWords)));
   const overlap = Math.max(0, Math.min(size - 1, Math.floor(overlapWords)));
@@ -67,7 +67,7 @@ export function buildGroundedAnswer(query: string, hits: RetrievedChunk[]): { an
   const citations = hits.slice(0, 4).map((hit, index) => ({
     id: 'S' + (index + 1), title: hit.sourceTitle, chunkId: hit.id, excerpt: hit.text,
   }));
-  const evidence = citations.flatMap((source) => source.excerpt.split(/(?<=[.!?])\\s+/)
+  const evidence = citations.flatMap((source) => source.excerpt.split(/(?<=[.!?])\s+/)
     .map((sentence) => ({ sentence: sentence.trim(), source }))
     .filter((item) => item.sentence && tokenize(item.sentence).some((term) => queryTerms.has(term))));
   const unique = [...new Map(evidence.map((item) => [item.sentence, item])).values()].slice(0, 5);
