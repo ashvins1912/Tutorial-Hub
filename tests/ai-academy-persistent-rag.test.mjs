@@ -54,7 +54,7 @@ test('generation configuration requires HTTPS and a server-side API key', () => 
 });
 
 test('OpenAI-compatible generation adapter sends the configured model and parses answer', async () => {
-  let requestBody: Record<string, unknown> | undefined;
+  let requestBody;
   const answer = await generateGroundedRagAnswer([
     { role: 'system', content: 'Use evidence only.' },
     { role: 'user', content: 'Question and passages.' },
@@ -64,14 +64,14 @@ test('OpenAI-compatible generation adapter sends the configured model and parses
     apiKey: 'test-secret',
     timeoutMs: 1000,
   }, async (_input, init) => {
-    requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    requestBody = JSON.parse(String(init?.body));
     return new Response(JSON.stringify({ choices: [{ message: { content: 'A grounded answer [S1].' } }] }), {
       status: 200, headers: { 'Content-Type': 'application/json' },
     });
   });
   assert.equal(answer, 'A grounded answer [S1].');
   assert.equal(requestBody?.model, 'test-model');
-  assert.equal((requestBody?.messages as Array<{ content: string }>)[0].content, 'Use evidence only.');
+  assert.equal(requestBody?.messages?.[0]?.content, 'Use evidence only.');
 });
 
 test('workspace routes authenticate and scope document reads, writes and deletes to the caller', () => {
