@@ -19,7 +19,7 @@ Set these variables only on the backend:
 - `RAG_EMBEDDING_API_KEY`: optional for local providers; secret for hosted providers.
 - `RAG_GENERATION_BASE_URL`: OpenAI-compatible chat completions endpoint, for example `https://provider.example/v1/chat/completions` or a local Ollama-compatible endpoint.
 - `RAG_GENERATION_MODEL`: chat model identifier.
-- `RAG_GENERATION_API_KEY`: server-side API key; required by the current generation adapter.
+- `RAG_GENERATION_API_KEY`: server-side API key; required for hosted providers and optional for localhost development providers.
 
 ## Current implementation limits
 - Persistent records are stored in MongoDB with a user ID ownership boundary and per-user indexes. The application currently loads at most 50 documents and ranks their stored vectors in application memory. This is suitable for a bounded learning prototype, not a large-scale vector database.
