@@ -4,7 +4,7 @@ import { advanceAiAcademyRevision, buildAiAcademyReviewQueue } from '../server/s
 
 test('first successful recall schedules the one-day checkpoint', () => {
   const now = new Date('2026-12-03T12:00:00.000Z');
-  const next = advanceAiAcademyRevision({ revisionStageIndex: -1, consecutiveCorrectReviews: 0, reviewHistory: [] }, true, now);
+  const next = advanceAiAcademyRevision({ revisionStageIndex: -1, revisionIntervalDays: 0, nextReviewAt: null, lastReviewedAt: null, consecutiveCorrectReviews: 0, reviewHistory: [] }, true, now);
   assert.equal(next.revisionStageIndex, 0);
   assert.equal(next.revisionIntervalDays, 1);
   assert.equal(next.nextReviewAt.toISOString(), '2026-12-04T12:00:00.000Z');
