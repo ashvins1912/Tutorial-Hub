@@ -60,7 +60,7 @@ export function AIAcademyEndToEndRagApp() {
           throw new Error(payload.message ?? 'Dense embedding request failed. Check sign-in and server provider configuration.');
         }
         const queryVector = payload.embeddings[0];
-        const dense = bounded.map((item, index) => ({ id: item.id, score: item.id, vector: payload.embeddings![index + 1] }));
+        const dense = bounded.map((item, index) => ({ id: item.id, vector: payload.embeddings![index + 1] }));
         const dot = (a: number[], b: number[]) => {
           if (a.length !== b.length) return -1;
           const product = a.reduce((sum, value, index) => sum + value * b[index], 0);
