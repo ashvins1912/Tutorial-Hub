@@ -2,7 +2,7 @@ name: Validate Tutorial Hub
 
 on:
   pull_request:
-    branches: [main, phase-7-2-daily-learning-planner, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio]
+    branches: [main, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio]
   push:
     branches: [main, phase-7-2-daily-learning-planner, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**']
 
@@ -35,7 +35,7 @@ jobs:
       - name: Test AI Academy timezone-aware study streaks
         run: npm run test:ai-academy-study-streak
       - name: Test AI Academy intelligent learning coach recommendations
-        run: npm run test:ai-academy-coach
+        run: npm run test:ai-academy-learning-coach
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
