@@ -36,17 +36,17 @@ test('retrieval ranks vectors by cosine similarity and enforces bounded result c
 });
 
 test('generation configuration requires HTTPS and a server-side API key', () => {
-  assert.equal(readRagGenerationConfig({ RAG_GENERATION_BASE_URL: 'https://llm.example/v1/chat/completions', RAG_GENERATION_MODEL: 'model' } as NodeJS.ProcessEnv), null);
+  assert.equal(readRagGenerationConfig({ RAG_GENERATION_BASE_URL: 'https://llm.example/v1/chat/completions', RAG_GENERATION_MODEL: 'model' }), null);
   assert.throws(() => readRagGenerationConfig({
     RAG_GENERATION_BASE_URL: 'http://remote.example/v1/chat/completions',
     RAG_GENERATION_MODEL: 'model',
     RAG_GENERATION_API_KEY: 'secret',
-  } as NodeJS.ProcessEnv), /HTTPS/);
+  }), /HTTPS/);
   assert.equal(readRagGenerationConfig({
     RAG_GENERATION_BASE_URL: 'http://127.0.0.1:11434/v1/chat/completions',
     RAG_GENERATION_MODEL: 'qwen2.5:3b',
     RAG_GENERATION_API_KEY: 'local-key',
-  } as NodeJS.ProcessEnv)?.model, 'qwen2.5:3b');
+  })?.model, 'qwen2.5:3b');
 });
 
 test('OpenAI-compatible generation adapter sends the configured model and parses answer', async () => {
