@@ -34,6 +34,8 @@ jobs:
         run: npm run test:ai-academy-revision
       - name: Test AI Academy timezone-aware study streaks
         run: npm run test:ai-academy-study-streak
+      - name: Test AI Academy intelligent learning coach
+        run: npm run test:ai-academy-coach
       - name: Test AI Academy adaptive pathway decisions
         run: npm run test:ai-academy-adaptive-path
       - name: Test AI Academy offline RAG retrieval lab
