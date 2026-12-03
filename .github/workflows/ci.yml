@@ -38,6 +38,8 @@ jobs:
         run: npm run test:ai-academy-adaptive-path
       - name: Test AI Academy offline RAG retrieval lab
         run: npm run test:ai-academy-rag-lab
+      - name: Test AI Academy offline embedding space lab
+        run: npm run test:ai-academy-embedding-lab
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
