@@ -27,7 +27,8 @@
     "tests/content-authoring/visualization-renderer.test.mjs",
     "tests/dsa/arrays-batch-01.test.mjs",
     "tests/dsa/master-interview-inventory.test.mjs",
-    "tests/learning-engine/pattern-forge-pilot.test.mjs"
+    "tests/learning-engine/pattern-forge-pilot.test.mjs",
+    "tests/ai-academy-coach.test.mjs"
   ],
   "surfaces": [
     {
@@ -93,21 +94,24 @@
       "qualityState": "inventory",
       "verificationState": "not_assessed",
       "componentPaths": [
-        "src/features/ai-academy/components/AIEngineeringAcademy.tsx"
+        "src/features/ai-academy/components/AIEngineeringAcademy.tsx",
+        "src/features/ai-academy/components/AIAcademyIntelligentCoach.tsx"
       ],
       "dataSources": [
         "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
         "src/features/ai-academy/data/aiEngineeringDeepDiveLessons.ts",
         "src/features/ai-academy/data/aiEngineeringExtraLessons.ts",
         "src/features/ai-academy/data/aiEngineeringRagSystems.ts",
-        "src/features/ai-academy/data/aiEngineeringMcpSystems.ts"
+        "src/features/ai-academy/data/aiEngineeringMcpSystems.ts",
+        "src/features/ai-academy/services/aiAcademyCoachPlan.ts"
       ],
       "apiRoutes": [
         "server/routes/aiAcademyProgressRoutes.ts"
       ],
       "testFiles": [
         "tests/content-authoring/ai-academy-curriculum.test.mjs",
-        "tests/content-authoring/ai-academy-progress.test.mjs"
+        "tests/content-authoring/ai-academy-progress.test.mjs",
+        "tests/ai-academy-coach.test.mjs"
       ]
     },
     {
