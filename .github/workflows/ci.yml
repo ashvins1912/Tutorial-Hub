@@ -32,6 +32,8 @@ jobs:
         run: npm run lint
       - name: Test AI Academy adaptive revision scheduler
         run: npm run test:ai-academy-revision
+      - name: Test AI Academy timezone-aware study streaks
+        run: npm run test:ai-academy-study-streak
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
