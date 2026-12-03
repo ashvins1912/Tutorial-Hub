@@ -54,6 +54,8 @@ jobs:
         run: npm run test:ai-academy-persistent-rag
       - name: Test AI Academy tokenization and context-window lab
         run: npm run test:ai-academy-tokenization-context
+      - name: Test AI Academy agent tool-calling orchestration
+        run: npm run test:ai-academy-agent-tools
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot

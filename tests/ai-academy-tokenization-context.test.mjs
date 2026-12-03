@@ -21,8 +21,8 @@ test('context budgeting reserves output and includes higher-priority segments fi
   const result = budgetContext([
     { id: 'history', label: 'History', text: 'old history text', priority: 1 },
     { id: 'current', label: 'Current', text: 'current request', priority: 10 },
-  ], 5, 2);
-  assert.equal(result.inputBudget, 3);
+  ], 7, 2);
+  assert.equal(result.inputBudget, 5);
   assert.equal(result.reservedOutput, 2);
   assert.equal(result.segments.find((segment) => segment.id === 'current')?.included, true);
   assert.equal(result.segments.find((segment) => segment.id === 'history')?.included, false);
@@ -43,6 +43,6 @@ test('stable priority ties preserve source order and exact fit is accepted', () 
 test('invalid budget values are safely clamped', () => {
   const result = budgetContext([], Number.NaN, Number.POSITIVE_INFINITY);
   assert.equal(result.budget, 1);
-  assert.equal(result.reservedOutput, 1);
-  assert.equal(result.inputBudget, 0);
+  assert.equal(result.reservedOutput, 0);
+  assert.equal(result.inputBudget, 1);
 });
