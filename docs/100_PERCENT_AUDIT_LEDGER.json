@@ -2780,12 +2780,9 @@
     {
       "path": "tests/ai-academy-transformer-lab.test.mjs",
       "roles": [
-        "global-test",
-        "test"
+        "global-test"
       ],
-      "surfaceIds": [
-        "ai-academy"
-      ],
+      "surfaceIds": [],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
