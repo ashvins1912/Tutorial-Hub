@@ -11,7 +11,7 @@ export interface AiAcademyRevisionState {
 }
 
 export function advanceAiAcademyRevision(
-  current: Pick<AiAcademyRevisionState, 'revisionStageIndex' | 'consecutiveCorrectReviews' | 'reviewHistory'>,
+  current: Pick<AiAcademyRevisionState, 'revisionStageIndex' | 'revisionIntervalDays' | 'nextReviewAt' | 'lastReviewedAt' | 'consecutiveCorrectReviews' | 'reviewHistory'>,
   correct: boolean,
   now = new Date(),
 ): AiAcademyRevisionState {
