@@ -53,7 +53,7 @@ test('a completed prerequisite is surfaced as a soft readiness signal', () => {
   }], []);
   assert.equal(path.recommendation?.lessonId, 'b');
   assert.equal(path.readiness.prerequisiteTitle, 'Foundations');
-  assert.equal(path.readiness.score, 65);
+  assert.equal(path.readiness.score, 90);
   assert.match(path.readiness.label, /ready/);
 });
 
