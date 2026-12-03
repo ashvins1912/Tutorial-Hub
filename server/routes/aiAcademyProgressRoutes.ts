@@ -111,6 +111,9 @@ router.put('/:lessonId', async (req: Request, res: Response) => {
       const previous = await AIAcademyProgress.findOne({ userId: req.authUser!.id, lessonId }).lean();
       const revision = advanceAiAcademyRevision({
         revisionStageIndex: previous?.revisionStageIndex ?? -1,
+        revisionIntervalDays: previous?.revisionIntervalDays ?? 0,
+        nextReviewAt: previous?.nextReviewAt ?? null,
+        lastReviewedAt: previous?.lastReviewedAt ?? null,
         consecutiveCorrectReviews: previous?.consecutiveCorrectReviews ?? 0,
         reviewHistory: previous?.reviewHistory ?? [],
       }, set.quizLastCorrect === true, now);
