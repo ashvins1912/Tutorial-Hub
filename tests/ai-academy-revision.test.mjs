@@ -13,7 +13,7 @@ test('first successful recall schedules the one-day checkpoint', () => {
 
 test('successful independent recall advances through capped intervals', () => {
   let now = new Date('2026-12-03T12:00:00.000Z');
-  let state = { revisionStageIndex: -1, revisionIntervalDays: 0, nextReviewAt: null as Date | null, lastReviewedAt: null as Date | null, consecutiveCorrectReviews: 0, reviewHistory: [] as Array<{attemptedAt: Date; correct: boolean; intervalDays: number; stageIndex: number}> };
+  let state = { revisionStageIndex: -1, revisionIntervalDays: 0, nextReviewAt: null, lastReviewedAt: null, consecutiveCorrectReviews: 0, reviewHistory: [] };
   for (const expected of [1, 3, 7, 14, 30, 30]) {
     const next = advanceAiAcademyRevision(state, true, now);
     assert.equal(next.revisionIntervalDays, expected);
@@ -24,7 +24,7 @@ test('successful independent recall advances through capped intervals', () => {
 
 test('an incorrect answer resets the learner to one-day reinforcement', () => {
   const now = new Date('2026-12-03T12:00:00.000Z');
-  const current = { revisionStageIndex: 3, revisionIntervalDays: 14, nextReviewAt: new Date('2026-12-17T12:00:00.000Z'), lastReviewedAt: new Date('2026-12-03T12:00:00.000Z'), consecutiveCorrectReviews: 3, reviewHistory: [] as Array<{attemptedAt: Date; correct: boolean; intervalDays: number; stageIndex: number}> };
+  const current = { revisionStageIndex: 3, revisionIntervalDays: 14, nextReviewAt: new Date('2026-12-17T12:00:00.000Z'), lastReviewedAt: new Date('2026-12-03T12:00:00.000Z'), consecutiveCorrectReviews: 3, reviewHistory: [] };
   const next = advanceAiAcademyRevision(current, false, now);
   assert.equal(next.revisionStageIndex, 0);
   assert.equal(next.revisionIntervalDays, 1);
@@ -44,7 +44,7 @@ test('review queue separates due from future reviews and orders by due date', ()
 test('a correct attempt before the due date cannot skip a scheduled interval', () => {
   const now = new Date('2026-12-03T12:00:00.000Z');
   const dueAt = new Date('2026-12-10T12:00:00.000Z');
-  const current = { revisionStageIndex: 2, revisionIntervalDays: 7, nextReviewAt: dueAt, lastReviewedAt: new Date('2026-12-03T10:00:00.000Z'), consecutiveCorrectReviews: 2, reviewHistory: [] as Array<{attemptedAt: Date; correct: boolean; intervalDays: number; stageIndex: number}> };
+  const current = { revisionStageIndex: 2, revisionIntervalDays: 7, nextReviewAt: dueAt, lastReviewedAt: new Date('2026-12-03T10:00:00.000Z'), consecutiveCorrectReviews: 2, reviewHistory: [] };
   const next = advanceAiAcademyRevision(current, true, now);
   assert.equal(next.revisionStageIndex, 2);
   assert.equal(next.revisionIntervalDays, 7);
