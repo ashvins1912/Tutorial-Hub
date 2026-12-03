@@ -9,6 +9,7 @@ import { SegmentedTabBar } from '../../../components/ui';
 import { AIAcademyRevisionPanel } from './AIAcademyRevisionPanel';
 import { AIAcademyDailyPlanner } from './AIAcademyDailyPlanner';
 import { AIAcademyIntelligentCoach } from './AIAcademyIntelligentCoach';
+import { AIAcademyAdaptivePathway } from './AIAcademyAdaptivePathway';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -213,6 +214,24 @@ export function AIEngineeringAcademy() {
         <AIAcademyDailyPlanner
           lessons={allLessons}
           refreshToken={revisionRefresh}
+          onOpenLesson={(id, targetTab) => {
+            const target = allLessons.find((item) => item.id === id);
+            if (target) {
+              const targetPhase = AI_ENGINEERING_CURRICULUM.find((item) => item.modules.some((module) => module.lessons.some((lessonItem) => lessonItem.id === id)));
+              if (targetPhase) setPhaseId(targetPhase.id);
+              selectLesson(target);
+              setTab(targetTab);
+            }
+          }}
+        />
+
+        <AIAcademyAdaptivePathway
+          lessons={allLessons}
+          completed={progress.completed}
+          quizPassed={progress.quizCorrect}
+          records={progress.records}
+          reviewQueue={progress.reviewQueue}
+          currentLessonId={lesson.id}
           onOpenLesson={(id, targetTab) => {
             const target = allLessons.find((item) => item.id === id);
             if (target) {
