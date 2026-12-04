@@ -100,7 +100,7 @@ export function createApprovalRequest(input: Omit<ApprovalRequest, 'status'>, no
 export function decideApproval(request: ApprovalRequest, actor: { tenantId: string; roles: string[] }, decision: 'approve' | 'reject', now: string): ApprovalRequest {
   if (request.status !== 'pending') throw new Error('Approval is no longer pending');
   if (actor.tenantId !== request.tenantId) throw new Error('Approval tenant mismatch');
-  if (!actor.roles.includes(request.requiredRole)) throw new Error('Actor lacks required approval role');
+  if (!actor.roles.includes(request.requiredRole)) throw new Error('Actor lacks required role for approval');
   if (!Number.isFinite(Date.parse(now)) || Date.parse(now) >= Date.parse(request.expiresAt)) return { ...request, status: 'expired' };
   return { ...request, status: decision === 'approve' ? 'approved' : 'rejected' };
 }
