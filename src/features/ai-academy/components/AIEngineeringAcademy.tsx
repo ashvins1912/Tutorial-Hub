@@ -20,6 +20,7 @@ import { AIAcademyPersistentRagWorkspace } from './AIAcademyPersistentRagWorkspa
 import { AIAcademyTokenizationContextLab } from './AIAcademyTokenizationContextLab';
 import { AIAcademyAgentToolCallingLab } from './AIAcademyAgentToolCallingLab';
 import { AIAcademyMcpProtocolLab } from './AIAcademyMcpProtocolLab';
+import { AIAcademyProductionAgentArchitectureLab } from './AIAcademyProductionAgentArchitectureLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -278,6 +279,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyTokenizationContextLab />
         <AIAcademyAgentToolCallingLab />
         <AIAcademyMcpProtocolLab />
+        <AIAcademyProductionAgentArchitectureLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
