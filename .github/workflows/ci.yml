@@ -92,6 +92,8 @@ jobs:
         run: npm run test:ai-academy-realtime-streaming
       - name: Test AI Academy multimodal agent workflow automation
         run: npm run test:ai-academy-multimodal-workflow
+      - name: Test AI Academy advanced AI testing patterns
+        run: npm run test:ai-academy-testing-patterns
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
