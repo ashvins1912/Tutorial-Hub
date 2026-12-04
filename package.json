@@ -44,7 +44,8 @@
     "test:ai-academy-multimodal": "node --import tsx --test tests/ai-academy-multimodal-engineering.test.mjs",
     "test:ai-academy-inference-serving": "node --import tsx --test tests/ai-academy-inference-serving.test.mjs",
     "test:ai-academy-mlops-lifecycle": "node --import tsx --test tests/ai-academy-mlops-model-lifecycle.test.mjs",
-    "test:ai-academy-fine-tuning-alignment": "node --import tsx --test tests/ai-academy-fine-tuning-alignment.test.mjs"
+    "test:ai-academy-fine-tuning-alignment": "node --import tsx --test tests/ai-academy-fine-tuning-alignment.test.mjs",
+    "test:ai-academy-security-red-team": "node --import tsx --test tests/ai-academy-security-red-team.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
