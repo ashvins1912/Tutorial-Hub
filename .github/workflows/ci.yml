@@ -88,6 +88,8 @@ jobs:
         run: npm run test:ai-academy-enterprise-capstone
       - name: Test AI Academy full-stack application engineering
         run: npm run test:ai-academy-full-stack-application
+      - name: Test AI Academy real-time streaming and event architecture
+        run: npm run test:ai-academy-realtime-streaming
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
