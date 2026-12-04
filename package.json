@@ -50,7 +50,8 @@
     "test:ai-academy-secure-rag-observability": "node --import tsx --test tests/ai-academy-secure-rag-observability.test.mjs",
     "test:ai-academy-platform-engineering": "node --import tsx --test tests/ai-academy-platform-engineering.test.mjs",
     "test:ai-academy-model-routing": "node --import tsx --test tests/ai-academy-model-routing.test.mjs",
-    "test:ai-academy-cost-finops": "node --import tsx --test tests/ai-academy-cost-finops.test.mjs"
+    "test:ai-academy-cost-finops": "node --import tsx --test tests/ai-academy-cost-finops.test.mjs",
+    "test:ai-academy-reliability-slo": "node --import tsx --test tests/ai-academy-reliability-slo.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
