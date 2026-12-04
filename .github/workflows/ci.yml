@@ -82,6 +82,8 @@ jobs:
         run: npm run test:ai-academy-model-routing
       - name: Test AI Academy cost FinOps
         run: npm run test:ai-academy-cost-finops
+      - name: Test AI Academy reliability SLO and incidents
+        run: npm run test:ai-academy-reliability-slo
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
