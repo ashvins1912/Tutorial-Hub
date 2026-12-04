@@ -55,3 +55,34 @@ Local development is the default and should use mocks/synthetic data. Single-VM 
 
 ## Final review
 The learner should be able to explain every architectural choice, trace one request end-to-end, demonstrate a failure and recovery, show evidence for access control and grounding, and defend the trade-offs made.
+
+
+## Implementation blueprint and local-first reference architecture
+
+The new implementation workbench turns each project into a concrete repository and interface plan. It is still a learning reference: it does not generate or deploy production code automatically.
+
+### Repository structure
+Separate the React experience, Spring Boot identity/domain API, Python AI workers, shared API/event contracts, local infrastructure, unit/contract/evaluation tests and operational documentation. Keep orchestration and authorization in deterministic backend services; model output is an untrusted proposal.
+
+### Project-specific API boundaries
+- Enterprise RAG: source ingestion, permission-aware search, grounded answer generation and source revocation.
+- Multimodal support: consented media registration, extraction jobs, evidence-linked suggestions and explicit approval of customer-facing messages.
+- Agent operations: versioned workflow creation, bounded run execution, immutable approval decisions and cancellation/compensation.
+
+Each contract declares its purpose and authorization requirement. Tenant and actor identity must come from verified server context, never request fields selected by the model.
+
+### Event contracts and local topology
+Use versioned domain events for asynchronous boundaries. Local development should use synthetic fixtures, fake provider adapters and local service dependencies. A queue emulator, local telemetry collector and mock provider are optional; no paid services are required.
+
+### Acceptance and operations
+Every project includes unit, contract, integration, evaluation, adversarial, resilience and end-to-end test suites. Demonstrate one success path and one injected failure/recovery path. The operations checklist covers readiness, correlation IDs, queue replay, idempotency, checkpoint/backup recovery and independent application/prompt rollback.
+
+### Security and environment
+The generated environment template contains variable names and placeholders only. Never commit secrets. Enforce tenant and resource authorization at every API/tool boundary, validate schemas and media metadata, constrain egress, redact traces and require human confirmation for consequential actions.
+
+### Acceptance criteria
+- All project milestone graphs are acyclic, uniquely identified and have deliverable/acceptance evidence.
+- Each project produces a distinct repository scaffold, API contracts and event contracts.
+- The local topology defaults to fake providers and synthetic data.
+- Security controls, acceptance suites, environment placeholders and recovery runbooks are included.
+- Invalid project definitions cannot produce an implementation blueprint.
