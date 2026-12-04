@@ -40,7 +40,8 @@
     "test:ai-academy-agent-tools": "node --import tsx --test tests/ai-academy-agent-tool-calling.test.mjs",
     "test:ai-academy-mcp-protocol": "node --import tsx --test tests/ai-academy-mcp-protocol.test.mjs",
     "test:ai-academy-production-agent": "node --import tsx --test tests/ai-academy-production-agent-architecture.test.mjs",
-    "test:ai-academy-evaluation-observability": "node --import tsx --test tests/ai-academy-evaluation-observability.test.mjs"
+    "test:ai-academy-evaluation-observability": "node --import tsx --test tests/ai-academy-evaluation-observability.test.mjs",
+    "test:ai-academy-multimodal": "node --import tsx --test tests/ai-academy-multimodal-engineering.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
