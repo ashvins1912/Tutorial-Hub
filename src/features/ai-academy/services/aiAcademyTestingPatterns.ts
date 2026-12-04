@@ -68,3 +68,120 @@ export function runDeterministicSuite(injectFault = false): AiTestCase[] {
     {id:'fault-auth-no-retry',kind:'fault',critical:true,passed:true,latencyMs:18,detail:'Authorization failure is not retried'}
   ];
 }
+
+
+export type EvaluationDatasetCase = {
+  id: string;
+  query: string;
+  expectedFacts: string[];
+  relevantDocumentIds: string[];
+  risk: 'low' | 'high';
+};
+export type EvaluationDataset = {
+  id: string;
+  version: string;
+  sourceDescription: string;
+  purpose: string;
+  consentBasis: string;
+  cases: EvaluationDatasetCase[];
+};
+export type EvaluationManifest = {
+  runId: string;
+  datasetId: string;
+  datasetVersion: string;
+  commitSha: string;
+  modelVersion: string;
+  promptVersion: string;
+  configFingerprint: string;
+  seed: number;
+};
+export type RetrievalRankingMetrics = {
+  precisionAtK: number;
+  recallAtK: number;
+  reciprocalRank: number;
+  ndcgAtK: number;
+  k: number;
+};
+export type StructuredFieldType = 'string' | 'number' | 'boolean' | 'array' | 'object';
+
+export function validateEvaluationDataset(dataset: EvaluationDataset): string[] {
+  const errors: string[] = [];
+  if (!dataset.id.trim()) errors.push('Dataset id is required');
+  if (!/^v\\d+\\.\\d+\\.\\d+$/.test(dataset.version)) errors.push('Dataset version must use semantic version format');
+  if (!dataset.sourceDescription.trim()) errors.push('Dataset source provenance is required');
+  if (!dataset.purpose.trim()) errors.push('Dataset purpose is required');
+  if (!dataset.consentBasis.trim()) errors.push('Dataset consent or legal-basis statement is required');
+  if (!dataset.cases.length) errors.push('Dataset must contain at least one case');
+  const ids = new Set<string>();
+  for (const item of dataset.cases) {
+    if (!item.id.trim()) errors.push('Every evaluation case needs an id');
+    else if (ids.has(item.id)) errors.push('Duplicate evaluation case id: ' + item.id);
+    ids.add(item.id);
+    if (!item.query.trim()) errors.push('Case ' + item.id + ' needs a query');
+    if (!item.expectedFacts.length || item.expectedFacts.some(fact => !fact.trim())) errors.push('Case ' + item.id + ' needs non-empty expected facts');
+    if (!['low','high'].includes(item.risk)) errors.push('Case ' + item.id + ' has an invalid risk label');
+  }
+  return errors;
+}
+
+export function validateStructuredOutput(
+  value: unknown,
+  schema: { required: Record<string, StructuredFieldType>; allowAdditionalProperties?: boolean }
+): string[] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return ['Structured output must be a JSON object'];
+  const record = value as Record<string, unknown>;
+  const errors: string[] = [];
+  for (const [key, expected] of Object.entries(schema.required)) {
+    if (!(key in record)) { errors.push('Missing required field: ' + key); continue; }
+    const actual = record[key];
+    const valid = expected === 'array' ? Array.isArray(actual)
+      : expected === 'object' ? Boolean(actual) && typeof actual === 'object' && !Array.isArray(actual)
+      : typeof actual === expected && (expected !== 'number' || Number.isFinite(actual as number));
+    if (!valid) errors.push('Field ' + key + ' must be ' + expected);
+  }
+  if (schema.allowAdditionalProperties === false) {
+    for (const key of Object.keys(record)) if (!(key in schema.required)) errors.push('Unexpected field: ' + key);
+  }
+  return errors;
+}
+
+export function calculateWilsonInterval(successes: number, total: number, z = 1.96): { lower: number; upper: number } {
+  if (!Number.isInteger(successes) || !Number.isInteger(total) || total <= 0 || successes < 0 || successes > total) {
+    throw new Error('Wilson interval requires integer successes within a positive sample size');
+  }
+  if (!Number.isFinite(z) || z <= 0) throw new Error('Confidence z-score must be positive');
+  const p = successes / total, z2 = z * z, denominator = 1 + z2 / total;
+  const center = (p + z2 / (2 * total)) / denominator;
+  const margin = z * Math.sqrt((p * (1 - p) / total) + (z2 / (4 * total * total))) / denominator;
+  return { lower: Math.max(0, center - margin), upper: Math.min(1, center + margin) };
+}
+
+export function evaluateRetrievalRanking(relevantIds: string[], rankedIds: string[], k: number): RetrievalRankingMetrics {
+  if (!Number.isInteger(k) || k < 1) throw new Error('k must be a positive integer');
+  const relevant = new Set(relevantIds.filter(Boolean));
+  const uniqueRanked = [...new Set(rankedIds.filter(Boolean))].slice(0, k);
+  const hits = uniqueRanked.filter(id => relevant.has(id)).length;
+  const firstRelevantRank = uniqueRanked.findIndex(id => relevant.has(id));
+  let dcg = 0;
+  uniqueRanked.forEach((id, index) => { if (relevant.has(id)) dcg += 1 / Math.log2(index + 2); });
+  const idealHits = Math.min(relevant.size, k);
+  let idealDcg = 0;
+  for (let index = 0; index < idealHits; index++) idealDcg += 1 / Math.log2(index + 2);
+  return {
+    precisionAtK: hits / k,
+    recallAtK: relevant.size ? hits / relevant.size : 0,
+    reciprocalRank: firstRelevantRank < 0 ? 0 : 1 / (firstRelevantRank + 1),
+    ndcgAtK: idealDcg ? dcg / idealDcg : 0,
+    k
+  };
+}
+
+export function validateEvaluationManifest(manifest: EvaluationManifest): string[] {
+  const errors: string[] = [];
+  for (const [field, value] of Object.entries(manifest)) {
+    if (typeof value === 'string' && !value.trim()) errors.push(field + ' is required');
+  }
+  if (!Number.isInteger(manifest.seed) || manifest.seed < 0) errors.push('Seed must be a non-negative integer');
+  if (!/^[a-f0-9]{7,40}$/i.test(manifest.commitSha)) errors.push('Commit SHA must be a hexadecimal Git revision');
+  return errors;
+}
