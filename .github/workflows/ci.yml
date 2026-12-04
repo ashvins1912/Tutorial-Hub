@@ -76,6 +76,8 @@ jobs:
         run: npm run test:ai-academy-governance-privacy
       - name: Test AI Academy secure RAG observability
         run: npm run test:ai-academy-secure-rag-observability
+      - name: Test AI Academy platform engineering
+        run: npm run test:ai-academy-platform-engineering
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
