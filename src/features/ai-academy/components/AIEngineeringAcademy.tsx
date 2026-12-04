@@ -29,6 +29,7 @@ import { AIAcademyFineTuningAlignmentLab } from './AIAcademyFineTuningAlignmentL
 import { AIAcademySecurityRedTeamLab } from './AIAcademySecurityRedTeamLab';
 import { AIAcademyGovernancePrivacyLab } from './AIAcademyGovernancePrivacyLab';
 import { AIAcademySecureRagObservabilityLab } from './AIAcademySecureRagObservabilityLab';
+import { AIAcademyPlatformEngineeringLab } from './AIAcademyPlatformEngineeringLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -296,6 +297,7 @@ export function AIEngineeringAcademy() {
         <AIAcademySecurityRedTeamLab />
         <AIAcademyGovernancePrivacyLab />
         <AIAcademySecureRagObservabilityLab />
+        <AIAcademyPlatformEngineeringLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
