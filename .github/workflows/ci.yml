@@ -64,6 +64,8 @@ jobs:
         run: npm run test:ai-academy-evaluation-observability
       - name: Test AI Academy multimodal engineering
         run: npm run test:ai-academy-multimodal
+      - name: Test AI Academy inference serving
+        run: npm run test:ai-academy-inference-serving
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
