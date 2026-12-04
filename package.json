@@ -48,7 +48,8 @@
     "test:ai-academy-security-red-team": "node --import tsx --test tests/ai-academy-security-red-team.test.mjs",
     "test:ai-academy-governance-privacy": "node --import tsx --test tests/ai-academy-governance-privacy.test.mjs",
     "test:ai-academy-secure-rag-observability": "node --import tsx --test tests/ai-academy-secure-rag-observability.test.mjs",
-    "test:ai-academy-platform-engineering": "node --import tsx --test tests/ai-academy-platform-engineering.test.mjs"
+    "test:ai-academy-platform-engineering": "node --import tsx --test tests/ai-academy-platform-engineering.test.mjs",
+    "test:ai-academy-model-routing": "node --import tsx --test tests/ai-academy-model-routing.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
