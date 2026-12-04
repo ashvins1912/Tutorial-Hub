@@ -42,7 +42,8 @@
     "test:ai-academy-production-agent": "node --import tsx --test tests/ai-academy-production-agent-architecture.test.mjs",
     "test:ai-academy-evaluation-observability": "node --import tsx --test tests/ai-academy-evaluation-observability.test.mjs",
     "test:ai-academy-multimodal": "node --import tsx --test tests/ai-academy-multimodal-engineering.test.mjs",
-    "test:ai-academy-inference-serving": "node --import tsx --test tests/ai-academy-inference-serving.test.mjs"
+    "test:ai-academy-inference-serving": "node --import tsx --test tests/ai-academy-inference-serving.test.mjs",
+    "test:ai-academy-mlops-lifecycle": "node --import tsx --test tests/ai-academy-mlops-model-lifecycle.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
