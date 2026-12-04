@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildCheckpoint, resolveApprovalRequest, retryDelayMs, validateToolInvocation,
-  startTask, type WorkflowTask
+  buildCheckpoint, resolveApprovalRequest, retryDelayMs, validateToolInvocation
 } from '../src/features/ai-academy/services/aiAcademyMultimodalWorkflow.ts';
 
-const task: WorkflowTask = {
+const task = {
   id: 'approval-task', title: 'Approve action', dependsOn: [], idempotencyKey: 'key-approval',
   retryLimit: 1, status: 'waiting_approval', attempts: 1, requiresApproval: true
 };
@@ -37,7 +36,7 @@ test('tool invocation checks allowlist, permission, approval, budget and argumen
 });
 
 test('checkpoint validates metadata and clones task dependencies', () => {
-  const tasks = [{ ...task, status: 'pending' as const, attempts: 0 }];
+  const tasks = [{ ...task, status: 'pending', attempts: 0 }];
   const checkpoint = buildCheckpoint('wf-1', 'tenant-1', 1, 3, tasks, '2026-12-04T00:00:00Z');
   assert.equal(checkpoint.workflowId, 'wf-1');
   assert.notEqual(checkpoint.tasks[0].dependsOn, tasks[0].dependsOn);
