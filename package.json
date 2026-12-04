@@ -52,7 +52,8 @@
     "test:ai-academy-model-routing": "node --import tsx --test tests/ai-academy-model-routing.test.mjs",
     "test:ai-academy-cost-finops": "node --import tsx --test tests/ai-academy-cost-finops.test.mjs",
     "test:ai-academy-reliability-slo": "node --import tsx --test tests/ai-academy-reliability-slo.test.mjs",
-    "test:ai-academy-enterprise-capstone": "node --import tsx --test tests/ai-academy-enterprise-capstone.test.mjs"
+    "test:ai-academy-enterprise-capstone": "node --import tsx --test tests/ai-academy-enterprise-capstone.test.mjs",
+    "test:ai-academy-full-stack-application": "node --import tsx --test tests/ai-academy-full-stack-application.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
