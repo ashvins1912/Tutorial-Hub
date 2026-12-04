@@ -98,6 +98,8 @@ jobs:
         run: npm run test:ai-academy-evaluation-depth
       - name: Test AI Academy industry capstone projects
         run: npm run test:ai-academy-industry-capstones
+      - name: Test AI Academy capstone implementation blueprints
+        run: npm run test:ai-academy-capstone-implementation
       - name: Test AI Academy capstone execution workbench
         run: npm run test:ai-academy-capstone-workbench
       - name: Verify handwritten DSA notes curriculum coverage
