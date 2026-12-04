@@ -11,7 +11,7 @@ export function buildTrustedRetrievalScope(principal: AuthenticatedPrincipal): T
   return { tenantId: principal.tenantId, allowedRoles: [...new Set(principal.roles)], groupIds: [...new Set(principal.groupIds)], subjectId: principal.subjectId };
 }
 export function filterRetrievedDocuments<T extends { tenantId: string; allowedRoles: string[]; groupIds: string[] }>(docs: T[], scope: TrustedRetrievalScope): { allowed: T[]; deniedCount: number } {
-  const allowed = docs.filter(doc => doc.tenantId === scope.tenantId && doc.allowedRoles.some(role => scope.allowedRoles.includes(role)) && (doc.groupIds.length === 0 || doc.groupIds.some(group => scope.groupIds.includes(group))));
+  const allowed = docs.filter(doc => doc.tenantId === scope.tenantId && scope.allowedRoles.some(role => doc.allowedRoles.includes(role)) && (doc.groupIds.length === 0 || doc.groupIds.some(group => scope.groupIds.includes(group))));
   return { allowed, deniedCount: docs.length - allowed.length };
 }
 export function buildVectorMetadataFilter(scope: TrustedRetrievalScope) {
