@@ -4,7 +4,7 @@ export type IncidentSignal={availabilityPercent:number;latencyP95Ms:number;groun
 export type IncidentSeverity='SEV1'|'SEV2'|'SEV3'|'SEV4';
 export type IncidentAction='rollback-model'|'failover-provider'|'pause-ingestion'|'shed-load'|'disable-feature'|'restore-vector-store'|'page-oncall'|'monitor';
 export function calculateErrorBudget(input:{sloPercent:number;observedPercent:number;totalEvents:number}){
- if(!Number.isFinite(input.sloPercent)||input.sloPercent<=0||input.sloPercent>100||!Number.isFinite(input.observedPercent)||input.observedPercent<0||input.observedPercent>100||!Number.isInteger(input.totalEvents)||input.totalEvents<0)throw Error('SLO and observed percentages must be within 0–100 and event count must be a non-negative integer.');
+ if(!Number.isFinite(input.sloPercent)||input.sloPercent<=0||input.sloPercent>=100||!Number.isFinite(input.observedPercent)||input.observedPercent<0||input.observedPercent>100||!Number.isInteger(input.totalEvents)||input.totalEvents<0)throw Error('SLO and observed percentages must be within 0–100 and event count must be a non-negative integer.');
  const allowedFailureRate=(100-input.sloPercent)/100;const observedFailureRate=(100-input.observedPercent)/100;const budgetEvents=input.totalEvents*allowedFailureRate;const consumedEvents=input.totalEvents*observedFailureRate;const remainingEvents=Math.max(0,budgetEvents-consumedEvents);const consumedPercent=budgetEvents===0?(observedFailureRate===0?0:100):consumedEvents/budgetEvents*100;
  return{allowedFailureRate,observedFailureRate,budgetEvents,consumedEvents,remainingEvents,consumedPercent:Math.min(100,consumedPercent),exhausted:consumedEvents>=budgetEvents&&budgetEvents>0};
 }
