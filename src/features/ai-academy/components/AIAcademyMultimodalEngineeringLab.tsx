@@ -1,0 +1,26 @@
+import { useMemo, useState } from 'react';
+import { AudioLines, CheckCircle2, CircleAlert, Eye, Film, Image as ImageIcon, ShieldCheck, Workflow } from 'lucide-react';
+import { runMultimodalEngineeringLab, type ModalityScenario } from '../services/aiAcademyMultimodalEngineeringLab';
+
+const choices: { id: ModalityScenario; label: string; detail: string }[] = [
+  { id: 'image-document', label: 'Image & document', detail: 'Vision encoder, OCR extraction and region grounding.' },
+  { id: 'audio-support', label: 'Audio & speech', detail: 'Speech segmentation, transcription and intent.' },
+  { id: 'video-summary', label: 'Video understanding', detail: 'Frame sampling, audio alignment and temporal grounding.' },
+];
+
+export function AIAcademyMultimodalEngineeringLab() {
+  const [scenario, setScenario] = useState<ModalityScenario>('image-document');
+  const [invalidInput, setInvalidInput] = useState(false);
+  const result = useMemo(() => runMultimodalEngineeringLab(scenario, invalidInput ? { mimeType: 'application/octet-stream', payloadMb: 30 } : {}), [scenario, invalidInput]);
+  const Icon = result.modality === 'image' ? ImageIcon : result.modality === 'audio' ? AudioLines : Film;
+  return <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-fuchsia-700 dark:text-fuchsia-300"><Workflow className="w-4 h-4"/> Phase 9.13 · Multimodal AI engineering</div><h2 className="text-xl font-bold mt-1">Build systems that understand more than text</h2><p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-3xl">Trace image, audio and video pipelines through preprocessing, modality encoders, alignment, grounding and safe response generation.</p></div><span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs font-semibold">{result.modality.toUpperCase()}</span></div>
+    <div className="grid sm:grid-cols-3 gap-2">{choices.map((item) => <button key={item.id} type="button" onClick={() => { setScenario(item.id); setInvalidInput(false); }} className={`rounded-xl border p-3 text-left ${scenario === item.id ? 'border-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/30' : 'border-slate-200 dark:border-slate-700'}`}><span className="block text-sm font-semibold">{item.label}</span><span className="block text-xs text-slate-500 mt-1">{item.detail}</span></button>)}</div>
+    <label className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 p-3 text-xs font-semibold"><input type="checkbox" checked={invalidInput} onChange={(event) => setInvalidInput(event.target.checked)}/> Simulate invalid MIME type and oversized media</label>
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">{[['Payload', `${result.metrics.payloadMb.toFixed(1)} MB`], ['Segments', String(result.metrics.segments)], ['Embedding size', result.metrics.embeddingDimensions ? `${result.metrics.embeddingDimensions} dims` : '—'], ['Latency', `${result.metrics.latencyMs} ms`], ['Input tokens', result.metrics.inputTokens.toLocaleString()], ['Output tokens', result.metrics.outputTokens.toLocaleString()], ['Est. cost', `$${result.metrics.estimatedCostUsd.toFixed(4)}`], ['Pipeline', result.status.toUpperCase()]].map(([label, value]) => <div key={label} className="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div className="text-base font-bold tabular-nums">{value}</div><div className="text-[11px] text-slate-500">{label}</div></div>)}</div>
+    <div className="space-y-2"><h3 className="text-sm font-bold">Processing pipeline</h3>{result.stages.map((stage) => <div key={stage.id} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-sm font-semibold">{stage.status === 'blocked' ? <CircleAlert className="w-4 h-4 text-rose-600"/> : <CheckCircle2 className="w-4 h-4 text-emerald-600"/>}{stage.name}</div><span className="text-[11px] text-slate-500">{stage.durationMs} ms · {stage.status}</span></div><p className="text-xs text-slate-500 mt-1">{stage.detail}</p><p className="text-xs text-slate-700 dark:text-slate-300 mt-1">{stage.output}</p></div>)}</div>
+    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-4"><div className="flex items-center gap-2 text-sm font-semibold"><Icon className="w-4 h-4"/><Eye className="w-4 h-4"/> Grounded output</div><p className="text-sm leading-6 mt-2">{result.output}</p></div>
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3"><div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="w-4 h-4"/> Multimodal security checklist</div><ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">{result.guardrails.map((item) => <li key={item}>• {item}</li>)}</ul></div>
+    <p className="text-[11px] text-slate-500">Offline teaching simulation. No media is uploaded or processed, and no vision, speech or video model is called. Token, latency and cost values are illustrative.</p>
+  </section>;
+}
