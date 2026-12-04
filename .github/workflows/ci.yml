@@ -90,6 +90,8 @@ jobs:
         run: npm run test:ai-academy-full-stack-application
       - name: Test AI Academy real-time streaming and event architecture
         run: npm run test:ai-academy-realtime-streaming
+      - name: Test AI Academy multimodal agent workflow automation
+        run: npm run test:ai-academy-multimodal-workflow
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
