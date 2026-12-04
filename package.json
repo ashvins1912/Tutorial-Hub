@@ -58,7 +58,8 @@
     "test:ai-academy-multimodal-workflow": "node --import tsx --test tests/ai-academy-multimodal-workflow.test.mjs",
     "test:ai-academy-testing-patterns": "node --import tsx --test tests/ai-academy-testing-patterns.test.mjs",
     "test:ai-academy-industry-capstones": "node --import tsx --test tests/ai-academy-industry-capstones.test.mjs",
-    "test:ai-academy-capstone-workbench": "node --import tsx --test tests/ai-academy-capstone-workbench.test.mjs"
+    "test:ai-academy-capstone-workbench": "node --import tsx --test tests/ai-academy-capstone-workbench.test.mjs",
+    "test:ai-academy-capstone-evidence": "node --import tsx --test tests/ai-academy-capstone-evidence.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
