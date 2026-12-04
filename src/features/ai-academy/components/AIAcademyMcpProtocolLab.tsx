@@ -27,7 +27,7 @@ export function AIAcademyMcpProtocolLab() {
     </div>
     <div className="space-y-3">
       {steps.map((step, index) => <div key={`${step.method}-${index}-${run}`} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
-        <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="w-4 h-4 text-emerald-600"/> {step.method}</div><span className="text-[11px] font-mono text-slate-500">{step.requestId === null ? 'notification · no id' : `request id: ${String(step.requestId)}`}</span></div>
+        <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="w-4 h-4 text-emerald-600"/> {String(step.method)}</div><span className="text-[11px] font-mono text-slate-500">{step.requestId === null ? 'notification · no id' : `request id: ${String(step.requestId)}`}</span></div>
         <div className="text-xs text-slate-600 dark:text-slate-300">{step.trace.join(' ')}</div>
         {step.response ? <pre className="overflow-x-auto rounded-lg bg-slate-950 text-emerald-200 p-3 text-[11px] leading-5">{JSON.stringify(step.response, null, 2)}</pre> : <div className="text-xs text-slate-500 italic">No response is sent for this notification.</div>}
       </div>)}
