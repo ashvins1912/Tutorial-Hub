@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { assessMilestone, buildPortfolioEvidencePack, calculateCapstoneScore, evaluatePortfolioReadiness, getCapstone, nextCapstoneMilestone } from '../src/features/ai-academy/services/aiAcademyCapstoneWorkbench.ts';
+const scores={problemFraming:80,architecture:80,aiQuality:80,securityGovernance:80,reliabilityCost:80,documentationDemo:80};
+const gates={automatedTests:true,securityPrivacyApproval:true,runbookExercised:true,rollbackVerified:true};
+test('exposes three industry capstone blueprints',()=>{assert.equal(getCapstone('knowledge-assistant').milestones.length,4);assert.equal(getCapstone('support-copilot').milestones[0].id,'media-intake');assert.equal(getCapstone('operations-agent').milestones[2].id,'human-control');});
+test('requires evidence and prerequisite milestones',()=>{const m=getCapstone('knowledge-assistant').milestones[1];assert.equal(assessMilestone(m,[],[]).ready,false);assert.deepEqual(assessMilestone(m,m.evidence,['discovery']).missingEvidence,[]);assert.equal(assessMilestone(m,m.evidence,['discovery']).ready,true);});
+test('selects next dependency-ready milestone',()=>{const p=getCapstone('knowledge-assistant');assert.equal(nextCapstoneMilestone(p,[]).id,'discovery');assert.equal(nextCapstoneMilestone(p,['discovery']).id,'ingestion');assert.equal(nextCapstoneMilestone(p,p.milestones.map(x=>x.id)),null);});
+test('calculates weighted score',()=>{assert.equal(calculateCapstoneScore(scores),80);assert.ok(calculateCapstoneScore({...scores,architecture:100})>80);});
+test('requires all portfolio release gates',()=>{const r=evaluatePortfolioReadiness({scores,gates,completedMilestones:4,totalMilestones:4});assert.equal(r.ready,true);assert.equal(r.score,80);});
+test('blocks incomplete milestones and failed release gates',()=>{const r=evaluatePortfolioReadiness({scores,gates:{...gates,rollbackVerified:false},completedMilestones:3,totalMilestones:4});assert.equal(r.ready,false);assert.ok(r.reasons.some(x=>x.includes('milestones')));assert.ok(r.reasons.some(x=>x.includes('Rollback')));});
+test('zero score in any dimension blocks readiness',()=>{const r=evaluatePortfolioReadiness({scores:{...scores,securityGovernance:0},gates,completedMilestones:4,totalMilestones:4});assert.equal(r.ready,false);assert.ok(r.reasons.some(x=>x.includes('securityGovernance')));});
+test('clamps out-of-range rubric values',()=>{assert.equal(calculateCapstoneScore({...scores,problemFraming:120}),83);assert.ok(calculateCapstoneScore({...scores,aiQuality:-10})<80);});
+test('builds project-specific evidence package',()=>{const p=buildPortfolioEvidencePack(getCapstone('support-copilot'));assert.ok(p.some(x=>x.includes('Consent and retention')));assert.ok(p.some(x=>x.includes('Versioned automated test')));});
