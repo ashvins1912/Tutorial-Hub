@@ -145,3 +145,73 @@ export function enforceRunBudget(input: { steps: number; maxSteps: number; paral
   }
   return errors;
 }
+
+/** Separate approval payload for the local task simulator; production approval remains server-authoritative. */
+export type TaskApprovalDecision = {
+  task: WorkflowTask;
+  approved: boolean;
+  actorId: string;
+  actorRoles: string[];
+  requiredRole: string;
+  expiresAt: string;
+  now: string;
+};
+export type InvocationToolContract = {
+  name: string;
+  permission: string;
+  sideEffecting: boolean;
+  maxResultBytes: number;
+};
+export type ToolInvocation = {
+  toolName: string;
+  allowlist: InvocationToolContract[];
+  approved: boolean;
+  permissions: string[];
+  estimatedCost: number;
+  remainingBudget: number;
+  argumentBytes: number;
+  maxArgumentBytes: number;
+};
+export type DurableWorkflowCheckpoint = {
+  workflowId: string;
+  tenantId: string;
+  version: number;
+  sequence: number;
+  tasks: WorkflowTask[];
+  savedAt: string;
+};
+
+export function resolveApprovalRequest(request: TaskApprovalDecision): WorkflowTask {
+  if (request.task.status !== 'waiting_approval') throw new Error('Task is not waiting for approval');
+  if (!request.actorId.trim()) throw new Error('Approval actor is required');
+  if (!request.actorRoles.includes(request.requiredRole)) throw new Error('Approver lacks the required role');
+  const expiry = Date.parse(request.expiresAt), now = Date.parse(request.now);
+  if (!Number.isFinite(expiry) || !Number.isFinite(now) || now >= expiry) throw new Error('Approval request has expired or invalid timestamps');
+  return { ...request.task, status: request.approved ? 'running' : 'skipped' };
+}
+
+export function retryDelayMs(attempt: number, baseMs = 500, maxMs = 30000, jitterFraction = 0.2, random = 0.5): number {
+  if (!Number.isInteger(attempt) || attempt < 1 || !Number.isFinite(baseMs) || baseMs < 0 || !Number.isFinite(maxMs) || maxMs < baseMs || !Number.isFinite(jitterFraction) || jitterFraction < 0 || jitterFraction > 1 || !Number.isFinite(random) || random < 0 || random > 1) throw new Error('Invalid retry policy');
+  const exponential = Math.min(maxMs, baseMs * (2 ** Math.min(attempt - 1, 20)));
+  return Math.round(Math.min(maxMs, exponential * (1 - jitterFraction + 2 * jitterFraction * random)));
+}
+
+export function validateToolInvocation(invocation: ToolInvocation): string[] {
+  const errors: string[] = [], contract = invocation.allowlist.find(tool => tool.name === invocation.toolName);
+  if (!contract) errors.push('Tool is not in the server-side allowlist');
+  else {
+    if (!invocation.permissions.includes(contract.permission)) errors.push('Required tool permission is missing');
+    if (contract.sideEffecting && !invocation.approved) errors.push('Side-effecting tool requires explicit approval');
+    if (!Number.isInteger(contract.maxResultBytes) || contract.maxResultBytes < 1) errors.push('Tool result limit is invalid');
+  }
+  if (!Number.isFinite(invocation.estimatedCost) || invocation.estimatedCost < 0 || !Number.isFinite(invocation.remainingBudget) || invocation.remainingBudget < 0 || invocation.estimatedCost > invocation.remainingBudget) errors.push('Tool invocation exceeds the remaining run budget');
+  if (!Number.isInteger(invocation.argumentBytes) || invocation.argumentBytes < 0 || !Number.isInteger(invocation.maxArgumentBytes) || invocation.maxArgumentBytes < 0 || invocation.argumentBytes > invocation.maxArgumentBytes) errors.push('Tool arguments exceed the configured size limit');
+  return errors;
+}
+
+export function buildCheckpoint(workflowId: string, tenantId: string, version: number, sequence: number, tasks: WorkflowTask[], savedAt: string): DurableWorkflowCheckpoint {
+  if (!workflowId.trim() || !tenantId.trim() || !Number.isInteger(version) || version < 1 || !Number.isInteger(sequence) || sequence < 0 || !Number.isFinite(Date.parse(savedAt))) throw new Error('Checkpoint metadata is invalid');
+  const errors = validateWorkflow(tasks);
+  if (errors.length) throw new Error('Cannot checkpoint invalid workflow: ' + errors.join('; '));
+  return { workflowId, tenantId, version, sequence, tasks: tasks.map(task => ({ ...task, dependsOn: [...task.dependsOn] })), savedAt };
+}
