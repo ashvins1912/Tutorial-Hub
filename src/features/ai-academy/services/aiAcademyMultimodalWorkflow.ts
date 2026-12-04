@@ -80,3 +80,38 @@ export function buildAgentWorkflowPlan(input: { hasMedia: boolean; externalSideE
   plan.push('Emit an auditable trace with redacted inputs, decisions, approvals and terminal outcome');
   return plan;
 }
+
+export type ToolInvocation = { toolName: string; tenantId: string; actorId: string; permissionGranted: boolean; approvalGranted: boolean; sideEffecting: boolean; arguments: Record<string, unknown> };
+export function authorizeToolInvocation(input: ToolInvocation, trusted: { tenantId: string; actorId: string }, allowlist: string[]): string[] {
+ const errors: string[] = [];
+ if (!allowlist.includes(input.toolName)) errors.push('Tool is not on the server-side allowlist');
+ if (!input.tenantId || input.tenantId !== trusted.tenantId) errors.push('Tool invocation tenant scope mismatch');
+ if (!input.actorId || input.actorId !== trusted.actorId) errors.push('Tool invocation actor scope mismatch');
+ if (!input.permissionGranted) errors.push('Required tool permission is missing');
+ if (input.sideEffecting && !input.approvalGranted) errors.push('Side-effecting tool requires an explicit approval');
+ if (!input.arguments || typeof input.arguments !== 'object' || Array.isArray(input.arguments)) errors.push('Tool arguments must be a JSON object');
+ return errors;
+}
+export type WorkflowCheckpoint = { workflowId: string; tenantId: string; version: number; sequence: number; status: WorkflowStatus; tasks: WorkflowTask[]; completedEventIds: string[] };
+export function validateCheckpoint(checkpoint: WorkflowCheckpoint, trustedTenantId: string): string[] {
+ const errors: string[] = [];
+ if (!checkpoint.workflowId.trim()) errors.push('Checkpoint workflow id is required');
+ if (!checkpoint.tenantId || checkpoint.tenantId !== trustedTenantId) errors.push('Checkpoint tenant scope mismatch');
+ if (!Number.isInteger(checkpoint.version) || checkpoint.version < 1) errors.push('Checkpoint version must be a positive integer');
+ if (!Number.isInteger(checkpoint.sequence) || checkpoint.sequence < 0) errors.push('Checkpoint sequence must be a non-negative integer');
+ if (validateWorkflow(checkpoint.tasks).length) errors.push('Checkpoint contains an invalid workflow graph');
+ if (new Set(checkpoint.completedEventIds).size !== checkpoint.completedEventIds.length) errors.push('Checkpoint event ids must be unique');
+ return errors;
+}
+export function resumeCheckpoint(checkpoint: WorkflowCheckpoint, trustedTenantId: string, expectedVersion: number): WorkflowCheckpoint {
+ const errors = validateCheckpoint(checkpoint, trustedTenantId);
+ if (errors.length) throw new Error(errors.join('; '));
+ if (checkpoint.version !== expectedVersion) throw new Error('Checkpoint version conflict');
+ if (['completed','cancelled'].includes(checkpoint.status)) throw new Error('Terminal workflow cannot be resumed');
+ return { ...checkpoint, tasks: checkpoint.tasks.map(task => task.status === 'running' ? { ...task, status: 'pending' } : task) };
+}
+export function retryTask(task: WorkflowTask): WorkflowTask {
+ if (task.status !== 'failed') throw new Error('Only failed tasks can be retried');
+ if (task.attempts > task.retryLimit) throw new Error('Retry budget exhausted for ' + task.id);
+ return { ...task, status: 'pending' };
+}
