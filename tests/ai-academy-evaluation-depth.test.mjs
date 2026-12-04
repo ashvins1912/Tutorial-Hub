@@ -9,7 +9,7 @@ test('validates versioned evaluation dataset provenance and stable case identity
   assert.ok(validateEvaluationDataset({...dataset,consentBasis:'',cases:[]}).length>=2);
 });
 test('strict structured output rejects missing, wrong-type and unexpected fields',()=>{
-  const schema={required:{answer:'string',score:'number',citations:'array' as const},allowAdditionalProperties:false};
+  const schema={required:{answer:'string',score:'number',citations:'array'},allowAdditionalProperties:false};
   assert.deepEqual(validateStructuredOutput({answer:'ok',score:0.8,citations:[]},schema),[]);
   assert.ok(validateStructuredOutput({answer:3,score:NaN,citations:{},extra:true},schema).length>=4);
   assert.ok(validateStructuredOutput(null,schema).length>0);
