@@ -31,3 +31,130 @@ export function buildCapstoneArchitecture(project: CapstoneProject, deployment: 
  lines.push('CI evaluation gate, observability, SLO alerts, incident runbook and tested rollback');
  return lines;
 }
+
+
+export type CapstoneApiContract = { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; path: string; purpose: string; authorization: string };
+export type CapstoneImplementationBlueprint = {
+  projectId: CapstoneId;
+  repositoryTree: string[];
+  apiContracts: CapstoneApiContract[];
+  eventContracts: string[];
+  localServices: string[];
+  acceptanceSuite: string[];
+  securityControls: string[];
+  environmentTemplate: string[];
+  operationsRunbook: string[];
+};
+
+export function validateCapstoneProjectDefinition(project: CapstoneProject): string[] {
+  const errors: string[] = [];
+  const ids = new Set<string>();
+  for (const milestone of project.milestones) {
+    if (!milestone.id.trim()) errors.push('Milestone id is required');
+    else if (ids.has(milestone.id)) errors.push('Duplicate milestone id: ' + milestone.id);
+    ids.add(milestone.id);
+    if (!milestone.deliverable.trim()) errors.push('Milestone ' + milestone.id + ' needs a deliverable');
+    if (!milestone.acceptance.trim()) errors.push('Milestone ' + milestone.id + ' needs acceptance criteria');
+  }
+  for (const milestone of project.milestones) {
+    for (const dependency of milestone.dependsOn ?? []) if (!ids.has(dependency)) errors.push('Unknown milestone dependency: ' + dependency);
+  }
+  const byId = new Map(project.milestones.map(item => [item.id, item]));
+  const visiting = new Set<string>(), visited = new Set<string>();
+  const visit = (id: string): boolean => {
+    if (visiting.has(id)) return true;
+    if (visited.has(id)) return false;
+    visiting.add(id);
+    const item = byId.get(id);
+    for (const dependency of item?.dependsOn ?? []) if (visit(dependency)) return true;
+    visiting.delete(id); visited.add(id); return false;
+  };
+  for (const id of ids) if (visit(id)) { errors.push('Milestone dependency graph contains a cycle'); break; }
+  if (project.services.length < 3) errors.push('A production reference project needs at least three service boundaries');
+  return errors;
+}
+
+export function buildCapstoneImplementationBlueprint(project: CapstoneProject): CapstoneImplementationBlueprint {
+  const errors = validateCapstoneProjectDefinition(project);
+  if (errors.length) throw new Error('Invalid capstone definition: ' + errors.join('; '));
+  const commonTree = [
+    'apps/web/                         # React + TypeScript learner/customer UI',
+    'services/api/                     # Spring Boot identity, policy and domain API',
+    'services/ai/                      # Python model/retrieval/worker adapters',
+    'packages/contracts/               # OpenAPI, JSON Schema and event contracts',
+    'infra/local/                      # Local-only compose and service configuration',
+    'tests/unit/                       # Pure deterministic service tests',
+    'tests/contract/                   # API, provider-fake and event contract tests',
+    'tests/evaluation/                 # Versioned golden and adversarial fixtures',
+    'docs/                              # Architecture, threat model and runbooks',
+    '.github/workflows/ci.yml           # Type-check, tests, evaluation gate and build'
+  ];
+  const apiContracts: CapstoneApiContract[] = project.id === 'enterprise-rag' ? [
+    {method:'POST',path:'/api/v1/knowledge/ingestions',purpose:'Create an idempotent ingestion job for an approved source',authorization:'knowledge:ingest + tenant scope derived server-side'},
+    {method:'GET',path:'/api/v1/knowledge/search',purpose:'Retrieve authorized passages with source references',authorization:'knowledge:read + ACL filter before retrieval'},
+    {method:'POST',path:'/api/v1/answers',purpose:'Generate a grounded answer with validated citations or abstention',authorization:'assistant:use + recheck source permissions'},
+    {method:'DELETE',path:'/api/v1/sources/{sourceId}',purpose:'Revoke a source and schedule index deletion',authorization:'knowledge:admin + audited approval'}
+  ] : project.id === 'multimodal-support' ? [
+    {method:'POST',path:'/api/v1/cases/{caseId}/media',purpose:'Register a consented media upload reference',authorization:'case:write + tenant and consent verification'},
+    {method:'POST',path:'/api/v1/cases/{caseId}/analysis',purpose:'Queue OCR/STT/vision extraction with provenance',authorization:'case:analyze + bounded media policy'},
+    {method:'GET',path:'/api/v1/cases/{caseId}/suggestions',purpose:'Stream or poll evidence-linked agent suggestions',authorization:'case:read + assigned-agent policy'},
+    {method:'POST',path:'/api/v1/cases/{caseId}/messages/{messageId}/approve',purpose:'Approve an exact immutable customer-facing draft',authorization:'case:approve + supervisor/agent role'}
+  ] : [
+    {method:'POST',path:'/api/v1/workflows',purpose:'Create a versioned workflow from an allowlisted graph',authorization:'workflow:create + tenant policy'},
+    {method:'POST',path:'/api/v1/workflows/{workflowId}/runs',purpose:'Start an idempotent bounded workflow run',authorization:'workflow:execute + budget policy'},
+    {method:'POST',path:'/api/v1/approvals/{approvalId}/decision',purpose:'Approve or reject an immutable action proposal',authorization:'approval:decide + same-tenant role and expiry'},
+    {method:'POST',path:'/api/v1/workflows/{workflowId}/runs/{runId}/cancel',purpose:'Cancel a run and schedule safe compensation',authorization:'workflow:cancel + audit event'}
+  ];
+  const specificTree = project.id === 'enterprise-rag'
+    ? ['services/ai/ingestion/                 # parse, classify, chunk, embed and index','services/ai/retrieval/                 # hybrid retrieval, rerank and ACL recheck','tests/evaluation/rag-golden-v1.json    # synthetic grounded-answer cases']
+    : project.id === 'multimodal-support'
+    ? ['services/ai/media/                   # scoped media references and metadata validation','services/ai/workers/                 # OCR, STT and vision adapters behind fakes','tests/evaluation/media-safety-v1.json # synthetic provenance and injection cases']
+    : ['services/ai/planner/                # plans typed actions; never executes tools directly','services/worker/                      # durable task execution and checkpointing','services/policy/                       # allowlist, approvals, budgets and compensation'];
+  const eventContracts = project.id === 'enterprise-rag'
+    ? ['ingestion.requested.v1','ingestion.completed.v1','source.permission_changed.v1','answer.evaluated.v1']
+    : project.id === 'multimodal-support'
+    ? ['media.registered.v1','media.extraction_completed.v1','suggestion.created.v1','customer_message.approved.v1']
+    : ['workflow.created.v1','workflow.task_started.v1','approval.requested.v1','workflow.compensation_completed.v1'];
+  return {
+    projectId: project.id,
+    repositoryTree: [...commonTree, ...specificTree],
+    apiContracts,
+    eventContracts,
+    localServices: ['web (React dev server)','api (Spring Boot)','ai-worker (Python; fake model adapter by default)','postgres (transactional state and audit metadata)','redis or local queue emulator (optional; bounded async work)','mock-provider (deterministic fixture responses)','otel-collector (optional local traces with redaction)'],
+    acceptanceSuite: [
+      'Unit: pure business rules, policy decisions, state transitions and parsers',
+      'Contract: OpenAPI/JSON Schema, provider fakes, event versioning and error envelopes',
+      'Integration: database isolation, outbox/inbox, retries and idempotency',
+      'Evaluation: versioned golden set, groundedness/relevance/citations and task completion',
+      'Adversarial: prompt injection, tenant boundary, secret leakage and approval bypass',
+      'Resilience: timeout, duplicate delivery, partial outage, restart and rollback',
+      'End-to-end: one successful journey and one deliberately failed/recovered journey'
+    ],
+    securityControls: [
+      'Authenticate at the API; derive tenant and actor from verified server context, never model/browser fields',
+      'Authorize each resource and tool at execution time; least privilege and deny-by-default',
+      'Keep secrets in a local secret manager or environment injection; never commit .env values',
+      'Use synthetic fixtures by default; classify, minimize, redact and expire real data under policy',
+      'Validate MIME/size/schema, constrain egress, and treat retrieved/media content as untrusted',
+      'Require human confirmation for consequential customer-facing or irreversible actions',
+      'Audit policy decisions and action identifiers without storing hidden reasoning or raw sensitive payloads'
+    ],
+    environmentTemplate: [
+      'APP_ENV=local',
+      'DATABASE_URL=<configure-locally>',
+      'AI_PROVIDER_MODE=fake',
+      'AI_MODEL_ID=deterministic-fixture',
+      'OTEL_EXPORTER_OTLP_ENDPOINT=<optional-local-endpoint>',
+      'SECRET_SOURCE=<local-secret-manager-or-process-environment>'
+    ],
+    operationsRunbook: [
+      'Check /health and /ready separately; confirm database and worker readiness',
+      'Inspect correlation ID, stage latency, queue depth and redacted error category',
+      'Pause queue consumption before replaying a poisoned or duplicate message',
+      'Verify idempotency keys and approval state before retrying side-effecting work',
+      'Restore from a verified backup or checkpoint; reconcile outbox/inbox state',
+      'Rollback application and prompt/model configuration independently',
+      'Run the critical security and golden evaluation suite before reopening traffic'
+    ]
+  };
+}
