@@ -86,6 +86,8 @@ jobs:
         run: npm run test:ai-academy-reliability-slo
       - name: Test AI Academy enterprise capstone
         run: npm run test:ai-academy-enterprise-capstone
+      - name: Test AI Academy full-stack application engineering
+        run: npm run test:ai-academy-full-stack-application
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
