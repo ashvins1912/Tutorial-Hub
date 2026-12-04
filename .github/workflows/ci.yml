@@ -58,6 +58,8 @@ jobs:
         run: npm run test:ai-academy-agent-tools
       - name: Test AI Academy MCP protocol engineering
         run: npm run test:ai-academy-mcp-protocol
+      - name: Test AI Academy production agent architecture
+        run: npm run test:ai-academy-production-agent
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
