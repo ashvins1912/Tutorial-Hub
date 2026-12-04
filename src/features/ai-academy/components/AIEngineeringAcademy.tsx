@@ -33,6 +33,7 @@ import { AIAcademyPlatformEngineeringLab } from './AIAcademyPlatformEngineeringL
 import { AIAcademyModelRoutingLab } from './AIAcademyModelRoutingLab';
 import { AIAcademyCostFinopsLab } from './AIAcademyCostFinopsLab';
 import { AIAcademyReliabilitySloLab } from './AIAcademyReliabilitySloLab';
+import { AIAcademyEnterpriseCapstoneLab } from './AIAcademyEnterpriseCapstoneLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -304,6 +305,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyModelRoutingLab />
         <AIAcademyCostFinopsLab />
         <AIAcademyReliabilitySloLab />
+        <AIAcademyEnterpriseCapstoneLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
