@@ -38,6 +38,7 @@ import { AIAcademyFullStackApplicationLab } from './AIAcademyFullStackApplicatio
 import { AIAcademyRealtimeStreamingLab } from './AIAcademyRealtimeStreamingLab';
 import { AIAcademyMultimodalWorkflowLab } from './AIAcademyMultimodalWorkflowLab';
 import { AIAcademyTestingPatternsLab } from './AIAcademyTestingPatternsLab';
+import { AIAcademyIndustryCapstonesLab } from './AIAcademyIndustryCapstonesLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -314,6 +315,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyRealtimeStreamingLab />
         <AIAcademyMultimodalWorkflowLab />
         <AIAcademyTestingPatternsLab />
+        <AIAcademyIndustryCapstonesLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
