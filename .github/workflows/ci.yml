@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-9-2-embedding-space-explorer, phase-9-3-transformer-attention-visualizer-v2, phase-9-4-advanced-rag-engineering-lab, phase-9-5-production-rag-architecture-lab-v2, phase-9-6-end-to-end-rag-application-v2, phase-9-7-secure-persistent-rag-generation, phase-7-2-mainline-resolved, phase-7-2-daily-learning-planner, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio]
   push:
-    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-9-2-embedding-space-explorer, phase-9-3-transformer-attention-visualizer-v2, phase-9-4-advanced-rag-engineering-lab, phase-9-5-production-rag-architecture-lab-v2, phase-9-6-end-to-end-rag-application, phase-9-6-end-to-end-rag-application-v2, phase-9-7-secure-persistent-rag-generation, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, phase-7-3-mainline-resolved, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**', phase-9-10-mcp-protocol-engineering-resolved, phase-9-15-production-mlops-model-lifecycle-lab']
+    branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-9-2-embedding-space-explorer, phase-9-3-transformer-attention-visualizer-v2, phase-9-4-advanced-rag-engineering-lab, phase-9-5-production-rag-architecture-lab-v2, phase-9-6-end-to-end-rag-application, phase-9-6-end-to-end-rag-application-v2, phase-9-7-secure-persistent-rag-generation, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, phase-7-3-mainline-resolved, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**', phase-9-10-mcp-protocol-engineering-resolved, phase-9-15-production-mlops-model-lifecycle-lab, phase-9-16-llm-fine-tuning-alignment-lab']
 
 jobs:
   validate:
@@ -68,6 +68,8 @@ jobs:
         run: npm run test:ai-academy-inference-serving
       - name: Test AI Academy production MLOps model lifecycle
         run: npm run test:ai-academy-mlops-lifecycle
+      - name: Test AI Academy fine-tuning and alignment
+        run: npm run test:ai-academy-fine-tuning-alignment
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
