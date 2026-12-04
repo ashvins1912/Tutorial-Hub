@@ -50,3 +50,34 @@ Use explicit thresholds for quality pass rate, critical safety/security failures
 
 ## Scope
 The included lab uses synthetic local cases. It does not call a model, use a live benchmark dataset, or represent a production certification.
+
+
+## 9. Evaluation engineering deep dive
+
+### Dataset contract and governance
+A benchmark is a versioned software artifact. Record a stable dataset ID and semantic version, source/provenance, evaluation purpose, consent or legal-basis statement, stable case IDs, expected facts, relevant document IDs and risk labels. Keep private or regulated source data out of fixtures unless an approved, access-controlled process explicitly permits it. Synthetic fixtures are useful for deterministic plumbing tests, not for claims about production model quality.
+
+### Structured-output contract tests
+Test JSON structure independently of semantic quality. Require fields, enforce primitive types, reject non-finite numbers and unexpected properties where the contract is closed. Do not silently coerce strings to numbers or accept malformed tool arguments. Provider adapters should be tested against local fakes for success, malformed output, rate limits, timeout, authentication failure and cancellation.
+
+### Retrieval ranking evaluation
+For a query with relevant document IDs, calculate:
+- Precision@k = relevant retrieved documents in top k / k.
+- Recall@k = relevant retrieved documents in top k / all relevant documents.
+- MRR = reciprocal rank of the first relevant result.
+- nDCG@k = discounted cumulative gain normalized by the ideal ranking.
+
+Use judged relevance labels when binary relevance is insufficient. Measure retrieval independently from answer generation, then measure end-to-end groundedness and citation correctness. A reranker ablation should hold the query set and corpus fixed while comparing the same retrieval configuration with and without reranking.
+
+### Confidence and statistical interpretation
+For binary pass/fail evaluations, the Wilson interval is a useful interval for a binomial proportion. Always publish sample size and interval alongside the observed rate. Small samples have wide uncertainty; confidence intervals do not fix selection bias, label noise, correlated examples, judge-model bias or distribution shift. For paired candidate comparisons, prefer paired analysis and inspect per-case changes rather than comparing two unpaired percentages alone.
+
+### Reproducible evaluation manifest
+Persist run ID, dataset ID/version, source commit, model/version, prompt/version, retrieval and tool configuration fingerprint, judge rubric version and random seed. Store artifact hashes and safe metadata; do not store raw secrets or full private prompts in the manifest. A seed improves reproducibility only for components that actually honor it; remote model outputs may remain nondeterministic.
+
+### Extended acceptance criteria
+- Dataset validation rejects missing provenance, malformed semantic versions, duplicate IDs and empty cases.
+- Structured-output validation rejects missing/wrong-type fields and unexpected keys when strict mode is enabled.
+- Retrieval metrics handle duplicates, empty relevance sets and cutoff bounds.
+- Confidence intervals expose uncertainty and reject invalid sample sizes.
+- Run manifests capture version identifiers and a deterministic seed without storing sensitive payloads.
