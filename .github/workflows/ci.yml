@@ -72,6 +72,8 @@ jobs:
         run: npm run test:ai-academy-fine-tuning-alignment
       - name: Test AI Academy security and red-team guardrails
         run: npm run test:ai-academy-security-red-team
+      - name: Test AI Academy governance and privacy controls
+        run: npm run test:ai-academy-governance-privacy
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
