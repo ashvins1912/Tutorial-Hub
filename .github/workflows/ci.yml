@@ -102,6 +102,10 @@ jobs:
         run: npm run test:ai-academy-capstone-implementation
       - name: Test AI Academy capstone execution workbench
         run: npm run test:ai-academy-capstone-workbench
+      - name: Test AI Academy capstone evidence validation and release assurance
+        run: npm run test:ai-academy-capstone-evidence
+      - name: Test AI Academy multimodal workflow hardening
+        run: npm run test:ai-academy-multimodal-hardening
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
