@@ -24,6 +24,7 @@ import { AIAcademyProductionAgentArchitectureLab } from './AIAcademyProductionAg
 import { AIAcademyEvaluationObservabilityLab } from './AIAcademyEvaluationObservabilityLab';
 import { AIAcademyMultimodalEngineeringLab } from './AIAcademyMultimodalEngineeringLab';
 import { AIAcademyInferenceServingLab } from './AIAcademyInferenceServingLab';
+import { AIAcademyMLOpsModelLifecycleLab } from './AIAcademyMLOpsModelLifecycleLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -286,6 +287,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyEvaluationObservabilityLab />
         <AIAcademyMultimodalEngineeringLab />
         <AIAcademyInferenceServingLab />
+        <AIAcademyMLOpsModelLifecycleLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
