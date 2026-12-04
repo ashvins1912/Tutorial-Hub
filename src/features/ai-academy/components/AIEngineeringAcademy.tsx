@@ -22,6 +22,7 @@ import { AIAcademyAgentToolCallingLab } from './AIAcademyAgentToolCallingLab';
 import { AIAcademyMcpProtocolLab } from './AIAcademyMcpProtocolLab';
 import { AIAcademyProductionAgentArchitectureLab } from './AIAcademyProductionAgentArchitectureLab';
 import { AIAcademyEvaluationObservabilityLab } from './AIAcademyEvaluationObservabilityLab';
+import { AIAcademyMultimodalEngineeringLab } from './AIAcademyMultimodalEngineeringLab';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -282,6 +283,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyMcpProtocolLab />
         <AIAcademyProductionAgentArchitectureLab />
         <AIAcademyEvaluationObservabilityLab />
+        <AIAcademyMultimodalEngineeringLab />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}
