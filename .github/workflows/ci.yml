@@ -94,6 +94,8 @@ jobs:
         run: npm run test:ai-academy-multimodal-workflow
       - name: Test AI Academy advanced AI testing patterns
         run: npm run test:ai-academy-testing-patterns
+      - name: Test AI Academy industry capstone projects
+        run: npm run test:ai-academy-industry-capstones
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
