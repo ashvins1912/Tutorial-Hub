@@ -49,6 +49,7 @@ export type CapstoneImplementationBlueprint = {
 export function validateCapstoneProjectDefinition(project: CapstoneProject): string[] {
   const errors: string[] = [];
   const ids = new Set<string>();
+  if (!project.milestones.length) errors.push('A capstone needs at least one milestone');
   for (const milestone of project.milestones) {
     if (!milestone.id.trim()) errors.push('Milestone id is required');
     else if (ids.has(milestone.id)) errors.push('Duplicate milestone id: ' + milestone.id);
