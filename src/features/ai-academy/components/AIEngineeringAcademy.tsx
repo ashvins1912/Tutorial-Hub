@@ -37,6 +37,7 @@ import { AIAcademyEnterpriseCapstoneLab } from './AIAcademyEnterpriseCapstoneLab
 import { AIAcademyFullStackApplicationLab } from './AIAcademyFullStackApplicationLab';
 import { AIAcademyRealtimeStreamingLab } from './AIAcademyRealtimeStreamingLab';
 import { AIAcademyMultimodalWorkflowLab } from './AIAcademyMultimodalWorkflowLab';
+import { AIAcademyCapstoneEvidenceLab } from './AIAcademyCapstoneEvidenceLab';
 import { AIAcademyTestingPatternsLab } from './AIAcademyTestingPatternsLab';
 import { AIAcademyEvaluationDepthLab } from './AIAcademyEvaluationDepthLab';
 import { AIAcademyCapstoneWorkbenchLab } from './AIAcademyCapstoneWorkbenchLab';
@@ -317,6 +318,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyFullStackApplicationLab />
         <AIAcademyRealtimeStreamingLab />
         <AIAcademyMultimodalWorkflowLab />
+        <AIAcademyCapstoneEvidenceLab />
         <AIAcademyTestingPatternsLab />
         <AIAcademyEvaluationDepthLab />
         <AIAcademyCapstoneWorkbenchLab />
