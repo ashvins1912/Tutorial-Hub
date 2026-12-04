@@ -94,6 +94,8 @@ jobs:
         run: npm run test:ai-academy-multimodal-workflow
       - name: Test AI Academy advanced AI testing patterns
         run: npm run test:ai-academy-testing-patterns
+      - name: Test AI Academy evaluation engineering depth
+        run: npm run test:ai-academy-evaluation-depth
       - name: Test AI Academy industry capstone projects
         run: npm run test:ai-academy-industry-capstones
       - name: Test AI Academy capstone execution workbench
