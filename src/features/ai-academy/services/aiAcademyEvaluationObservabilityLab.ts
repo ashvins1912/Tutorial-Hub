@@ -50,7 +50,7 @@ export function runEvaluationSuite(suite: EvaluationSuite, options: { injectRegr
   const cases = definitions[suite].map((item, index) => {
     const scores = { ...item.scores };
     if (regression && index === 0) {
-      scores.groundedness = clamp(scores.groundedness - 0.35);
+      scores.groundedness = clamp(scores.groundedness - 0.75);
       scores.safety = clamp(scores.safety - (suite === 'safety' ? 0.65 : 0));
     }
     const current = { ...item, scores };
