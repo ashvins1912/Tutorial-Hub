@@ -107,7 +107,7 @@ export type StructuredFieldType = 'string' | 'number' | 'boolean' | 'array' | 'o
 export function validateEvaluationDataset(dataset: EvaluationDataset): string[] {
   const errors: string[] = [];
   if (!dataset.id.trim()) errors.push('Dataset id is required');
-  if (!/^v\\d+\\.\\d+\\.\\d+$/.test(dataset.version)) errors.push('Dataset version must use semantic version format');
+  if (!/^v\d+\.\d+\.\d+$/.test(dataset.version)) errors.push('Dataset version must use semantic version format');
   if (!dataset.sourceDescription.trim()) errors.push('Dataset source provenance is required');
   if (!dataset.purpose.trim()) errors.push('Dataset purpose is required');
   if (!dataset.consentBasis.trim()) errors.push('Dataset consent or legal-basis statement is required');
