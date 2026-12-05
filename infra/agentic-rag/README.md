@@ -7,7 +7,7 @@ Reference deployment for the Tutorial Hub Phase 9 capstone: vLLM, Qdrant, Redis,
 ## Layout
 
 - `docker-compose.yml`: single-node GPU profile plus data, API and monitoring services.
-- `agent_api/`: async API, Redis fixed-window rate limit, Qdrant dense retrieval, vLLM OpenAI-compatible client and Prometheus metrics.
+- `agent_api/`: async API, Redis fixed-window rate limit, Qdrant dense+sparse RRF retrieval, vLLM OpenAI-compatible client, SSE streaming, allowlisted MCP client calls and Prometheus metrics.
 - `mcp_server/`: bounded example tools over MCP Streamable HTTP.
 - `monitoring/`: Prometheus scrape config/alerts and provisioned Grafana dashboard.
 - `k8s/`: GPU inference, persistent Qdrant/Redis, API and MCP services.
@@ -53,11 +53,11 @@ Prefix caching helps only when token prefixes are identical. Put stable system i
 
 The API uses FastEmbed with `BAAI/bge-small-en-v1.5` and expects an unnamed dense vector whose dimension matches that model, plus payload fields `text` and `source`. Create the collection and ingest documents using the same embedding model before expecting retrieval results. The demo deliberately falls back to no-context answering when the collection is absent; replace that behavior with explicit readiness gating and alerts for a production RAG service.
 
-This starter retrieval path is dense-vector only. Extend ingestion and querying to named dense and sparse vectors, Qdrant RRF fusion, tenant payload filters and a cross-encoder reranker to achieve the hybrid retrieval design. Never mix embedding models or vector dimensions in one collection.
+Create named `dense` and `sparse` vectors and use the same dense and BM25 embedding models as the API. The API fuses both candidate lists with Qdrant reciprocal-rank fusion (RRF). Tenant payload filters and a cross-encoder reranker remain production extensions. Never mix embedding models or vector dimensions in one collection.
 
 ## MCP integration
 
-The MCP server exposes two bounded example tools and serves Streamable HTTP at `/mcp`. The API's `/mcp/status` route checks reachability; it does not yet create an MCP client session or invoke tools. Wire an MCP client into the agent graph, with tool allowlists, authorization based on verified caller identity, per-tool timeouts, audit logs and human approval for consequential actions. Do not expose arbitrary shell, filesystem or URL-fetch tools.
+The MCP server exposes two bounded example tools and serves Streamable HTTP at `/mcp`. The API uses the MCP Python client for `GET /v1/tools` discovery and allowlisted `POST /v1/tools/{tool_name}` calls. Add authorization based on verified caller identity, per-tool timeouts, audit logs and human approval for consequential actions. Do not expose arbitrary shell, filesystem or URL-fetch tools.
 
 ## Kubernetes
 
@@ -107,4 +107,4 @@ Recommended operational metrics:
 
 ## Explicit starter limitations
 
-This scaffold does not download a model during repository setup, ingest private documents, create a Qdrant collection, invoke MCP tools from the API, implement durable LangGraph checkpoints, configure TLS/identity, or provision cloud infrastructure. Those are deliberate integration tasks for the capstone. The fixed-window Redis limiter is a simple example; production identity must come from a verified auth layer, not an arbitrary client-supplied header.
+This scaffold does not download a model during repository setup, ingest private documents, create a Qdrant collection, implement durable LangGraph checkpoints, configure TLS/identity, or provision cloud infrastructure. The SSE endpoint is a minimal inference stream; wire the same retrieval and agent graph into it before production. Those are deliberate integration tasks for the capstone. The fixed-window Redis limiter is a simple example; production identity must come from a verified auth layer, not an arbitrary client-supplied header.
