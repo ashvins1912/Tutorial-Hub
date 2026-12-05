@@ -1,0 +1,23 @@
+groups:
+  - name: agentic-rag
+    rules:
+      - alert: AgentApiUnavailable
+        expr: up{job="agent-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "Agent API metrics target is unavailable"}
+      - alert: VllmUnavailable
+        expr: up{job="vllm"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "vLLM metrics target is unavailable"}
+      - alert: VllmHighKvCacheUsage
+        expr: vllm:gpu_cache_usage_perc > 0.90
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "vLLM KV cache usage is above 90 percent"}
+      - alert: VllmPreemptions
+        expr: increase(vllm:num_preemptions_total[5m]) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "vLLM has preempted requests"}
