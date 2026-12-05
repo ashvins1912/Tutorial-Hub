@@ -144,6 +144,21 @@ export const ProductCompanyMasterBankView: React.FC<ProductCompanyMasterBankView
     return { difficulty, status };
   }, [activeModeScope, getStatus]);
 
+  const readinessSummary = useMemo(() => {
+    const total = activeModeScope.length;
+    const solved = activeModeScope.filter((item) => getStatus(item.id) === 'solved').length;
+    const inProgress = activeModeScope.filter((item) => getStatus(item.id) === 'in-progress').length;
+    const unattempted = total - solved - inProgress;
+
+    return {
+      total,
+      solved,
+      inProgress,
+      unattempted,
+      completionPercent: total === 0 ? 0 : Math.round((solved / total) * 100),
+    };
+  }, [activeModeScope, getStatus]);
+
   const filteredProductQuestions = useMemo(() => {
     const q = query.trim().toLowerCase();
     return PRODUCT_COMPANY_HIGH_YIELD.filter((item) => {
@@ -299,6 +314,57 @@ export const ProductCompanyMasterBankView: React.FC<ProductCompanyMasterBankView
           />
         </div>
       </div>
+
+      <section
+        aria-label="Interview practice snapshot"
+        className="rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/50 dark:bg-indigo-950/20 p-4 sm:p-5 space-y-3"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
+              Interview practice snapshot
+            </p>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {companyFilter === 'All' ? 'All companies' : companyFilter} · {mode === 'product-companies' ? 'High-yield bank' : '13-topic master bank'}
+            </h3>
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-400" aria-live="polite">
+            {readinessSummary.solved} of {readinessSummary.total} problems marked solved
+          </p>
+        </div>
+
+        <div
+          className="h-2.5 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-slate-800"
+          role="progressbar"
+          aria-label="Problem bank completion"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={readinessSummary.completionPercent}
+        >
+          <div
+            className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400 transition-[width]"
+            style={{ width: `${readinessSummary.completionPercent}%` }}
+          />
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-lg border border-emerald-200/80 dark:border-emerald-900/60 bg-white/80 dark:bg-slate-900/70 p-2">
+            <p className="text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{readinessSummary.solved}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Solved</p>
+          </div>
+          <div className="rounded-lg border border-amber-200/80 dark:border-amber-900/60 bg-white/80 dark:bg-slate-900/70 p-2">
+            <p className="text-lg font-bold tabular-nums text-amber-700 dark:text-amber-400">{readinessSummary.inProgress}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">In progress</p>
+          </div>
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-2">
+            <p className="text-lg font-bold tabular-nums text-slate-700 dark:text-slate-300">{readinessSummary.unattempted}</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Not attempted</p>
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          This is a practice-bank completion indicator, not an interview-readiness or mastery score. Counts follow the selected company, search and bank mode; difficulty and status display filters do not hide items from this snapshot.
+        </p>
+      </section>
 
       {/* MODE 1: PRODUCT COMPANIES HIGH-YIELD + CHEAT SHEET */}
       {mode === 'product-companies' && (
