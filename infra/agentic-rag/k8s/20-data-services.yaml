@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: qdrant
+  namespace: ai-platform
+spec:
+  serviceName: qdrant
+  replicas: 1
+  selector:
+    matchLabels: {app: qdrant}
+  template:
+    metadata:
+      labels: {app: qdrant}
+    spec:
+      containers:
+        - name: qdrant
+          image: qdrant/qdrant:v1.15.4
+          ports: [{containerPort: 6333}]
+          volumeMounts: [{name: storage, mountPath: /qdrant/storage}]
+          readinessProbe:
+            httpGet: {path: /readyz, port: 6333}
+  volumeClaimTemplates:
+    - metadata: {name: storage}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: {storage: 50Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant
+  namespace: ai-platform
+spec:
+  selector: {app: qdrant}
+  ports: [{port: 6333, targetPort: 6333}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: ai-platform
+spec:
+  serviceName: redis
+  replicas: 1
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis}
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          args: ["redis-server", "--appendonly", "yes", "--requirepass", "$(REDIS_PASSWORD)"]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: agentic-rag-secrets, key: REDIS_PASSWORD}
+          ports: [{containerPort: 6379}]
+          volumeMounts: [{name: data, mountPath: /data}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: {storage: 8Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: ai-platform
+spec:
+  selector: {app: redis}
+  ports: [{port: 6379, targetPort: 6379}]

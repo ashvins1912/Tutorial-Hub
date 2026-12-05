@@ -28,6 +28,10 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install
+      - name: Validate Agentic RAG deployment scaffold
+        run: |
+          node --test tests/deployment/agentic-rag-scaffold.test.mjs
+          python -m py_compile infra/agentic-rag/agent_api/app.py infra/agentic-rag/agent_api/ingest.py infra/agentic-rag/mcp_server/server.py
       - name: Type-check
         run: npm run lint
       - name: Test AI Academy adaptive revision scheduler

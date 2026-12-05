@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-server
+  namespace: ai-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: mcp-server}
+  template:
+    metadata:
+      labels: {app: mcp-server}
+    spec:
+      containers:
+        - name: mcp-server
+          image: your-registry/tutorial-hub-mcp-server:VERSION
+          ports: [{containerPort: 8001}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-server
+  namespace: ai-platform
+spec:
+  selector: {app: mcp-server}
+  ports: [{port: 8001, targetPort: 8001}]
