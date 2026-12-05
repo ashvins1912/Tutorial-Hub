@@ -34,6 +34,8 @@ jobs:
           python -m py_compile infra/agentic-rag/agent_api/app.py infra/agentic-rag/agent_api/ingest.py infra/agentic-rag/mcp_server/server.py
       - name: Type-check
         run: npm run lint
+      - name: Test AI Engineering curriculum integrity and systems practicum
+        run: node --import tsx --test tests/content-authoring/ai-academy-curriculum.test.mjs
       - name: Test AI Academy adaptive revision scheduler
         run: npm run test:ai-academy-revision
       - name: Test AI Academy timezone-aware study streaks
