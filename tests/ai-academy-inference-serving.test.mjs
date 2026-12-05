@@ -40,3 +40,48 @@ test('all metrics remain finite and configuration is bounded', () => {
   assert.ok(report.metrics.availableMemoryGb <= 64);
   assert.ok(report.metrics.estimatedCostPerThousandRequestsUsd >= 0);
 });
+
+import { simulateInferenceEngine } from '../src/features/ai-academy/services/aiAcademyInferenceEngineInternals.ts';
+
+const engineDefaults = {
+  promptTokens: 4096, outputTokens: 512, concurrency: 8, blockSize: 16,
+  kvCacheGb: 16, prefixReuseTokens: 1024, chunkedPrefill: true,
+  continuousBatching: true, cudaGraphs: true,
+};
+
+test('KV bytes per token follows the K/V × layer × KV-head formula', () => {
+  const report = simulateInferenceEngine(engineDefaults);
+  assert.equal(report.metrics.kvBytesPerToken, 2 * 36 * 8 * 128 * 2);
+  assert.ok(report.metrics.kvRequiredGb > 0);
+  assert.equal(report.status, 'within_capacity');
+});
+
+test('shared prefix reuse reduces prefill work for concurrent requests', () => {
+  const withoutReuse = simulateInferenceEngine({ ...engineDefaults, prefixReuseTokens: 0 });
+  const withReuse = simulateInferenceEngine({ ...engineDefaults, prefixReuseTokens: 2048 });
+  assert.ok(withReuse.metrics.effectivePrefillTokens < withoutReuse.metrics.effectivePrefillTokens);
+  assert.ok(withReuse.metrics.storedKvTokens < withoutReuse.metrics.storedKvTokens);
+});
+
+test('KV-cache pressure is reported when allocated blocks exceed the budget', () => {
+  const report = simulateInferenceEngine({ ...engineDefaults, concurrency: 64, kvCacheGb: 1, prefixReuseTokens: 0 });
+  assert.equal(report.status, 'kv_cache_pressure');
+  assert.ok(report.recommendations.some((item) => /KV-cache demand exceeds/i.test(item)));
+});
+
+test('continuous batching increases the active sequence budget and limits queueing', () => {
+  const staticBatch = simulateInferenceEngine({ ...engineDefaults, concurrency: 24, continuousBatching: false });
+  const continuous = simulateInferenceEngine({ ...engineDefaults, concurrency: 24, continuousBatching: true });
+  assert.ok(continuous.metrics.activeSequences > staticBatch.metrics.activeSequences);
+  assert.ok(continuous.metrics.queuedSequences < staticBatch.metrics.queuedSequences);
+});
+
+test('all engine metrics stay finite for bounded extreme inputs', () => {
+  const report = simulateInferenceEngine({
+    ...engineDefaults, promptTokens: 999999, outputTokens: -10, concurrency: 999,
+    kvCacheGb: 0, prefixReuseTokens: 999999, blockSize: 64,
+  });
+  for (const value of Object.values(report.metrics)) assert.ok(Number.isFinite(value));
+  assert.ok(report.metrics.kvRequiredGb >= 0);
+  assert.ok(report.metrics.kvUtilizationPct >= 0);
+});

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Cpu, Gauge, HardDrive, Layers3, Network, ShieldCheck, Zap } from 'lucide-react';
 import { simulateInferenceServing, type Accelerator, type Quantization, type ServingModel } from '../services/aiAcademyInferenceServingLab';
+import { AIAcademyInferenceEngineInternalsLab } from './AIAcademyInferenceEngineInternalsLab';
 
 export function AIAcademyInferenceServingLab() {
   const [model, setModel] = useState<ServingModel>('7b');
@@ -13,7 +14,7 @@ export function AIAcademyInferenceServingLab() {
   const report = useMemo(() => simulateInferenceServing({ model, quantization, accelerator, gpuCount, batchSize, concurrency, cacheHitRate: cacheHitRate / 100 }), [model, quantization, accelerator, gpuCount, batchSize, concurrency, cacheHitRate]);
   const m = report.metrics;
   const statusText = report.status === 'memory_blocked' ? 'Memory limit exceeded' : report.status === 'scale_recommended' ? 'Scale recommended' : 'Within estimated capacity';
-  return <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+  return <><section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-orange-700 dark:text-orange-300"><Cpu className="w-4 h-4"/> Phase 9.14 · AI inference & serving</div><h2 className="text-xl font-bold mt-1">Optimize model serving under real constraints</h2><p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-3xl">Explore the trade-offs between model size, quantization, GPU memory, batching, concurrency, caching, throughput, tail latency and cost.</p></div><span className={`rounded-lg px-2 py-1 text-xs font-semibold ${report.status === 'memory_blocked' ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' : report.status === 'scale_recommended' ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'}`}>{statusText}</span></div>
     <div className="grid sm:grid-cols-3 gap-3">
       <label className="text-xs font-semibold">Model<select value={model} onChange={(event) => setModel(event.target.value as ServingModel)} className="block w-full mt-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2"><option value="7b">7B parameters</option><option value="13b">13B parameters</option><option value="70b">70B parameters</option></select></label>
@@ -34,5 +35,7 @@ export function AIAcademyInferenceServingLab() {
     <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2"><div className="flex items-center gap-2 text-sm font-semibold"><Gauge className="w-4 h-4"/> Capacity recommendations</div>{report.recommendations.map((item) => <p key={item} className="text-xs text-slate-600 dark:text-slate-300">• {item}</p>)}</div>
     <div className="grid sm:grid-cols-3 gap-3"><div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3"><div className="flex items-center gap-2 text-sm font-semibold"><HardDrive className="w-4 h-4"/> Memory model</div><p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Weights + activation allowance must fit available VRAM. KV cache, runtime and fragmentation need extra headroom in real deployments.</p></div><div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3"><div className="flex items-center gap-2 text-sm font-semibold"><Layers3 className="w-4 h-4"/> Batching</div><p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Continuous batching can improve GPU utilization, but queueing and large batches can worsen p95/p99 latency.</p></div><div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3"><div className="flex items-center gap-2 text-sm font-semibold"><Network className="w-4 h-4"/> Scale & cache</div><p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Use replicas for concurrency and cache only authorization-scoped deterministic outputs. Keep fallback and overload behavior explicit.</p></div></div>
     <p className="flex items-center gap-2 text-[11px] text-slate-500"><Zap className="w-3.5 h-3.5"/> Estimates are simplified teaching assumptions, not hardware benchmarks or cloud price quotes. Validate with load tests.</p>
-  </section>;
+  </section>
+    <AIAcademyInferenceEngineInternalsLab />
+  </>;
 }
