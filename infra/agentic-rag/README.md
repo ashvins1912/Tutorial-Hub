@@ -7,7 +7,7 @@ Reference deployment for the Tutorial Hub Phase 9 capstone: vLLM, Qdrant, Redis,
 ## Layout
 
 - `docker-compose.yml`: single-node GPU profile plus data, API and monitoring services.
-- `agent_api/`: async API, Redis fixed-window rate limit, Qdrant dense+sparse RRF retrieval, vLLM OpenAI-compatible client, SSE streaming, allowlisted MCP client calls and Prometheus metrics.
+- `agent_api/`: async API, Redis rate limiting and session checkpoints, Qdrant dense+sparse RRF retrieval, vLLM client, RAG-aware SSE streaming, allowlisted MCP calls, ingestion utility and Prometheus metrics.
 - `mcp_server/`: bounded example tools over MCP Streamable HTTP.
 - `monitoring/`: Prometheus scrape config/alerts and provisioned Grafana dashboard.
 - `k8s/`: GPU inference, persistent Qdrant/Redis, API and MCP services.
@@ -53,11 +53,9 @@ Prefix caching helps only when token prefixes are identical. Put stable system i
 
 Put UTF-8 `.txt` or `.md` files in `infra/agentic-rag/documents/` (create this local folder; it is mounted read-only into the API container), then run `docker compose exec agent-api python ingest.py /documents`. The utility creates a Qdrant collection with named dense and BM25 sparse vectors, chunks files, embeds them and upserts stable point IDs. The API uses the same embedding models and fuses candidates with reciprocal-rank fusion (RRF). The demo deliberately falls back to no-context answering when the collection is absent; replace that behavior with explicit readiness gating and alerts for production.
 
-Create named `dense` and `sparse` vectors and use the same dense and BM25 embedding models as the API. The API fuses both candidate lists with Qdrant reciprocal-rank fusion (RRF). Tenant payload filters and a cross-encoder reranker remain production extensions. Never mix embedding models or vector dimensions in one collection.
-
 ## MCP integration
 
-The MCP server exposes two bounded example tools and serves Streamable HTTP at `/mcp`. The API uses the MCP Python client for `GET /v1/tools` discovery and allowlisted `POST /v1/tools/{tool_name}` calls. Add authorization based on verified caller identity, per-tool timeouts, audit logs and human approval for consequential actions. Do not expose arbitrary shell, filesystem or URL-fetch tools.
+The MCP server exposes two bounded example tools and serves Streamable HTTP at `/mcp`. The API uses the MCP Python client for `GET /v1/tools` discovery and allowlisted `POST /v1/tools/{tool_name}` calls. Redis-backed session checkpoint examples are available at `PUT/GET /v1/sessions/{session_id}/checkpoint`. The `POST /v1/chat/stream` endpoint streams RAG-aware model deltas using SSE. Add authorization based on verified caller identity, per-tool timeouts, audit logs and human approval for consequential actions. Do not expose arbitrary shell, filesystem or URL-fetch tools.
 
 ## Kubernetes
 
