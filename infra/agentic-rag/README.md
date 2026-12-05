@@ -72,6 +72,7 @@ kubectl apply -f k8s/20-data-services.yaml
 # Replace VERSION in the API and MCP image references.
 kubectl apply -f k8s/30-agent-api.yaml
 kubectl apply -f k8s/40-mcp-server.yaml
+kubectl apply -f k8s/50-monitoring.yaml
 ```
 
 Use External Secrets, Sealed Secrets, SOPS or your cloud secret manager for production credentials. The sample namespace file intentionally creates no Secret. PVCs use ReadWriteOnce and require a compatible CSI StorageClass. For production, add PodDisruptionBudgets, NetworkPolicies, TLS ingress, resource quotas, CPU autoscaling, backup/restore tests, topology constraints and separate GPU/CPU node pools. Do not horizontally replicate a single vLLM instance onto the same GPU without capacity planning.
