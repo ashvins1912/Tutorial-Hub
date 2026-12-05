@@ -65,7 +65,8 @@ Apply manifests in numeric order after creating a GPU node pool labelled `accele
 
 ```bash
 kubectl apply -f k8s/00-namespace-and-secrets.example.yaml
-# Create the Secret out-of-band; keep .secrets.env out of version control.
+cp k8s/secrets.env.example .secrets.env
+# Fill the file securely; keep .secrets.env out of version control.
 kubectl create secret generic agentic-rag-secrets --namespace ai-platform --from-env-file=.secrets.env
 kubectl apply -f k8s/10-vllm.yaml
 kubectl apply -f k8s/20-data-services.yaml
