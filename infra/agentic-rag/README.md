@@ -51,7 +51,7 @@ Prefix caching helps only when token prefixes are identical. Put stable system i
 
 ## Qdrant collection and ingestion contract
 
-The API uses FastEmbed with `BAAI/bge-small-en-v1.5` and expects an unnamed dense vector whose dimension matches that model, plus payload fields `text` and `source`. Create the collection and ingest documents using the same embedding model before expecting retrieval results. The demo deliberately falls back to no-context answering when the collection is absent; replace that behavior with explicit readiness gating and alerts for a production RAG service.
+Put UTF-8 `.txt` or `.md` files in `infra/agentic-rag/documents/` (create this local folder; it is mounted read-only into the API container), then run `docker compose exec agent-api python ingest.py /documents`. The utility creates a Qdrant collection with named dense and BM25 sparse vectors, chunks files, embeds them and upserts stable point IDs. The API uses the same embedding models and fuses candidates with reciprocal-rank fusion (RRF). The demo deliberately falls back to no-context answering when the collection is absent; replace that behavior with explicit readiness gating and alerts for production.
 
 Create named `dense` and `sparse` vectors and use the same dense and BM25 embedding models as the API. The API fuses both candidate lists with Qdrant reciprocal-rank fusion (RRF). Tenant payload filters and a cross-encoder reranker remain production extensions. Never mix embedding models or vector dimensions in one collection.
 
