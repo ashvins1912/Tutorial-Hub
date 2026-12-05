@@ -28,6 +28,10 @@ test('API and MCP scaffold expose expected integration contracts', () => {
   const mcp = read('mcp_server/server.py');
   assert.match(api, /AsyncOpenAI/);
   assert.match(api, /AsyncQdrantClient/);
+  assert.match(api, /SparseTextEmbedding/);
+  assert.match(api, /FusionQuery/);
+  assert.match(api, /streamablehttp_client/);
+  assert.match(api, /chat\/stream/);
   assert.match(api, /redis\.from_url/);
   assert.match(api, /@app\.get\("\/metrics"\)/);
   assert.match(mcp, /mcp\.run\(transport="streamable-http"\)/);
