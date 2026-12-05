@@ -7,13 +7,13 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
   phase.modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, phaseId: phase.id, moduleId: module.id })))
 );
 
-test('AI Engineering Academy includes eight complete learning phases', () => {
+test('AI Engineering Academy includes nine complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 8);
+  assert.equal(counts.phases, 9);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production',
   ]);
 });
 
@@ -103,5 +103,28 @@ test('Deep Learning, Transformers and NLP mastery phase covers theory, code and 
     assert.ok(lesson.steps.length >= 3, lesson.id + ' needs implementation stages');
     assert.ok(lesson.code.length > 30, lesson.id + ' needs a code example');
     assert.ok(lesson.project.length > 40, lesson.id + ' needs an engineering project');
+  }
+});
+
+
+test('Advanced AI production phase covers the full production LLM lifecycle', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'advanced-ai-production');
+  assert.ok(phase);
+  assert.equal(phase.modules.length, 6);
+  const phaseLessons = phase.modules.flatMap((module) => module.lessons);
+  assert.equal(phaseLessons.length, 12);
+  const required = [
+    'prod-sft-dataset', 'prod-lora-preference', 'prod-rag-hybrid-search', 'prod-rag-rerank-documents',
+    'prod-tool-calling-schemas', 'prod-mcp-state-context', 'prod-quantization',
+    'prod-kv-speculative-distributed', 'prod-async-rate-limits', 'prod-backend-resilience',
+    'prod-evaluation-rag', 'prod-observability-security',
+  ];
+  const ids = new Set(phaseLessons.map((lesson) => lesson.id));
+  for (const id of required) assert.ok(ids.has(id), 'missing production AI topic ' + id);
+  for (const lesson of phaseLessons) {
+    assert.ok(lesson.explanation.length > 100, lesson.id + ' needs deep explanation');
+    assert.ok(lesson.steps.length === 4, lesson.id + ' needs four engineering stages');
+    assert.ok(lesson.code.length > 30, lesson.id + ' needs code');
+    assert.ok(lesson.project.length > 50, lesson.id + ' needs a practical project');
   }
 });
