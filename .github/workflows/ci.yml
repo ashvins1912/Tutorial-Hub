@@ -106,6 +106,8 @@ jobs:
         run: npm run test:ai-academy-capstone-evidence
       - name: Test AI Academy multimodal workflow hardening
         run: npm run test:ai-academy-multimodal-hardening
+      - name: Test AI Academy Phase 12 career readiness
+        run: npm run test:ai-academy-career-readiness
       - name: Verify handwritten DSA notes curriculum coverage
         run: npm run test:dsa:handwritten
       - name: Verify DSA topic completeness pilot
