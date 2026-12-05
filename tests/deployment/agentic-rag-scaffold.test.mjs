@@ -10,7 +10,7 @@ test('Agentic RAG scaffold includes all deployment layers', () => {
     'docker-compose.yml', '.env.example', 'agent_api/Dockerfile', 'agent_api/app.py',
     'mcp_server/server.py', 'monitoring/prometheus.yml', 'monitoring/alerts.yml',
     'monitoring/grafana/dashboards/agentic-rag.json', 'k8s/10-vllm.yaml',
-    'k8s/20-data-services.yaml', 'k8s/30-agent-api.yaml', 'k8s/40-mcp-server.yaml',
+    'k8s/20-data-services.yaml', 'k8s/30-agent-api.yaml', 'k8s/40-mcp-server.yaml', 'k8s/50-monitoring.yaml',
   ]) assert.ok(existsSync(new URL(path, root)), `missing ${path}`);
 });
 
