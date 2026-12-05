@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CAREER_COMPETENCIES, buildPortfolioEvidenceChecklist, scoreCareerReadiness } from '../services/aiAcademyCareerReadiness';
+import { CAREER_ROLES, buildProjectWalkthroughTemplate, buildVerifiedCareerEvidence, type CareerRoleId } from '../services/aiAcademyCareerEvidence';
 
 const INTERVIEW_DOMAINS = [
   'DSA and problem solving',
@@ -24,6 +25,9 @@ export function AIAcademyCareerReadinessLab() {
   const [completed, setCompleted] = useState<string[]>([]);
   const [evidence, setEvidence] = useState<string[]>([]);
   const [interviewDone, setInterviewDone] = useState<string[]>([]);
+  const [roleId, setRoleId] = useState<CareerRoleId>('ai-engineer');
+  const verifiedEvidence = useMemo(() => buildVerifiedCareerEvidence(roleId), [roleId]);
+  const walkthrough = buildProjectWalkthroughTemplate();
   const score = useMemo(() => scoreCareerReadiness(completed), [completed]);
   const portfolio = buildPortfolioEvidenceChecklist();
   const toggle = (id: string, values: string[], setter: (next: string[]) => void) =>
@@ -42,6 +46,27 @@ export function AIAcademyCareerReadinessLab() {
           <div className="text-xs text-slate-600 dark:text-slate-300">Evidence checklist</div>
           <div className="mt-1 text-xs font-semibold">{score.earned}/{score.total} competencies</div>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-violet-200 p-4 dark:border-violet-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h3 className="font-semibold">Role-based skill pathway</h3><p className="mt-1 text-xs text-slate-500">Choose the target role to focus the competency map.</p></div>
+          <select aria-label="Target AI career role" value={roleId} onChange={(event) => setRoleId(event.target.value as CareerRoleId)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+            {CAREER_ROLES.map((role) => <option key={role.id} value={role.id}>{role.title}</option>)}
+          </select>
+        </div>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{verifiedEvidence.role.description}</p>
+        <div className="mt-3 flex flex-wrap gap-3 text-xs">
+          <span className="font-semibold">{verifiedEvidence.verifiedCompetencies}/{verifiedEvidence.totalCompetencies} competencies backed by linked verified evidence</span>
+          <span className="text-slate-500">{verifiedEvidence.verifiedPercentage}% evidence coverage</span>
+        </div>
+        <div className="mt-3 space-y-2">
+          {verifiedEvidence.competencies.map((item) => <div key={item.id} className="rounded-lg bg-slate-50 p-2 text-sm dark:bg-slate-800">
+            <div className="flex flex-wrap justify-between gap-2"><span>{item.label}</span><span className={item.verified ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500'}>{item.verified ? 'Verified source linked' : 'Evidence not linked'}</span></div>
+            {item.evidence.length > 0 && <p className="mt-1 text-xs text-slate-500">{item.evidence.map((link) => link.sourceId + ' · ' + link.label).join(' | ')}</p>}
+          </div>)}
+        </div>
+        <p className="mt-3 text-xs text-slate-500">{verifiedEvidence.disclaimer} No authenticated server evidence is currently supplied to this local workspace; therefore verified coverage starts at zero.</p>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -84,6 +109,14 @@ export function AIAcademyCareerReadinessLab() {
             {CAPSTONE_SCENARIO.map((step) => <li key={step}>{step}</li>)}
           </ol>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+        <h3 className="font-semibold">Project walkthrough / interview defense</h3>
+        <p className="mt-1 text-sm text-slate-500">Prepare concise answers and attach real project evidence. Do not invent metrics or claim work you did not perform.</p>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+          {walkthrough.map((item) => <li key={item.id}><span className="font-medium">{item.prompt}</span></li>)}
+        </ol>
       </div>
 
       <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
