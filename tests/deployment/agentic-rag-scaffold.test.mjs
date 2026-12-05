@@ -31,6 +31,8 @@ test('API and MCP scaffold expose expected integration contracts', () => {
   assert.match(api, /SparseTextEmbedding/);
   assert.match(api, /FusionQuery/);
   assert.match(api, /streamablehttp_client/);
+  assert.match(api, /save_checkpoint/);
+  assert.match(api, /load_checkpoint/);
   assert.match(api, /chat\/stream/);
   assert.match(api, /redis\.from_url/);
   assert.match(api, /@app\.get\("\/metrics"\)/);
