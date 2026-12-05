@@ -7,13 +7,13 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
   phase.modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, phaseId: phase.id, moduleId: module.id })))
 );
 
-test('AI Engineering Academy includes nine complete learning phases', () => {
+test('AI Engineering Academy includes ten complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 9);
+  assert.equal(counts.phases, 10);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum',
   ]);
 });
 
@@ -127,4 +127,33 @@ test('Advanced AI production phase covers the full production LLM lifecycle', ()
     assert.ok(lesson.code.length > 30, lesson.id + ' needs code');
     assert.ok(lesson.project.length > 50, lesson.id + ' needs a practical project');
   }
+});
+
+test('Systems practicum covers measurable engineering competencies and six artifacts', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'ai-engineer-systems-practicum');
+  assert.ok(phase, 'systems practicum phase must be registered');
+  assert.equal(phase.modules.length, 6);
+  assert.equal(phase.modules.reduce((sum, module) => sum + module.lessons.length, 0), 12);
+  const ids = phase.modules.flatMap((module) => module.lessons.map((lesson) => lesson.id));
+  for (const id of [
+    'sys-attention-equation', 'sys-multihead-attention', 'sys-transformer-block',
+    'sys-autograd-gradient-debugging', 'sys-training-pipeline', 'sys-finetune-evaluation',
+    'sys-gpu-memory-accounting', 'sys-profile-gpu-bottlenecks', 'sys-prefill-decode-kv',
+    'sys-serving-benchmark', 'sys-capacity-design', 'sys-oral-defense',
+  ]) assert.ok(ids.includes(id), 'missing systems competency: ' + id);
+  const all = phase.modules.flatMap((module) => module.lessons);
+  for (const lesson of all) {
+    assert.equal(lesson.steps.length, 4, lesson.id + ' must have four implementation gates');
+    assert.ok(lesson.explanation.length > 250, lesson.id + ' needs engineering depth');
+    assert.ok(lesson.project.length > 80, lesson.id + ' needs a reviewable artifact');
+    assert.equal(lesson.question.options.length, 4);
+  }
+});
+
+test('Systems practicum gallery exposes six distinct portfolio artifacts', () => {
+  const gallery = readFileSync(new URL('../../src/features/ai-academy/components/AIAcademySystemsPracticumGallery.tsx', import.meta.url), 'utf8');
+  assert.equal((gallery.match(/id:'0[1-6]'/g) || []).length, 6);
+  assert.match(gallery, /Attention derivation/);
+  assert.match(gallery, /GPU memory forensic report/);
+  assert.match(gallery, /Architecture defense dossier/);
 });
