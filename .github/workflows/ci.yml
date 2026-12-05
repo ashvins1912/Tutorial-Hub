@@ -28,6 +28,8 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install
+      - name: Validate Agentic RAG deployment scaffold
+        run: node --test tests/deployment/agentic-rag-scaffold.test.mjs
       - name: Type-check
         run: npm run lint
       - name: Test AI Academy adaptive revision scheduler
@@ -138,7 +140,5 @@ jobs:
         run: npm run audit:application-content
       - name: Inventory canonical topic and lesson candidates
         run: node --test tests/content-authoring/topic-content-inventory.test.mjs
-      - name: Validate Agentic RAG deployment scaffold
-        run: node --test tests/deployment/agentic-rag-scaffold.test.mjs
       - name: Build frontend
         run: npm run build
