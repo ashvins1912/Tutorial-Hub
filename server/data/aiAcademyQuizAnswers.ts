@@ -103,4 +103,17 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'prod-backend-resilience': 0,
   'prod-evaluation-rag': 0,
   'prod-observability-security': 0,
+
+  'sys-attention-equation': 1,
+  'sys-multihead-attention': 0,
+  'sys-transformer-block': 1,
+  'sys-autograd-gradient-debugging': 1,
+  'sys-training-pipeline': 1,
+  'sys-finetune-evaluation': 0,
+  'sys-gpu-memory-accounting': 1,
+  'sys-profile-gpu-bottlenecks': 1,
+  'sys-prefill-decode-kv': 0,
+  'sys-serving-benchmark': 0,
+  'sys-capacity-design': 0,
+  'sys-oral-defense': 1,
 };
