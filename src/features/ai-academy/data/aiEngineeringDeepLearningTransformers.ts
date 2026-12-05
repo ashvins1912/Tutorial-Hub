@@ -2,7 +2,7 @@ import type { AcademyPhase } from './aiEngineeringCurriculum';
 
 export const DEEP_LEARNING_TRANSFORMERS_NLP_PHASE: AcademyPhase = {
   id: 'deep-learning-transformers-nlp',
-  title: '17 · Deep Learning, Transformers & NLP',
+  title: '08 · Deep Learning, Transformers & NLP',
   subtitle: 'Mathematics, neural networks, language modeling and GPU-efficient inference',
   outcome: 'Derive, implement, train, evaluate and serve Transformer language models while explaining quality, memory, latency and safety trade-offs.',
   modules: [
