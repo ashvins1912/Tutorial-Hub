@@ -1,14 +1,17 @@
-import os, time, hmac
+import os, time, hmac, json
 from contextlib import asynccontextmanager
 from typing import Any
 import httpx
 import redis.asyncio as redis
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field
-from qdrant_client import AsyncQdrantClient
-from fastembed import TextEmbedding
+from qdrant_client import AsyncQdrantClient, models
+from fastembed import TextEmbedding, SparseTextEmbedding
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
 
 API_KEY = os.environ["API_KEY"]
 RATE = int(os.getenv("RATE_LIMIT_REQUESTS", "30"))
@@ -27,6 +30,7 @@ async def lifespan(app: FastAPI):
     app.state.http = httpx.AsyncClient(timeout=httpx.Timeout(30, connect=3))
     app.state.llm = AsyncOpenAI(base_url=os.getenv("VLLM_BASE_URL", "http://vllm:8000/v1"), api_key="local-vllm")
     app.state.embedder = TextEmbedding(model_name=os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"))
+    app.state.sparse_embedder = SparseTextEmbedding(model_name=os.getenv("SPARSE_EMBEDDING_MODEL", "Qdrant/bm25"))
     yield
     await app.state.http.aclose()
     await app.state.qdrant.close()
@@ -84,9 +88,20 @@ async def chat(payload: ChatRequest, request: Request):
     sources = []
     retrieval_started = time.perf_counter()
     try:
-        vector = list(next(request.app.state.embedder.query_embed(payload.question)))
+        dense = list(next(request.app.state.embedder.query_embed(payload.question)))
+        sparse = next(request.app.state.sparse_embedder.query_embed(payload.question))
         result = await request.app.state.qdrant.query_points(
-            collection_name=COLLECTION, query=vector, limit=payload.top_k, with_payload=True
+            collection_name=COLLECTION,
+            prefetch=[
+                models.Prefetch(query=dense, using="dense", limit=payload.top_k * 3),
+                models.Prefetch(
+                    query=models.SparseVector(indices=sparse.indices.tolist(), values=sparse.values.tolist()),
+                    using="sparse", limit=payload.top_k * 3,
+                ),
+            ],
+            query=models.FusionQuery(fusion=models.Fusion.RRF),
+            limit=payload.top_k,
+            with_payload=True,
         )
         for point in result.points:
             item = point.payload or {}
@@ -120,3 +135,62 @@ async def mcp_status(request: Request):
         return {"reachable": response.status_code < 500}
     except httpx.HTTPError:
         return {"reachable": False}
+
+class ToolCallRequest(BaseModel):
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+ALLOWED_TOOLS = {"summarize_source_metadata", "calculate_token_budget"}
+
+async def _mcp_session_call(request: Request, tool_name: str | None = None, arguments: dict[str, Any] | None = None):
+    async with streamablehttp_client(os.getenv("MCP_URL", "http://mcp-server:8001/mcp")) as (read_stream, write_stream, _):
+        async with ClientSession(read_stream, write_stream) as session:
+            await session.initialize()
+            if tool_name is None:
+                result = await session.list_tools()
+                return [{"name": tool.name, "description": tool.description} for tool in result.tools if tool.name in ALLOWED_TOOLS]
+            result = await session.call_tool(tool_name, arguments or {})
+            return [{"type": item.type, "text": getattr(item, "text", None)} for item in result.content]
+
+@app.get("/v1/tools", dependencies=[Depends(rate_limit)])
+async def list_mcp_tools(request: Request):
+    try:
+        return {"tools": await _mcp_session_call(request)}
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="MCP server unavailable") from exc
+
+@app.post("/v1/tools/{tool_name}", dependencies=[Depends(rate_limit)])
+async def call_mcp_tool(tool_name: str, payload: ToolCallRequest, request: Request):
+    if tool_name not in ALLOWED_TOOLS:
+        raise HTTPException(status_code=404, detail="Tool is not allowlisted")
+    try:
+        return {"tool": tool_name, "content": await _mcp_session_call(request, tool_name, payload.arguments)}
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="MCP tool call failed") from exc
+
+@app.post("/v1/chat/stream", dependencies=[Depends(rate_limit)])
+async def chat_stream(payload: ChatRequest, request: Request):
+    # Streaming path intentionally starts with the question; add the same hybrid retrieval
+    # context assembly as /v1/chat when adapting this endpoint for a production agent graph.
+    try:
+        stream = await request.app.state.llm.chat.completions.create(
+            model=MODEL_ID,
+            messages=[{"role": "user", "content": payload.question}],
+            temperature=0.2,
+            stream=True,
+        )
+    except Exception as exc:
+        REQUESTS.labels("chat_stream", "error").inc()
+        raise HTTPException(status_code=502, detail="Inference backend unavailable") from exc
+
+    async def events():
+        try:
+            async for chunk in stream:
+                delta = chunk.choices[0].delta.content if chunk.choices else None
+                if delta:
+                    yield "data: " + json.dumps({"delta": delta}) + "\\n\\n"
+            yield "data: [DONE]\\n\\n"
+            REQUESTS.labels("chat_stream", "success").inc()
+        finally:
+            await stream.close()
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
