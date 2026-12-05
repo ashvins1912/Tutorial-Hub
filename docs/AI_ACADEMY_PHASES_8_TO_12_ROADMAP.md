@@ -44,3 +44,7 @@
 - No mandatory API keys or paid model usage for core learning.
 - No opaque AI-generated scores presented as validated mastery.
 - No collection of learner code or prompts beyond the existing account-progress contract without a separate privacy and retention design.
+
+## Phase 12.1 — Role-based career evidence and project defense
+
+Implemented in the evidence-depth increment: four role-specific skill maps (AI Engineer, LLM Application Engineer, ML Engineer, AI Platform/Infrastructure Engineer); deterministic mapping from reviewer-verified capstone evidence and reviewed passing assessment attempts to competency-level source links; rejection of pending, failed, unreviewed and malformed records; and a structured seven-part project walkthrough. Self-reported checkboxes remain separate from verified evidence. The current UI supplies no authenticated server records, so verified coverage honestly remains zero until a server-side adapter supplies authorized evidence. This is traceability plumbing and role guidance, not a hiring score or credential.
