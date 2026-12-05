@@ -65,7 +65,8 @@ Apply manifests in numeric order after creating a GPU node pool labelled `accele
 
 ```bash
 kubectl apply -f k8s/00-namespace-and-secrets.example.yaml
-# Replace placeholder Secret values using your secret manager before applying to production.
+# Create the Secret out-of-band; keep .secrets.env out of version control.
+kubectl create secret generic agentic-rag-secrets --namespace ai-platform --from-env-file=.secrets.env
 kubectl apply -f k8s/10-vllm.yaml
 kubectl apply -f k8s/20-data-services.yaml
 # Replace VERSION in the API and MCP image references.
@@ -73,7 +74,7 @@ kubectl apply -f k8s/30-agent-api.yaml
 kubectl apply -f k8s/40-mcp-server.yaml
 ```
 
-The Secret file is a placeholder only. Prefer External Secrets, Sealed Secrets, SOPS or your cloud secret manager. PVCs use ReadWriteOnce and require a compatible CSI StorageClass. For production, add PodDisruptionBudgets, NetworkPolicies, TLS ingress, resource quotas, CPU autoscaling, backup/restore tests, topology constraints and separate GPU/CPU node pools. Do not horizontally replicate a single vLLM instance onto the same GPU without capacity planning.
+Use External Secrets, Sealed Secrets, SOPS or your cloud secret manager for production credentials. The sample namespace file intentionally creates no Secret. PVCs use ReadWriteOnce and require a compatible CSI StorageClass. For production, add PodDisruptionBudgets, NetworkPolicies, TLS ingress, resource quotas, CPU autoscaling, backup/restore tests, topology constraints and separate GPU/CPU node pools. Do not horizontally replicate a single vLLM instance onto the same GPU without capacity planning.
 
 ## Metrics and dashboards
 
