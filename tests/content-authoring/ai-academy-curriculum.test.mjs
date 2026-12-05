@@ -7,13 +7,13 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
   phase.modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, phaseId: phase.id, moduleId: module.id })))
 );
 
-test('AI Engineering Academy includes seven complete learning phases', () => {
+test('AI Engineering Academy includes eight complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 7);
+  assert.equal(counts.phases, 8);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp',
   ]);
 });
 
@@ -80,5 +80,28 @@ test('Phase 6 and Phase 7 cover the intended advanced systems topics', () => {
     'agentic-capstone',
   ]) {
     assert.ok(agentIds.has(required), 'missing agentic topic ' + required);
+  }
+});
+
+test('Deep Learning, Transformers and NLP mastery phase covers theory, code and systems engineering', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'deep-learning-transformers-nlp');
+  assert.ok(phase);
+  assert.equal(phase.modules.length, 6);
+  const phaseLessons = phase.modules.flatMap((module) => module.lessons);
+  assert.ok(phaseLessons.length >= 14);
+  const required = [
+    'dl-tensor-linear-algebra', 'dl-backprop-optimization', 'dl-mlp-residual-normalization',
+    'dl-embeddings', 'nlp-subword-tokenizers', 'nlp-language-modeling-objectives',
+    'transformer-qkv-attention', 'transformer-position-mha-blocks', 'llm-pretraining-loop',
+    'llm-sft-lora-alignment', 'llm-flashattention-io', 'llm-kv-cache-paged-attention',
+    'llm-continuous-batching', 'llm-production-serving',
+  ];
+  const ids = new Set(phaseLessons.map((lesson) => lesson.id));
+  for (const id of required) assert.ok(ids.has(id), 'missing deep learning topic ' + id);
+  for (const lesson of phaseLessons) {
+    assert.ok(lesson.explanation.length > 100, lesson.id + ' needs deep explanation');
+    assert.ok(lesson.steps.length >= 3, lesson.id + ' needs implementation stages');
+    assert.ok(lesson.code.length > 30, lesson.id + ' needs a code example');
+    assert.ok(lesson.project.length > 40, lesson.id + ' needs an engineering project');
   }
 });
