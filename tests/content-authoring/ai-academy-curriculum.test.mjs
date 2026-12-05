@@ -106,7 +106,8 @@ test('Deep Learning, Transformers and NLP mastery phase covers theory, code and 
   }
 });
 
-\ntest('Advanced AI production phase covers the full production LLM lifecycle', () => {
+
+test('Advanced AI production phase covers the full production LLM lifecycle', () => {
   const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'advanced-ai-production');
   assert.ok(phase);
   assert.equal(phase.modules.length, 6);
