@@ -1,0 +1,18 @@
+{
+  "uid": "tutorial-hub-agentic-rag",
+  "title": "Tutorial Hub - Agentic RAG",
+  "tags": ["vllm", "rag", "agent-api"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {"id":1,"type":"timeseries","title":"vLLM p95 TTFT","gridPos":{"h":8,"w":12,"x":0,"y":0},"targets":[{"expr":"histogram_quantile(0.95, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m])))","legendFormat":"p95 TTFT"}]},
+    {"id":2,"type":"timeseries","title":"vLLM p95 TPOT","gridPos":{"h":8,"w":12,"x":12,"y":0},"targets":[{"expr":"histogram_quantile(0.95, sum by (le) (rate(vllm:time_per_output_token_seconds_bucket[5m])))","legendFormat":"p95 TPOT"}]},
+    {"id":3,"type":"timeseries","title":"KV Cache Usage","gridPos":{"h":8,"w":8,"x":0,"y":8},"targets":[{"expr":"vllm:gpu_cache_usage_perc","legendFormat":"GPU cache usage"}]},
+    {"id":4,"type":"timeseries","title":"Request Preemptions / 5m","gridPos":{"h":8,"w":8,"x":8,"y":8},"targets":[{"expr":"increase(vllm:num_preemptions_total[5m])","legendFormat":"preemptions"}]},
+    {"id":5,"type":"timeseries","title":"Agent API Requests / second","gridPos":{"h":8,"w":8,"x":16,"y":8},"targets":[{"expr":"sum by (status) (rate(agent_api_requests_total[5m]))","legendFormat":"{{status}}"}]},
+    {"id":6,"type":"timeseries","title":"Agent API p95 latency","gridPos":{"h":8,"w":12,"x":0,"y":16},"targets":[{"expr":"histogram_quantile(0.95, sum by (le) (rate(agent_api_request_duration_seconds_bucket[5m])))","legendFormat":"p95 latency"}]},
+    {"id":7,"type":"timeseries","title":"Prefix Cache Hit Ratio - validate against pinned vLLM","gridPos":{"h":8,"w":12,"x":12,"y":16},"targets":[{"expr":"sum(rate(vllm:prefix_cache_hits[5m])) / clamp_min(sum(rate(vllm:prefix_cache_queries[5m])), 1e-9)","legendFormat":"prefix cache hit ratio"}]}
+  ]
+}
