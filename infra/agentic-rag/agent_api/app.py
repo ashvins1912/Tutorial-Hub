@@ -194,3 +194,25 @@ async def chat_stream(payload: ChatRequest, request: Request):
             await stream.close()
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+class CheckpointRequest(BaseModel):
+    state: dict[str, Any]
+    ttl_seconds: int = Field(default=86400, ge=60, le=604800)
+
+@app.put("/v1/sessions/{session_id}/checkpoint", dependencies=[Depends(rate_limit)])
+async def save_checkpoint(session_id: str, payload: CheckpointRequest, request: Request):
+    if not session_id or len(session_id) > 128 or not session_id.replace("-", "").replace("_", "").isalnum():
+        raise HTTPException(status_code=400, detail="Invalid session id")
+    await request.app.state.redis.set(
+        f"checkpoint:{session_id}", json.dumps(payload.state), ex=payload.ttl_seconds
+    )
+    return {"session_id": session_id, "saved": True, "ttl_seconds": payload.ttl_seconds}
+
+@app.get("/v1/sessions/{session_id}/checkpoint", dependencies=[Depends(rate_limit)])
+async def load_checkpoint(session_id: str, request: Request):
+    if not session_id or len(session_id) > 128 or not session_id.replace("-", "").replace("_", "").isalnum():
+        raise HTTPException(status_code=400, detail="Invalid session id")
+    raw = await request.app.state.redis.get(f"checkpoint:{session_id}")
+    if raw is None:
+        raise HTTPException(status_code=404, detail="Checkpoint not found")
+    return {"session_id": session_id, "state": json.loads(raw)}
