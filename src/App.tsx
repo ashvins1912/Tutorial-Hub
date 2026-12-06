@@ -148,6 +148,10 @@ const AIEngineeringAcademy = withLazyStudio(
   () => import('./features/ai-academy/components/AIEngineeringAcademy').then((m) => ({ default: m.AIEngineeringAcademy })),
   { studioName: 'AI Engineering Academy' }
 );
+const MicroservicesEngineeringAcademy = withLazyStudio(
+  () => import('./components/MicroservicesEngineeringAcademy').then((m) => ({ default: m.MicroservicesEngineeringAcademy })),
+  { studioName: 'Microservices Engineering Academy' }
+);
 const PublishedLessonView = withLazyStudio(
   () => import('./features/intelligent-engine/components/PublishedLessonView').then((m) => ({ default: m.PublishedLessonView })),
   { studioName: 'Published Lesson' }
@@ -447,6 +451,7 @@ export default function App() {
     { id: 'ood', label: 'OOPs & OOD', isActive: activeView === 'ood', icon: Box },
     { id: 'ai-engineering', label: 'AI Engineer', isActive: activeView === 'ai-engineering', icon: Bot },
     { id: 'system-design', label: 'System Design', isActive: isHubView, icon: Network },
+    { id: 'microservices', label: 'Microservices', isActive: activeView === 'microservices', icon: Network },
     { id: 'os-internals', label: 'Operating Systems', isActive: activeView === 'os-internals', icon: HardDrive },
     { id: 'db-internals', label: 'DB Internals', isActive: activeView === 'db-internals', icon: Database },
     { id: 'devops-cloud', label: 'DevOps & Cloud', isActive: activeView === 'devops-cloud', icon: Cloud },
@@ -812,6 +817,7 @@ export default function App() {
 
           {activeView === 'knowledge-engine' && <IntelligentEngineStudio />}
           {activeView === 'ai-academy' && <AIEngineeringAcademy />}
+          {activeView === 'microservices' && <MicroservicesEngineeringAcademy />}
 
           {activeView === 'fuzzy-search' && <NGramFuzzyStudio />}
 

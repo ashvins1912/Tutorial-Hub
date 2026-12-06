@@ -30,6 +30,7 @@ export type TopView =
   | 'full-stack'
   | 'ood'
   | 'ai-engineering'
+  | 'microservices'
   | 'revision'
   | 'skill-tree'
   | 'schemas'
