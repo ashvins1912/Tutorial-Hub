@@ -39,3 +39,28 @@ test('progress is account-scoped and the failure simulator has no live side effe
   assert.ok(component.includes('Outbox rows remain pending'));
   assert.ok(component.includes('Do not claim payment success'));
 });
+
+
+test('every lesson exposes the complete engineering decision workflow', () => {
+  for (const field of ['summary:', 'why:', 'mechanics:', 'tradeoffs:', 'exercise:', 'failure:', 'patterns:']) {
+    const count = (component.match(new RegExp(field.replace(':', '') + ':', 'g')) || []).length;
+    assert.ok(count >= 29, 'expected every lesson to include ' + field);
+  }
+  assert.ok(component.includes('End-to-end capstone: resilient checkout platform'));
+  for (const required of [
+    'UNKNOWN, not DECLINED', 'Idempotency-Key', 'OrderCreated.v1',
+    'Failure-injection acceptance tests', 'Security and operations gates',
+    'Required portfolio evidence', 'reconciliation',
+  ]) assert.ok(component.includes(required), 'missing capstone requirement: ' + required);
+});
+
+test('curriculum documentation defines production design and delivery evidence', async () => {
+  const docs = await readFile(new URL('../../docs/MICROSERVICES_ENGINEERING_ACADEMY.md', import.meta.url), 'utf8');
+  for (const heading of [
+    'Reference capstone architecture', 'Service ownership and invariants',
+    'API and event contract examples', 'Consistency and recovery model',
+    'Security threat model', 'Reliability objectives and observability',
+    'Failure-injection test matrix', 'Deployment and rollback runbook',
+    'Portfolio acceptance rubric',
+  ]) assert.ok(docs.includes(heading), 'missing documentation section: ' + heading);
+});
