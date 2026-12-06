@@ -116,4 +116,15 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'sys-serving-benchmark': 0,
   'sys-capacity-design': 0,
   'sys-oral-defense': 1,
+
+  // Self-learning RAG: answers remain server-only for authoritative grading.
+  'slrag-memory-loop': 1,
+  'slrag-reflection-design': 1,
+  'slrag-consolidation-lineage': 1,
+  'slrag-celery-workflows': 1,
+  'slrag-idempotency-races': 1,
+  'slrag-weighted-retrieval': 1,
+  'slrag-api-database-contracts': 1,
+  'slrag-evaluation-security': 1,
+  'slrag-capstone-defense': 1,
 };
