@@ -47,8 +47,10 @@ test('consolidation requires three distinct reflections and preserves complete s
   const reflections = fixtures.map(createReflection);
   const summary = consolidateReflections(reflections);
   assert.equal(summary.kind, 'summary');
-  assert.equal(summary.sourceIds.length, 6);
+  assert.equal(summary.sourceIds.length, 3);
+  assert.equal(summary.evidenceSourceIds.length, 6);
   assert.deepEqual(summary.sourceIds, [...summary.sourceIds].sort());
+  assert.deepEqual(summary.evidenceSourceIds, [...summary.evidenceSourceIds].sort());
   assert.equal(summary.id, consolidateReflections(reflections).id);
   assert.throws(() => consolidateReflections(reflections.slice(0, 2)), /three distinct reflections/);
 });
