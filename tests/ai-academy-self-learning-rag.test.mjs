@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SELF_LEARNING_RAG_MODULE } from '../src/features/ai-academy/data/aiEngineeringSelfLearningRag.ts';
-import { AI_RAG_SYSTEMS_PHASE } from '../src/features/ai-academy/data/aiEngineeringRagSystems.ts';
+import { AI_ENGINEERING_CURRICULUM } from '../src/features/ai-academy/data/aiEngineeringCurriculum.ts';
 import {
   createReflection, consolidateReflections, boostedKnowledgeScore,
 } from '../src/features/ai-academy/services/aiAcademySelfLearningRag.ts';
@@ -14,7 +14,7 @@ const fixtures = [
 ];
 
 test('self-learning RAG module is registered inside the Advanced RAG phase', () => {
-  assert.ok(AI_RAG_SYSTEMS_PHASE.modules.some((module) => module.id === SELF_LEARNING_RAG_MODULE.id));
+  assert.ok(AI_ENGINEERING_CURRICULUM.find((phase) => phase.id === 'rag-systems')?.modules.some((module) => module.id === SELF_LEARNING_RAG_MODULE.id));
   assert.equal(SELF_LEARNING_RAG_MODULE.lessons.length, 9);
   assert.equal(new Set(SELF_LEARNING_RAG_MODULE.lessons.map((item) => item.id)).size, 9);
   for (const item of SELF_LEARNING_RAG_MODULE.lessons) {
