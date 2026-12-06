@@ -2,7 +2,7 @@
 
 **Content ID:** `ai-self-learning-rag`  
 **Domain:** AI Engineering Academy → Advanced RAG & Knowledge Systems  
-**Lifecycle:** `draft` (curriculum authored; technical review and learner-surface integration remain separate gates)  
+**Lifecycle:** `integrated-for-review` (registered in AI Academy Phase 6; CI and maintainer review remain release gates)  
 **Audience:** Intermediate Python/backend engineers progressing to production AI engineers  
 **Suggested duration:** 4–6 weeks, 6–8 hours per week  
 **Prerequisites:** Python, HTTP/REST, SQL basics, Docker fundamentals, embeddings/vector-search fundamentals
@@ -294,3 +294,27 @@ Store embedding model name and version/dimension with each index generation. A 7
 - [ ] Capstone ADR, evaluation report, threat model, and runbook are submitted.
 
 **Learning-state policy:** Reading this document or completing a quiz is not mastery. Mastery requires an independent implementation, passing tests, evidence-based evaluation, a failure analysis, and a clear architecture defense.
+
+
+## 8. Tutorial-Hub learner integration
+
+This pathway is registered as the **Self-learning RAG: reflection, memory and consolidation** module inside the existing **06 · Advanced RAG & Knowledge Systems** phase. It uses the Academy's established lesson runtime rather than creating a second navigation system.
+
+The integrated module contains nine lessons:
+- What self-learning means in a RAG system
+- Designing reflections: novelty, connection and open questions
+- Consolidation, summary lineage and stale knowledge
+- Asynchronous reflection with Celery and Redis
+- Idempotency, duplicate delivery and consolidation races
+- Retrieving raw evidence, reflections and summaries safely
+- FastAPI, PostgreSQL and pgvector implementation contracts
+- Evaluating self-learning quality, security and operational health
+- Capstone: build and defend a self-learning RAG platform
+
+Each lesson supplies the existing Academy contract: explanation, analogy, key points, worked example, code, process steps, a four-option question, a practical project, pitfalls and next-step guidance. Quiz answer keys are registered in the server-only `server/data/aiAcademyQuizAnswers.ts`; browser code does not receive the correct answer.
+
+A dedicated **Reflection → consolidation → lineage** lab is mounted in the AI Academy. It demonstrates three-source reflection, duplicate identity protection, consolidation prerequisites, explicit source lineage and the arithmetic of type-weighted retrieval. The lab is deliberately labelled as a browser-only teaching simulation: it does not call Ollama, enqueue Celery tasks or persist records. The actual backend capstone remains a learner-built implementation.
+
+Learner completion, quiz grading and practical completion use the existing authenticated AI Academy progress API. The new curriculum integrity and memory-primitive tests run through `npm run test:ai-academy-self-learning-rag` and are included in the repository CI workflow.
+
+**Publication boundary:** Integration into the learner UI does not mean the Python capstone service has been deployed. Do not advertise live Ollama/Celery/PostgreSQL execution until a separately reviewed backend implementation, infrastructure configuration, security review and deployment evidence exist.
