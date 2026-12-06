@@ -21,6 +21,7 @@ export interface ConsolidatedRecord {
   kind: 'summary';
   content: string;
   sourceIds: string[];
+  evidenceSourceIds: string[];
 }
 
 export const KNOWLEDGE_TYPE_WEIGHTS: Record<KnowledgeKind, number> = {
@@ -52,15 +53,17 @@ export function createReflection(input: ReflectionInput): ReflectionRecord {
 /** Deterministic consolidation fixture with stable identity and explicit source lineage. */
 export function consolidateReflections(reflections: ReflectionRecord[]): ConsolidatedRecord {
   const unique = new Map(reflections.map((item) => [item.id, item]));
-  const sources = [...new Set([...unique.values()].flatMap((item) => item.sourceIds))].sort();
+  const sourceIds = [...unique.keys()].sort();
+  const evidenceSourceIds = [...new Set([...unique.values()].flatMap((item) => item.sourceIds))].sort();
   if (unique.size < 3) throw new Error('At least three distinct reflections are required to consolidate.');
-  if (sources.length < 3) throw new Error('Consolidation requires at least three distinct source records.');
-  const id = `summary:${[...unique.keys()].sort().join('|')}`;
+  if (evidenceSourceIds.length < 3) throw new Error('Consolidation requires at least three distinct evidence records.');
+  const id = `summary:${sourceIds.join('|')}`;
   return {
     id,
     kind: 'summary',
-    sourceIds: sources,
-    content: `Across ${unique.size} reflections, the recurring pattern links ${sources.length} source records into one traceable knowledge thread. The critical open question is whether the observed pattern remains valid across all source versions and contexts.`,
+    sourceIds,
+    evidenceSourceIds,
+    content: `Across ${unique.size} reflections, the recurring pattern links ${evidenceSourceIds.length} raw evidence records into one traceable knowledge thread. The critical open question is whether the observed pattern remains valid across all source versions and contexts.`,
   };
 }
 
