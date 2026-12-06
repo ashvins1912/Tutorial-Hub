@@ -57,6 +57,7 @@ docs/                     Architecture, curriculum, audits and standards
 ```
 
 See:
+- [Self-Learning RAG Engineering Pathway](docs/SELF_LEARNING_RAG_ENGINEERING_PATHWAY.md) — a progressive, hands-on curriculum for building and operating a local-first reflection/consolidation RAG system.
 - [Repository feature inventory](docs/REPOSITORY_FEATURE_INVENTORY_AND_GAP_REGISTER.md)
 - [Perfect learning platform standard](docs/PERFECT_LEARNING_PLATFORM_STANDARD.md)
 - [Master learning roadmap](docs/TUTORIAL_HUB_MASTER_LEARNING_ROADMAP.md)
