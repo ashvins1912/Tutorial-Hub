@@ -205,6 +205,40 @@ export function MicroservicesEngineeringAcademy() {
               </div>}
             </section>
 
+            <section className="rounded-2xl border border-indigo-200 bg-white p-5 dark:border-indigo-900 dark:bg-slate-900 sm:p-6">
+              <div className="flex items-center gap-2"><Layers3 className="h-5 w-5 text-indigo-500" /><h2 className="text-lg font-bold">End-to-end capstone: resilient checkout platform</h2></div>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">Turn the patterns into one defensible system. Design an order workflow across independently owned services, prove its behavior under partial failure, and produce evidence that another engineer can review. This is an architecture exercise, not a deployed application.</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { name: 'Order Service', owns: 'Order lifecycle, totals snapshot, saga state and outbox' },
+                  { name: 'Inventory Service', owns: 'Stock ledger, reservations, expiry and release' },
+                  { name: 'Payment Service', owns: 'Payment intents, provider references and reconciliation' },
+                  { name: 'Shipping Service', owns: 'Shipment requests, labels and delivery status' },
+                ].map((service) => <div key={service.name} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><div className="text-sm font-bold">{service.name}</div><p className="mt-1 text-xs leading-5 text-slate-500">{service.owns}</p></div>)}
+              </div>
+              <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800"><h3 className="text-sm font-bold">Workflow and invariants</h3><ol className="mt-2 list-decimal space-y-2 pl-5 text-xs leading-5 text-slate-600 dark:text-slate-300"><li>Accept an idempotent CreateOrder command; persist PENDING and an outbox event atomically.</li><li>Reserve inventory with a reservation ID and expiry; duplicate commands return the original result.</li><li>Authorize payment using a stable payment-intent key; treat timeout as UNKNOWN, not DECLINED.</li><li>Request shipment only after required checks; confirm the order after durable acknowledgements.</li><li>On terminal failure, release inventory and void/refund payment through explicit compensations.</li><li>Run reconciliation for stuck or ambiguous workflows; never silently mark them successful.</li></ol></div>
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800"><h3 className="text-sm font-bold">Contracts to define</h3><pre className="mt-2 overflow-x-auto rounded-lg bg-slate-950 p-3 text-[11px] leading-5 text-slate-100"><code>{`POST /v1/orders
+Idempotency-Key: <client-generated-key>
+
+OrderCreated.v1 {
+  eventId, aggregateId, aggregateVersion,
+  occurredAt, traceparent,
+  orderId, customerId, currency, totalMinor
+}
+
+ReserveInventory.v1 {
+  commandId, sagaId, orderId,
+  sku, quantity, expiresAt
+}`}</code></pre><p className="mt-2 text-xs leading-5 text-slate-500">Specify compatibility, authentication scopes, validation errors, correlation IDs, retryability and ownership for every API and event.</p></div>
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><h3 className="text-sm font-bold">Failure-injection acceptance tests</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600 dark:text-slate-300"><li>Kill the order process after DB commit but before publish; outbox relay must recover.</li><li>Deliver the same event twice; consumer side effects must occur once.</li><li>Delay payment beyond deadline; state remains UNKNOWN/PENDING until reconciliation.</li><li>Exhaust inventory; no payment capture or false order confirmation.</li><li>Make broker unavailable; committed outbox rows remain durable and observable.</li><li>Replay a poison event; quarantine it without blocking unrelated partitions.</li></ul></div>
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><h3 className="text-sm font-bold">Security and operations gates</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-600 dark:text-slate-300"><li>Authenticate workload identity; authorize service-to-service scopes and tenant boundaries.</li><li>Encrypt transport and storage; rotate secrets and redact payment/PII from logs.</li><li>Propagate trace context and immutable correlation IDs across HTTP and messages.</li><li>Set bounded queues, deadlines, retry budgets, concurrency caps and DLQ ownership.</li><li>Separate liveness from readiness; drain traffic before shutdown.</li><li>Roll out with canary analysis, rollback criteria and backward-compatible migrations.</li></ul></div>
+              </div>
+              <div className="mt-4 rounded-xl border border-indigo-200 p-4 dark:border-indigo-900"><h3 className="text-sm font-bold">Required portfolio evidence</h3><p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">Submit a C4 context/container diagram, domain ownership map, sequence diagram, OpenAPI and event schemas, ADRs with rejected alternatives, saga state machine, threat model, SLO/error-budget proposal, failure-injection test report, deployment/rollback runbook and a 10-minute architecture defense. Mark every assumption and distinguish measured results from estimates.</p></div>
+            </section>
+
             <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
               <div className="flex items-center gap-2"><CircleHelp className="h-5 w-5 text-indigo-500" /><h2 className="text-lg font-bold">Architecture knowledge check</h2></div>
               <p className="mt-1 text-sm text-slate-500">Five scenario-based questions. Pass threshold: 4/5. Retry any time.</p>
