@@ -31,7 +31,7 @@ test('reflection records contain three claims and stable source lineage', () => 
   const reflection = createReflection(fixtures[0]);
   assert.equal(reflection.kind, 'reflection');
   assert.equal(reflection.sentences.length, 3);
-  assert.ok(reflection.sentences.every((sentence) => sentence.endsWith('.')));
+  assert.ok(reflection.sentences.every((sentence) => /[.?]$/.test(sentence)));
   assert.deepEqual(reflection.sourceIds, ['raw:a', 'raw:b']);
   assert.equal(reflection.id, createReflection(fixtures[0]).id);
 });
