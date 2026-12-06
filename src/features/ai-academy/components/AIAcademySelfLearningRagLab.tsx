@@ -90,8 +90,10 @@ export function AIAcademySelfLearningRagLab() {
         <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300"><GitBranch className="w-4 h-4"/> Consolidated summary</div>
         <p className="text-sm leading-6">{summary.content}</p>
         <div className="text-xs font-mono break-all">{summary.id}</div>
-        <div className="text-xs text-slate-600 dark:text-slate-300">Normalized lineage would create {summary.sourceIds.length} source links:</div>
+        <div className="text-xs text-slate-600 dark:text-slate-300">Direct lineage: {summary.sourceIds.length} source reflection links</div>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">{summary.sourceIds.map((sourceId) => <li key={sourceId} className="rounded bg-white/70 dark:bg-slate-900/70 p-2">{sourceId}</li>)}</ul>
+        <div className="text-xs text-slate-600 dark:text-slate-300 mt-2">Transitive raw evidence: {summary.evidenceSourceIds.length} records</div>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">{summary.evidenceSourceIds.map((sourceId) => <li key={sourceId} className="rounded bg-white/70 dark:bg-slate-900/70 p-2">{sourceId}</li>)}</ul>
       </article>}
 
       <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3">
