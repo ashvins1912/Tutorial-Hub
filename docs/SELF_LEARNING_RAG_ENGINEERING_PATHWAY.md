@@ -318,3 +318,30 @@ A dedicated **Reflection → consolidation → lineage** lab is mounted in the A
 Learner completion, quiz grading and practical completion use the existing authenticated AI Academy progress API. The new curriculum integrity and memory-primitive tests run through `npm run test:ai-academy-self-learning-rag` and are included in the repository CI workflow.
 
 **Publication boundary:** Integration into the learner UI does not mean the Python capstone service has been deployed. Do not advertise live Ollama/Celery/PostgreSQL execution until a separately reviewed backend implementation, infrastructure configuration, security review and deployment evidence exist.
+
+
+## 9. Real-time RAG upgrades: local implementation pathway
+
+The AI Academy includes a separate four-lesson implementation module inside **06 · Advanced RAG & Knowledge Systems**. It extends the existing BM25, hybrid retrieval, reranking and grounding lessons rather than repeating them.
+
+| Upgrade | Build sequence | Required engineering checks |
+|---|---|---|
+| Hybrid search + reranking | PostgreSQL `tsvector` + GIN → pgvector → RRF → local `BAAI/bge-reranker-base` | Exact-ID recall, tenant filters on both channels, bounded rerank set, source-span preservation |
+| Corrective RAG / Self-RAG | Structured relevance grades → sufficiency check → bounded query rewrite → approved fallback or abstention | Grader schema validation, prompt-injection resistance, retry cap, separate web citations; distinguish CRAG-inspired workflow from full Self-RAG |
+| Redis semantic cache | Redis Stack/RediSearch vector index (or pgvector for vectors) → scoped KNN → TTL payload → invalidation | Tenant/ACL fingerprint, corpus/model/prompt version, citation freshness, false-hit rate |
+| HyDE | Generate bounded hypothetical passage → embed original and hypothesis → retrieve/fuse real sources → grounded answer | Hypothesis is never evidence, original query retained, authorization on both searches, direct-search fallback |
+
+### Important stack compatibility notes
+
+- PostgreSQL `ts_rank_cd` is PostgreSQL full-text ranking; it is not automatically BM25. If a project requires BM25, use a verified PostgreSQL BM25 extension or a dedicated search engine and document its operational requirements.
+- A standard `redis:7-alpine` image does not include Redis Stack/RediSearch vector-index commands. Use `redis/redis-stack-server` for native Redis vector search, or store cache embeddings in PostgreSQL pgvector and use Redis for TTL/payload caching.
+- A cosine threshold such as `0.92` is a starting hypothesis only. Calibrate it with paraphrases and hard negative near-matches; measure false cache hits.
+- Cross-encoder reranking is a precision stage over a small candidate set, not a replacement for first-stage retrieval.
+- Query grading and HyDE add LLM latency. Apply timeouts, token budgets, bounded retries and a direct-retrieval fallback.
+- External search fallback must be explicitly enabled, separately cited and subject to the same data-handling policy. Never send private retrieved content to a public search provider by default.
+
+### Learner acceptance exercise
+
+Build four feature-flagged variants on the same versioned corpus: vector-only baseline, hybrid+RRF, corrective retrieval, semantic cache and HyDE. Use one golden set containing paraphrases, acronyms, error codes, exact IDs, vague questions, unanswerable questions, conflicting evidence and two-tenant fixtures. Report recall@k, MRR/nDCG, exact-identifier recall, reranker latency, answer faithfulness, citation precision, abstention accuracy, cache false-hit rate, p50/p95 latency and cost per answered query. Ship only when quality improves without violating tenant isolation or evidence-grounding gates.
+
+**Learner boundary:** These lessons and code examples teach implementation contracts; they do not claim the live Tutorial-Hub deployment has provisioned Redis Stack, downloaded the BGE model or enabled a production CRAG/HyDE/cache service.
