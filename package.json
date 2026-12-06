@@ -64,7 +64,8 @@
     "test:ai-academy-evaluation-depth": "node --import tsx --test tests/ai-academy-evaluation-depth.test.mjs",
     "test:ai-academy-capstone-implementation": "node --import tsx --test tests/ai-academy-capstone-implementation.test.mjs",
     "test:ai-academy-career-readiness": "node --import tsx --test tests/ai-academy-career-readiness.test.mjs",
-    "test:ai-academy-career-evidence": "node --import tsx --test tests/ai-academy-career-evidence.test.mjs"
+    "test:ai-academy-career-evidence": "node --import tsx --test tests/ai-academy-career-evidence.test.mjs",
+    "test:ai-academy-self-learning-rag": "node --import tsx --test tests/ai-academy-self-learning-rag.test.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

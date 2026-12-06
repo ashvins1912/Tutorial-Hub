@@ -17,6 +17,7 @@ import { AIAcademyAdvancedRagLab } from './AIAcademyAdvancedRagLab';
 import { AIAcademyProductionRagLab } from './AIAcademyProductionRagLab';
 import { AIAcademyEndToEndRagApp } from './AIAcademyEndToEndRagApp';
 import { AIAcademyPersistentRagWorkspace } from './AIAcademyPersistentRagWorkspace';
+import { AIAcademySelfLearningRagLab } from './AIAcademySelfLearningRagLab';
 import { AIAcademyTokenizationContextLab } from './AIAcademyTokenizationContextLab';
 import { AIAcademyAgentToolCallingLab } from './AIAcademyAgentToolCallingLab';
 import { AIAcademyMcpProtocolLab } from './AIAcademyMcpProtocolLab';
@@ -302,6 +303,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyTransformerAttentionLab />
         <AIAcademyAdvancedRagLab />
         <AIAcademyProductionRagLab />
+        <AIAcademySelfLearningRagLab />
         <AIAcademyTokenizationContextLab />
         <AIAcademyAgentToolCallingLab />
         <AIAcademyMcpProtocolLab />
