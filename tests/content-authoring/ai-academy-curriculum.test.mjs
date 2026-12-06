@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { AI_ENGINEERING_CURRICULUM, getAcademyCounts } from '../../src/features/ai-academy/data/aiEngineeringCurriculum.ts';
 import { AI_ACADEMY_QUIZ_ANSWERS } from '../../server/data/aiAcademyQuizAnswers.ts';
 
