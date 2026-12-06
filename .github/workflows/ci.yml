@@ -58,6 +58,8 @@ jobs:
         run: npm run test:ai-academy-end-to-end-rag
       - name: Test AI Academy persistent grounded RAG workspace
         run: npm run test:ai-academy-persistent-rag
+      - name: Test AI Academy self-learning RAG memory and lineage
+        run: npm run test:ai-academy-self-learning-rag
       - name: Test AI Academy tokenization and context-window lab
         run: npm run test:ai-academy-tokenization-context
       - name: Test AI Academy agent tool-calling orchestration
