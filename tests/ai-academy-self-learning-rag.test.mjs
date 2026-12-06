@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SELF_LEARNING_RAG_MODULE } from '../src/features/ai-academy/data/aiEngineeringSelfLearningRag.ts';
+import { REAL_TIME_RAG_UPGRADES_MODULE } from '../src/features/ai-academy/data/aiEngineeringRealTimeRagUpgrades.ts';
 import { AI_ENGINEERING_CURRICULUM } from '../src/features/ai-academy/data/aiEngineeringCurriculum.ts';
 import {
   createReflection, consolidateReflections, boostedKnowledgeScore,
@@ -16,6 +17,18 @@ const fixtures = [
 test('self-learning RAG module is registered inside the Advanced RAG phase', () => {
   assert.ok(AI_ENGINEERING_CURRICULUM.find((phase) => phase.id === 'rag-systems')?.modules.some((module) => module.id === SELF_LEARNING_RAG_MODULE.id));
   assert.equal(SELF_LEARNING_RAG_MODULE.lessons.length, 9);
+  assert.ok(AI_ENGINEERING_CURRICULUM.find((phase) => phase.id === 'rag-systems')?.modules.some((module) => module.id === REAL_TIME_RAG_UPGRADES_MODULE.id));
+  assert.equal(REAL_TIME_RAG_UPGRADES_MODULE.lessons.length, 4);
+  assert.deepEqual(REAL_TIME_RAG_UPGRADES_MODULE.lessons.map((item) => item.id), [
+    'rt-rag-hybrid-rrf-reranking', 'rt-rag-crag-self-rag',
+    'rt-rag-redis-semantic-cache', 'rt-rag-hyde-query-transformation',
+  ]);
+  for (const item of REAL_TIME_RAG_UPGRADES_MODULE.lessons) {
+    assert.ok(item.explanation.length > 500);
+    assert.ok(item.steps.length >= 4);
+    assert.ok(item.project && item.pitfalls.length >= 4);
+    assert.ok(Object.hasOwn(AI_ACADEMY_QUIZ_ANSWERS, item.id), `missing server quiz key: ${item.id}`);
+  }
   assert.equal(new Set(SELF_LEARNING_RAG_MODULE.lessons.map((item) => item.id)).size, 9);
   for (const item of SELF_LEARNING_RAG_MODULE.lessons) {
     assert.ok(item.title && item.why && item.explanation && item.analogy);
