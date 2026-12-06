@@ -127,4 +127,10 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'slrag-api-database-contracts': 1,
   'slrag-evaluation-security': 1,
   'slrag-capstone-defense': 1,
+
+  // Real-time RAG upgrades: hybrid/RRF, corrective retrieval, semantic cache and HyDE.
+  'rt-rag-hybrid-rrf-reranking': 1,
+  'rt-rag-crag-self-rag': 1,
+  'rt-rag-redis-semantic-cache': 1,
+  'rt-rag-hyde-query-transformation': 1,
 };
