@@ -4,7 +4,7 @@ const lesson = (item: AcademyPhase['modules'][number]['lessons'][number]) => ite
 
 export const LLM_FINE_TUNING_ENGINEERING_PHASE: AcademyPhase = {
   id: 'llm-fine-tuning-engineering',
-  title: '10 · LLM Fine-Tuning Engineering',
+  title: '11 · LLM Fine-Tuning Engineering',
   subtitle: 'From adaptation decisions and data quality to LoRA/QLoRA training, evaluation and deployment',
   outcome: 'Design, implement, evaluate and defend a reproducible fine-tuning system with measurable quality, safety, memory and serving trade-offs.',
   modules: [
