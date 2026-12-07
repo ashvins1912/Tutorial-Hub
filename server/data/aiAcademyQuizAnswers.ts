@@ -140,7 +140,20 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'slrag-capstone-defense': 1,
 
   // Offline-first railway tracking capstone: answers remain server-only.
-  'railway-requirements': 1,\n  'railway-topology': 1,\n  'cell-identity': 1,\n  'binary-map': 1,\n  'probabilistic-matching': 1,\n  'filtering-and-delay': 1,\n  'android-telephony': 1,\n  'offline-sync': 1,\n  'crowd-map-pipeline': 1,\n  'streaming-consensus': 1,\n  'api-and-data-model': 1,\n  'capacity-slo-failure': 1,\n\n  // Real-time RAG upgrades: hybrid/RRF, corrective retrieval, semantic cache and HyDE.
+  'railway-requirements': 1,
+  'railway-topology': 1,
+  'cell-identity': 1,
+  'binary-map': 1,
+  'probabilistic-matching': 1,
+  'filtering-and-delay': 1,
+  'android-telephony': 1,
+  'offline-sync': 1,
+  'crowd-map-pipeline': 1,
+  'streaming-consensus': 1,
+  'api-and-data-model': 1,
+  'capacity-slo-failure': 1,
+
+  // Real-time RAG upgrades: hybrid/RRF, corrective retrieval, semantic cache and HyDE.
   'rt-rag-hybrid-rrf-reranking': 1,
   'rt-rag-crag-self-rag': 1,
   'rt-rag-redis-semantic-cache': 1,
