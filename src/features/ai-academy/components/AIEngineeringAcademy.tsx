@@ -48,6 +48,7 @@ import { AIAcademyCareerReadinessLab } from './AIAcademyCareerReadinessLab';
 import { AIAcademyPortfolioGallery } from './AIAcademyPortfolioGallery';
 import { AIAcademyProductionStackGallery } from './AIAcademyProductionStackGallery';
 import { AIAcademySystemsPracticumGallery } from './AIAcademySystemsPracticumGallery';
+import { AIAcademyOfflineRailwayGallery } from './AIAcademyOfflineRailwayGallery';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
@@ -334,6 +335,7 @@ export function AIEngineeringAcademy() {
         <AIAcademyPortfolioGallery />
         <AIAcademyProductionStackGallery />
         <AIAcademySystemsPracticumGallery />
+        <AIAcademyOfflineRailwayGallery />
 
         <AIAcademyRevisionPanel
           lessons={allLessons}

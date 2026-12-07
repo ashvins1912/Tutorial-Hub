@@ -8,13 +8,13 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
   phase.modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, phaseId: phase.id, moduleId: module.id })))
 );
 
-test('AI Engineering Academy includes ten complete learning phases', () => {
+test('AI Engineering Academy includes eleven complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 10);
+  assert.equal(counts.phases, 11);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum', 'offline-railway-tracking',
   ]);
 });
 
@@ -157,4 +157,26 @@ test('Systems practicum gallery exposes six distinct portfolio artifacts', () =>
   assert.match(gallery, /Attention derivation/);
   assert.match(gallery, /GPU memory forensic report/);
   assert.match(gallery, /Architecture defense dossier/);
+});
+
+
+test('Offline railway tracking phase covers end-to-end systems engineering', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'offline-railway-tracking');
+  assert.ok(phase);
+  assert.equal(phase.modules.length, 6);
+  const phaseLessons = phase.modules.flatMap((module) => module.lessons);
+  assert.equal(phaseLessons.length, 12);
+  for (const lesson of phaseLessons) {
+    assert.ok(lesson.explanation.length > 100, lesson.id + ' needs engineering depth');
+    assert.ok(lesson.code.length > 30, lesson.id + ' needs a code example');
+    assert.ok(lesson.steps.length >= 3, lesson.id + ' needs implementation steps');
+    assert.ok(lesson.project.length > 50, lesson.id + ' needs a practical project');
+  }
+});
+
+test('Offline railway gallery exposes six engineering deliverables', () => {
+  const gallery = readFileSync(new URL('../../src/features/ai-academy/components/AIAcademyOfflineRailwayGallery.tsx', import.meta.url), 'utf8');
+  assert.equal((gallery.match(/'0[1-6]'/g) || []).length, 6);
+  assert.match(gallery, /Probabilistic offline locator/);
+  assert.match(gallery, /Production operations dossier/);
 });

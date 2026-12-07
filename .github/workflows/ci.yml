@@ -36,6 +36,8 @@ jobs:
         run: npm run lint
       - name: Test AI Engineering curriculum integrity and systems practicum
         run: node --import tsx --test tests/content-authoring/ai-academy-curriculum.test.mjs
+      - name: Test offline railway tracking curriculum contract
+        run: node --import tsx --test tests/ai-academy-offline-railway.test.mjs
       - name: Test AI Academy adaptive revision scheduler
         run: npm run test:ai-academy-revision
       - name: Test AI Academy timezone-aware study streaks
