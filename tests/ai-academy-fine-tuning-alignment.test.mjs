@@ -63,3 +63,31 @@ test('all teaching scenarios return substantive content', () => {
     assert.ok(result.title.length > 10 && result.bullets.length >= 3);
   }
 });
+
+
+test('Fine-Tuning Engineering is a first-class curriculum phase with complete engineering lessons', async () => {
+  const { AI_ENGINEERING_CURRICULUM, getAcademyCounts } = await import('../src/features/ai-academy/data/aiEngineeringCurriculum.ts');
+  const phase = AI_ENGINEERING_CURRICULUM.find(item => item.id === 'llm-fine-tuning-engineering');
+  assert.ok(phase, 'fine-tuning phase must be discoverable in the academy');
+  assert.equal(phase.modules.length, 5);
+  const lessons = phase.modules.flatMap(module => module.lessons);
+  assert.equal(lessons.length, 8);
+  const required = [
+    'ft-lifecycle-strategy', 'ft-data-governance', 'ft-objectives-rlhf-dpo', 'ft-loss-optimization',
+    'ft-lora-math', 'ft-qlora-memory', 'ft-huggingface-pipeline', 'ft-evaluation-deployment',
+    'ft-industry-capstones', 'ft-engineering-interview'
+  ];
+  const ids = new Set(lessons.map(item => item.id));
+  for (const id of required) assert.ok(ids.has(id), 'missing fine-tuning lesson ' + id);
+  for (const item of lessons) {
+    assert.ok(item.why.length > 60, item.id + ' needs motivation');
+    assert.ok(item.explanation.length > 250, item.id + ' needs technical depth');
+    assert.ok(item.keyPoints.length >= 4, item.id + ' needs key points');
+    assert.equal(item.steps.length, 4, item.id + ' needs a four-stage workflow');
+    assert.ok(item.code.length > 60, item.id + ' needs implementation code');
+    assert.ok(item.project.length > 80, item.id + ' needs a hands-on project');
+    assert.ok(item.pitfalls.length >= 3, item.id + ' needs failure modes');
+    assert.ok(item.question.options.length >= 4, item.id + ' needs a knowledge check');
+  }
+  assert.equal(getAcademyCounts().phases, 10);
+});
