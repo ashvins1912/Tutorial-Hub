@@ -1,0 +1,66 @@
+openapi: 3.1.0
+info:
+  title: Offline Railway Tracking Lab API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /healthz:
+    get:
+      responses:
+        '200': { description: Service health }
+  /v1/telemetry/batches:
+    post:
+      summary: Submit consented, idempotent observation batch
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id, device_pseudonym, consent_version, observations]
+              properties:
+                event_id: { type: string, format: uuid }
+                device_pseudonym: { type: string, minLength: 8, maxLength: 128 }
+                consent_version: { type: string }
+                train_hint: { type: string, maxLength: 20 }
+                observations:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [radio, observed_at]
+                    properties:
+                      mcc: { type: [integer, 'null'] }
+                      mnc: { type: [integer, 'null'] }
+                      area_code: { type: [integer, 'null'] }
+                      cell_id: { type: [integer, 'null'] }
+                      radio: { type: string, enum: [GSM, WCDMA, LTE, NR, UNKNOWN] }
+                      observed_at: { type: string, format: date-time }
+      responses:
+        '202': { description: Accepted or idempotent duplicate }
+        '400': { description: Idempotency key mismatch }
+        '422': { description: Validation error }
+  /v1/trains/{train_no}/live:
+    get:
+      parameters:
+        - in: path
+          name: train_no
+          required: true
+          schema: { type: string }
+        - in: query
+          name: service_date
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Live estimate or explicit UNKNOWN state }
+  /v1/maps/manifest:
+    get:
+      responses:
+        '200': { description: Versioned map manifest; production manifest must be signed }
