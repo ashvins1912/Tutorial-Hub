@@ -1,37 +1,15 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "registrySurfaceCount": 23,
-    "contentSourcePathCount": 176,
+    "registrySurfaceCount": 24,
+    "contentSourcePathCount": 177,
     "testSourcePathCount": 35,
-    "allRegisteredPathCount": 211
+    "allRegisteredPathCount": 212
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
   "completionRule": "All content units, runtime variants and applicable UI states must have evidence-backed dispositions; static path review alone does not establish 100% learner-visible coverage.",
   "surfaces": [
-    {
-      "surfaceId": "solver",
-      "title": "Universal problem solver",
-      "contentStatus": "not_reviewed",
-      "uiStatus": "not_reviewed",
-      "contentUnitsTotal": null,
-      "contentUnitsDispositioned": 0,
-      "requiredStatesTotal": null,
-      "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
-    },
-    {
-      "surfaceId": "knowledge-engine",
-      "title": "Concept knowledge engine",
-      "contentStatus": "not_reviewed",
-      "uiStatus": "not_reviewed",
-      "contentUnitsTotal": null,
-      "contentUnitsDispositioned": 0,
-      "requiredStatesTotal": null,
-      "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
-    },
     {
       "surfaceId": "ai-academy",
       "title": "AI engineering academy",
@@ -49,8 +27,8 @@
       ]
     },
     {
-      "surfaceId": "workspace",
-      "title": "DSA curriculum workspace",
+      "surfaceId": "ai-engineering",
+      "title": "AI engineering studio",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -71,30 +49,8 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "fuzzy-search",
-      "title": "N-gram and fuzzy search lab",
-      "contentStatus": "not_reviewed",
-      "uiStatus": "not_reviewed",
-      "contentUnitsTotal": null,
-      "contentUnitsDispositioned": 0,
-      "requiredStatesTotal": null,
-      "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
-    },
-    {
-      "surfaceId": "ood",
-      "title": "OOP, SOLID and design patterns",
-      "contentStatus": "not_reviewed",
-      "uiStatus": "not_reviewed",
-      "contentUnitsTotal": null,
-      "contentUnitsDispositioned": 0,
-      "requiredStatesTotal": null,
-      "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
-    },
-    {
-      "surfaceId": "ai-engineering",
-      "title": "AI engineering studio",
+      "surfaceId": "community",
+      "title": "Community and pair programming",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -137,17 +93,6 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "languages",
-      "title": "Programming languages studio",
-      "contentStatus": "not_reviewed",
-      "uiStatus": "not_reviewed",
-      "contentUnitsTotal": null,
-      "contentUnitsDispositioned": 0,
-      "requiredStatesTotal": null,
-      "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
-    },
-    {
       "surfaceId": "full-stack",
       "title": "Full-stack systems studio",
       "contentStatus": "not_reviewed",
@@ -159,8 +104,8 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "system-design",
-      "title": "System design studio",
+      "surfaceId": "fuzzy-search",
+      "title": "N-gram and fuzzy search lab",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -170,8 +115,8 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "revision",
-      "title": "Quick revision hub",
+      "surfaceId": "knowledge-engine",
+      "title": "Concept knowledge engine",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -181,8 +126,8 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "skill-tree",
-      "title": "Noob-to-pro skill tree",
+      "surfaceId": "languages",
+      "title": "Programming languages studio",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -192,8 +137,8 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "schemas",
-      "title": "Database and API schemas reference",
+      "surfaceId": "microservices",
+      "title": "Microservices engineering academy",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -203,8 +148,8 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "roadmap",
-      "title": "Topic and interview problem bank",
+      "surfaceId": "ood",
+      "title": "OOP, SOLID and design patterns",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -214,30 +159,8 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "sprint",
-      "title": "Interview sprint war room",
-      "contentStatus": "not_reviewed",
-      "uiStatus": "not_reviewed",
-      "contentUnitsTotal": null,
-      "contentUnitsDispositioned": 0,
-      "requiredStatesTotal": null,
-      "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
-    },
-    {
-      "surfaceId": "community",
-      "title": "Community and pair programming",
-      "contentStatus": "not_reviewed",
-      "uiStatus": "not_reviewed",
-      "contentUnitsTotal": null,
-      "contentUnitsDispositioned": 0,
-      "requiredStatesTotal": null,
-      "requiredStatesDispositioned": 0,
-      "unresolvedFindings": []
-    },
-    {
-      "surfaceId": "profile",
-      "title": "Learner profile and progress",
+      "surfaceId": "os-internals",
+      "title": "Operating systems internals studio",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -258,8 +181,96 @@
       "unresolvedFindings": []
     },
     {
-      "surfaceId": "os-internals",
-      "title": "Operating systems internals studio",
+      "surfaceId": "profile",
+      "title": "Learner profile and progress",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "revision",
+      "title": "Quick revision hub",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "roadmap",
+      "title": "Topic and interview problem bank",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "schemas",
+      "title": "Database and API schemas reference",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "skill-tree",
+      "title": "Noob-to-pro skill tree",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "solver",
+      "title": "Universal problem solver",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "sprint",
+      "title": "Interview sprint war room",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "system-design",
+      "title": "System design studio",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "workspace",
+      "title": "DSA curriculum workspace",
       "contentStatus": "not_reviewed",
       "uiStatus": "not_reviewed",
       "contentUnitsTotal": null,
@@ -1175,6 +1186,20 @@
       ],
       "surfaceIds": [
         "workspace"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/MicroservicesEngineeringAcademy.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "microservices"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -3542,9 +3567,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 154,
+    "registeredContentPathCount": 155,
     "testPathCount": 26,
-    "allPathCount": 180,
+    "allPathCount": 181,
     "reviewedPaths": 0,
     "reviewedUnits": 30,
     "verifiedUnits": 0,

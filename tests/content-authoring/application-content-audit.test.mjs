@@ -9,7 +9,7 @@ test('application content advisory scan covers registered source paths', () => {
   });
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const report = JSON.parse(result.stdout);
-  assert.equal(report.surfaceCount, 23);
+  assert.equal(report.surfaceCount, 24);
   assert.ok(report.uniqueSourcePaths > 100);
   assert.ok(report.counts.sourceFiles > 100);
   assert.ok(Array.isArray(report.findings.absoluteClaims));

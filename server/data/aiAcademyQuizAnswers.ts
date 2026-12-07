@@ -117,6 +117,17 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'sys-capacity-design': 0,
   'sys-oral-defense': 1,
 
+  'ft-lifecycle-strategy': 1,
+  'ft-data-governance': 1,
+  'ft-objectives-rlhf-dpo': 1,
+  'ft-loss-optimization': 1,
+  'ft-lora-math': 1,
+  'ft-qlora-memory': 1,
+  'ft-huggingface-pipeline': 1,
+  'ft-evaluation-deployment': 1,
+  'ft-industry-capstones': 1,
+  'ft-engineering-interview': 1,
+
   // Self-learning RAG: answers remain server-only for authoritative grading.
   'slrag-memory-loop': 1,
   'slrag-reflection-design': 1,
@@ -128,7 +139,21 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'slrag-evaluation-security': 1,
   'slrag-capstone-defense': 1,
 
-  // Offline-first railway tracking capstone: answers remain server-only.\n  'railway-requirements': 1,\n  'railway-topology': 1,\n  'cell-identity': 1,\n  'binary-map': 1,\n  'probabilistic-matching': 1,\n  'filtering-and-delay': 1,\n  'android-telephony': 1,\n  'offline-sync': 1,\n  'crowd-map-pipeline': 1,\n  'streaming-consensus': 1,\n  'api-and-data-model': 1,\n  'capacity-slo-failure': 1,\n\n  // Real-time RAG upgrades: hybrid/RRF, corrective retrieval, semantic cache and HyDE.
+  // Offline-first railway tracking capstone: answers remain server-only.
+  'railway-requirements': 1,
+  'railway-topology': 1,
+  'cell-identity': 1,
+  'binary-map': 1,
+  'probabilistic-matching': 1,
+  'filtering-and-delay': 1,
+  'android-telephony': 1,
+  'offline-sync': 1,
+  'crowd-map-pipeline': 1,
+  'streaming-consensus': 1,
+  'api-and-data-model': 1,
+  'capacity-slo-failure': 1,
+
+  // Real-time RAG upgrades: hybrid/RRF, corrective retrieval, semantic cache and HyDE.
   'rt-rag-hybrid-rrf-reranking': 1,
   'rt-rag-crag-self-rag': 1,
   'rt-rag-redis-semantic-cache': 1,
