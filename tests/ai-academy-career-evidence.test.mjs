@@ -16,7 +16,8 @@ test('verified capstone and reviewed passing assessment records create traceable
  const rag=result.competencies.find(x=>x.id==='rag-engineering');
  assert.equal(rag.verified,true);
  assert.deepEqual(rag.evidence.map(x=>x.sourceId),['ev-1','attempt-1']);
- assert.equal(result.verifiedCompetencies,3);\n assert.deepEqual(result.competencies.filter(x=>x.verified).map(x=>x.id).sort(),['coding-quality','portfolio','rag-engineering']);
+ assert.equal(result.verifiedCompetencies,3);
+ assert.deepEqual(result.competencies.filter(x=>x.verified).map(x=>x.id).sort(),['coding-quality','portfolio','rag-engineering']);
 });
 
 test('self-reported, pending, failed, unreviewed and malformed evidence never count',()=>{
