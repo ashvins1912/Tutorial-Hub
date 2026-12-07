@@ -71,7 +71,7 @@ test('Fine-Tuning Engineering is a first-class curriculum phase with complete en
   assert.ok(phase, 'fine-tuning phase must be discoverable in the academy');
   assert.equal(phase.modules.length, 5);
   const lessons = phase.modules.flatMap(module => module.lessons);
-  assert.equal(lessons.length, 8);
+  assert.equal(lessons.length, 10);
   const required = [
     'ft-lifecycle-strategy', 'ft-data-governance', 'ft-objectives-rlhf-dpo', 'ft-loss-optimization',
     'ft-lora-math', 'ft-qlora-memory', 'ft-huggingface-pipeline', 'ft-evaluation-deployment',
