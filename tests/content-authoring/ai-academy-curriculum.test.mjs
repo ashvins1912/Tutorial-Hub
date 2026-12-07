@@ -8,13 +8,13 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
   phase.modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, phaseId: phase.id, moduleId: module.id })))
 );
 
-test('AI Engineering Academy includes ten complete learning phases', () => {
+test('AI Engineering Academy includes eleven complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 10);
+  assert.equal(counts.phases, 11);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum', 'llm-fine-tuning-engineering',
   ]);
 });
 
@@ -157,4 +157,18 @@ test('Systems practicum gallery exposes six distinct portfolio artifacts', () =>
   assert.match(gallery, /Attention derivation/);
   assert.match(gallery, /GPU memory forensic report/);
   assert.match(gallery, /Architecture defense dossier/);
+});
+
+test('Fine-Tuning Engineering phase covers the end-to-end model adaptation lifecycle', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'llm-fine-tuning-engineering');
+  assert.ok(phase);
+  assert.equal(phase.modules.length, 5);
+  const phaseLessons = phase.modules.flatMap((module) => module.lessons);
+  assert.equal(phaseLessons.length, 10);
+  for (const lesson of phaseLessons) {
+    assert.ok(lesson.explanation.length > 250, lesson.id + ' needs engineering depth');
+    assert.equal(lesson.steps.length, 4, lesson.id + ' needs four implementation gates');
+    assert.ok(lesson.project.length > 80, lesson.id + ' needs a reviewable artifact');
+    assert.equal(lesson.question.options.length, 4);
+  }
 });
