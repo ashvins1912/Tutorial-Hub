@@ -8,13 +8,13 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
   phase.modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, phaseId: phase.id, moduleId: module.id })))
 );
 
-test('AI Engineering Academy includes eleven complete learning phases', () => {
+test('AI Engineering Academy includes twelve complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 11);
+  assert.equal(counts.phases, 12);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum', 'offline-railway-tracking',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum', 'offline-railway-tracking', 'llm-fine-tuning-engineering',
   ]);
 });
 

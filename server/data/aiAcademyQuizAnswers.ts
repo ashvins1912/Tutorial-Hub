@@ -117,6 +117,17 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'sys-capacity-design': 0,
   'sys-oral-defense': 1,
 
+  'ft-lifecycle-strategy': 1,
+  'ft-data-governance': 1,
+  'ft-objectives-rlhf-dpo': 1,
+  'ft-loss-optimization': 1,
+  'ft-lora-math': 1,
+  'ft-qlora-memory': 1,
+  'ft-huggingface-pipeline': 1,
+  'ft-evaluation-deployment': 1,
+  'ft-industry-capstones': 1,
+  'ft-engineering-interview': 1,
+
   // Self-learning RAG: answers remain server-only for authoritative grading.
   'slrag-memory-loop': 1,
   'slrag-reflection-design': 1,
