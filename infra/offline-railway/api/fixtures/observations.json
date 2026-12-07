@@ -1,0 +1,15 @@
+{
+  "description": "Synthetic, non-operational fixture for tests and demos only.",
+  "route_edges": [
+    {"edge_id":"E1","from":"A","to":"B","parallel_group":"P1"},
+    {"edge_id":"E2","from":"A2","to":"B2","parallel_group":"P1"}
+  ],
+  "tower_segments": [
+    {"tower_key":101,"route_id":1,"start_km":10.0,"end_km":11.0},
+    {"tower_key":102,"route_id":1,"start_km":11.0,"end_km":12.0},
+    {"tower_key":103,"route_id":1,"start_km":12.0,"end_km":13.0},
+    {"tower_key":101,"route_id":2,"start_km":20.0,"end_km":21.0},
+    {"tower_key":102,"route_id":2,"start_km":21.0,"end_km":22.0}
+  ],
+  "scenarios": ["normal-forward","reverse-direction","ping-pong","parallel-track-ambiguity","tunnel-outage","missing-cell-id","clock-skew","duplicate-upload","late-event","diversion"]
+}
