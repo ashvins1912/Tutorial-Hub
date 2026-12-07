@@ -5,6 +5,7 @@ import { AI_MCP_SYSTEMS_MODULE } from './aiEngineeringMcpSystems';
 import { DEEP_LEARNING_TRANSFORMERS_NLP_PHASE } from './aiEngineeringDeepLearningTransformers';
 import { ADVANCED_AI_PRODUCTION_PHASE } from './aiEngineeringAdvancedProduction';
 import { AI_ENGINEER_SYSTEMS_PRACTICUM_PHASE } from './aiEngineeringSystemsPracticum';
+import { OFFLINE_RAILWAY_TRACKING_PHASE } from './aiEngineeringOfflineRailway';
 import { SELF_LEARNING_RAG_MODULE } from './aiEngineeringSelfLearningRag';
 import { REAL_TIME_RAG_UPGRADES_MODULE } from './aiEngineeringRealTimeRagUpgrades';
 export type AcademyStep = { title: string; detail: string; input: string; output: string; failure: string };
@@ -146,7 +147,7 @@ for (const [phaseId, modules] of Object.entries(AI_ENGINEERING_DEEP_DIVE_MODULES
 }
 
 AI_RAG_SYSTEMS_PHASE.modules.push(SELF_LEARNING_RAG_MODULE, REAL_TIME_RAG_UPGRADES_MODULE);
-AI_ENGINEERING_CURRICULUM.push(AI_RAG_SYSTEMS_PHASE, AI_AGENTIC_SYSTEMS_PHASE, DEEP_LEARNING_TRANSFORMERS_NLP_PHASE, ADVANCED_AI_PRODUCTION_PHASE, AI_ENGINEER_SYSTEMS_PRACTICUM_PHASE);
+AI_ENGINEERING_CURRICULUM.push(AI_RAG_SYSTEMS_PHASE, AI_AGENTIC_SYSTEMS_PHASE, DEEP_LEARNING_TRANSFORMERS_NLP_PHASE, ADVANCED_AI_PRODUCTION_PHASE, AI_ENGINEER_SYSTEMS_PRACTICUM_PHASE, OFFLINE_RAILWAY_TRACKING_PHASE);
 AI_AGENTIC_SYSTEMS_PHASE.modules.push(AI_MCP_SYSTEMS_MODULE);
 
 export const getAcademyCounts = () => {
