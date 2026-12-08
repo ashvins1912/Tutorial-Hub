@@ -14,8 +14,11 @@ export type AcademyLesson = {
   workedExample: string; code: string; steps: AcademyStep[]; question: AcademyQuestion;
   project: string; pitfalls: string[]; next: string;
 };
+export type AcademyArchitectureComponent = { id: string; name: string; responsibility: string; inputs: string[]; outputs: string[]; interactions: string[]; failureModes: string[] };
+export type AcademyArchitectureStep = { title: string; detail: string; dataFlow: string; controlFlow: string; validation: string };
+export type AcademyArchitecture = { systemDiagram: string; dfd: string; components: AcademyArchitectureComponent[]; flowSteps: AcademyArchitectureStep[] };
 export type AcademyModule = { id: string; title: string; outcome: string; lessons: AcademyLesson[] };
-export type AcademyPhase = { id: string; title: string; subtitle: string; outcome: string; modules: AcademyModule[] };
+export type AcademyPhase = { id: string; title: string; subtitle: string; outcome: string; modules: AcademyModule[]; architecture?: AcademyArchitecture };
 
 export const AI_ENGINEERING_CURRICULUM: AcademyPhase[] = [
   {
