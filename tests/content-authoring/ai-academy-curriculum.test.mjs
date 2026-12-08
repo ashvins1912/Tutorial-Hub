@@ -9,11 +9,11 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
 
 test('AI Engineering Academy includes ten complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 10);
+  assert.equal(counts.phases, 11);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum', 'ai-accelerator-architecture',
   ]);
 });
 
