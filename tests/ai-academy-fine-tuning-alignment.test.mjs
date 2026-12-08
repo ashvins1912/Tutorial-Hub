@@ -89,5 +89,5 @@ test('Fine-Tuning Engineering is a first-class curriculum phase with complete en
     assert.ok(item.pitfalls.length >= 3, item.id + ' needs failure modes');
     assert.ok(item.question.options.length >= 4, item.id + ' needs a knowledge check');
   }
-  assert.equal(getAcademyCounts().phases, 12);
+  assert.equal(getAcademyCounts().phases, 13);
 });
