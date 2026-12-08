@@ -10,11 +10,11 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
 
 test('AI Engineering Academy includes twelve complete learning phases', () => {
   const counts = getAcademyCounts();
-  assert.equal(counts.phases, 12);
+  assert.equal(counts.phases, 13);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
   assert.ok(counts.lessons >= 68, `expected at least 68 lessons, received ${counts.lessons}`);
   assert.deepEqual(AI_ENGINEERING_CURRICULUM.map((phase) => phase.id), [
-    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum', 'offline-railway-tracking', 'llm-fine-tuning-engineering',
+    'foundations', 'classical-ml', 'deep-learning', 'genai', 'mlops', 'rag-systems', 'agentic-systems', 'deep-learning-transformers-nlp', 'advanced-ai-production', 'ai-engineer-systems-practicum', 'offline-railway-tracking', 'llm-fine-tuning-engineering', 'ai-accelerator-architecture',
   ]);
 });
 
@@ -179,4 +179,45 @@ test('Offline railway gallery exposes six engineering deliverables', () => {
   assert.equal((gallery.match(/'0[1-6]'/g) || []).length, 6);
   assert.match(gallery, /Probabilistic offline locator/);
   assert.match(gallery, /Production operations dossier/);
+});
+
+
+test('AI hardware and accelerator architecture phase provides complete engineering lessons', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'ai-accelerator-architecture');
+  assert.ok(phase, 'processor architecture phase must be registered');
+  assert.equal(phase.modules.length, 4);
+  const all = phase.modules.flatMap((module) => module.lessons);
+  assert.equal(all.length, 7);
+  for (const lesson of all) {
+    assert.ok(lesson.explanation.length > 250, lesson.id + ' needs engineering depth');
+    assert.equal(lesson.steps.length, 4, lesson.id + ' must have four implementation gates');
+    assert.ok(lesson.project.length > 80, lesson.id + ' needs a reviewable project');
+    assert.equal(lesson.question.options.length, 4);
+  }
+  const ids = new Set(all.map((lesson) => lesson.id));
+  for (const id of ['hw-processor-taxonomy','hw-cpu-gpu-memory','hw-tpu-systolic','hw-npu-edge-quantization','hw-lpu-low-latency','hw-dpu-smartnic','hw-architecture-selection']) {
+    assert.ok(ids.has(id), 'missing processor engineering lesson ' + id);
+  }
+});
+
+
+test('AI accelerator phase exposes a complete system architecture, DFD and component contracts', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'ai-accelerator-architecture');
+  assert.ok(phase?.architecture, 'phase must expose architecture blueprint');
+  assert.match(phase.architecture.systemDiagram, /API Gateway/);
+  assert.match(phase.architecture.systemDiagram, /GPU or TPU-class accelerator/);
+  assert.match(phase.architecture.systemDiagram, /DPU \/ SmartNIC/);
+  assert.match(phase.architecture.dfd, /External entities/);
+  assert.match(phase.architecture.dfd, /D1 Request and policy store/);
+  assert.equal(phase.architecture.components.length, 8);
+  assert.equal(phase.architecture.flowSteps.length, 7);
+  for (const component of phase.architecture.components) {
+    assert.ok(component.responsibility.length > 50, component.id + ' needs a detailed responsibility');
+    assert.ok(component.inputs.length > 0 && component.outputs.length > 0, component.id + ' needs I/O contracts');
+    assert.ok(component.interactions.length > 0 && component.failureModes.length > 0, component.id + ' needs integrations and failure modes');
+  }
+  for (const step of phase.architecture.flowSteps) {
+    assert.ok(step.detail.length > 50 && step.dataFlow.length > 20, step.title + ' needs data-flow detail');
+    assert.ok(step.controlFlow.length > 20 && step.validation.length > 20, step.title + ' needs control and validation detail');
+  }
 });
