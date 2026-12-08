@@ -45,5 +45,5 @@ test('quiz answer registry remains exactly aligned with all published curriculum
     phase.modules.flatMap((module) => module.lessons.map((lesson) => lesson.id))
   ).sort();
   assert.deepEqual(Object.keys(AI_ACADEMY_QUIZ_ANSWERS).sort(), ids);
-  assert.equal(AI_ENGINEERING_CURRICULUM.length, 12);
+  assert.equal(AI_ENGINEERING_CURRICULUM.length, 13);
 });
