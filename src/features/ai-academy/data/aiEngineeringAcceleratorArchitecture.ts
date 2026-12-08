@@ -5,6 +5,81 @@ export const AI_ACCELERATOR_ARCHITECTURE_PHASE: AcademyPhase = {
   title: '11 · AI Hardware & Accelerator Architecture',
   subtitle: 'CPU, GPU, TPU, NPU, LPU and DPU — choose, profile and deploy the right processor',
   outcome: 'Explain how modern AI infrastructure maps workloads to processors; estimate memory and throughput; benchmark fairly; and defend a cost-, latency- and power-aware architecture.',
+  architecture: {
+    systemDiagram: `flowchart TB
+      U[Client / Mobile / Batch caller] --> G[API Gateway: auth, quotas, request ID]
+      G --> S[CPU Control Plane: scheduler and admission]
+      S --> P[CPU Workers: tokenize, validate, preprocess]
+      P --> R[Runtime Router: workload and capability policy]
+      R -->|Dense tensor training / serving| A[GPU or TPU-class accelerator]
+      R -->|Supported edge inference| N[NPU]
+      R -->|Measured low-latency decode use case| L[Specific LPU-class system]
+      S -->|Network, storage, crypto offload| D[DPU / SmartNIC]
+      A <--> M[Memory: host RAM, HBM / VRAM, cache, KV cache]
+      N <--> E[Edge RAM / local model storage]
+      L <--> LM[On-chip SRAM / product memory]
+      A --> O[CPU Post-processing and response stream]
+      N --> O
+      L --> O
+      O --> T[Telemetry, tracing, cost and SLO evaluator]
+      T --> S
+      D -. packet / storage data plane .-> G
+      D -. protected data movement .-> M`,
+    dfd: `flowchart LR
+      subgraph External[External entities]
+        C[User / Client]
+        MOD[Model registry]
+        OPS[Operator / SRE]
+      end
+      subgraph Platform[AI compute platform]
+        P1((P1 Authenticate and admit))
+        P2((P2 Prepare and route workload))
+        P3((P3 Execute model workload))
+        P4((P4 Post-process and stream))
+        P5((P5 Observe and optimize))
+        DS1[(D1 Request and policy store)]
+        DS2[(D2 Model and tokenizer registry)]
+        DS3[(D3 Telemetry and benchmark store)]
+        DS4[(D4 Cache and KV state)]
+      end
+      C -->|prompt, input, SLO| P1
+      P1 -->|identity, quota, trace ID| DS1
+      DS1 -->|policy and tenant limits| P1
+      P1 -->|authorized request| P2
+      MOD -->|model manifest, weights, tokenizer| DS2
+      DS2 -->|model metadata and artifact refs| P2
+      P2 -->|tokens, tensors, route plan| P3
+      DS4 <--> |prefix / KV cache state| P3
+      P3 -->|logits, embeddings or inference result| P4
+      P4 -->|response chunks and usage| C
+      P1 -->|admission and errors| P5
+      P2 -->|queue, route, transfer metrics| P5
+      P3 -->|kernel, memory, latency metrics| P5
+      P4 -->|TTFT, ITL, completion and token counts| P5
+      P5 -->|SLO alerts and capacity recommendations| OPS
+      OPS -->|approved policy and rollout change| DS1
+      P5 -->|aggregated metrics| DS3
+      DS3 -->|history and baselines| P5`,
+    components: [
+      { id:'api-gateway', name:'1. API gateway and identity boundary', responsibility:'Authenticate callers, enforce tenant authorization, quotas, payload limits, idempotency and trace context. This is the trust boundary; prompts never decide access rights.', inputs:['HTTPS request, identity token, tenant context, requested SLO'], outputs:['Authorized request envelope, request ID, trace ID or rejection'], interactions:['Calls identity and policy services; forwards trusted tenant context to scheduler; emits access and quota events.'], failureModes:['Expired credentials, tenant mismatch, oversized payload, quota exhaustion and replay.'] },
+      { id:'cpu-control', name:'2. CPU control plane and scheduler', responsibility:'Own orchestration: admission, queueing, deadlines, batching windows, workload classification, retries, cancellation and accelerator selection. CPU is the control plane, not automatically the tensor engine.', inputs:['Authorized request, model metadata, queue depth, accelerator health and SLO'], outputs:['Execution plan, selected worker/device, deadline and cancellation token'], interactions:['Reads capability registry; reserves capacity; dispatches preprocessing and accelerator work; consumes telemetry feedback.'], failureModes:['Queue overload, unfair scheduling, stale device health, retry storms and head-of-line blocking.'] },
+      { id:'cpu-preprocess', name:'3. CPU preprocessing and data preparation', responsibility:'Run branch-heavy and irregular work: tokenization, validation, image resizing, feature extraction, retrieval orchestration, tensor layout conversion and batch preparation.', inputs:['Validated payload, tokenizer/configuration and source data'], outputs:['Token IDs, normalized tensors, batch descriptors and metadata'], interactions:['Loads tokenizer/model metadata; stages tensors in host memory; transfers buffers to devices; preserves request-to-output mapping.'], failureModes:['CPU starvation, tokenizer mismatch, malformed tensors, excessive copies and data-loader bottlenecks.'] },
+      { id:'runtime-router', name:'4. Runtime and capability router', responsibility:'Match operators, precision, shapes, model size, memory needs and latency objective to devices that can actually execute the graph. Unsupported operations and fallbacks must be visible.', inputs:['Workload profile, compiled graph, model manifest and device capabilities'], outputs:['Device placement, precision, fallback and partition plan'], interactions:['Consults framework/compiler/runtime adapters for GPU, TPU, NPU and product-specific LPU support; routes network/storage work separately.'], failureModes:['Unsupported operator, incompatible dtype, host fallback, compiler failure and device memory overcommit.'] },
+      { id:'accelerators', name:'5. AI compute engines: GPU, TPU, NPU and LPU-class', responsibility:'Execute supported numerical operators. GPU is a flexible parallel workhorse; TPU-class devices specialize tensor dataflow; NPU targets supported efficient edge inference; LPU must be evaluated as a specific vendor architecture.', inputs:['Compiled graph, tensors/tokens, weights and runtime parameters'], outputs:['Activations, logits, embeddings, generated tokens or task result'], interactions:['Read weights and activations from device memory; exchange work with CPU runtime; synchronize at defined boundaries; expose kernel metrics.'], failureModes:['Out-of-memory, unsupported kernel, low occupancy, bandwidth saturation, thermal throttling and numerical drift.'] },
+      { id:'memory', name:'6. Memory and state hierarchy', responsibility:'Hold model weights, activations, workspaces, host staging buffers, device HBM/VRAM, edge RAM, on-chip SRAM and autoregressive KV cache. Capacity and movement often dominate feasibility.', inputs:['Model artifacts, tensors, cache keys, context and concurrency'], outputs:['Resident weights, activation buffers, KV blocks and transfer buffers'], interactions:['Coordinates host/device transfers and allocation lifetimes; scopes cache keys by model/version and tenant; evicts by explicit policy.'], failureModes:['VRAM fragmentation, KV exhaustion, host swap, cross-tenant cache leakage and transfer bottlenecks.'] },
+      { id:'dpu', name:'7. DPU / SmartNIC data-plane offload', responsibility:'Offload supported packet steering, virtual switching, encryption, firewalling, storage routing and tenant isolation. It does not perform transformer matrix multiplication.', inputs:['Network packets, storage I/O, security policy and virtual network rules'], outputs:['Routed/encrypted packets, isolated flows, storage transfers and offload telemetry'], interactions:['Works alongside host CPU and network/storage stack; complements accelerator data paths without replacing AI compute devices.'], failureModes:['Unsupported feature, firmware/driver mismatch, policy drift, bypass path and isolation failure.'] },
+      { id:'response-observability', name:'8. Response, telemetry and SLO feedback', responsibility:'Stream results, enforce output policy, record usage and correlate traces. Measure TTFT, inter-token latency, end-to-end percentiles, throughput, memory, power and cost.', inputs:['Model outputs, timestamps, token counts, device metrics and request context'], outputs:['Client response, trace spans, metrics, alerts and capacity recommendations'], interactions:['CPU performs post-processing and streaming; telemetry aggregates signals; scheduler uses measured feedback for future placement and capacity.'], failureModes:['Lost spans, high-cardinality metrics, sensitive prompt leakage and inaccurate timing.'] }
+    ],
+    flowSteps: [
+      { title:'1. Request admission and trust boundary', detail:'The client sends input, identity and an SLO. The gateway validates authentication, tenant ownership, payload size, rate limits and idempotency before model access.', dataFlow:'Prompt / tensor payload + identity -> authorized request envelope and trace ID.', controlFlow:'Gateway rejects unauthorized or over-quota requests; otherwise it passes a bounded request to the CPU scheduler.', validation:'Test tenant isolation, expired credentials, duplicate IDs, payload limits and rate limiting.' },
+      { title:'2. CPU scheduling and workload classification', detail:'The scheduler estimates model, shape, sequence length, concurrency, deadline and resource demand. It chooses a queue, batch window and candidate device from measured capabilities.', dataFlow:'Request metadata + queue/device telemetry -> execution plan and reservation.', controlFlow:'Admission applies fairness, priority, deadline, cancellation and backpressure; hardware is not selected from marketing labels.', validation:'Load-test queue saturation, cancellation, fairness and stale-device health.' },
+      { title:'3. CPU preprocessing and memory staging', detail:'CPU workers tokenize text, normalize images, fetch features, create tensor layouts and stage input buffers. Keep copies bounded and overlap transfers when the runtime supports it.', dataFlow:'Raw input -> token IDs / tensors -> host staging buffers -> device input buffers.', controlFlow:'Runtime adapter selects tokenizer/version, preprocessing pipeline, pinned-memory policy and transfer stream.', validation:'Check deterministic tokenization, tensor shapes, copy count, preprocessing p95 and data lineage.' },
+      { title:'4. Runtime routing and device execution', detail:'The capability router checks operator support, precision, compilation, memory headroom and SLO. Dense tensor work goes to GPU/TPU, supported edge work to NPU, and only benchmark-qualified workloads to a specific LPU-class product.', dataFlow:'Compiled graph + weights + inputs -> accelerator kernels -> activations / logits / tokens.', controlFlow:'Runtime handles placement, synchronization, fallback, deadlines and device errors; DPU handles separate network/storage/security tasks.', validation:'Compare numerical tolerance, operator placement, fallback count, kernel time and device memory.' },
+      { title:'5. Memory and iterative inference state', detail:'Weights remain resident when possible. Activations and workspaces are allocated per execution. Autoregressive decode reads/writes KV cache; cache keys must include model/version and tenant scope.', dataFlow:'Weights + activations + KV blocks move through HBM/VRAM/SRAM/host memory by runtime policy.', controlFlow:'Allocator and cache manager enforce capacity, eviction, isolation and OOM recovery.', validation:'Measure peak memory, fragmentation, KV growth per token/concurrency, cache hits and tenant isolation.' },
+      { title:'6. Post-processing, response streaming and DPU-assisted I/O', detail:'CPU workers detokenize or format outputs, apply policy and stream chunks. DPU/SmartNIC may accelerate network, encryption or storage paths; it is not the model-compute engine.', dataFlow:'Tokens / task output -> filtered response chunks -> network; telemetry/storage traffic may use offload.', controlFlow:'Response layer enforces cancellation, output limits, timeout and stream backpressure.', validation:'Measure time to first byte/token, stream gaps, p95/p99, dropped connections and offload correctness.' },
+      { title:'7. Observability, feedback and continuous tuning', detail:'Correlate request traces with CPU, device, memory, network, queue, power and cost metrics. Use controlled experiments to update routing and capacity policies.', dataFlow:'Spans + metrics + logs -> telemetry store -> dashboards, alerts and benchmark reports.', controlFlow:'SLO evaluator alerts and recommends changes; approved policy updates flow back to scheduler.', validation:'Verify trace completeness, low-cardinality labels, redaction, alert thresholds and reproducible benchmarks.' }
+    ]
+  },
   modules: [
     { id: 'processor-foundations', title: '1. Processor roles and computer architecture', outcome: 'Explain the control, compute, memory and data-movement trade-offs behind each processor.', lessons: [
       { id:'hw-processor-taxonomy', title:'The six processor families: CPU, GPU, TPU, NPU, LPU and DPU', level:'Beginner', duration:'55 min',
