@@ -158,4 +158,13 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'rt-rag-crag-self-rag': 1,
   'rt-rag-redis-semantic-cache': 1,
   'rt-rag-hyde-query-transformation': 1,
+
+  // AI hardware and accelerator architecture lessons.
+  'hw-processor-taxonomy': 1,
+  'hw-cpu-gpu-memory': 1,
+  'hw-tpu-systolic': 1,
+  'hw-npu-edge-quantization': 1,
+  'hw-lpu-low-latency': 0,
+  'hw-dpu-smartnic': 1,
+  'hw-architecture-selection': 1,
 };
