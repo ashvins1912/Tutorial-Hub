@@ -116,4 +116,12 @@ export const AI_ACADEMY_QUIZ_ANSWERS: Record<string, number> = {
   'sys-serving-benchmark': 0,
   'sys-capacity-design': 0,
   'sys-oral-defense': 1,
+
+  'hw-processor-taxonomy': 1,
+  'hw-cpu-gpu-memory': 1,
+  'hw-tpu-systolic': 1,
+  'hw-npu-edge-quantization': 1,
+  'hw-lpu-low-latency': 0,
+  'hw-dpu-smartnic': 1,
+  'hw-architecture-selection': 1,
 };
