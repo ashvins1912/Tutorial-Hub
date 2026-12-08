@@ -157,3 +157,22 @@ test('Systems practicum gallery exposes six distinct portfolio artifacts', () =>
   assert.match(gallery, /GPU memory forensic report/);
   assert.match(gallery, /Architecture defense dossier/);
 });
+
+
+test('AI hardware and accelerator architecture phase provides complete engineering lessons', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'ai-accelerator-architecture');
+  assert.ok(phase, 'processor architecture phase must be registered');
+  assert.equal(phase.modules.length, 4);
+  const all = phase.modules.flatMap((module) => module.lessons);
+  assert.equal(all.length, 7);
+  for (const lesson of all) {
+    assert.ok(lesson.explanation.length > 250, lesson.id + ' needs engineering depth');
+    assert.equal(lesson.steps.length, 4, lesson.id + ' must have four implementation gates');
+    assert.ok(lesson.project.length > 80, lesson.id + ' needs a reviewable project');
+    assert.equal(lesson.question.options.length, 4);
+  }
+  const ids = new Set(all.map((lesson) => lesson.id));
+  for (const id of ['hw-processor-taxonomy','hw-cpu-gpu-memory','hw-tpu-systolic','hw-npu-edge-quantization','hw-lpu-low-latency','hw-dpu-smartnic','hw-architecture-selection']) {
+    assert.ok(ids.has(id), 'missing processor engineering lesson ' + id);
+  }
+});
