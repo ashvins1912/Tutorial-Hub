@@ -8,7 +8,7 @@ const lessons = AI_ENGINEERING_CURRICULUM.flatMap((phase) =>
   phase.modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, phaseId: phase.id, moduleId: module.id })))
 );
 
-test('AI Engineering Academy includes twelve complete learning phases', () => {
+test('AI Engineering Academy includes thirteen complete learning phases', () => {
   const counts = getAcademyCounts();
   assert.equal(counts.phases, 13);
   assert.ok(counts.modules >= 25, `expected at least 25 modules, received ${counts.modules}`);
