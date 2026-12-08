@@ -176,3 +176,25 @@ test('AI hardware and accelerator architecture phase provides complete engineeri
     assert.ok(ids.has(id), 'missing processor engineering lesson ' + id);
   }
 });
+
+
+test('AI accelerator phase exposes a complete system architecture, DFD and component contracts', () => {
+  const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === 'ai-accelerator-architecture');
+  assert.ok(phase?.architecture, 'phase must expose architecture blueprint');
+  assert.match(phase.architecture.systemDiagram, /API Gateway/);
+  assert.match(phase.architecture.systemDiagram, /GPU or TPU-class accelerator/);
+  assert.match(phase.architecture.systemDiagram, /DPU \/ SmartNIC/);
+  assert.match(phase.architecture.dfd, /External entities/);
+  assert.match(phase.architecture.dfd, /D1 Request and policy store/);
+  assert.equal(phase.architecture.components.length, 8);
+  assert.equal(phase.architecture.flowSteps.length, 7);
+  for (const component of phase.architecture.components) {
+    assert.ok(component.responsibility.length > 50, component.id + ' needs a detailed responsibility');
+    assert.ok(component.inputs.length > 0 && component.outputs.length > 0, component.id + ' needs I/O contracts');
+    assert.ok(component.interactions.length > 0 && component.failureModes.length > 0, component.id + ' needs integrations and failure modes');
+  }
+  for (const step of phase.architecture.flowSteps) {
+    assert.ok(step.detail.length > 50 && step.dataFlow.length > 20, step.title + ' needs data-flow detail');
+    assert.ok(step.controlFlow.length > 20 && step.validation.length > 20, step.title + ' needs control and validation detail');
+  }
+});
