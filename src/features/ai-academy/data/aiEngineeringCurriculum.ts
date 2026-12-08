@@ -5,6 +5,7 @@ import { AI_MCP_SYSTEMS_MODULE } from './aiEngineeringMcpSystems';
 import { DEEP_LEARNING_TRANSFORMERS_NLP_PHASE } from './aiEngineeringDeepLearningTransformers';
 import { ADVANCED_AI_PRODUCTION_PHASE } from './aiEngineeringAdvancedProduction';
 import { AI_ENGINEER_SYSTEMS_PRACTICUM_PHASE } from './aiEngineeringSystemsPracticum';
+import { AI_ACCELERATOR_ARCHITECTURE_PHASE } from './aiEngineeringAcceleratorArchitecture';
 export type AcademyStep = { title: string; detail: string; input: string; output: string; failure: string };
 export type AcademyQuestion = { prompt: string; options: string[]; explanation: string };
 export type AcademyLesson = {
@@ -143,7 +144,7 @@ for (const [phaseId, modules] of Object.entries(AI_ENGINEERING_DEEP_DIVE_MODULES
   if (phase) phase.modules.push(...modules);
 }
 
-AI_ENGINEERING_CURRICULUM.push(AI_RAG_SYSTEMS_PHASE, AI_AGENTIC_SYSTEMS_PHASE, DEEP_LEARNING_TRANSFORMERS_NLP_PHASE, ADVANCED_AI_PRODUCTION_PHASE, AI_ENGINEER_SYSTEMS_PRACTICUM_PHASE);
+AI_ENGINEERING_CURRICULUM.push(AI_RAG_SYSTEMS_PHASE, AI_AGENTIC_SYSTEMS_PHASE, DEEP_LEARNING_TRANSFORMERS_NLP_PHASE, ADVANCED_AI_PRODUCTION_PHASE, AI_ENGINEER_SYSTEMS_PRACTICUM_PHASE, AI_ACCELERATOR_ARCHITECTURE_PHASE);
 AI_AGENTIC_SYSTEMS_PHASE.modules.push(AI_MCP_SYSTEMS_MODULE);
 
 export const getAcademyCounts = () => {
