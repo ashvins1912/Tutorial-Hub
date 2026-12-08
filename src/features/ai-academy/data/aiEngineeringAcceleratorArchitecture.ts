@@ -49,7 +49,7 @@ export const AI_ACCELERATOR_ARCHITECTURE_PHASE: AcademyPhase = {
       MOD -->|model manifest, weights, tokenizer| DS2
       DS2 -->|model metadata and artifact refs| P2
       P2 -->|tokens, tensors, route plan| P3
-      DS4 <--> |prefix / KV cache state| P3
+      DS4 <-->|prefix / KV cache state| P3
       P3 -->|logits, embeddings or inference result| P4
       P4 -->|response chunks and usage| C
       P1 -->|admission and errors| P5
