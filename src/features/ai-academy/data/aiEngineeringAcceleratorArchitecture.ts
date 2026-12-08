@@ -2,7 +2,7 @@ import type { AcademyPhase } from './aiEngineeringCurriculum';
 
 export const AI_ACCELERATOR_ARCHITECTURE_PHASE: AcademyPhase = {
   id: 'ai-accelerator-architecture',
-  title: '11 · AI Hardware & Accelerator Architecture',
+  title: '14 · AI Hardware & Accelerator Architecture',
   subtitle: 'CPU, GPU, TPU, NPU, LPU and DPU — choose, profile and deploy the right processor',
   outcome: 'Explain how modern AI infrastructure maps workloads to processors; estimate memory and throughput; benchmark fairly; and defend a cost-, latency- and power-aware architecture.',
   architecture: {
