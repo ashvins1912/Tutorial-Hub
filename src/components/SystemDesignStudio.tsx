@@ -11,6 +11,7 @@ import { SystemDesignHandbookView as SystemDesignHandbookViewBase } from './syst
 import { BackendMasterbook30DaysView as BackendMasterbook30DaysViewBase } from './system-design/BackendMasterbook30DaysView';
 import { BookMyShowArchitectureLab as BookMyShowArchitectureLabBase } from './system-design/BookMyShowArchitectureLab';
 import { CaseStudies30MasterbookView as CaseStudies30MasterbookViewBase } from './system-design/CaseStudies30MasterbookView';
+import { CloudFintechDeploymentView as CloudFintechDeploymentViewBase } from './devops/CloudFintechDeploymentView';
 import { ORDER_PLATFORM_CASE_STUDY } from '../data/backendMasterbook30DaysData';
 import { BOOKMYSHOW_HLD_MERMAID, BOOKMYSHOW_USER_JOURNEY } from '../data/bookMyShowHandbookData';
 import {
@@ -81,6 +82,9 @@ const BookMyShowArchitectureLab = withStudioBoundary(BookMyShowArchitectureLabBa
 });
 const CaseStudies30MasterbookView = withStudioBoundary(CaseStudies30MasterbookViewBase, {
   studioName: '30 Real-World System Design Case Studies Masterbook',
+});
+const CloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploymentViewBase, {
+  studioName: 'AWS/GCP Cloud, NSE/BSE Trading, Core Banking & UPI Blueprints',
 });
 import {
   DndContext,
@@ -641,6 +645,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
     | 'masterbook-30d'
     | 'bookmyshow-lab'
     | 'case-studies-30'
+    | 'cloud-fintech-blueprints'
     | 'playground'
     | 'dfd-simulator'
     | 'db-dfd'
@@ -1341,6 +1346,11 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
               label: '30 Real-World Case Studies',
               count: THIRTY_CASE_STUDIES.length,
             },
+            {
+              id: 'cloud-fintech-blueprints',
+              label: 'AWS/GCP · NSE/BSE · Banking · UPI',
+              count: 5,
+            },
             { id: 'dfd-simulator', label: 'System DFD Simulator', count: SYSTEM_DFD_PATTERNS.length },
             { id: 'playground', label: 'Live Traffic Playground' },
             { id: 'db-dfd', label: 'DB DFD & Animations', count: VISUAL_FLOW_SCENARIOS.length },
@@ -1494,6 +1504,9 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
         <CaseStudies30MasterbookView onActiveCaseChange={setSelectedCaseStudy30} />
       )}
 
+      {/* Mode 00F: AWS/GCP Cloud Deployment, NSE/BSE Trading, HDFC/SBI Banking & UPI Blueprints */}
+      {subTab === 'cloud-fintech-blueprints' && <CloudFintechDeploymentView />}
+
       {/* Mode 0A: Interactive System Design DFD Simulator with SVG Animation Engine & Bidirectional Links */}
       {subTab === 'dfd-simulator' && (
         <SystemDfdSimulator
@@ -1523,6 +1536,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
         subTab !== 'masterbook-30d' &&
         subTab !== 'bookmyshow-lab' &&
         subTab !== 'case-studies-30' &&
+        subTab !== 'cloud-fintech-blueprints' &&
         subTab !== 'dfd-simulator' &&
         subTab !== 'playground' &&
         subTab !== 'db-dfd' &&

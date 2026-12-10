@@ -49,9 +49,11 @@ import { AIAcademyPortfolioGallery } from './AIAcademyPortfolioGallery';
 import { AIAcademyProductionStackGallery } from './AIAcademyProductionStackGallery';
 import { AIAcademySystemsPracticumGallery } from './AIAcademySystemsPracticumGallery';
 import { AIAcademyOfflineRailwayGallery } from './AIAcademyOfflineRailwayGallery';
+import { AgenticAiMasterbook200View } from '../../../components/ai/AgenticAiMasterbook200View';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
+type AcademyWorkspaceMode = 'curriculum' | 'agentic-200';
 type ProgressState = { completed: string[]; quizCorrect: string[]; practiceCompleted: string[]; records: CoachRecord[]; reviewQueue: CoachReview[] };
 
 function emptyProgress(): ProgressState {
@@ -72,6 +74,7 @@ export function AIEngineeringAcademy() {
   const [activeStep, setActiveStep] = useState(0);
   const [isPlayingFlow, setIsPlayingFlow] = useState(false);
   const [showHeaderTraffic, setShowHeaderTraffic] = useState(false);
+  const [academyMode, setAcademyMode] = useState<AcademyWorkspaceMode>('curriculum');
   const [answer, setAnswer] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -248,8 +251,39 @@ export function AIEngineeringAcademy() {
             <div className="flex justify-between text-xs font-semibold mb-2"><span>Learning progress</span><span className="font-mono tabular-nums">{progress.completed.length}/{total} lessons · {completion}%</span></div>
             <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-sky-600 rounded-full transition-all" style={{ width: `${completion}%` }}/></div>
           </div>
+
+          <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setAcademyMode('curriculum')}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  academyMode === 'curriculum'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                }`}
+              >
+                Full Curriculum &amp; Interactive Labs
+              </button>
+              <button
+                type="button"
+                onClick={() => setAcademyMode('agentic-200')}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  academyMode === 'agentic-200'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                }`}
+              >
+                Agentic AI Masterbook (200 Interview Q&amp;As)
+              </button>
+            </div>
+          </div>
         </section>
 
+        {academyMode === 'agentic-200' ? (
+          <AgenticAiMasterbook200View />
+        ) : (
+          <>
         <AIAcademyDailyPlanner
           lessons={allLessons}
           refreshToken={revisionRefresh}
@@ -482,6 +516,8 @@ export function AIEngineeringAcademy() {
         </div>
         <AIAcademyEndToEndRagApp />
         <AIAcademyPersistentRagWorkspace />
+          </>
+        )}
       </div>
     </div>
   );

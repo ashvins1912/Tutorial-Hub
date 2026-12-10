@@ -38,6 +38,7 @@ import { DEVOPS_CLOUD_DEEP_TOPICS } from '../../data/devopsCloudDeepGapsData';
 import { DevOpsCloudDeepVisualLab } from './DevOpsCloudDeepVisualLab';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
+import { CloudFintechDeploymentView } from './CloudFintechDeploymentView';
 
 const BoundedDevOpsCloudDeepVisualLab = withStudioBoundary(DevOpsCloudDeepVisualLab, {
   studioName: 'DevOps & Cloud Deep Visual Learning Lab',
@@ -45,8 +46,12 @@ const BoundedDevOpsCloudDeepVisualLab = withStudioBoundary(DevOpsCloudDeepVisual
 const BoundedDockerRuntimeHandbook = withStudioBoundary(BackendDevopsHandbooksView, {
   studioName: 'Docker Complete Handbook & OS Runtime Lab',
 });
+const BoundedCloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploymentView, {
+  studioName: 'AWS/GCP Cloud, NSE/BSE Trading, Core Banking & UPI Blueprints',
+});
 
 type StudioTab =
+  | 'cloud-fintech-blueprints'
   | 'dev-tutorials'
   | 'docker-handbook'
   | 'deep-visual-gaps'
@@ -534,7 +539,7 @@ const FivePartSpecPanel: React.FC<{
 /* Main DevOps & Cloud Engineering Studio                                     */
 /* -------------------------------------------------------------------------- */
 const DevOpsCloudStudioInner: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<StudioTab>('playground');
+  const [activeTab, setActiveTab] = useState<StudioTab>('cloud-fintech-blueprints');
   const [playgroundSubView, setPlaygroundSubView] = useState<PlaygroundSubView>('packet-flow');
   const [selectedSdlcId, setSelectedSdlcId] = useState<string>(SDLC_PIPELINE_MODULES[0].id);
   const [selectedEnvSpecId, setSelectedEnvSpecId] = useState<string>(SECTION2_ENV_FIVE_PART[0].id);
@@ -662,6 +667,10 @@ const DevOpsCloudStudioInner: React.FC = () => {
         activeTab={activeTab}
         onChange={setActiveTab}
         tabs={[
+          {
+            id: 'cloud-fintech-blueprints',
+            label: 'AWS/GCP · NSE/BSE · Banking · UPI',
+          },
           { id: 'dev-tutorials', label: 'Docker · K8s · AWS · GCP' },
           { id: 'docker-handbook', label: 'Docker Handbook & Process/Thread Lab' },
           {
@@ -676,6 +685,9 @@ const DevOpsCloudStudioInner: React.FC = () => {
           { id: 'master-dfds', label: 'Sec 5-6: DFDs & Engine' },
         ]}
       />
+
+      {/* Production Cloud Deployment Blueprints: AWS vs GCP + Instagram, E-Com, NSE/BSE, HDFC/SBI Banking & UPI */}
+      {activeTab === 'cloud-fintech-blueprints' && <BoundedCloudFintechDeploymentView />}
 
       {/* Complete Developer Tutorial: Docker, Kubernetes, AWS & GCP */}
       {activeTab === 'dev-tutorials' && <CloudDevCompleteTutorial />}

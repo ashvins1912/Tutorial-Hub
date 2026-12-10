@@ -40,6 +40,7 @@ import { CopyButton, SegmentedTabBar } from './ui';
 import { TopicBridgeBar } from './shared/TopicBridgeBar';
 import { AiMlHarnessHandbookView } from './ai/AiMlHarnessHandbookView';
 import { AiWeightsAndOpsHub } from './ai/AiWeightsAndOpsHub';
+import { AgenticAiMasterbook200View } from './ai/AgenticAiMasterbook200View';
 
 const AiDfdVisualizer = withStudioBoundary(AiDfdVisualizerBase, {
   studioName: 'AI Architecture DFD Visualizer',
@@ -49,6 +50,9 @@ const BoundedAiMlHarnessHandbookView = withStudioBoundary(AiMlHarnessHandbookVie
 });
 const BoundedAiWeightsAndOpsHub = withStudioBoundary(AiWeightsAndOpsHub, {
   studioName: 'Weights, Embeddings, Attention, Alignment & LangOps/ACL Lab',
+});
+const BoundedAgenticAiMasterbook200View = withStudioBoundary(AgenticAiMasterbook200View, {
+  studioName: 'Agentic AI Masterbook — 200 Most Asked Interview Q&As',
 });
 
 interface AiEngineeringProgress {
@@ -65,7 +69,14 @@ const EMPTY_AI_PROGRESS: AiEngineeringProgress = {
   inspectedNodes: [],
 };
 
-type WorkspaceTab = 'weights-ops' | 'ontology-dfd' | 'patterns' | 'lab' | 'quiz' | 'handbooks';
+type WorkspaceTab =
+  | 'agentic-200'
+  | 'weights-ops'
+  | 'ontology-dfd'
+  | 'patterns'
+  | 'lab'
+  | 'quiz'
+  | 'handbooks';
 type RoadmapPace = 'fast-3m' | 'deep-6m';
 
 export function AiEngineeringStudio() {
@@ -496,6 +507,13 @@ export function AiEngineeringStudio() {
             onChange={setActiveTab}
             wrap
             tabs={[
+              {
+                id: 'agentic-200',
+                label: 'Agentic AI Masterbook (200 Q&As)',
+                shortLabel: 'Agentic 200 Q&A',
+                count: 200,
+                icon: BookOpen,
+              },
               {
                 id: 'weights-ops',
                 label: 'Weights, Attention, Alignment & LangOps / ACL',
@@ -1003,6 +1021,8 @@ export function AiEngineeringStudio() {
           })}
         </div>
       )}
+
+      {activeTab === 'agentic-200' && <BoundedAgenticAiMasterbook200View />}
 
       {activeTab === 'weights-ops' && <BoundedAiWeightsAndOpsHub />}
 
