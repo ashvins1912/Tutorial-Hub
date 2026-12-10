@@ -5,6 +5,7 @@ import {
   Code2,
   Cpu,
   Database,
+  Globe,
   Layers,
   PlayCircle,
   Server,
@@ -27,8 +28,10 @@ import { StorageAndDiagnosticsLab } from './StorageAndDiagnosticsLab';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
+import { InternetSearchAiWebLab } from './InternetSearchAiWebLab';
 
 type FullStackTab =
+  | 'internet-to-pixels'
   | 'internals-sim'
   | 'jpa-node-docker'
   | 'storyboard'
@@ -66,9 +69,12 @@ const BoundedStorageAndDiagnosticsLab = withStudioBoundary(StorageAndDiagnostics
 const BoundedBackendDevopsHandbooksView = withStudioBoundary(BackendDevopsHandbooksView, {
   studioName: 'Spring Data JPA, Node.js, Docker & Process vs Thread Handbooks',
 });
+const BoundedInternetSearchAiWebLab = withStudioBoundary(InternetSearchAiWebLab, {
+  studioName: 'Internet Networking, Google AI Search, Backend & Browser Rendering Lab',
+});
 
 export function FullStackSystemsStudio() {
-  const [activeTab, setActiveTab] = useState<FullStackTab>('internals-sim');
+  const [activeTab, setActiveTab] = useState<FullStackTab>('internet-to-pixels');
   const [showStudioTraffic, setShowStudioTraffic] = useState(false);
   const [progress, setProgress] = useAccountState<FullStackStudioProgress>(
     'fullstack-studio-progress',
@@ -166,6 +172,13 @@ export function FullStackSystemsStudio() {
             wrap
             tabs={[
               {
+                id: 'internet-to-pixels',
+                label: 'Internet · AI Search · Browser CRP',
+                shortLabel: 'Internet → Pixels',
+                count: 5,
+                icon: Globe,
+              },
+              {
                 id: 'internals-sim',
                 label: 'Compilers, VMs & Infra Sim',
                 shortLabel: 'Internals Sim',
@@ -226,6 +239,7 @@ export function FullStackSystemsStudio() {
       )}
 
       {/* Active Workspace */}
+      {activeTab === 'internet-to-pixels' && <BoundedInternetSearchAiWebLab />}
       {activeTab === 'internals-sim' && <BoundedRuntimeAndInfraInternalsLab />}
       {activeTab === 'jpa-node-docker' && (
         <BoundedBackendDevopsHandbooksView initialTrack="spring-jpa" />

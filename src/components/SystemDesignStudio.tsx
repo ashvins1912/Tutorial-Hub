@@ -12,6 +12,7 @@ import { BackendMasterbook30DaysView as BackendMasterbook30DaysViewBase } from '
 import { BookMyShowArchitectureLab as BookMyShowArchitectureLabBase } from './system-design/BookMyShowArchitectureLab';
 import { CaseStudies30MasterbookView as CaseStudies30MasterbookViewBase } from './system-design/CaseStudies30MasterbookView';
 import { CloudFintechDeploymentView as CloudFintechDeploymentViewBase } from './devops/CloudFintechDeploymentView';
+import { InternetSearchAiWebLab as InternetSearchAiWebLabBase } from './fullstack/InternetSearchAiWebLab';
 import { ORDER_PLATFORM_CASE_STUDY } from '../data/backendMasterbook30DaysData';
 import { BOOKMYSHOW_HLD_MERMAID, BOOKMYSHOW_USER_JOURNEY } from '../data/bookMyShowHandbookData';
 import {
@@ -85,6 +86,9 @@ const CaseStudies30MasterbookView = withStudioBoundary(CaseStudies30MasterbookVi
 });
 const CloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploymentViewBase, {
   studioName: 'AWS/GCP Cloud, NSE/BSE Trading, Core Banking & UPI Blueprints',
+});
+const InternetSearchAiWebLab = withStudioBoundary(InternetSearchAiWebLabBase, {
+  studioName: 'Internet Networking, Google AI Search, Backend & Browser Rendering Lab',
 });
 import {
   DndContext,
@@ -646,6 +650,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
     | 'bookmyshow-lab'
     | 'case-studies-30'
     | 'cloud-fintech-blueprints'
+    | 'internet-search-ai'
     | 'playground'
     | 'dfd-simulator'
     | 'db-dfd'
@@ -1351,6 +1356,11 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
               label: 'AWS/GCP · NSE/BSE · Banking · UPI',
               count: 5,
             },
+            {
+              id: 'internet-search-ai',
+              label: 'Internet · AI Search · Browser CRP',
+              count: 5,
+            },
             { id: 'dfd-simulator', label: 'System DFD Simulator', count: SYSTEM_DFD_PATTERNS.length },
             { id: 'playground', label: 'Live Traffic Playground' },
             { id: 'db-dfd', label: 'DB DFD & Animations', count: VISUAL_FLOW_SCENARIOS.length },
@@ -1507,6 +1517,9 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
       {/* Mode 00F: AWS/GCP Cloud Deployment, NSE/BSE Trading, HDFC/SBI Banking & UPI Blueprints */}
       {subTab === 'cloud-fintech-blueprints' && <CloudFintechDeploymentView />}
 
+      {/* Mode 00G: End-to-End Internet Networking, Google AI Search, Backend Forwarding & Browser Rendering */}
+      {subTab === 'internet-search-ai' && <InternetSearchAiWebLab />}
+
       {/* Mode 0A: Interactive System Design DFD Simulator with SVG Animation Engine & Bidirectional Links */}
       {subTab === 'dfd-simulator' && (
         <SystemDfdSimulator
@@ -1537,6 +1550,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
         subTab !== 'bookmyshow-lab' &&
         subTab !== 'case-studies-30' &&
         subTab !== 'cloud-fintech-blueprints' &&
+        subTab !== 'internet-search-ai' &&
         subTab !== 'dfd-simulator' &&
         subTab !== 'playground' &&
         subTab !== 'db-dfd' &&
