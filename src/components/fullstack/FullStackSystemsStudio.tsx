@@ -7,6 +7,7 @@ import {
   Database,
   Globe,
   Layers,
+  Network,
   PlayCircle,
   Server,
 } from 'lucide-react';
@@ -29,8 +30,10 @@ import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
 import { InternetSearchAiWebLab } from './InternetSearchAiWebLab';
+import { ComputerNetworkingMasteryLab } from './ComputerNetworkingMasteryLab';
 
 type FullStackTab =
+  | 'networking-lan-wan-vpn'
   | 'internet-to-pixels'
   | 'internals-sim'
   | 'jpa-node-docker'
@@ -72,9 +75,12 @@ const BoundedBackendDevopsHandbooksView = withStudioBoundary(BackendDevopsHandbo
 const BoundedInternetSearchAiWebLab = withStudioBoundary(InternetSearchAiWebLab, {
   studioName: 'Internet Networking, Google AI Search, Backend & Browser Rendering Lab',
 });
+const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLab, {
+  studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
+});
 
 export function FullStackSystemsStudio() {
-  const [activeTab, setActiveTab] = useState<FullStackTab>('internet-to-pixels');
+  const [activeTab, setActiveTab] = useState<FullStackTab>('networking-lan-wan-vpn');
   const [showStudioTraffic, setShowStudioTraffic] = useState(false);
   const [progress, setProgress] = useAccountState<FullStackStudioProgress>(
     'fullstack-studio-progress',
@@ -172,6 +178,13 @@ export function FullStackSystemsStudio() {
             wrap
             tabs={[
               {
+                id: 'networking-lan-wan-vpn',
+                label: 'Networking · LAN · WAN · VPN',
+                shortLabel: 'LAN · WAN · VPN',
+                count: 8,
+                icon: Network,
+              },
+              {
                 id: 'internet-to-pixels',
                 label: 'Internet · AI Search · Browser CRP',
                 shortLabel: 'Internet → Pixels',
@@ -239,6 +252,7 @@ export function FullStackSystemsStudio() {
       )}
 
       {/* Active Workspace */}
+      {activeTab === 'networking-lan-wan-vpn' && <BoundedComputerNetworkingMasteryLab />}
       {activeTab === 'internet-to-pixels' && <BoundedInternetSearchAiWebLab />}
       {activeTab === 'internals-sim' && <BoundedRuntimeAndInfraInternalsLab />}
       {activeTab === 'jpa-node-docker' && (

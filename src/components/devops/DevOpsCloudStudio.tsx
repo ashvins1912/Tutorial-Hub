@@ -39,6 +39,7 @@ import { DevOpsCloudDeepVisualLab } from './DevOpsCloudDeepVisualLab';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
 import { CloudFintechDeploymentView } from './CloudFintechDeploymentView';
+import { ComputerNetworkingMasteryLab } from '../fullstack/ComputerNetworkingMasteryLab';
 
 const BoundedDevOpsCloudDeepVisualLab = withStudioBoundary(DevOpsCloudDeepVisualLab, {
   studioName: 'DevOps & Cloud Deep Visual Learning Lab',
@@ -49,9 +50,13 @@ const BoundedDockerRuntimeHandbook = withStudioBoundary(BackendDevopsHandbooksVi
 const BoundedCloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploymentView, {
   studioName: 'AWS/GCP Cloud, NSE/BSE Trading, Core Banking & UPI Blueprints',
 });
+const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLab, {
+  studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
+});
 
 type StudioTab =
   | 'cloud-fintech-blueprints'
+  | 'networking-lan-wan-vpn'
   | 'dev-tutorials'
   | 'docker-handbook'
   | 'deep-visual-gaps'
@@ -671,6 +676,10 @@ const DevOpsCloudStudioInner: React.FC = () => {
             id: 'cloud-fintech-blueprints',
             label: 'AWS/GCP · NSE/BSE · Banking · UPI',
           },
+          {
+            id: 'networking-lan-wan-vpn',
+            label: 'Networking · LAN · WAN · VPN',
+          },
           { id: 'dev-tutorials', label: 'Docker · K8s · AWS · GCP' },
           { id: 'docker-handbook', label: 'Docker Handbook & Process/Thread Lab' },
           {
@@ -688,6 +697,9 @@ const DevOpsCloudStudioInner: React.FC = () => {
 
       {/* Production Cloud Deployment Blueprints: AWS vs GCP + Instagram, E-Com, NSE/BSE, HDFC/SBI Banking & UPI */}
       {activeTab === 'cloud-fintech-blueprints' && <BoundedCloudFintechDeploymentView />}
+
+      {/* Complete Computer Networking, LAN/WAN, CIDR, BGP & VPN Mastery Lab */}
+      {activeTab === 'networking-lan-wan-vpn' && <BoundedComputerNetworkingMasteryLab />}
 
       {/* Complete Developer Tutorial: Docker, Kubernetes, AWS & GCP */}
       {activeTab === 'dev-tutorials' && <CloudDevCompleteTutorial />}

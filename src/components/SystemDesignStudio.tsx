@@ -13,6 +13,7 @@ import { BookMyShowArchitectureLab as BookMyShowArchitectureLabBase } from './sy
 import { CaseStudies30MasterbookView as CaseStudies30MasterbookViewBase } from './system-design/CaseStudies30MasterbookView';
 import { CloudFintechDeploymentView as CloudFintechDeploymentViewBase } from './devops/CloudFintechDeploymentView';
 import { InternetSearchAiWebLab as InternetSearchAiWebLabBase } from './fullstack/InternetSearchAiWebLab';
+import { ComputerNetworkingMasteryLab as ComputerNetworkingMasteryLabBase } from './fullstack/ComputerNetworkingMasteryLab';
 import { ORDER_PLATFORM_CASE_STUDY } from '../data/backendMasterbook30DaysData';
 import { BOOKMYSHOW_HLD_MERMAID, BOOKMYSHOW_USER_JOURNEY } from '../data/bookMyShowHandbookData';
 import {
@@ -89,6 +90,9 @@ const CloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploymentView
 });
 const InternetSearchAiWebLab = withStudioBoundary(InternetSearchAiWebLabBase, {
   studioName: 'Internet Networking, Google AI Search, Backend & Browser Rendering Lab',
+});
+const ComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLabBase, {
+  studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
 });
 import {
   DndContext,
@@ -651,6 +655,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
     | 'case-studies-30'
     | 'cloud-fintech-blueprints'
     | 'internet-search-ai'
+    | 'networking-lan-wan-vpn'
     | 'playground'
     | 'dfd-simulator'
     | 'db-dfd'
@@ -1361,6 +1366,11 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
               label: 'Internet · AI Search · Browser CRP',
               count: 5,
             },
+            {
+              id: 'networking-lan-wan-vpn',
+              label: 'Networking · LAN · WAN · VPN',
+              count: 8,
+            },
             { id: 'dfd-simulator', label: 'System DFD Simulator', count: SYSTEM_DFD_PATTERNS.length },
             { id: 'playground', label: 'Live Traffic Playground' },
             { id: 'db-dfd', label: 'DB DFD & Animations', count: VISUAL_FLOW_SCENARIOS.length },
@@ -1520,6 +1530,9 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
       {/* Mode 00G: End-to-End Internet Networking, Google AI Search, Backend Forwarding & Browser Rendering */}
       {subTab === 'internet-search-ai' && <InternetSearchAiWebLab />}
 
+      {/* Mode 00H: Complete Computer Networking, LAN/WAN, CIDR, Routing (OSPF/BGP) & VPN Mastery Lab */}
+      {subTab === 'networking-lan-wan-vpn' && <ComputerNetworkingMasteryLab />}
+
       {/* Mode 0A: Interactive System Design DFD Simulator with SVG Animation Engine & Bidirectional Links */}
       {subTab === 'dfd-simulator' && (
         <SystemDfdSimulator
@@ -1551,6 +1564,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
         subTab !== 'case-studies-30' &&
         subTab !== 'cloud-fintech-blueprints' &&
         subTab !== 'internet-search-ai' &&
+        subTab !== 'networking-lan-wan-vpn' &&
         subTab !== 'dfd-simulator' &&
         subTab !== 'playground' &&
         subTab !== 'db-dfd' &&
