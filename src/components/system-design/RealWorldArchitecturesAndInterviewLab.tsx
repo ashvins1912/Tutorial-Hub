@@ -53,6 +53,7 @@ import {
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton, SegmentedTabBar } from '../ui';
 import { QuickCommerceLiveSimulator } from './QuickCommerceLiveSimulator';
+import { BookMyShowArchitectureLab } from './BookMyShowArchitectureLab';
 
 type LabTrack = 'blueprints' | 'comm-lab' | 'mock-interview';
 
@@ -1228,6 +1229,11 @@ export function RealWorldArchitecturesAndInterviewLab(
 
           {/* Interactive 10-Minute Dark-Store SLA Simulator when Zepto/Blinkit/Instamart is selected */}
           {activeBlueprint.id === 'zepto-blinkit-instamart' && <QuickCommerceLiveSimulator />}
+
+          {/* Interactive BookMyShow 16-Section Handbook & Live Seat-Locking Lab when BookMyShow is selected */}
+          {activeBlueprint.id === 'bookmyshow-ticketing' && (
+            <BookMyShowArchitectureLab compactHeader />
+          )}
 
           {/* Complete Formal Definition, Consistency/CAP, API Contracts, DR & Trade-off Matrix */}
           <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 p-5 space-y-5">

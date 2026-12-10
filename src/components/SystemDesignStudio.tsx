@@ -8,6 +8,15 @@ import { RealWorldArchitecturesAndInterviewLab as RealWorldArchitecturesAndInter
 import { InteractiveSystemMermaidFlows as InteractiveSystemMermaidFlowsBase } from './system-design/InteractiveSystemMermaidFlows';
 import { FrontierLlmArchitectureLab as FrontierLlmArchitectureLabBase } from './system-design/FrontierLlmArchitectureLab';
 import { SystemDesignHandbookView as SystemDesignHandbookViewBase } from './system-design/SystemDesignHandbookView';
+import { BackendMasterbook30DaysView as BackendMasterbook30DaysViewBase } from './system-design/BackendMasterbook30DaysView';
+import { BookMyShowArchitectureLab as BookMyShowArchitectureLabBase } from './system-design/BookMyShowArchitectureLab';
+import { CaseStudies30MasterbookView as CaseStudies30MasterbookViewBase } from './system-design/CaseStudies30MasterbookView';
+import { ORDER_PLATFORM_CASE_STUDY } from '../data/backendMasterbook30DaysData';
+import { BOOKMYSHOW_HLD_MERMAID, BOOKMYSHOW_USER_JOURNEY } from '../data/bookMyShowHandbookData';
+import {
+  THIRTY_CASE_STUDIES,
+  type RealWorldCaseStudy30,
+} from '../data/caseStudies30MasterbookData';
 import {
   ArchitectureExplainerSidebar,
   type ActiveArchitecturePayload,
@@ -63,6 +72,15 @@ const FrontierLlmArchitectureLab = withStudioBoundary(FrontierLlmArchitectureLab
 });
 const SystemDesignHandbookView = withStudioBoundary(SystemDesignHandbookViewBase, {
   studioName: 'System Design Learning Handbook (30 Chapters)',
+});
+const BackendMasterbook30DaysView = withStudioBoundary(BackendMasterbook30DaysViewBase, {
+  studioName: '30-Day Backend Engineering & System Design Masterbook',
+});
+const BookMyShowArchitectureLab = withStudioBoundary(BookMyShowArchitectureLabBase, {
+  studioName: 'BookMyShow Real-World Architecture & Seat-Locking Lab',
+});
+const CaseStudies30MasterbookView = withStudioBoundary(CaseStudies30MasterbookViewBase, {
+  studioName: '30 Real-World System Design Case Studies Masterbook',
 });
 import {
   DndContext,
@@ -620,6 +638,9 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
     | 'mermaid-flows'
     | 'llm-internals'
     | 'real-world-interview'
+    | 'masterbook-30d'
+    | 'bookmyshow-lab'
+    | 'case-studies-30'
     | 'playground'
     | 'dfd-simulator'
     | 'db-dfd'
@@ -639,6 +660,9 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
     useState<FrontierLlmPlatformId>('chatgpt');
   const [selectedRealWorldId, setSelectedRealWorldId] = useState<string>(
     REAL_WORLD_SYSTEM_BLUEPRINTS[0].id
+  );
+  const [selectedCaseStudy30, setSelectedCaseStudy30] = useState<RealWorldCaseStudy30>(
+    THIRTY_CASE_STUDIES[0]
   );
   const [explainerOpen, setExplainerOpen] = useState<boolean>(false);
   const [explainTriggerCount, setExplainTriggerCount] = useState<number>(0);
@@ -838,6 +862,63 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
       };
     }
 
+    if (subTab === 'masterbook-30d') {
+      return {
+        id: 'masterbook-30d:order-platform',
+        architectureTitle: '30-Day Backend Masterbook — Scalable Order Platform (Day 30)',
+        sourceWorkspace: '30-Day Backend Masterbook',
+        domain: 'Backend Engineering & Distributed Systems',
+        scaleContext: '10M DAU · 5M Orders/Day · 10x Flash Spikes · >=99.9% Availability',
+        summary:
+          'End-to-end backend system combining API Gateway, Idempotency Keys, ACID PostgreSQL + Transactional Outbox + Debezium CDC, Kafka Event Backbone, Inventory/Payment Sagas, Redis caching, and Kubernetes observability.',
+        components: ORDER_PLATFORM_CASE_STUDY.services.map((s) => `${s.name}: ${s.role}`),
+        connections: ORDER_PLATFORM_CASE_STUDY.apis.map(
+          (a) => `${a.method} ${a.path} — ${a.purpose} (${a.guarantee})`
+        ),
+        mermaidDiagram: ORDER_PLATFORM_CASE_STUDY.sequenceMermaid,
+      };
+    }
+
+    if (subTab === 'bookmyshow-lab') {
+      return {
+        id: 'bookmyshow-lab:hld',
+        architectureTitle: 'BookMyShow Cinema & Event Ticketing Architecture (16 Sections)',
+        sourceWorkspace: 'BookMyShow Architecture Lab',
+        domain: 'High-Concurrency Ticketing & Distributed Locking',
+        scaleContext: '20M DAU · 30M Bookings/Day · 200K+ Peak Read QPS · 99.99% HA',
+        summary:
+          'High-concurrency movie & event ticketing architecture using CDN + Elasticsearch discovery, atomic Redis Lua seat locking (5–10m TTL), PostgreSQL ACID booking commits with fencing tokens, Razorpay/Stripe HMAC webhooks, and Kafka notifications.',
+        components: [
+          'CDN + WAF + API Gateway (Rate Limiting & Auth)',
+          'Elasticsearch Catalog & Discovery Service',
+          'Redis Cluster (Atomic Lua Seat Locks NX EX 600 + Hot Cache)',
+          'Booking & Inventory Service (PostgreSQL sharded by show_id)',
+          'Payment Service (HMAC Webhooks + Auto-Refund on Expired Lock)',
+          'Kafka Event Bus + Multi-Channel Notification Service (SES/Twilio/FCM)',
+        ],
+        connections: BOOKMYSHOW_USER_JOURNEY,
+        mermaidDiagram: BOOKMYSHOW_HLD_MERMAID,
+      };
+    }
+
+    if (subTab === 'case-studies-30') {
+      const cs = selectedCaseStudy30;
+      return {
+        id: `case-studies-30:${cs.id}`,
+        architectureTitle: `${String(cs.number).padStart(2, '0')}. ${cs.name}`,
+        sourceWorkspace: '30 Real-World Case Studies Masterbook',
+        domain: cs.domain,
+        scaleContext: cs.scaleMetrics.map((m) => `${m.label}: ${m.value}`).join(' · '),
+        summary: cs.summary,
+        components: [
+          ...cs.services.map((s) => `${s.name}: ${s.role}`),
+          ...cs.dataStores.map((d) => `${d.name}: ${d.role}`),
+        ],
+        connections: cs.designChoices,
+        mermaidDiagram: cs.mermaidHld,
+      };
+    }
+
     if (subTab === 'dfd-simulator') {
       const pat =
         SYSTEM_DFD_PATTERNS.find((p) => p.id === selectedDfdPatternId) ?? SYSTEM_DFD_PATTERNS[0];
@@ -922,6 +1003,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
     selectedLlmPlatformId,
     selectedMermaidArchId,
     selectedRealWorldId,
+    selectedCaseStudy30,
     selectedDfdPatternId,
     selectedDbFlowId,
     playgroundNodes,
@@ -1039,6 +1121,30 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
         detail: st.technicalDetail,
       }));
     }
+    if (subTab === 'masterbook-30d') {
+      return ORDER_PLATFORM_CASE_STUDY.apis.map((api, idx) => ({
+        id: `mb-${idx}`,
+        label: `${api.method} ${api.path}`,
+        badge: 'Order Platform API',
+        detail: `${api.purpose} (${api.guarantee})`,
+      }));
+    }
+    if (subTab === 'bookmyshow-lab') {
+      return BOOKMYSHOW_USER_JOURNEY.map((step, idx) => ({
+        id: `bms-${idx}`,
+        label: `Stage ${idx + 1}`,
+        badge: 'BookMyShow Flow',
+        detail: step,
+      }));
+    }
+    if (subTab === 'case-studies-30') {
+      return selectedCaseStudy30.services.map((svc, idx) => ({
+        id: `cs30-${selectedCaseStudy30.id}-${idx}`,
+        label: svc.name,
+        badge: `Case ${String(selectedCaseStudy30.number).padStart(2, '0')}`,
+        detail: svc.role,
+      }));
+    }
     if (subTab === 'dfd-simulator') {
       const pat =
         SYSTEM_DFD_PATTERNS.find((p) => p.id === selectedDfdPatternId) ?? SYSTEM_DFD_PATTERNS[0];
@@ -1078,6 +1184,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
     selectedLlmPlatformId,
     selectedMermaidArchId,
     selectedRealWorldId,
+    selectedCaseStudy30,
     selectedDfdPatternId,
     selectedDbFlowId,
     playgroundNodes,
@@ -1218,6 +1325,21 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
               id: 'real-world-interview',
               label: 'Real-World Blueprints & Mock Interview',
               count: REAL_WORLD_SYSTEM_BLUEPRINTS.length,
+            },
+            {
+              id: 'masterbook-30d',
+              label: '30-Day Backend Masterbook',
+              count: 30,
+            },
+            {
+              id: 'bookmyshow-lab',
+              label: 'BookMyShow Architecture Lab',
+              count: 16,
+            },
+            {
+              id: 'case-studies-30',
+              label: '30 Real-World Case Studies',
+              count: THIRTY_CASE_STUDIES.length,
             },
             { id: 'dfd-simulator', label: 'System DFD Simulator', count: SYSTEM_DFD_PATTERNS.length },
             { id: 'playground', label: 'Live Traffic Playground' },
@@ -1361,6 +1483,17 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
         <RealWorldArchitecturesAndInterviewLab onActiveBlueprintChange={setSelectedRealWorldId} />
       )}
 
+      {/* Mode 00C: 30-Day Backend Engineering & System Design Masterbook + Day 30 Scalable Order Platform */}
+      {subTab === 'masterbook-30d' && <BackendMasterbook30DaysView />}
+
+      {/* Mode 00D: BookMyShow Real-World Architecture Handbook & Live Seat-Locking Lab */}
+      {subTab === 'bookmyshow-lab' && <BookMyShowArchitectureLab />}
+
+      {/* Mode 00E: 30 Real-World System Design Case Studies Masterbook (UPI through Amazon S3) */}
+      {subTab === 'case-studies-30' && (
+        <CaseStudies30MasterbookView onActiveCaseChange={setSelectedCaseStudy30} />
+      )}
+
       {/* Mode 0A: Interactive System Design DFD Simulator with SVG Animation Engine & Bidirectional Links */}
       {subTab === 'dfd-simulator' && (
         <SystemDfdSimulator
@@ -1387,6 +1520,9 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
       {subTab !== 'mermaid-flows' &&
         subTab !== 'llm-internals' &&
         subTab !== 'real-world-interview' &&
+        subTab !== 'masterbook-30d' &&
+        subTab !== 'bookmyshow-lab' &&
+        subTab !== 'case-studies-30' &&
         subTab !== 'dfd-simulator' &&
         subTab !== 'playground' &&
         subTab !== 'db-dfd' &&

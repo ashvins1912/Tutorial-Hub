@@ -42,6 +42,8 @@ import {
 } from '../../data/systemDesignHandbookData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { EventDrivenAnd30ConceptsView } from './EventDrivenAnd30ConceptsView';
+import { BackendMasterbook30DaysView } from './BackendMasterbook30DaysView';
+import { CaseStudies30MasterbookView } from './CaseStudies30MasterbookView';
 
 export interface SystemDesignHandbookViewProps {
   onOpenAcademyTopic?: (categoryId: string, topicId: string) => void;
@@ -52,7 +54,9 @@ type HandbookSection =
   | 'capacity-interview'
   | 'matrices'
   | 'case-studies'
+  | 'case-studies-30'
   | 'eda-concepts30'
+  | 'masterbook-30d'
   | 'reference';
 
 interface HandbookProgress {
@@ -288,6 +292,8 @@ export function SystemDesignHandbookView({ onOpenAcademyTopic }: SystemDesignHan
 
   const sectionTabs: { id: HandbookSection; label: string; icon: typeof BookOpen }[] = [
     { id: 'case-studies', label: '10 Case Studies', icon: Compass },
+    { id: 'case-studies-30', label: '30 Case Studies Masterbook', icon: Layers },
+    { id: 'masterbook-30d', label: '30-Day Backend Masterbook', icon: BookOpen },
     { id: 'eda-concepts30', label: 'EDA, Kafka & 30 Concepts', icon: Layers },
     { id: 'capacity-interview', label: 'Capacity & 7-Step Interview', icon: Calculator },
     { id: 'matrices', label: 'DS, Algos, LLD & HLD', icon: Layers },
@@ -1536,6 +1542,8 @@ export function SystemDesignHandbookView({ onOpenAcademyTopic }: SystemDesignHan
       )}
 
       {activeSection === 'eda-concepts30' && <EventDrivenAnd30ConceptsView />}
+      {activeSection === 'masterbook-30d' && <BackendMasterbook30DaysView />}
+      {activeSection === 'case-studies-30' && <CaseStudies30MasterbookView />}
     </div>
   );
 }
