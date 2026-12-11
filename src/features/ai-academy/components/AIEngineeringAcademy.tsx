@@ -50,10 +50,11 @@ import { AIAcademyProductionStackGallery } from './AIAcademyProductionStackGalle
 import { AIAcademySystemsPracticumGallery } from './AIAcademySystemsPracticumGallery';
 import { AIAcademyOfflineRailwayGallery } from './AIAcademyOfflineRailwayGallery';
 import { AgenticAiMasterbook200View } from '../../../components/ai/AgenticAiMasterbook200View';
+import { SpringAi2MasterStudio } from '../../../components/ai/SpringAi2MasterStudio';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
-type AcademyWorkspaceMode = 'curriculum' | 'agentic-200';
+type AcademyWorkspaceMode = 'curriculum' | 'spring-ai-2' | 'agentic-200';
 type ProgressState = { completed: string[]; quizCorrect: string[]; practiceCompleted: string[]; records: CoachRecord[]; reviewQueue: CoachReview[] };
 
 function emptyProgress(): ProgressState {
@@ -267,6 +268,17 @@ export function AIEngineeringAcademy() {
               </button>
               <button
                 type="button"
+                onClick={() => setAcademyMode('spring-ai-2')}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  academyMode === 'spring-ai-2'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                }`}
+              >
+                Spring AI 2.x Visual Simulator (10 Modules)
+              </button>
+              <button
+                type="button"
                 onClick={() => setAcademyMode('agentic-200')}
                 className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                   academyMode === 'agentic-200'
@@ -280,7 +292,9 @@ export function AIEngineeringAcademy() {
           </div>
         </section>
 
-        {academyMode === 'agentic-200' ? (
+        {academyMode === 'spring-ai-2' ? (
+          <SpringAi2MasterStudio />
+        ) : academyMode === 'agentic-200' ? (
           <AgenticAiMasterbook200View />
         ) : (
           <>

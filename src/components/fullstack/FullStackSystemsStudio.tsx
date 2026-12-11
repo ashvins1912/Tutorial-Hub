@@ -31,8 +31,10 @@ import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
 import { InternetSearchAiWebLab } from './InternetSearchAiWebLab';
 import { ComputerNetworkingMasteryLab } from './ComputerNetworkingMasteryLab';
+import { SpringAi2MasterStudio } from '../ai/SpringAi2MasterStudio';
 
 type FullStackTab =
+  | 'spring-ai-2'
   | 'networking-lan-wan-vpn'
   | 'internet-to-pixels'
   | 'internals-sim'
@@ -77,6 +79,9 @@ const BoundedInternetSearchAiWebLab = withStudioBoundary(InternetSearchAiWebLab,
 });
 const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLab, {
   studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
+});
+const BoundedSpringAi2MasterStudio = withStudioBoundary(SpringAi2MasterStudio, {
+  studioName: 'Spring AI 2.x Interactive Curriculum & Visual Simulator',
 });
 
 export function FullStackSystemsStudio() {
@@ -178,6 +183,13 @@ export function FullStackSystemsStudio() {
             wrap
             tabs={[
               {
+                id: 'spring-ai-2',
+                label: 'Spring AI 2.x · Boot 4 Simulator',
+                shortLabel: 'Spring AI 2.x',
+                count: 10,
+                icon: Code2,
+              },
+              {
                 id: 'networking-lan-wan-vpn',
                 label: 'Networking · LAN · WAN · VPN',
                 shortLabel: 'LAN · WAN · VPN',
@@ -252,6 +264,7 @@ export function FullStackSystemsStudio() {
       )}
 
       {/* Active Workspace */}
+      {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
       {activeTab === 'networking-lan-wan-vpn' && <BoundedComputerNetworkingMasteryLab />}
       {activeTab === 'internet-to-pixels' && <BoundedInternetSearchAiWebLab />}
       {activeTab === 'internals-sim' && <BoundedRuntimeAndInfraInternalsLab />}

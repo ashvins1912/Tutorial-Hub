@@ -41,6 +41,7 @@ import { TopicBridgeBar } from './shared/TopicBridgeBar';
 import { AiMlHarnessHandbookView } from './ai/AiMlHarnessHandbookView';
 import { AiWeightsAndOpsHub } from './ai/AiWeightsAndOpsHub';
 import { AgenticAiMasterbook200View } from './ai/AgenticAiMasterbook200View';
+import { SpringAi2MasterStudio } from './ai/SpringAi2MasterStudio';
 
 const AiDfdVisualizer = withStudioBoundary(AiDfdVisualizerBase, {
   studioName: 'AI Architecture DFD Visualizer',
@@ -53,6 +54,9 @@ const BoundedAiWeightsAndOpsHub = withStudioBoundary(AiWeightsAndOpsHub, {
 });
 const BoundedAgenticAiMasterbook200View = withStudioBoundary(AgenticAiMasterbook200View, {
   studioName: 'Agentic AI Masterbook — 200 Most Asked Interview Q&As',
+});
+const BoundedSpringAi2MasterStudio = withStudioBoundary(SpringAi2MasterStudio, {
+  studioName: 'Spring AI 2.x Interactive Curriculum & Visual Simulator',
 });
 
 interface AiEngineeringProgress {
@@ -70,6 +74,7 @@ const EMPTY_AI_PROGRESS: AiEngineeringProgress = {
 };
 
 type WorkspaceTab =
+  | 'spring-ai-2'
   | 'agentic-200'
   | 'weights-ops'
   | 'ontology-dfd'
@@ -86,7 +91,7 @@ export function AiEngineeringStudio() {
     EMPTY_AI_PROGRESS
   );
   const [activePhaseId, setActivePhaseId] = useState<AiPhaseId>(AI_ENGINEERING_PHASES[0].id);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('weights-ops');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('spring-ai-2');
   const [patternSearch, setPatternSearch] = useState('');
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -507,6 +512,13 @@ export function AiEngineeringStudio() {
             onChange={setActiveTab}
             wrap
             tabs={[
+              {
+                id: 'spring-ai-2',
+                label: 'Spring AI 2.x Visual Curriculum (10 Modules)',
+                shortLabel: 'Spring AI 2.x',
+                count: 10,
+                icon: Code2,
+              },
               {
                 id: 'agentic-200',
                 label: 'Agentic AI Masterbook (200 Q&As)',
@@ -1021,6 +1033,8 @@ export function AiEngineeringStudio() {
           })}
         </div>
       )}
+
+      {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
 
       {activeTab === 'agentic-200' && <BoundedAgenticAiMasterbook200View />}
 
