@@ -21,8 +21,10 @@ import {
   SPRING_AI_2_UPGRADE_MATRIX,
   type SpringAiModuleId,
 } from '../../data/springAi2CurriculumData';
+import { SPRING_AI_2_ADVANCED_DEPTH } from '../../data/springAi2AdvancedDepthData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
+import { GoodBetterBestDepthPanel } from '../shared/GoodBetterBestDepthPanel';
 import { CopyButton } from '../ui';
 import { SpringAi2InteractivePlayground } from './SpringAi2InteractivePlayground';
 
@@ -48,6 +50,7 @@ export const SpringAi2MasterStudio: React.FC = () => {
 
   const activeIndex = SPRING_AI_2_MODULES.findIndex((m) => m.id === activeModuleId);
   const activeModule = SPRING_AI_2_MODULES[activeIndex] ?? SPRING_AI_2_MODULES[0];
+  const activeDepth = SPRING_AI_2_ADVANCED_DEPTH[activeModule.id];
   const activeFrame =
     activeModule.section3Storyboard[activeFrameIdx] ?? activeModule.section3Storyboard[0];
   const isMastered = masteredSet.has(activeModule.id);
@@ -110,20 +113,21 @@ export const SpringAi2MasterStudio: React.FC = () => {
           <div className="space-y-1.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                Spring AI 2.0 GA · Spring Boot 4 · Java 21+
+                Spring AI 2.0 GA · Spring Boot 4 · Java 21 / 25 LTS (Late-2026 Edition)
               </span>
               <span aria-hidden="true">·</span>
               <span>10 Visual Modules</span>
               <span aria-hidden="true">·</span>
-              <span>50 Animated Storyboard Frames</span>
+              <span>Good → Better → Best Architectures</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Interactive Spring AI 2.x Curriculum &amp; Visual Execution Simulator
+              Interactive Spring AI 2.x Curriculum &amp; Principal Architecture Simulator
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               Master zero-to-production Java AI engineering without Python detours. Every module
               pairs an everyday analogy with a live Mermaid DFD, an animated 5-frame JVM/packet
-              storyboard, an interactive playground, and runnable Spring Boot 4 code.
+              storyboard, an interactive playground, runnable Spring Boot 4 code, Good → Better →
+              Best production ladders, and late-2026 failure diagnostics.
             </p>
           </div>
 
@@ -586,6 +590,19 @@ export const SpringAi2MasterStudio: React.FC = () => {
           <code>{activeCodeText}</code>
         </pre>
       </section>
+
+      {/* SECTIONS 6 & 7: Good -> Better -> Best Production Approaches + 2026 Advanced Internals */}
+      {activeDepth && (
+        <GoodBetterBestDepthPanel
+          sectionIndexLabel="06. Good → Better → Best Production Architecture Approaches"
+          internalsIndexLabel="07. Advanced 2026 JVM / Wire Internals & Production Failure Diagnostics"
+          updated2026Standard={activeDepth.updated2026Standard}
+          goodBetterBest={activeDepth.goodBetterBest}
+          advancedInternals={activeDepth.advancedInternals}
+          productionPitfalls={activeDepth.productionPitfalls}
+          implementationHeading="Spring AI 2.x / Boot 4 Implementation"
+        />
+      )}
 
       {/* Module Stepper Footer */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5 flex items-center justify-between gap-3">

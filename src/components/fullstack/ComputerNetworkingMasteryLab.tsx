@@ -9,6 +9,7 @@ import {
   Network,
   Shield,
   Terminal,
+  TrendingUp,
   Unlock,
 } from 'lucide-react';
 import {
@@ -19,11 +20,19 @@ import {
   SUBNET_PRESETS,
   type NetworkModuleId,
 } from '../../data/computerNetworkingMasteryData';
+import { NETWORKING_ADVANCED_DEPTH } from '../../data/networkingAdvancedDepthData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
+import { GoodBetterBestDepthPanel } from '../shared/GoodBetterBestDepthPanel';
 import { CopyButton } from '../ui';
 
-type NetworkingViewTab = 'modules' | 'cidr-calc' | 'osi-vpn-inspector' | 'matrices' | 'cli-labs';
+type NetworkingViewTab =
+  | 'modules'
+  | 'good-better-best'
+  | 'cidr-calc'
+  | 'osi-vpn-inspector'
+  | 'matrices'
+  | 'cli-labs';
 
 interface NetworkingProgress {
   completedModuleIds: string[];
@@ -109,6 +118,7 @@ export function ComputerNetworkingMasteryLab() {
 
   const activeModuleIndex = NETWORK_8_MODULES.findIndex((m) => m.id === selectedModuleId);
   const activeModule = NETWORK_8_MODULES[activeModuleIndex] ?? NETWORK_8_MODULES[0];
+  const activeDepth = NETWORKING_ADVANCED_DEPTH[activeModule.id];
   const activeOsiLayer =
     OSI_7_ENCAPSULATION_LAYERS.find((l) => l.osiNumber === selectedOsiNum) ??
     OSI_7_ENCAPSULATION_LAYERS[4];
@@ -214,6 +224,7 @@ export function ComputerNetworkingMasteryLab() {
           {(
             [
               { id: 'modules', label: '8-Module Complete Curriculum', icon: Network },
+              { id: 'good-better-best', label: '2026 Good → Better → Best Ladders', icon: TrendingUp },
               { id: 'cidr-calc', label: 'Live IPv4 CIDR Subnet Calculator', icon: Calculator },
               { id: 'osi-vpn-inspector', label: 'OSI 7-Layer & VPN Tunnel Inspector', icon: Shield },
               { id: 'matrices', label: 'LAN/WAN · VPN · TCP/QUIC Matrices', icon: Layers },
@@ -372,6 +383,19 @@ export function ComputerNetworkingMasteryLab() {
               </div>
             </section>
 
+            {/* 2026 Good -> Better -> Best Architecture Ladder & Advanced Internals */}
+            {activeDepth && (
+              <GoodBetterBestDepthPanel
+                sectionIndexLabel={`Module 0${activeModule.number} · Good → Better → Best Network Architecture Approaches`}
+                internalsIndexLabel={`Module 0${activeModule.number} · Advanced 2026 Kernel / Wire Internals & Outage Pitfalls`}
+                updated2026Standard={activeDepth.updated2026Standard}
+                goodBetterBest={activeDepth.goodBetterBest}
+                advancedInternals={activeDepth.advancedInternals}
+                productionPitfalls={activeDepth.productionPitfalls}
+                implementationHeading="Production Stack & Controls"
+              />
+            )}
+
             {/* Prev / Next Footer */}
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5 flex items-center justify-between gap-3">
               <button
@@ -397,6 +421,51 @@ export function ComputerNetworkingMasteryLab() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ==================== TAB: 2026 GOOD -> BETTER -> BEST MATURITY LADDERS ==================== */}
+      {activeTab === 'good-better-best' && (
+        <div className="space-y-6">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <h3 className="text-lg font-display font-bold text-slate-900 dark:text-slate-100">
+                2026 Networking Maturity Ladders: Good → Better → Best
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Select any networking domain below to compare starter, production, and Staff/Principal
+                architectures (eBPF/XDP, EVPN-VXLAN, IPv6-mostly, RPKI/BFD, HTTP/3 BBRv3, WireGuard/ZTNA, SPIFFE mTLS).
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {NETWORK_8_MODULES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setSelectedModuleId(m.id)}
+                  className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                    selectedModuleId === m.id
+                      ? 'border-sky-600 bg-sky-600 text-white'
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {m.shortTitle}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeDepth && (
+            <GoodBetterBestDepthPanel
+              sectionIndexLabel={`${activeModule.title} · Good → Better → Best Approaches`}
+              internalsIndexLabel={`${activeModule.shortTitle} · Advanced 2026 Internals & Outage Postmortem Fixes`}
+              updated2026Standard={activeDepth.updated2026Standard}
+              goodBetterBest={activeDepth.goodBetterBest}
+              advancedInternals={activeDepth.advancedInternals}
+              productionPitfalls={activeDepth.productionPitfalls}
+              implementationHeading="Production Stack & Controls"
+            />
+          )}
         </div>
       )}
 
