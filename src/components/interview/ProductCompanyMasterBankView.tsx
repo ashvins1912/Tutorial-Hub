@@ -26,6 +26,7 @@ import {
   StatusCycleButton,
   toggleFilterValue,
 } from '../shared/ProblemFilterBar';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const SOLVED_STORAGE_KEY = 'patternforge_product_master95_solved_v1';
 
@@ -222,6 +223,18 @@ export const ProductCompanyMasterBankView: React.FC<ProductCompanyMasterBankView
 
   return (
     <div className="space-y-5">
+      <InlineDesiMentalModelBanner
+        domain="dsa"
+        subjectLabel={
+          companyFilter !== 'All'
+            ? `${companyFilter} High-Yield DSA Patterns`
+            : mode === 'master-13'
+              ? 'Master 13-Topic Core DSA Sheet'
+              : 'Product Company High-Yield DSA Sheet'
+        }
+        contextHint={`${companyFilter} ${mode} ${query} dsa interview patterns array tree graph dp`}
+        variant="compact"
+      />
       {/* Header & Mode Switcher */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

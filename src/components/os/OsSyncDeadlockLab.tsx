@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Lock, Unlock, RotateCcw } from 'lucide-react';
 import { runBankersSafety, type BankerProcessRow } from '../../utils/osSimulationEngines';
+import { OS_MODULE_DESI_MODELS } from '../../data/osDesiMentalModelsData';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const DEFAULT_BANKER_ROWS: BankerProcessRow[] = [
   { id: 'P0', allocation: [0, 1, 0], max: [7, 5, 3] },
@@ -13,22 +15,22 @@ const DEFAULT_BANKER_ROWS: BankerProcessRow[] = [
 const COFFMAN_CONDITIONS = [
   {
     name: '1. Mutual Exclusion',
-    meaning: 'At least one resource is held in non-shareable mode.',
+    meaning: 'At least one resource is held in non-shareable mode (like a single-lane Old Delhi bridge fitting only one auto-rickshaw at a time).',
     prevention: 'Spooling or lock-free structures where possible (cannot eliminate for inherently exclusive devices).',
   },
   {
     name: '2. Hold and Wait',
-    meaning: 'A process holds allocated resources while waiting for additional ones.',
+    meaning: 'A process holds allocated resources while waiting for additional ones (refusing to reverse out of the gali while waiting for the oncoming auto to move).',
     prevention: 'Require processes to request all resources upfront or release held locks before requesting more.',
   },
   {
     name: '3. No Preemption',
-    meaning: 'Resources cannot be forcibly taken away; only released voluntarily.',
+    meaning: 'Resources cannot be forcibly taken away; only released voluntarily (nobody can crane-lift the auto off the bridge).',
     prevention: 'If a new request cannot be granted, preempt and release currently held resources.',
   },
   {
     name: '4. Circular Wait',
-    meaning: 'Closed chain P0 -> P1 -> ... -> Pn -> P0 where each waits for a resource held by the next.',
+    meaning: 'Closed chain P0 → P1 → ... → Pn → P0 where each waits for a resource held by the next (four-way Silk Board chowk gridlock).',
     prevention: 'Impose a strict total ordering on resource types and require ascending lock acquisition.',
   },
 ];
@@ -165,6 +167,8 @@ export function OsSyncDeadlockLab() {
 
   return (
     <div className="space-y-8">
+      <InlineDesiMentalModelBanner topic={OS_MODULE_DESI_MODELS['sync-deadlock']} />
+
       {/* 4.1 IPC, Race Conditions & Producer-Consumer Semaphore Lab */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

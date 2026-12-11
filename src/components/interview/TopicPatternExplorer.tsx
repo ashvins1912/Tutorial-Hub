@@ -16,6 +16,7 @@ import {
   StatusCycleButton,
   toggleFilterValue,
 } from '../shared/ProblemFilterBar';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const COMPANIES: (BigTechCompany | 'All')[] = ['All', 'Google', 'Meta', 'Amazon', 'Microsoft', 'Apple'];
 const SHEETS: ('All' | StudySheetTag)[] = ['All', 'NeetCode 150', 'Blind 75', 'Grind 75', 'LeetCode Top 150'];
@@ -146,6 +147,13 @@ export function TopicPatternExplorer() {
             </div>
           </div>
         </div>
+
+        <InlineDesiMentalModelBanner
+          domain="dsa"
+          subjectLabel={selectedTopic === 'All' ? 'Big-Tech Topic & Pattern Explorer' : `Topic Focus: ${selectedTopic}`}
+          contextHint={`${selectedTopic} ${activeTopicSummary?.shortDesc ?? ''} ${activeTopicSummary?.coreInvariant ?? ''} ${(activeTopicSummary?.keywordTriggers ?? []).join(' ')} ${selectedCompanyFilter} ${query} dsa pattern`}
+          variant="compact"
+        />
 
         {/* 12 Topic Selector Grid with Progress Bars */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">

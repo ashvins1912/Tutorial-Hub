@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
@@ -42,7 +42,12 @@ import { AiMlHarnessHandbookView } from './ai/AiMlHarnessHandbookView';
 import { AiWeightsAndOpsHub } from './ai/AiWeightsAndOpsHub';
 import { AgenticAiMasterbook200View } from './ai/AgenticAiMasterbook200View';
 import { SpringAi2MasterStudio } from './ai/SpringAi2MasterStudio';
-import { DesiMentalModelsStudio } from './shared/DesiMentalModelsStudio';
+import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  type GlobalSearchAction,
+} from '../utils/globalSearchEngine';
 
 const AiDfdVisualizer = withStudioBoundary(AiDfdVisualizerBase, {
   studioName: 'AI Architecture DFD Visualizer',
@@ -58,9 +63,6 @@ const BoundedAgenticAiMasterbook200View = withStudioBoundary(AgenticAiMasterbook
 });
 const BoundedSpringAi2MasterStudio = withStudioBoundary(SpringAi2MasterStudio, {
   studioName: 'Spring AI 2.x Interactive Curriculum & Visual Simulator',
-});
-const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — AI, LLMs, RAG & Spring AI 2.x',
 });
 
 interface AiEngineeringProgress {
@@ -79,7 +81,6 @@ const EMPTY_AI_PROGRESS: AiEngineeringProgress = {
 
 type WorkspaceTab =
   | 'spring-ai-2'
-  | 'desi-mental-models'
   | 'agentic-200'
   | 'weights-ops'
   | 'ontology-dfd'
@@ -106,6 +107,28 @@ export function AiEngineeringStudio() {
   const [dailyHours, setDailyHours] = useState<number>(2);
   const [showHeaderTraffic, setShowHeaderTraffic] = useState(false);
   const [expandedPatternId, setExpandedPatternId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const applySubSection = (sub?: string) => {
+      if (!sub) return;
+      if (sub === 'spring-ai-2' || sub === 'agentic-200' || sub === 'weights-ops' || sub === 'ontology-dfd' || sub === 'patterns' || sub === 'lab' || sub === 'quiz' || sub === 'handbooks') {
+        setActiveTab(sub);
+      } else if (AI_ENGINEERING_PHASES.some((p) => p.id === sub)) {
+        setActivePhaseId(sub as AiPhaseId);
+        setActiveTab('ontology-dfd');
+      }
+    };
+    const pending = consumePendingGlobalSearchTarget('ai-engineering');
+    if (pending?.subSection) applySubSection(pending.subSection);
+    const onNav = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ action?: GlobalSearchAction }>).detail;
+      if (detail?.action?.type === 'view' && detail.action.view === 'ai-engineering') {
+        applySubSection(detail.action.subSection);
+      }
+    };
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+  }, [AI_ENGINEERING_PHASES]);
 
   const safeProgress: AiEngineeringProgress = {
     completedPhases: Array.isArray(progress?.completedPhases) ? progress.completedPhases : [],
@@ -525,13 +548,6 @@ export function AiEngineeringStudio() {
                 icon: Code2,
               },
               {
-                id: 'desi-mental-models',
-                label: 'Desi Mental Models (AI · LLMs · Spring AI)',
-                shortLabel: 'Desi Models',
-                count: 60,
-                icon: BookOpen,
-              },
-              {
                 id: 'agentic-200',
                 label: 'Agentic AI Masterbook (200 Q&As)',
                 shortLabel: 'Agentic 200 Q&A',
@@ -566,6 +582,17 @@ export function AiEngineeringStudio() {
           />
         </div>
       </section>
+
+      {/* Context-Aware Desi Mental Model synced to active AI module & phase */}
+      {activeTab !== 'spring-ai-2' &&
+        activeTab !== 'agentic-200' &&
+        activeTab !== 'weights-ops' && (
+          <InlineDesiMentalModelBanner
+            domain="ai-llm"
+            subjectLabel={`${activePhase.title} · ${activeTab.replace(/-/g, ' ')}`}
+            contextHint={`${activeTab} ${activePhase.title}`}
+          />
+        )}
 
       {/* TAB 1: Simple English Ontology + Clickable DFD Pipeline + Mermaid & Live Traffic */}
       {activeTab === 'ontology-dfd' && (
@@ -1047,10 +1074,6 @@ export function AiEngineeringStudio() {
       )}
 
       {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
-
-      {activeTab === 'desi-mental-models' && (
-        <BoundedDesiMentalModelsStudio initialDomain="ai-llm" />
-      )}
 
       {activeTab === 'agentic-200' && <BoundedAgenticAiMasterbook200View />}
 

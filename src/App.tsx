@@ -66,6 +66,12 @@ import { SprintConfiguratorModal } from './components/sprint/SprintConfiguratorM
 import { Mock45SimulatorModal } from './components/sprint/Mock45SimulatorModal';
 import { AlgorithmMatcherModal } from './components/AlgorithmMatcherModal';
 import { PatternRecognitionQuizModal } from './features/quiz/components/PatternRecognitionQuizModal';
+import { GlobalFixedSearch } from './components/shared/GlobalFixedSearch';
+import {
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  setPendingGlobalSearchTarget,
+  type GlobalSearchDocument,
+} from './utils/globalSearchEngine';
 
 // Code-split heavy studios isolated in resilient withLazyStudio HOC (retry + stale-deploy chunk recovery + scoped ErrorBoundary + Suspense)
 const UnifiedPatternForgeWorkspace = withLazyStudio(
@@ -198,6 +204,7 @@ export default function App() {
   const promotionToast = usePatternForgeStore((s) => s.promotionToast);
   const clearPromotionToast = usePatternForgeStore((s) => s.clearPromotionToast);
   const openAlgorithm = usePatternForgeStore((s) => s.openAlgorithm);
+  const openNGramAlgorithm = usePatternForgeStore((s) => s.openNGramAlgorithm);
   const bootstrapOnStartup = useContentBootstrapStore((s) => s.bootstrapOnStartup);
 
   const fetchActiveSprint = useSprintStore((s) => s.fetchActiveSprint);
@@ -472,6 +479,85 @@ export default function App() {
     setActiveView(id);
     setIsMobileNavOpen(false);
   };
+
+  const handleGlobalSearchNavigate = useCallback(
+    (doc: GlobalSearchDocument) => {
+      const action = doc.action;
+      setIsMobileNavOpen(false);
+      switch (action.type) {
+        case 'algorithm':
+          openAlgorithm(action.algorithmId, 'mental');
+          break;
+        case 'ngram':
+          openNGramAlgorithm(action.ngramId, 'taxonomy');
+          break;
+        case 'curriculum-topic':
+          setJumpTopicId(action.topicId);
+          setWorkspaceMode('curriculum');
+          setActiveView('workspace');
+          break;
+        case 'classic-problem':
+          selectProblem(action.problemId);
+          setWorkspaceMode('classic-lab');
+          setActiveView('workspace');
+          break;
+        case 'pattern28':
+          setFocusPatternId(action.patternId);
+          setBankSubTab('patterns28');
+          setActiveView('roadmap');
+          break;
+        case 'roadmap-tab':
+          setBankSubTab(action.tab);
+          setActiveView('roadmap');
+          break;
+        case 'hub-tab': {
+          const tabMap: Record<'system-design' | 'revision' | 'skill-tree' | 'schemas', HubSubTab> = {
+            'system-design': 'system-design',
+            revision: 'notes',
+            'skill-tree': 'skill-tree',
+            schemas: 'schemas',
+          };
+          setHubSubTab(tabMap[action.view]);
+          setActiveView(action.view);
+          break;
+        }
+        case 'solver-problem':
+          setSolverExternalProblem({
+            id: doc.id,
+            title: action.title,
+            statement: action.statement,
+            difficulty: action.difficulty,
+            topics: action.topics,
+          });
+          setActiveView('solver');
+          break;
+        case 'view':
+          setPendingGlobalSearchTarget({
+            view: action.view,
+            subSection: action.subSection,
+            docId: doc.id,
+            title: doc.title,
+          });
+          if (action.view === 'workspace') {
+            setWorkspaceMode('curriculum');
+          } else if (action.view === 'system-design') {
+            setHubSubTab('system-design');
+          }
+          setActiveView(action.view);
+          break;
+      }
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent(GLOBAL_SEARCH_NAVIGATE_EVENT, {
+            detail: { docId: doc.id, title: doc.title, action },
+          })
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [openAlgorithm, openNGramAlgorithm, selectProblem, setActiveView]
+  );
 
   const isCurriculumFullBleed = activeView === 'workspace' && workspaceMode === 'curriculum';
   const publishedLessonId = new URLSearchParams(window.location.search).get('lesson');
@@ -1055,6 +1141,12 @@ export default function App() {
             setActiveView('roadmap');
           }
         }}
+      />
+
+      {/* Fixed-Position Global Search (Hybrid Context + N-Gram + Word Matching) */}
+      <GlobalFixedSearch
+        customProblems={customProblems}
+        onNavigate={handleGlobalSearchNavigate}
       />
     </div>
   );

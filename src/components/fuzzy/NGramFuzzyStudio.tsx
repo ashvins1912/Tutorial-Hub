@@ -16,6 +16,7 @@ import { buildNGramAlgoMermaidDfd } from '../../utils/studioMermaidBuilders';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const ProductSearchCaseStudy = withStudioBoundary(ProductSearchCaseStudyBase, {
   studioName: '10M Product Search Case Study',
@@ -181,6 +182,13 @@ export function NGramFuzzyStudio() {
             ]}
           />
         </div>
+
+        <InlineDesiMentalModelBanner
+          domain="dsa"
+          subjectLabel={studioMode === 'taxonomy' ? algorithm.name : `N-Gram Fuzzy Search (${studioMode})`}
+          contextHint={`ngram fuzzy trie levenshtein search ${algorithm.name} ${stageId} ${studioMode}`}
+          variant="compact"
+        />
 
         {studioMode === 'taxonomy' && (
           <>

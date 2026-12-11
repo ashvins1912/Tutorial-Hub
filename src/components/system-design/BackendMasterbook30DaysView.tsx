@@ -35,6 +35,7 @@ import {
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type MasterbookMode = 'curriculum' | 'order-capstone' | 'revision-hub';
 type CapstoneTab = 'requirements' | 'schema-apis' | 'saga-resilience' | 'production-stack';
@@ -310,8 +311,25 @@ export function BackendMasterbook30DaysView() {
     (progress.checkedReadiness.length / INTERVIEW_READINESS_CHECKLIST.length) * 100
   );
 
+  const bannerSubject =
+    mode === 'order-capstone'
+      ? `Day 30 Capstone · Scalable Order Platform (${capstoneTab})`
+      : mode === 'revision-hub'
+        ? '30-Day Backend Masterbook · Final Revision & Trade-offs'
+        : `Day ${activeDay.day}: ${activeDay.title}`;
+  const bannerHint =
+    mode === 'order-capstone'
+      ? `saga outbox cdc idempotency circuit breaker kafka order platform ${capstoneTab}`
+      : `${activeDay.title} ${activeDay.summary} ${activeDay.coreConcepts.join(' ')}`;
+
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="cloud-system-design"
+        subjectLabel={bannerSubject}
+        contextHint={bannerHint}
+        variant="compact"
+      />
       {/* Top Hero & Mode Switcher */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">

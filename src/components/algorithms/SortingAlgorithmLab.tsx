@@ -25,6 +25,7 @@ import {
 } from './sortingEngine';
 import { usePatternForgeStore } from '../../store/usePatternForgeStore';
 import type { CodeLanguage } from '../../types/dsa';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type LabMode = 'race' | 'single';
 
@@ -613,8 +614,21 @@ export function SortingAlgorithmLab() {
     { key: 'quick', trace: traces.quick, accent: 'text-emerald-600 dark:text-emerald-400' },
   ];
 
+  const activeSortKey = labMode === 'race' ? raceCodeAlgo : selectedAlgo;
+  const activeSortSpec = SORTING_CODE_SPECS[activeSortKey];
+
   return (
     <div className="space-y-5">
+      <InlineDesiMentalModelBanner
+        domain="dsa"
+        subjectLabel={
+          labMode === 'race'
+            ? `Sorting Race · Focusing ${activeSortSpec.title} (${preset})`
+            : `${activeSortSpec.title} · Input Preset: ${preset}`
+        }
+        contextHint={`sorting ${activeSortKey} ${activeSortSpec.title} divide conquer partition merge pivot ${preset} array`}
+        variant="compact"
+      />
       {/* Header & Mode Switcher */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

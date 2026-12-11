@@ -46,6 +46,7 @@ import {
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type BmsTab =
   | 'seat-simulator'
@@ -385,8 +386,41 @@ export function BookMyShowArchitectureLab({
 
   const checklistPct = Math.round((checkedChecklist.length / BOOKMYSHOW_CHECKLIST_12.length) * 100);
 
+  const bmsTabMeta: Record<BmsTab, { label: string; hint: string }> = {
+    'seat-simulator': {
+      label: 'BookMyShow Atomic Redis Seat Locking & Fencing Tokens',
+      hint: 'distributed lock redis ttl seat locking bookmyshow concurrency fencing token',
+    },
+    'scope-capacity': {
+      label: 'BookMyShow Capacity Sizing & Flash-Sale Traffic Spikes',
+      hint: 'capacity estimation qps load balancer traffic spike flash sale scalability',
+    },
+    'schema-apis': {
+      label: 'BookMyShow Relational Schema, ACID Transactions & APIs',
+      hint: 'database schema acid transaction idempotency rest api booking',
+    },
+    'kafka-caching': {
+      label: 'BookMyShow Kafka Event Bus & Multi-Layer Redis Caching',
+      hint: 'kafka message queue event driven redis cache ttl invalidation',
+    },
+    'scale-security': {
+      label: 'BookMyShow High Availability, Rate Limiting & Payment Security',
+      hint: 'rate limiter circuit breaker pci security high availability sharding',
+    },
+    'interview-checklist': {
+      label: 'BookMyShow System Design Interview Playbook & Trade-offs',
+      hint: 'system design tradeoffs distributed lock caching kafka bookmyshow',
+    },
+  };
+
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="cloud-system-design"
+        subjectLabel={bmsTabMeta[activeTab].label}
+        contextHint={bmsTabMeta[activeTab].hint}
+        variant="compact"
+      />
       {/* Top Header & Section Switcher */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">

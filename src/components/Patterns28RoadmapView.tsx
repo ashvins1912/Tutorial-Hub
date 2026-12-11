@@ -33,6 +33,7 @@ import { AddCustomProblemModal } from './AddCustomProblemModal';
 import { findLineByLinePatternFor28Id } from '../data/dsaLineByLineMasteryData';
 import { LineByLineCodeStudio } from './shared/LineByLineCodeStudio';
 import { Patterns20KarumanchiLab } from './shared/Patterns20KarumanchiLab';
+import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
 
 interface SolverHandoffProblem {
   id: string;
@@ -307,6 +308,19 @@ export const Patterns28RoadmapView: React.FC<Patterns28RoadmapViewProps> = ({
               <span>Add Custom Problem</span>
             </button>
           </div>
+        </div>
+
+        <div className="mt-4">
+          <InlineDesiMentalModelBanner
+            domain="dsa"
+            subjectLabel={
+              activePattern
+                ? `Pattern #${activePattern.number}: ${activePattern.title}`
+                : '28-Pattern DSA Roadmap'
+            }
+            contextHint={`${activePattern?.title ?? ''} ${activePattern?.shortTitle ?? ''} ${activePattern?.summary ?? ''} ${activePattern?.triggerSignals?.join(' ') ?? ''}`}
+            variant="compact"
+          />
         </div>
 
         {/* Metrics Row */}

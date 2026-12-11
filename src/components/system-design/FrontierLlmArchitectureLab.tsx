@@ -26,6 +26,7 @@ import {
 } from '../../data/llmFrontierArchitectureData';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 interface FrontierLlmArchitectureLabProps {
   externalSimulateSignal?: number;
@@ -147,6 +148,12 @@ export const FrontierLlmArchitectureLab: React.FC<FrontierLlmArchitectureLabProp
 
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="ai-llm"
+        subjectLabel={`${activePlatform.name} · ${activeHop.phase}`}
+        contextHint={`llm inference transformer attention kv cache ${activePlatform.name} ${activePlatform.flagshipStack} ${activeHop.phase} ${activeAlgo.category}`}
+        variant="compact"
+      />
       {/* Top Studio Header & Platform Switcher */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">

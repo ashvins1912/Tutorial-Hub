@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   CheckSquare,
@@ -18,7 +18,11 @@ import { OsCpuSchedulingLab } from './OsCpuSchedulingLab';
 import { OsSyncDeadlockLab } from './OsSyncDeadlockLab';
 import { OsMemoryManagementLab } from './OsMemoryManagementLab';
 import { OsFileDiskLab } from './OsFileDiskLab';
-import { DesiMentalModelsStudio } from '../shared/DesiMentalModelsStudio';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  type GlobalSearchAction,
+} from '../../utils/globalSearchEngine';
 
 type OsModuleTab =
   | 'foundations'
@@ -27,7 +31,6 @@ type OsModuleTab =
   | 'sync-deadlock'
   | 'memory'
   | 'file-disk'
-  | 'desi-mental-models'
   | 'mastery-quiz';
 
 interface OsProgressState {
@@ -60,9 +63,6 @@ const BoundedOsMemoryManagementLab = withStudioBoundary(OsMemoryManagementLab, {
 const BoundedOsFileDiskLab = withStudioBoundary(OsFileDiskLab, {
   studioName: 'File Systems & Disk Scheduling Lab',
 });
-const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — OS, Databases & Core CS',
-});
 
 export function OperatingSystemsStudio() {
   const [activeTab, setActiveTab] = useState<OsModuleTab>('foundations');
@@ -71,6 +71,33 @@ export function OperatingSystemsStudio() {
     DEFAULT_OS_PROGRESS,
     'patternforge_os_internals_progress_v1'
   );
+
+  useEffect(() => {
+    const validTabs = new Set<OsModuleTab>([
+      'foundations',
+      'processes',
+      'cpu-scheduling',
+      'sync-deadlock',
+      'memory',
+      'file-disk',
+      'mastery-quiz',
+    ]);
+    const applySub = (sub?: string) => {
+      if (sub && validTabs.has(sub as OsModuleTab)) {
+        setActiveTab(sub as OsModuleTab);
+      }
+    };
+    const pending = consumePendingGlobalSearchTarget('os-internals');
+    if (pending?.subSection) applySub(pending.subSection);
+    const onNav = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ action?: GlobalSearchAction }>).detail;
+      if (detail?.action?.type === 'view' && detail.action.view === 'os-internals') {
+        applySub(detail.action.subSection);
+      }
+    };
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+  }, []);
 
   const visitedModules = Array.isArray(progress?.visitedModules) ? progress.visitedModules : ['foundations'];
   const solvedMemoryProblemIds = Array.isArray(progress?.solvedMemoryProblemIds)
@@ -84,7 +111,7 @@ export function OperatingSystemsStudio() {
   ).length;
   const totalChecks = 6 + MEMORY_PROBLEM_BANK.length + OS_MASTERY_QUIZ.length;
   const completedChecks =
-    visitedModules.filter((m) => m !== 'mastery-quiz' && m !== 'desi-mental-models').length +
+    visitedModules.filter((m) => m !== 'mastery-quiz').length +
     solvedMemoryProblemIds.length +
     correctQuizCount;
   const completionPct = Math.round((completedChecks / Math.max(1, totalChecks)) * 100);
@@ -189,13 +216,6 @@ export function OperatingSystemsStudio() {
             { id: 'memory', label: '5. Memory & Problems', shortLabel: '5. Memory', icon: MemoryStick },
             { id: 'file-disk', label: '6. File & Disk', shortLabel: '6. Disk', icon: HardDrive },
             {
-              id: 'desi-mental-models',
-              label: 'Desi Mental Models (OS & Core CS)',
-              shortLabel: 'Desi Models',
-              icon: Layers,
-              count: 60,
-            },
-            {
               id: 'mastery-quiz',
               label: 'Mastery Check',
               shortLabel: 'Quiz',
@@ -218,9 +238,6 @@ export function OperatingSystemsStudio() {
         />
       )}
       {activeTab === 'file-disk' && <BoundedOsFileDiskLab />}
-      {activeTab === 'desi-mental-models' && (
-        <BoundedDesiMentalModelsStudio initialDomain="os-db-core" />
-      )}
       {activeTab === 'mastery-quiz' && (
         <ConceptQuizPanel
           heading="Operating Systems Comprehensive Knowledge Check"

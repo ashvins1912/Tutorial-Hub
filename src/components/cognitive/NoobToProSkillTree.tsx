@@ -13,6 +13,7 @@ import {
 import { usePatternForgeStore } from '../../store/usePatternForgeStore';
 import { useAsyncCatalog } from '../../hooks/useAsyncCatalog';
 import { RankTier } from '../../types/dsa';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const RANKS: {
   rank: RankTier;
@@ -87,6 +88,12 @@ export function NoobToProSkillTree() {
 
   return (
     <div className="space-y-8">
+      <InlineDesiMentalModelBanner
+        domain="dsa"
+        subjectLabel={`Skill Tree · ${brainProfile.currentTier} Rank (${RANKS[Math.max(0, currentRankIndex)]?.topics ?? 'Core DSA'})`}
+        contextHint={`${RANKS[Math.max(0, currentRankIndex)]?.topics ?? ''} ${warmupTab} ${tierFilter} dsa patterns`}
+        variant="compact"
+      />
       {/* Today's 1-3-7-21 Brain Recall Banner */}
       <section className="rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30 p-5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

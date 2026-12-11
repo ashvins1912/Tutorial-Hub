@@ -25,6 +25,7 @@ import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { GoodBetterBestDepthPanel } from '../shared/GoodBetterBestDepthPanel';
 import { CopyButton } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type NetworkingViewTab =
   | 'modules'
@@ -172,8 +173,30 @@ export function ComputerNetworkingMasteryLab() {
     (progress.completedModuleIds.length / Math.max(1, NETWORK_8_MODULES.length)) * 100
   );
 
+  const netSubject =
+    activeTab === 'modules' || activeTab === 'good-better-best'
+      ? `Networking Module 0${activeModule.number}: ${activeModule.title}`
+      : activeTab === 'cidr-calc'
+        ? `IPv4 CIDR Subnetting (${ipInput}/${cidrPrefix})`
+        : activeTab === 'osi-vpn-inspector'
+          ? `OSI Layer ${activeOsiLayer.osiNumber} & ${vpnTunnelEnabled ? 'Encrypted VPN Tunnel' : 'Unencrypted Packet'}`
+          : activeTab === 'matrices'
+            ? 'LAN/WAN, VPN & TCP/QUIC Architecture Matrices'
+            : `Network CLI Diagnostics & Firewall Lab (${activeCli.id})`;
+
+  const netHint =
+    activeTab === 'modules' || activeTab === 'good-better-best'
+      ? `networking internet ${activeModule.title} ${activeModule.layerScope} ${activeModule.summary}`
+      : `networking tcp udp dns bgp vpn wireguard cidr subnetting osi firewall ${activeTab}`;
+
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="fullstack-network"
+        subjectLabel={netSubject}
+        contextHint={netHint}
+        variant="compact"
+      />
       {/* Studio Header */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">

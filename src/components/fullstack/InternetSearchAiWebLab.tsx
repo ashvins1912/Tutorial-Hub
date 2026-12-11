@@ -26,6 +26,7 @@ import {
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type LabWorkspaceTab = 'five-parts' | 'bengaluru-sim' | 'search-sandbox' | 'hands-on-labs';
 
@@ -174,8 +175,28 @@ export function InternetSearchAiWebLab() {
   const doneItems = progress.completedPartIds.length + progress.completedLabIds.length;
   const pct = Math.round((doneItems / Math.max(1, totalItems)) * 100);
 
+  const webSubject =
+    workspaceTab === 'five-parts'
+      ? `Web Lifecycle Part 0${activePart.partNumber}: ${activePart.title}`
+      : workspaceTab === 'bengaluru-sim'
+        ? `Live Request Trace · Hop ${activeHopIndex + 1} (${activeHop.cumulativeMs}ms)`
+        : workspaceTab === 'search-sandbox'
+          ? `Inverted Index vs AI Vector Search ("${sandboxQuery}")`
+          : `Hands-On Web Internals Lab (${activeZoomLab.id})`;
+
+  const webHint =
+    workspaceTab === 'five-parts'
+      ? `dns tls http cdn browser rendering ${activePart.title} ${activePart.summary}`
+      : `internet dns tls cdn search vector embedding browser dom critical rendering path ${workspaceTab} ${sandboxQuery}`;
+
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="fullstack-network"
+        subjectLabel={webSubject}
+        contextHint={webHint}
+        variant="compact"
+      />
       {/* Header Banner */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">

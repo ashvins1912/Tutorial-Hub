@@ -39,6 +39,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 import {
   DOMAIN_TEMPLATES,
   FEATURE_MODULES,
@@ -730,6 +731,13 @@ const FlightSimulatorStudioInner: React.FC = () => {
           );
         })}
       </nav>
+
+      <InlineDesiMentalModelBanner
+        domain="devops"
+        subjectLabel={`${activeDomain.name} · ${stageMeta.find((s) => s.id === stage)?.short ?? `Stage ${stage}`}`}
+        contextHint={`sdlc flight ci cd canary rollout kubernetes ${activeDomain.name} ${rolloutStrategy} stage ${stage}`}
+        variant="compact"
+      />
 
       {/* Always-On-Open Live System-Level Design & Database Mermaid Flows Dock (Stages 1–5) */}
       {stage !== 6 && (

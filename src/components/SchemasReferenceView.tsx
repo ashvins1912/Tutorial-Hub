@@ -3,6 +3,7 @@ import { Database, Pause, Play, RotateCcw, Server } from 'lucide-react';
 import { MONGOOSE_SCHEMAS_SOURCE } from '../data/mongooseSchemas';
 import { CopyButton } from './ui';
 import { TopicBridgeBar } from './shared/TopicBridgeBar';
+import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
 
 const SCHEMA_DFD_STEPS = [
   {
@@ -100,6 +101,13 @@ export function SchemasReferenceView() {
             size="sm"
           />
         </div>
+
+        <InlineDesiMentalModelBanner
+          domain="os-db-core"
+          subjectLabel={`Schema & API Flow · Step ${currentStep.step}: ${currentStep.title}`}
+          contextHint={`database schema rest api mongoose index btree ${currentStep.title} ${currentStep.nodeId}`}
+          variant="compact"
+        />
 
         {/* Interactive Animated Schema & API Data Flow Diagram (DFD) */}
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 sm:p-5 space-y-4">

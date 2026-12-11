@@ -5,6 +5,7 @@ export interface OsDefinitionLens {
   title: string;
   perspective: string;
   summary: string;
+  desiAnalogy: string;
   examples: string[];
 }
 
@@ -16,6 +17,7 @@ export interface OsTypeProfile {
   responseTime: string;
   hardwareReqs: string[];
   mechanism: string;
+  desiAnalogy: string;
   tradeoff: string;
 }
 
@@ -32,6 +34,7 @@ export interface ProcessStateInfo {
   label: string;
   memoryLocation: 'Secondary Storage' | 'Main Memory (RAM)';
   description: string;
+  desiAnalogy: string;
   transitions: { to: string; trigger: string; scheduler: string }[];
 }
 
@@ -53,6 +56,8 @@ export const OS_DEFINITION_LENSES: OsDefinitionLens[] = [
     perspective: 'Hardware Arbitration',
     summary:
       'Allocates CPU cycles, main memory frames, I/O controllers, and disk blocks fairly and safely across competing processes.',
+    desiAnalogy:
+      'Like a Society RWA Secretary fairly rationing shared borewell water, parking bays, and generator backup across 400 flats so no single flat starves the others.',
     examples: ['CPU Scheduler time-slicing', 'Virtual memory frame allocation', 'Deadlock avoidance & I/O buffering'],
   },
   {
@@ -61,6 +66,8 @@ export const OS_DEFINITION_LENSES: OsDefinitionLens[] = [
     perspective: 'Application Abstraction',
     summary:
       'Hides raw register programming, disk cylinder geometry, and DMA interrupts behind clean POSIX/Win32 abstractions like files, sockets, and threads.',
+    desiAnalogy:
+      'Like a UPI app hiding NEFT/IMPS banking switches and HSM encryption behind one "Pay ₹50" button — apps call read()/write() without wiring NVMe hardware commands.',
     examples: ['open() / read() instead of NVMe commands', 'Virtual address spaces per process', 'Portable socket APIs'],
   },
   {
@@ -69,6 +76,8 @@ export const OS_DEFINITION_LENSES: OsDefinitionLens[] = [
     perspective: 'Protection & Isolation',
     summary:
       'Enforces privilege rings so faulty or malicious user programs cannot overwrite kernel tables, hijack hardware, or corrupt sibling processes.',
+    desiAnalogy:
+      'Like a Bank Vault Guard ensuring customers only open their own locker (User Mode Ring 3) while vault master keys stay strictly with the Branch Manager (Kernel Mode Ring 0).',
     examples: ['Dual-mode CPU bit (User vs Kernel)', 'MMU page protection bits (R/W/X)', 'Timer interrupts preventing infinite-loop monopoly'],
   },
 ];
@@ -113,6 +122,7 @@ export const OS_TYPE_PROFILES: OsTypeProfile[] = [
     responseTime: 'High (wait until prior job finishes)',
     hardwareReqs: ['Basic CPU + Main Memory', 'Simple sequential I/O controller', 'No memory protection hardware required'],
     mechanism: 'Only one program resides in main memory at a time. Whenever it waits for slow disk or printer I/O, the CPU sits completely idle.',
+    desiAnalogy: 'A single-flame chaiwala who puts one vessel on the stove and stares blankly at it until milk boils, refusing to cut ginger or wash cups for the next customer.',
     tradeoff: 'Zero context-switch overhead, but severe CPU under-utilization during I/O bursts.',
   },
   {
@@ -123,6 +133,7 @@ export const OS_TYPE_PROFILES: OsTypeProfile[] = [
     responseTime: 'Moderate (non-preemptive switch on I/O)',
     hardwareReqs: ['Large Main Memory for multiple resident jobs', 'DMA & Interrupt-driven I/O', 'Memory protection (Base/Limit or MMU)'],
     mechanism: 'Keeps several jobs in RAM simultaneously. When the running job blocks for I/O, the OS switches the CPU to another ready job.',
+    desiAnalogy: 'A smart Darshini cook keeping 4 pans ready — while sambar simmers (I/O wait), he immediately flips dosas on another pan so the stove never sits idle.',
     tradeoff: 'Maximizes throughput and CPU utilization, but a CPU-bound job can starve interactive users.',
   },
   {
@@ -133,6 +144,7 @@ export const OS_TYPE_PROFILES: OsTypeProfile[] = [
     responseTime: 'Low (< 50ms interactive feel)',
     hardwareReqs: ['Hardware Programmable Timer Interrupt', 'Virtual Memory (MMU + Page Tables)', 'Dual-mode CPU (User/Kernel Rings)'],
     mechanism: 'Extends multiprogramming with preemptive time slices (quanta). A timer interrupt forces context switches rapidly so every user/app perceives simultaneous execution.',
+    desiAnalogy: 'A fast chaat counter rotating across 5 customers every few seconds (timer quantum) — even before one big parcel finishes, everyone gets their first plate moving immediately.',
     tradeoff: 'Best responsiveness and fairness, at the cost of context-switching overhead and cache warm-up.',
   },
 ];
@@ -181,6 +193,7 @@ export const PROCESS_STATES_7: ProcessStateInfo[] = [
     label: 'New',
     memoryLocation: 'Secondary Storage',
     description: 'Program binary is being admitted; OS creates a Process Control Block (PCB) and allocates PID.',
+    desiAnalogy: 'Customer just paid at the Darshini cash counter — the token slip (PCB + PID) is freshly printed, waiting to enter the kitchen rail.',
     transitions: [{ to: 'Ready', trigger: 'Admitted into RAM', scheduler: 'Long-Term Scheduler (Job)' }],
   },
   {
@@ -188,6 +201,7 @@ export const PROCESS_STATES_7: ProcessStateInfo[] = [
     label: 'Ready',
     memoryLocation: 'Main Memory (RAM)',
     description: 'Process resides in RAM and has all required resources except the CPU; waiting in the Ready Queue.',
+    desiAnalogy: 'KOT slip is clipped on the active kitchen rail with batter and veggies prepped — just waiting for the next free tawa (CPU core).',
     transitions: [
       { to: 'Running', trigger: 'Selected for CPU execution', scheduler: 'Short-Term Scheduler + Dispatcher' },
       { to: 'Ready-Suspended', trigger: 'Swapped out to free RAM frames', scheduler: 'Mid-Term Scheduler (Swapper)' },
@@ -198,6 +212,7 @@ export const PROCESS_STATES_7: ProcessStateInfo[] = [
     label: 'Running',
     memoryLocation: 'Main Memory (RAM)',
     description: 'Instructions are actively executing on a CPU core.',
+    desiAnalogy: 'Your masala dosa is actively sizzling right on the hot tawa under the chef’s spatula.',
     transitions: [
       { to: 'Ready', trigger: 'Time quantum expired or higher-priority preemption', scheduler: 'Short-Term Scheduler' },
       { to: 'Waiting', trigger: 'Blocking I/O call or semaphore wait()', scheduler: 'Kernel System Call Handler' },
@@ -209,6 +224,7 @@ export const PROCESS_STATES_7: ProcessStateInfo[] = [
     label: 'Waiting / Blocked',
     memoryLocation: 'Main Memory (RAM)',
     description: 'Paused in a Device or Event Queue waiting for disk I/O, network packet, or lock release.',
+    desiAnalogy: 'Order paused at the side counter waiting for fresh coconut chutney from the grinder (slow disk/network I/O) before it can return to the tawa.',
     transitions: [
       { to: 'Ready', trigger: 'I/O completion interrupt or signal()', scheduler: 'Interrupt Service Routine' },
       { to: 'Blocked-Suspended', trigger: 'Swapped to disk under memory pressure', scheduler: 'Mid-Term Scheduler (Swapper)' },
@@ -219,6 +235,7 @@ export const PROCESS_STATES_7: ProcessStateInfo[] = [
     label: 'Ready-Suspended',
     memoryLocation: 'Secondary Storage',
     description: 'Ready to execute but swapped out to disk swap space to reduce degree of multiprogramming.',
+    desiAnalogy: 'Kitchen counter got packed during Sunday breakfast rush, so the manager parked this ready tray on the back shelf (swap disk) until counter space clears.',
     transitions: [{ to: 'Ready', trigger: 'Swapped back into RAM when frames free up', scheduler: 'Mid-Term Scheduler' }],
   },
   {
@@ -226,6 +243,7 @@ export const PROCESS_STATES_7: ProcessStateInfo[] = [
     label: 'Blocked-Suspended',
     memoryLocation: 'Secondary Storage',
     description: 'Both waiting on an event and swapped to secondary storage.',
+    desiAnalogy: 'Order is still waiting on chutney AND parked on the back shelf to save precious front-counter RAM.',
     transitions: [
       { to: 'Ready-Suspended', trigger: 'Awaited I/O event completes while on disk', scheduler: 'Interrupt Handler' },
       { to: 'Waiting', trigger: 'Swapped back to RAM (rare unless high priority)', scheduler: 'Mid-Term Scheduler' },
@@ -236,6 +254,7 @@ export const PROCESS_STATES_7: ProcessStateInfo[] = [
     label: 'Terminated',
     memoryLocation: 'Main Memory (RAM)',
     description: 'Execution finished. Resources reclaimed; exit status held briefly in PCB until parent calls wait().',
+    desiAnalogy: 'Dosa served to the customer — the KOT slip stays spiked on the billing pin briefly (Zombie) until the cashier logs the final bill (wait()).',
     transitions: [],
   },
 ];

@@ -15,6 +15,7 @@ import {
   type ArchitectConcept,
 } from '../../data/databaseVisualData';
 import { CopyButton, SegmentedTabBar } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type ConceptCategoryFilter = 'All' | ArchitectConcept['category'];
 
@@ -60,6 +61,12 @@ export function DatabaseConceptGuide({
 
   return (
     <div className="space-y-5">
+      <InlineDesiMentalModelBanner
+        domain="os-db-core"
+        subjectLabel={`Database Concept · ${activeConcept.title}`}
+        contextHint={`${activeConcept.title} ${activeConcept.category} ${activeConcept.algorithmDetails.name} ${activeConcept.simpleEnglish}`}
+        variant="compact"
+      />
       {/* Filter & Search Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <SegmentedTabBar<ConceptCategoryFilter>

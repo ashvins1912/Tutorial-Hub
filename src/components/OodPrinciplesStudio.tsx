@@ -27,13 +27,10 @@ import { LiveTrafficFlowSimulator } from './shared/LiveTrafficFlowSimulator';
 import { withStudioBoundary } from './hoc';
 import { SegmentedTabBar } from './ui';
 import { TopicBridgeBar } from './shared/TopicBridgeBar';
-import { DesiMentalModelsStudio } from './shared/DesiMentalModelsStudio';
+import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
 
 const OodAnimationStage = withStudioBoundary(OodAnimationStageBase, {
   studioName: 'OOD Visual Animation Stage',
-});
-const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — OOP, SOLID & Design Patterns',
 });
 
 const TRACK_ORDER: Record<OodTrackId, number> = {
@@ -128,7 +125,6 @@ export function OodPrinciplesStudio() {
     [oodCatalog]
   );
   const [masteredIds, setMasteredIds] = useAccountState<string[]>('ood-mastery-progress', []);
-  const [showDesiModels, setShowDesiModels] = useState(false);
   const [selectedTrack, setSelectedTrack] = useState<'all' | OodTrackId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeId, setActiveId] = useState<string>(ALL_OOD_CONCEPTS[0].id);
@@ -278,26 +274,7 @@ export function OodPrinciplesStudio() {
           </div>
         </div>
 
-        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <SegmentedTabBar<'ood' | 'desi-mental-models'>
-            ariaLabel="OOP Studio view mode"
-            activeTab={showDesiModels ? 'desi-mental-models' : 'ood'}
-            onChange={(next) => setShowDesiModels(next === 'desi-mental-models')}
-            tabs={[
-              { id: 'ood', label: 'OOPs, SOLID & GoF Patterns Visual Studio', icon: Sparkles },
-              {
-                id: 'desi-mental-models',
-                label: 'Desi Mental Models (OOP, Patterns & Microservices)',
-                shortLabel: 'Desi Models',
-                count: 60,
-                icon: Lightbulb,
-              },
-            ]}
-          />
-        </div>
-
         {/* 6-Track Quick Filter Bar (OOPs · SOLID · Creational · Structural · Behavioral · OOD Systems) */}
-        {!showDesiModels && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
           {TRACK_FILTERS.filter((t) => t.id !== 'all').map((track) => {
             const count = trackCounts[track.id];
@@ -328,13 +305,9 @@ export function OodPrinciplesStudio() {
             );
           })}
         </div>
-        )}
       </section>
 
-      {showDesiModels ? (
-        <BoundedDesiMentalModelsStudio initialDomain="ood-microservices" />
-      ) : (
-      /* Main 2-Column Studio Workspace */
+      {/* Main 2-Column Studio Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Navigation Rail */}
         <aside className="lg:col-span-4 xl:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden lg:sticky lg:top-20">
@@ -446,6 +419,11 @@ export function OodPrinciplesStudio() {
 
         {/* Right Learning Canvas */}
         <section className="lg:col-span-8 xl:col-span-9 space-y-5 min-w-0">
+          <InlineDesiMentalModelBanner
+            domain="ood-microservices"
+            subjectLabel={`${activeConcept.trackLabel} · ${activeConcept.title}`}
+            contextHint={`${activeConcept.title} ${activeConcept.track} ${activeConcept.shortTitle}`}
+          />
           {/* Concept Banner & Tab Switcher */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -863,7 +841,6 @@ export function OodPrinciplesStudio() {
           </div>
         </section>
       </div>
-      )}
 
       <TopicBridgeBar studioId="ood" />
     </div>

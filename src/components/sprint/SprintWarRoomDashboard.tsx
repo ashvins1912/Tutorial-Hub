@@ -15,6 +15,7 @@ import { useSprintStore } from '../../store/useSprintStore';
 import { usePatternForgeStore } from '../../store/usePatternForgeStore';
 import { BIG_TECH_36_PROBLEMS } from '../../../server/seed/bigTechTopicSeed';
 import { JavaDSA16WeekPlan } from './JavaDSA16WeekPlan';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const TASK_TYPE_LABELS: Record<SprintTask['taskType'], string> = {
   PatternWarmup: 'PATTERN WARMUP',
@@ -106,6 +107,12 @@ export function SprintWarRoomDashboard() {
 
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="dsa"
+        subjectLabel={`${activeSprint.targetCompany} Sprint · Day ${activeDay?.dayNumber ?? activeSprint.currentDay} (${activeDay?.focusPattern ?? 'Core Patterns'})`}
+        contextHint={`${activeDay?.focusPattern ?? ''} ${activeDay?.phaseTitle ?? ''} ${activeSprint.targetCompany} dsa interview patterns`}
+        variant="compact"
+      />
       <JavaDSA16WeekPlan />
       {sprintBannerMessage && (
         <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-medium text-emerald-800 dark:text-emerald-200">

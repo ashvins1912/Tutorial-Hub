@@ -62,7 +62,7 @@ import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { useAsyncCatalog } from '../../hooks/useAsyncCatalog';
 import { withStudioBoundary } from '../hoc';
 import { SegmentedTabBar } from '../ui';
-import { DesiMentalModelsStudio } from '../shared/DesiMentalModelsStudio';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const ArchitectureVisualizer = withStudioBoundary(ArchitectureVisualizerBase, {
   studioName: 'Interactive Architecture Visualizer',
@@ -78,9 +78,6 @@ const PatternRecognitionDrill = withStudioBoundary(PatternRecognitionDrillBase, 
 });
 const Master73RoadmapView = withStudioBoundary(Master73RoadmapViewBase, {
   studioName: '73-Algorithm Master Blueprint',
-});
-const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — Data Structures & Algorithms',
 });
 
 type TierFilter = 'all' | 'core' | 'advanced' | 'systems';
@@ -137,7 +134,6 @@ export function AlgorithmsStudio({
   const openTrainerForProblem = useSprintStore((s) => s.openTrainerForProblem);
   const masteredSlugs = useSprintStore((s) => s.masteredSlugs);
 
-  const [showDesiModels, setShowDesiModels] = useState(false);
   const [tier, setTier] = useState<TierFilter>('all');
   const [category, setCategory] = useState<'All' | AlgorithmCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -470,18 +466,10 @@ export function AlgorithmsStudio({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabBar
           ariaLabel="Algorithms Studio modes"
-          activeTab={showDesiModels ? 'desi-mental-models' : studioMode}
-          onChange={(tab) => {
-            if (tab === 'desi-mental-models') {
-              setShowDesiModels(true);
-            } else {
-              setShowDesiModels(false);
-              setStudioMode(tab);
-            }
-          }}
+          activeTab={studioMode}
+          onChange={setStudioMode}
           tabs={[
             { id: 'studio', label: `${ALGORITHMS_CATALOG.length}-Algorithm Animated & Practice Studio` },
-            { id: 'desi-mental-models', label: 'Desi Mental Models (DSA · 5-Layer)', count: 60 },
             { id: 'master-73', label: '73-Algorithm Master Blueprint (#01–#73)' },
             { id: 'pattern-drill', label: 'Pattern Recognition Drill (20 Traps)' },
             { id: 'sorting-lab', label: 'Sorting Algorithm Lab (Race Mode)' },
@@ -490,7 +478,7 @@ export function AlgorithmsStudio({
           ]}
         />
 
-        {!showDesiModels && studioMode === 'studio' && (
+        {studioMode === 'studio' && (
           <button
             type="button"
             onClick={() => setShowMasteryHeatmap((v) => !v)}
@@ -506,9 +494,22 @@ export function AlgorithmsStudio({
         )}
       </div>
 
-      {showDesiModels ? (
-        <BoundedDesiMentalModelsStudio initialDomain="dsa" />
-      ) : studioMode === 'master-73' ? (
+      {/* Context-Aware Desi Mental Model synced to current algorithm & studio mode */}
+      {studioMode !== 'sorting-lab' && studioMode !== 'recursion-lab' && (
+        <InlineDesiMentalModelBanner
+          domain="dsa"
+          subjectLabel={
+            studioMode === 'studio'
+              ? `${algorithm.name} (${algorithm.category})`
+              : studioMode === 'master-73'
+                ? 'Master 73 Algorithms Roadmap'
+                : 'Algorithm Pattern Recognition Drill'
+          }
+          contextHint={`${algorithm.name} ${algorithm.category} ${studioMode}`}
+        />
+      )}
+
+      {studioMode === 'master-73' ? (
         <Master73RoadmapView
           implementedIds={implementedIds}
           onSelectAlgorithm={(algoId, tab = 'mental') => {

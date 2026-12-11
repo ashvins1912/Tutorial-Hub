@@ -26,6 +26,7 @@ import { usePatternForgeStore } from '../../../store/usePatternForgeStore';
 import { useSprintStore } from '../../../store/useSprintStore';
 import { useAccountState } from '../../../hooks/useAccountState';
 import { InterviewProblemCatalogPanel } from './InterviewProblemCatalogPanel';
+import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 
 type PlaygroundTab = 'visualizer' | 'dfd' | 'recursion-lab' | 'logic-builder' | 'code' | 'matcher';
 type MobilePane = 'theory' | 'playground';
@@ -169,6 +170,12 @@ export function CurriculumWorkbench({
 
       {/* Main Responsive Split Workspace */}
       <div className="flex-1 min-w-0 max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+        <InlineDesiMentalModelBanner
+          domain="dsa"
+          subjectLabel={topic.title}
+          contextHint={`${topic.title} ${topic.category} ${topic.keywords.join(' ')}`}
+          variant="compact"
+        />
         {/* Compact Workspace Utility Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">

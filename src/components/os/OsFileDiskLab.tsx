@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { HardDrive, FolderTree } from 'lucide-react';
 import { runDiskScheduler, type DiskAlgoId } from '../../utils/osSimulationEngines';
+import { OS_MODULE_DESI_MODELS } from '../../data/osDesiMentalModelsData';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const DISK_ALGOS: { id: DiskAlgoId; label: string; summary: string }[] = [
   { id: 'fcfs', label: 'FCFS', summary: 'Services requests strictly in arrival order. Fair, no starvation, but causes wild arm swings.' },
@@ -86,6 +88,8 @@ export function OsFileDiskLab() {
 
   return (
     <div className="space-y-8">
+      <InlineDesiMentalModelBanner topic={OS_MODULE_DESI_MODELS['file-disk']} />
+
       {/* 6.1 Disk Structure & Access Time + File vs Directory & Inode Implementation */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">

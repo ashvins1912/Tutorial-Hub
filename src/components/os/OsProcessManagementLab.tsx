@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Layers, RefreshCw } from 'lucide-react';
 import { PCB_ATTRIBUTES, PROCESS_STATES_7, type ProcessStateInfo } from '../../data/operatingSystemsData';
+import { OS_MODULE_DESI_MODELS } from '../../data/osDesiMentalModelsData';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type StateId = ProcessStateInfo['id'];
 
@@ -42,6 +44,8 @@ export function OsProcessManagementLab() {
 
   return (
     <div className="space-y-8">
+      <InlineDesiMentalModelBanner topic={OS_MODULE_DESI_MODELS.processes} />
+
       {/* 2.1 Program vs Process & Process Memory Layout + PCB */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
@@ -271,6 +275,10 @@ export function OsProcessManagementLab() {
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {activeState.description}
               </p>
+              <div className="rounded-lg bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 p-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                <span className="font-semibold text-amber-800 dark:text-amber-300">Desi Mental Model: </span>
+                {activeState.desiAnalogy}
+              </div>
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
                 <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">

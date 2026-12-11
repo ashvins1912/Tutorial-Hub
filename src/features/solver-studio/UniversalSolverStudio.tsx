@@ -41,6 +41,7 @@ import {
   type SystemProblemSource,
   type SystemSolverProblem,
 } from './systemProblemsAdapter';
+import { InlineDesiMentalModelBanner } from '../../components/shared/InlineDesiMentalModelBanner';
 import type {
   CognitiveDomain,
   SocraticPhase,
@@ -539,6 +540,13 @@ export const UniversalSolverStudio: React.FC<UniversalSolverStudioProps> = ({
           </button>
         </div>
       </div>
+
+      <InlineDesiMentalModelBanner
+        domain="dsa"
+        subjectLabel={problemTitle || 'Universal Problem Solver'}
+        contextHint={`${problemTitle} ${problemInput.slice(0, 180)} ${activeSystemProblem?.topic ?? ''} ${activeSystemProblem?.hintSummary ?? ''}`}
+        variant="compact"
+      />
 
       {/* Feedback Toast */}
       {toast && (

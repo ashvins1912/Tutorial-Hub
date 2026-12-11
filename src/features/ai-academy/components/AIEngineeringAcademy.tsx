@@ -51,11 +51,11 @@ import { AIAcademySystemsPracticumGallery } from './AIAcademySystemsPracticumGal
 import { AIAcademyOfflineRailwayGallery } from './AIAcademyOfflineRailwayGallery';
 import { AgenticAiMasterbook200View } from '../../../components/ai/AgenticAiMasterbook200View';
 import { SpringAi2MasterStudio } from '../../../components/ai/SpringAi2MasterStudio';
-import { DesiMentalModelsStudio } from '../../../components/shared/DesiMentalModelsStudio';
+import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
-type AcademyWorkspaceMode = 'curriculum' | 'spring-ai-2' | 'agentic-200' | 'desi-mental-models';
+type AcademyWorkspaceMode = 'curriculum' | 'spring-ai-2' | 'agentic-200';
 type ProgressState = { completed: string[]; quizCorrect: string[]; practiceCompleted: string[]; records: CoachRecord[]; reviewQueue: CoachReview[] };
 
 function emptyProgress(): ProgressState {
@@ -289,27 +289,22 @@ export function AIEngineeringAcademy() {
               >
                 Agentic AI Masterbook (200 Interview Q&amp;As)
               </button>
-              <button
-                type="button"
-                onClick={() => setAcademyMode('desi-mental-models')}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  academyMode === 'desi-mental-models'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
-              >
-                Desi Mental Models (60 Topics · AI &amp; All Stacks)
-              </button>
             </div>
           </div>
         </section>
+
+        {academyMode !== 'spring-ai-2' && academyMode !== 'agentic-200' && (
+          <InlineDesiMentalModelBanner
+            domain="ai-llm"
+            subjectLabel={`${phase.title} · ${lesson.title}`}
+            contextHint={`${academyMode} ${lesson.title} ${phase.title}`}
+          />
+        )}
 
         {academyMode === 'spring-ai-2' ? (
           <SpringAi2MasterStudio />
         ) : academyMode === 'agentic-200' ? (
           <AgenticAiMasterbook200View />
-        ) : academyMode === 'desi-mental-models' ? (
-          <DesiMentalModelsStudio initialDomain="ai-llm" />
         ) : (
           <>
         <AIAcademyDailyPlanner

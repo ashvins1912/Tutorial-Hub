@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   Boxes,
@@ -32,10 +32,14 @@ import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView
 import { InternetSearchAiWebLab } from './InternetSearchAiWebLab';
 import { ComputerNetworkingMasteryLab } from './ComputerNetworkingMasteryLab';
 import { SpringAi2MasterStudio } from '../ai/SpringAi2MasterStudio';
-import { DesiMentalModelsStudio } from '../shared/DesiMentalModelsStudio';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  type GlobalSearchAction,
+} from '../../utils/globalSearchEngine';
 
 type FullStackTab =
-  | 'desi-mental-models'
   | 'spring-ai-2'
   | 'networking-lan-wan-vpn'
   | 'internet-to-pixels'
@@ -85,9 +89,6 @@ const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkin
 const BoundedSpringAi2MasterStudio = withStudioBoundary(SpringAi2MasterStudio, {
   studioName: 'Spring AI 2.x Interactive Curriculum & Visual Simulator',
 });
-const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — Full-Stack, Auth, DBs & Networking',
-});
 
 export function FullStackSystemsStudio() {
   const [activeTab, setActiveTab] = useState<FullStackTab>('networking-lan-wan-vpn');
@@ -97,6 +98,32 @@ export function FullStackSystemsStudio() {
     DEFAULT_PROGRESS,
     'patternforge_fullstack_studio_progress_v1'
   );
+
+  useEffect(() => {
+    const mapSubSection = (sub?: string): FullStackTab | null => {
+      if (!sub) return null;
+      if (sub === 'networking' || sub === 'networking-lan-wan-vpn') return 'networking-lan-wan-vpn';
+      if (sub === 'internet-web' || sub === 'internet-to-pixels') return 'internet-to-pixels';
+      if (sub === 'frameworks') return 'frameworks';
+      if (sub === 'gpu' || sub === 'ai-gpu') return 'ai-gpu';
+      if (sub === 'runbooks' || sub === 'storage-ops') return 'storage-ops';
+      if (sub === 'spring-ai-2') return 'spring-ai-2';
+      return null;
+    };
+    const pending = consumePendingGlobalSearchTarget('full-stack');
+    const mappedPending = mapSubSection(pending?.subSection);
+    if (mappedPending) setActiveTab(mappedPending);
+
+    const onNav = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ action?: GlobalSearchAction }>).detail;
+      if (detail?.action?.type === 'view' && detail.action.view === 'full-stack') {
+        const nextTab = mapSubSection(detail.action.subSection);
+        if (nextTab) setActiveTab(nextTab);
+      }
+    };
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+  }, []);
 
   const verifiedRunbookIds = Array.isArray(progress?.verifiedRunbookIds)
     ? progress.verifiedRunbookIds
@@ -188,13 +215,6 @@ export function FullStackSystemsStudio() {
             wrap
             tabs={[
               {
-                id: 'desi-mental-models',
-                label: 'Desi Mental Models (5-Layer · All 7 Domains)',
-                shortLabel: 'Desi Models',
-                count: 60,
-                icon: Layers,
-              },
-              {
                 id: 'spring-ai-2',
                 label: 'Spring AI 2.x · Boot 4 Simulator',
                 shortLabel: 'Spring AI 2.x',
@@ -275,10 +295,18 @@ export function FullStackSystemsStudio() {
         />
       )}
 
+      {/* Context-Aware Desi Mental Model for Active Full-Stack / Networking / Spring AI Section */}
+      {activeTab !== 'spring-ai-2' &&
+        activeTab !== 'networking-lan-wan-vpn' &&
+        activeTab !== 'internet-to-pixels' && (
+          <InlineDesiMentalModelBanner
+            domain={activeTab === 'ai-gpu' ? 'ai-llm' : 'fullstack-network'}
+            subjectLabel={`Full-Stack Systems · ${activeTab.replace(/-/g, ' ')}`}
+            contextHint={`fullstack backend runtime ${activeTab}`}
+          />
+        )}
+
       {/* Active Workspace */}
-      {activeTab === 'desi-mental-models' && (
-        <BoundedDesiMentalModelsStudio initialDomain="fullstack-network" />
-      )}
       {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
       {activeTab === 'networking-lan-wan-vpn' && <BoundedComputerNetworkingMasteryLab />}
       {activeTab === 'internet-to-pixels' && <BoundedInternetSearchAiWebLab />}

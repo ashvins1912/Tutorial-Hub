@@ -25,6 +25,7 @@ import {
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type BlueprintTab = 'domains' | 'roadmap-6' | 'aws-gcp-matrix' | 'templates';
 
@@ -122,8 +123,28 @@ export function CloudFintechDeploymentView() {
     progress.completedPhaseIds.length + progress.reviewedDomainIds.length;
   const readinessPct = Math.round((completedMilestones / Math.max(1, totalMilestones)) * 100);
 
+  const blueprintSubject =
+    activeTab === 'domains'
+      ? `${activeDomain.name} (${provider.toUpperCase()})`
+      : activeTab === 'roadmap-6'
+        ? `Cloud Deployment Phase ${activePhase.phaseNumber} · Safe Rollouts`
+        : activeTab === 'aws-gcp-matrix'
+          ? `14-Layer AWS vs GCP Architecture Matrix (${provider.toUpperCase()})`
+          : `Production IaC & CI/CD Templates (${activeTemplate.id})`;
+
+  const blueprintHint =
+    activeTab === 'domains'
+      ? `cloud deployment ${provider} ${activeDomain.name} ${activeDomain.category} ${activeDomain.summary}`
+      : `devops cloud aws gcp kubernetes terraform ci cd blue green canary ${activeTab} ${matrixSearch}`;
+
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="cloud-system-design"
+        subjectLabel={blueprintSubject}
+        contextHint={blueprintHint}
+        variant="compact"
+      />
       {/* Studio Header */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">

@@ -29,6 +29,7 @@ import {
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type WorkspaceMode = 'chapters' | 'flashcards' | 'diagrams-matrices' | 'checklists';
 type DeckFilter = 'all' | 'unmastered' | 'bookmarked' | AgenticPillarId;
@@ -218,6 +219,12 @@ export function AgenticAiMasterbook200View() {
 
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="ai-llm"
+        subjectLabel={`Agentic AI Ch ${String(activeChapter.page).padStart(2, '0')}: ${activeChapter.title}`}
+        contextHint={`agentic ai ${activeChapter.title} ${activeChapter.pillar} ${activeChapter.summary} ${searchQuery}`}
+        variant="compact"
+      />
       {/* Header Banner */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">

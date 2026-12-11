@@ -13,6 +13,7 @@ import {
 } from '../../data/eventDrivenAnd30ConceptsData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { CatalogSearchInput } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 export const EventDrivenAnd30ConceptsView: React.FC = () => {
   const [subMode, setSubMode] = useState<'eda' | 'concepts30'>('eda');
@@ -49,6 +50,22 @@ export const EventDrivenAnd30ConceptsView: React.FC = () => {
 
   return (
     <div className="space-y-5">
+      <InlineDesiMentalModelBanner
+        domain="cloud-system-design"
+        subjectLabel={
+          subMode === 'eda'
+            ? `EDA Ch ${selectedEda.number}: ${selectedEda.title}`
+            : groupFilter === 'All'
+              ? '30 Must-Know System Design Concepts'
+              : `System Design Concepts · ${groupFilter}`
+        }
+        contextHint={
+          subMode === 'eda'
+            ? `event driven kafka saga idempotency dlq ${selectedEda.title} ${selectedEda.subtitle}`
+            : `system design ${groupFilter} ${query} caching sharding replication load balancer`
+        }
+        variant="compact"
+      />
       {/* Sub-navigation bar */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">

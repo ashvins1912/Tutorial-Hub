@@ -34,6 +34,7 @@ import {
 } from '../../data/caseStudies30MasterbookData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type WorkspaceMode = 'explorer' | 'fundamentals' | 'qa-drill' | 'revision';
 type UpiDeepTab = 'flow' | 'schema-apis' | 'resilience-security' | 'stack-recon';
@@ -311,6 +312,12 @@ export function CaseStudies30MasterbookView({
 
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="cloud-system-design"
+        subjectLabel={`Case #${String(activeCase.number).padStart(2, '0')}: ${activeCase.name}`}
+        contextHint={`${activeCase.name} ${activeCase.tagline} ${activeCase.summary} ${activeCase.domain}`}
+        variant="compact"
+      />
       {/* Header Banner */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

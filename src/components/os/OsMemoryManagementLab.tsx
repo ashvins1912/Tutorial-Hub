@@ -7,6 +7,8 @@ import {
   type FitStrategy,
   type PageReplaceAlgo,
 } from '../../utils/osSimulationEngines';
+import { OS_MODULE_DESI_MODELS } from '../../data/osDesiMentalModelsData';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 interface OsMemoryManagementLabProps {
   solvedProblemIds: string[];
@@ -69,6 +71,8 @@ export function OsMemoryManagementLab({
 
   return (
     <div className="space-y-8">
+      <InlineDesiMentalModelBanner topic={OS_MODULE_DESI_MODELS.memory} />
+
       {/* 5.1 Static vs Dynamic Loading & Contiguous Partition Allocation */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

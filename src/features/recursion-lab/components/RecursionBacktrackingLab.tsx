@@ -25,6 +25,7 @@ import {
 import { RecursionBacktrackingVisualizer } from './RecursionBacktrackingVisualizer';
 import { CallStackVisualizer } from './CallStackVisualizer';
 import { VisualSandbox } from '../../../components/VisualSandbox';
+import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 
 export { RecursionBacktrackingVisualizer } from './RecursionBacktrackingVisualizer';
 export { CallStackVisualizer } from './CallStackVisualizer';
@@ -270,8 +271,21 @@ export function RecursionBacktrackingLab({
   ).length;
   const allPlaced = placedCount === challenge.blocks.length;
 
+  const recursionSubject =
+    section === 'call-stack'
+      ? 'Recursion Call Stack & Stack Frame Unwinding'
+      : section === 'tree-board'
+        ? 'Backtracking State-Space Tree & Pruning'
+        : `Recursion Building Blocks · ${challenge.title}`;
+
   return (
     <div className="space-y-4">
+      <InlineDesiMentalModelBanner
+        domain="dsa"
+        subjectLabel={recursionSubject}
+        contextHint={`recursion backtracking call stack stack frames pruning base case ${challenge.title} ${challenge.subtitle}`}
+        variant="compact"
+      />
       {/* Sub-mode Toggle: Call Stack Visualizer vs Tree & Board Visualizer vs Building Blocks Challenge */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-950 w-fit">

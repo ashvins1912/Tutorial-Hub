@@ -30,6 +30,7 @@ import type {
 import { DiagramCanvas } from './DiagramCanvas';
 import { CreateTopicModal } from './CreateTopicModal';
 import { ContentAuthoringPanel } from './ContentAuthoringPanel';
+import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 
 const DIAGRAM_TABS: { type: DiagramType; label: string }[] = [
   { type: 'FLOWCHART', label: 'Logic Flowchart' },
@@ -190,6 +191,12 @@ export function IntelligentEngineStudio() {
           Hot-Plug / Import New Concept
         </button>
       </section>
+
+      <InlineDesiMentalModelBanner
+        subjectLabel={activeConcept.title}
+        contextHint={`${activeConcept.title} ${activeConcept.category} ${activeConcept.coreMentalModel ?? ''} ${(activeConcept.tags ?? []).join(' ')} ${studioTab}`}
+        variant="compact"
+      />
 
       {/* Main 2-Column Split: Left Concept Registry + Right Synthesizer & Practice Lab */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

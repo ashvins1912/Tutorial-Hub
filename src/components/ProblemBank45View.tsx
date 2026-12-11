@@ -15,6 +15,7 @@ import {
   StatusCycleButton,
   toggleFilterValue,
 } from './shared/ProblemFilterBar';
+import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
 
 const COLLECTIONS = ['All', 'Blind 75', 'NeetCode 150', 'Grind 75', 'Sean Prashad', 'Top Interview 150'] as const;
 
@@ -106,6 +107,19 @@ export function ProblemBank45View() {
             className="w-full lg:w-72"
           />
         </div>
+
+        <InlineDesiMentalModelBanner
+          domain="dsa"
+          subjectLabel={
+            patternFilter !== 'All'
+              ? `45 High-ROI: ${patternFilter}`
+              : expandedNum
+                ? `High-ROI #${expandedNum}: ${HIGH_ROI_45_PROBLEMS.find((p) => p.number === expandedNum)?.title ?? 'DSA Patterns'}`
+                : '45 High-ROI Interview Benchmarks'
+          }
+          contextHint={`${patternFilter} ${expandedNum ? HIGH_ROI_45_PROBLEMS.find((p) => p.number === expandedNum)?.primaryPattern ?? '' : ''} ${query} dsa interview patterns`}
+          variant="compact"
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">

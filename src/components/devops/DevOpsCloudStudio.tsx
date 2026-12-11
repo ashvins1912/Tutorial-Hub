@@ -40,7 +40,7 @@ import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
 import { CloudFintechDeploymentView } from './CloudFintechDeploymentView';
 import { ComputerNetworkingMasteryLab } from '../fullstack/ComputerNetworkingMasteryLab';
-import { DesiMentalModelsStudio } from '../shared/DesiMentalModelsStudio';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const BoundedDevOpsCloudDeepVisualLab = withStudioBoundary(DevOpsCloudDeepVisualLab, {
   studioName: 'DevOps & Cloud Deep Visual Learning Lab',
@@ -54,12 +54,8 @@ const BoundedCloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploym
 const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLab, {
   studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
 });
-const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — DevOps, Docker, K8s & CI/CD',
-});
 
 type StudioTab =
-  | 'desi-mental-models'
   | 'cloud-fintech-blueprints'
   | 'networking-lan-wan-vpn'
   | 'dev-tutorials'
@@ -678,11 +674,6 @@ const DevOpsCloudStudioInner: React.FC = () => {
         onChange={setActiveTab}
         tabs={[
           {
-            id: 'desi-mental-models',
-            label: 'Desi Mental Models (DevOps & SRE · 5-Layer)',
-            count: 60,
-          },
-          {
             id: 'cloud-fintech-blueprints',
             label: 'AWS/GCP · NSE/BSE · Banking · UPI',
           },
@@ -705,9 +696,13 @@ const DevOpsCloudStudioInner: React.FC = () => {
         ]}
       />
 
-      {/* Desi Mental Models (5-Layer Indian Analogies -> Production DevOps) */}
-      {activeTab === 'desi-mental-models' && (
-        <BoundedDesiMentalModelsStudio initialDomain="devops" />
+      {/* Context-Aware Desi Mental Model for Active DevOps / Cloud / Networking Section */}
+      {activeTab !== 'cloud-fintech-blueprints' && activeTab !== 'networking-lan-wan-vpn' && (
+        <InlineDesiMentalModelBanner
+          domain="devops"
+          subjectLabel={`DevOps & Cloud · ${activeTab.replace(/-/g, ' ')}`}
+          contextHint={`devops cloud ci cd docker kubernetes ${activeTab}`}
+        />
       )}
 
       {/* Production Cloud Deployment Blueprints: AWS vs GCP + Instagram, E-Com, NSE/BSE, HDFC/SBI Banking & UPI */}

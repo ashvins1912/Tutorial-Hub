@@ -27,6 +27,7 @@ import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { GoodBetterBestDepthPanel } from '../shared/GoodBetterBestDepthPanel';
 import { CopyButton } from '../ui';
 import { SpringAi2InteractivePlayground } from './SpringAi2InteractivePlayground';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type CodeFileTab = 'java' | 'pom' | 'yml';
 
@@ -107,6 +108,12 @@ export const SpringAi2MasterStudio: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="ai-llm"
+        subjectLabel={`Spring AI 2.x Module ${activeModule.number}: ${activeModule.title}`}
+        contextHint={`spring ai ${activeModule.title} ${activeModule.springApis.join(' ')} ${activeModule.subtitle}`}
+        variant="compact"
+      />
       {/* Studio Overview Header */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">

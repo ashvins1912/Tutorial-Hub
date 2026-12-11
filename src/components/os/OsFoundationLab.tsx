@@ -6,6 +6,8 @@ import {
   OS_TYPE_PROFILES,
   VON_NEUMANN_STAGES,
 } from '../../data/operatingSystemsData';
+import { OS_MODULE_DESI_MODELS } from '../../data/osDesiMentalModelsData';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 export function OsFoundationLab() {
   const [activeLensId, setActiveLensId] = useState(OS_DEFINITION_LENSES[0].id);
@@ -27,6 +29,8 @@ export function OsFoundationLab() {
 
   return (
     <div className="space-y-8">
+      <InlineDesiMentalModelBanner topic={OS_MODULE_DESI_MODELS.foundations} />
+
       {/* Section 1.1: Defining an OS & Von Neumann Architecture */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-5">
@@ -67,6 +71,10 @@ export function OsFoundationLab() {
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {activeLens.summary}
             </p>
+            <div className="rounded-lg bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 p-2.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+              <span className="font-semibold text-amber-800 dark:text-amber-300">Desi Mental Model: </span>
+              {activeLens.desiAnalogy}
+            </div>
             <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
               {activeLens.examples.map((ex) => (
                 <li key={ex} className="flex items-center gap-2">
@@ -323,6 +331,10 @@ export function OsFoundationLab() {
             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               {activeOsType.mechanism}
             </p>
+            <div className="rounded-lg bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 p-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+              <span className="font-semibold text-amber-800 dark:text-amber-300">Desi Mental Model: </span>
+              {activeOsType.desiAnalogy}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
               <div className="space-y-1.5">
                 <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">

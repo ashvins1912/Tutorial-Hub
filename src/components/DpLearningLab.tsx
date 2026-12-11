@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Circle, Code2, Light
 import { useAccountState } from '../hooks/useAccountState';
 import { DP_PRACTICE_PROBLEMS } from '../data/dpPracticeProblems';
 import { DP_GUIDED_LESSONS } from '../data/dpGuidedLessons';
+import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
 
 
 
@@ -43,6 +44,13 @@ export function DpLearningLab() {
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">Do not memorise a list of formulas. Learn one repeatable recipe: state → choices → recurrence → base cases → order → complexity. Start with tiny examples, then increase the pattern difficulty.</p>
       <div className="mt-5 grid gap-2 sm:grid-cols-4">{['1. Describe a smaller question','2. Reuse its answer','3. Combine smaller answers','4. Build the final answer'].map((x) => <div key={x} className="rounded-lg bg-white/10 p-3 text-xs font-semibold">{x}</div>)}</div>
     </div>
+
+    <InlineDesiMentalModelBanner
+      domain="dsa"
+      subjectLabel={`Dynamic Programming: ${lesson.title}`}
+      contextHint={`dynamic programming memoization tabulation knapsack ${lesson.title} ${lesson.idea}`}
+      variant="compact"
+    />
 
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,.8fr)]">
       <article className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">

@@ -5,16 +5,18 @@ import {
   type CpuAlgorithmId,
   type CpuProcessInput,
 } from '../../utils/osSimulationEngines';
+import { OS_MODULE_DESI_MODELS } from '../../data/osDesiMentalModelsData';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 const ALGO_OPTIONS: { id: CpuAlgorithmId; label: string; mode: string; note: string }[] = [
-  { id: 'fcfs', label: 'FCFS', mode: 'Non-preemptive', note: 'Schedules strictly by arrival time. Simple, starvation-free, but prone to the Convoy Effect.' },
-  { id: 'sjf', label: 'SJF', mode: 'Non-preemptive', note: 'Picks the shortest burst among arrived jobs. Minimizes average waiting time for non-preemptive schedules; may starve long jobs.' },
-  { id: 'srtf', label: 'SRTF', mode: 'Preemptive SJF', note: 'Preempts whenever a newly arrived process has strictly less remaining burst time. Provably minimal average waiting time.' },
-  { id: 'hrrn', label: 'HRRN', mode: 'Non-preemptive', note: 'Highest Response Ratio Next: R = (W + S) / S. Balances short bursts with aging so long jobs never starve.' },
+  { id: 'fcfs', label: 'FCFS', mode: 'Non-preemptive', note: 'Schedules strictly by arrival time (single SBI bank counter). Simple, starvation-free, but prone to the Convoy Effect when one huge FD form blocks quick passbook stamps.' },
+  { id: 'sjf', label: 'SJF', mode: 'Non-preemptive', note: 'Picks the shortest burst among arrived jobs (D-Mart Express Billing). Minimizes average waiting time for non-preemptive schedules; may starve long Diwali-trolley jobs.' },
+  { id: 'srtf', label: 'SRTF', mode: 'Preemptive SJF', note: 'Preempts whenever a newly arrived process has strictly less remaining burst time. Provably minimal average waiting time, like pausing a huge bill for a 1-item milk packet.' },
+  { id: 'hrrn', label: 'HRRN', mode: 'Non-preemptive', note: 'Highest Response Ratio Next: R = (W + S) / S. Balances express service with automatic waiting-time aging so long jobs never starve.' },
   { id: 'lrtf', label: 'LRTF', mode: 'Preemptive', note: 'Longest Remaining Time First: prioritizes the process with the highest remaining burst, balancing completion times at high context-switch cost.' },
-  { id: 'rr', label: 'Round Robin', mode: 'Preemptive', note: 'Time-sharing workhorse: rotates through the ready queue giving each process up to quantum q units for low response time.' },
-  { id: 'priority-np', label: 'Priority (NP)', mode: 'Non-preemptive', note: 'Runs highest-priority ready job (lower number = higher priority) to completion. Requires aging to avoid indefinite blocking.' },
-  { id: 'priority-p', label: 'Priority (P)', mode: 'Preemptive', note: 'Immediately preempts running process if a higher-priority job arrives.' },
+  { id: 'rr', label: 'Round Robin', mode: 'Preemptive', note: 'Time-sharing workhorse (fair 2-min barber turn): rotates through the ready queue giving each process up to quantum q units for snappy response time.' },
+  { id: 'priority-np', label: 'Priority (NP)', mode: 'Non-preemptive', note: 'Runs highest-priority ready job (AIIMS Emergency Triage; lower integer = higher priority) to completion. Requires aging to avoid indefinite blocking.' },
+  { id: 'priority-p', label: 'Priority (P)', mode: 'Preemptive', note: 'Immediately preempts running process if a higher-priority emergency job arrives.' },
 ];
 
 const PRESETS: Record<string, { label: string; processes: CpuProcessInput[]; quantum: number }> = {
@@ -111,6 +113,8 @@ export function OsCpuSchedulingLab() {
 
   return (
     <div className="space-y-8">
+      <InlineDesiMentalModelBanner topic={OS_MODULE_DESI_MODELS['cpu-scheduling']} />
+
       {/* Process Times Reference Strip */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

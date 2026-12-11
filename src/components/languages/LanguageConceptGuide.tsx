@@ -13,6 +13,7 @@ import {
   type SkillLevel,
 } from '../../data/languagesTutorialData';
 import { CopyButton, SegmentedTabBar } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 interface LanguageConceptGuideProps {
   languageFilter: 'all' | LangTrack;
@@ -78,8 +79,32 @@ export function LanguageConceptGuide({
     });
   }, [languageFilter, levelFilter, topicFilter, query]);
 
+  const activeSubject =
+    filteredConcepts.length === 1
+      ? filteredConcepts[0].title
+      : `${languageFilter === 'all' ? 'Python & Java' : languageFilter === 'python' ? 'Python 3.13' : 'Java 21'} · ${
+          topicFilter === 'all'
+            ? 'Core Language Internals'
+            : topicFilter === 'foundations'
+              ? 'Basics, OOP & Error Handling'
+              : topicFilter === 'collections'
+                ? 'Collections, HashMap & Streams'
+                : topicFilter === 'concurrency'
+                  ? 'Multithreading, GIL, Virtual Threads & Async'
+                  : 'JVM/CPython Memory, GC & Internals'
+        }`;
+
   return (
     <div className="space-y-5">
+      <InlineDesiMentalModelBanner
+        domain="fullstack-network"
+        subjectLabel={activeSubject}
+        contextHint={`${languageFilter} ${topicFilter} ${levelFilter} ${query} ${filteredConcepts
+          .slice(0, 3)
+          .map((c) => c.title)
+          .join(' ')}`}
+        variant="compact"
+      />
       {/* Filter Toolbar */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">

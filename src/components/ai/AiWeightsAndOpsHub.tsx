@@ -7,6 +7,7 @@ import { ConceptQuizPanel, SegmentedTabBar } from '../ui';
 import { AiWeightsFoundationsLab } from './AiWeightsFoundationsLab';
 import { AiEmbeddingsAlignmentLab } from './AiEmbeddingsAlignmentLab';
 import { AiLangOpsAclLab } from './AiLangOpsAclLab';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type WeightsOpsSubTab = 'weights-logic' | 'embeddings-alignment' | 'langops-acl' | 'quiz';
 
@@ -41,8 +42,33 @@ export function AiWeightsAndOpsHub() {
     [setQuizAnswers]
   );
 
+  const activeTabMeta: Record<WeightsOpsSubTab, { label: string; hint: string }> = {
+    'weights-logic': {
+      label: 'AI Weights, Gradient Descent & Knowledge Circuits',
+      hint: 'llm weights neural network backpropagation gradient descent parameters',
+    },
+    'embeddings-alignment': {
+      label: 'Embeddings, Self-Attention, RLHF Alignment & Reasoning',
+      hint: 'embeddings vector transformer self attention alignment reasoning',
+    },
+    'langops-acl': {
+      label: 'LangChain, LangSmith, LangFuse & Enterprise RAG ACL',
+      hint: 'rag langchain observability tracing acl guardrails production ai',
+    },
+    quiz: {
+      label: 'Neural Internals & Production AI Ops Mastery Quiz',
+      hint: 'llm transformer attention rag weights observability',
+    },
+  };
+
   return (
     <div className="space-y-6">
+      <InlineDesiMentalModelBanner
+        domain="ai-llm"
+        subjectLabel={activeTabMeta[subTab].label}
+        contextHint={activeTabMeta[subTab].hint}
+        variant="compact"
+      />
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1 max-w-3xl">

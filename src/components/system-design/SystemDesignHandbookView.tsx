@@ -44,6 +44,7 @@ import { useAccountState } from '../../hooks/useAccountState';
 import { EventDrivenAnd30ConceptsView } from './EventDrivenAnd30ConceptsView';
 import { BackendMasterbook30DaysView } from './BackendMasterbook30DaysView';
 import { CaseStudies30MasterbookView } from './CaseStudies30MasterbookView';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 export interface SystemDesignHandbookViewProps {
   onOpenAcademyTopic?: (categoryId: string, topicId: string) => void;
@@ -301,8 +302,39 @@ export function SystemDesignHandbookView({ onOpenAcademyTopic }: SystemDesignHan
     { id: 'reference', label: 'Checklist, Glossary & Library', icon: ClipboardCheck },
   ];
 
+  const showHandbookInlineBanner =
+    activeSection !== 'case-studies-30' &&
+    activeSection !== 'masterbook-30d' &&
+    activeSection !== 'eda-concepts30';
+
+  const handbookSubject =
+    activeSection === 'case-studies'
+      ? `Handbook Walkthrough · ${selectedCase.id.replace(/-/g, ' ')}`
+      : activeSection === 'matrices'
+        ? `System Design Matrices · ${matrixTab.toUpperCase()}`
+        : activeSection === 'capacity-interview'
+          ? `Capacity Estimation & 7-Step Interview (${activePresetId})`
+          : activeSection === 'study'
+            ? 'System Design 5-Pass Method & 13-Week Roadmap'
+            : 'System Design Review Checklist & Glossary';
+
+  const handbookHint =
+    activeSection === 'case-studies'
+      ? `${selectedCase.id} ${selectedCase.group} system design scalability`
+      : activeSection === 'matrices'
+        ? `${matrixTab} ${oopCategory} ${matrixQuery} architecture patterns hld lld`
+        : `${activeSection} ${activePresetId} load balancer caching sharding replication`;
+
   return (
     <div className="space-y-6">
+      {showHandbookInlineBanner && (
+        <InlineDesiMentalModelBanner
+          domain="cloud-system-design"
+          subjectLabel={handbookSubject}
+          contextHint={handbookHint}
+          variant="compact"
+        />
+      )}
       {/* Header & Section Navigation */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">

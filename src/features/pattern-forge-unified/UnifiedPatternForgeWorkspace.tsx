@@ -24,6 +24,7 @@ import { TraceVisualizationPlayer } from './components/TraceVisualizationPlayer'
 import { StageImplementView } from './components/StageImplementView';
 import { StagePracticeView } from './components/StagePracticeView';
 import { StageMasterView } from './components/StageMasterView';
+import { InlineDesiMentalModelBanner } from '../../components/shared/InlineDesiMentalModelBanner';
 import './patternForgeMotion.css';
 
 interface UnifiedPatternForgeWorkspaceProps {
@@ -328,6 +329,13 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
                   </div>
                 </div>
               </div>
+
+              <InlineDesiMentalModelBanner
+                domain="dsa"
+                subjectLabel={activeTopic.title}
+                contextHint={`${activeTopic.title} ${activeTopic.groupTitle} ${activeStage}`}
+                variant="compact"
+              />
 
               {/* 5-Stage Horizontal Stepper */}
               <nav aria-label="Five-Stage Learning Lifecycle" className="grid grid-cols-2 sm:grid-cols-5 gap-2">

@@ -23,6 +23,7 @@ import type { LangTrack } from '../../data/languagesTutorialData';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { CopyButton, SegmentedTabBar } from '../ui';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 function cleanMermaidLabel(input: string, maxLen = 44): string {
   const cleaned = input.replace(/["`<>[\]{}|]/g, '').replace(/\s+/g, ' ').trim();
@@ -196,6 +197,12 @@ export const JavaPythonCodingMasteryTrack: React.FC<JavaPythonCodingMasteryTrack
 
   return (
     <div className="space-y-5">
+      <InlineDesiMentalModelBanner
+        domain="fullstack-network"
+        subjectLabel={`${activeLesson.title} (${activeLesson.level})`}
+        contextHint={`java python ${activeLesson.title} ${activeLesson.level} ${focusPane} ${codeMode}`}
+        variant="compact"
+      />
       {/* Top Track Controls Bar */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

@@ -53,10 +53,9 @@ import { LanguageConceptGuide } from './LanguageConceptGuide';
 import { LanguagePracticeWorkbench } from './LanguagePracticeWorkbench';
 import { LanguageMasteryQuiz } from './LanguageMasteryQuiz';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
-import { DesiMentalModelsStudio } from '../shared/DesiMentalModelsStudio';
+import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 type LangStudioTab =
-  | 'desi-mental-models'
   | 'coding-mastery'
   | 'java-to-python'
   | 'version-evolution'
@@ -164,9 +163,6 @@ const BoundedLanguagePracticeWorkbench = withStudioBoundary(LanguagePracticeWork
 });
 const BoundedLanguageMasteryQuiz = withStudioBoundary(LanguageMasteryQuiz, {
   studioName: 'Python & Java Mastery Quiz',
-});
-const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — Runtimes, OOP & Architecture',
 });
 
 export function LanguagesTutorialStudio() {
@@ -391,13 +387,6 @@ export function LanguagesTutorialStudio() {
             wrap
             tabs={[
               {
-                id: 'desi-mental-models',
-                label: 'Desi Mental Models (JVM · Python · Go · OOP)',
-                shortLabel: 'Desi Models',
-                count: 60,
-                icon: BookOpen,
-              },
-              {
                 id: 'coding-mastery',
                 label: 'Basics to Advanced Coding',
                 shortLabel: 'Coding Track',
@@ -534,10 +523,22 @@ export function LanguagesTutorialStudio() {
         />
       )}
 
-      {/* Active Workspace (Each Isolated by withStudioBoundary HOC) */}
-      {activeTab === 'desi-mental-models' && (
-        <BoundedDesiMentalModelsStudio initialDomain="ood-microservices" />
+      {/* Context-Aware Desi Mental Model for Active Language / Runtime Topic */}
+      {activeTab !== 'coding-mastery' && activeTab !== 'concepts' && (
+        <InlineDesiMentalModelBanner
+          domain="ood-microservices"
+          subjectLabel={`${
+            languageFilter === 'all'
+              ? 'Python & Java'
+              : languageFilter === 'python'
+                ? 'Python 3.13'
+                : 'Java 21'
+          } · ${activeTab.replace(/-/g, ' ')}`}
+          contextHint={`${activeTab} ${languageFilter} runtime jvm python`}
+        />
       )}
+
+      {/* Active Workspace (Each Isolated by withStudioBoundary HOC) */}
       {activeTab === 'coding-mastery' && (
         <BoundedJavaPythonCodingMasteryTrack
           languageFilter={languageFilter}
