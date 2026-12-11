@@ -59,8 +59,10 @@ import { SqlQueryIntelligenceLab } from './SqlQueryIntelligenceLab';
 import { DbQueryDataFlowOverlay } from './DbQueryDataFlowOverlay';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
+import { DesiMentalModelsStudio } from '../shared/DesiMentalModelsStudio';
 
 type DbStudioTab =
+  | 'desi-mental-models'
   | 'db-algorithms-mermaid'
   | 'db-deep-gaps'
   | 'vector-search'
@@ -155,6 +157,9 @@ const BoundedConcurrencyRecoverySecurityLab = withStudioBoundary(
 );
 const BoundedChaosDrillAndQuizLab = withStudioBoundary(ChaosDrillAndQuizLab, {
   studioName: 'SRE Chaos Simulator & Mastery Quiz',
+});
+const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
+  studioName: 'Desi Mental Models — Databases, MVCC, Sharding & SQL',
 });
 
 export function DatabaseInternalsStudio() {
@@ -380,6 +385,13 @@ export function DatabaseInternalsStudio() {
             wrap
             tabs={[
               {
+                id: 'desi-mental-models',
+                label: 'Desi Mental Models (DBs & Core CS)',
+                shortLabel: 'Desi Models',
+                count: 60,
+                icon: BookOpen,
+              },
+              {
                 id: 'db-algorithms-mermaid',
                 label: 'Named Algorithms & Mermaid Flows',
                 shortLabel: 'DB Algos & Mermaid',
@@ -504,6 +516,9 @@ export function DatabaseInternalsStudio() {
       </section>
 
       {/* Active Studio Workspace (Every Inner Panel Isolated by withStudioBoundary HOC) */}
+      {activeTab === 'desi-mental-models' && (
+        <BoundedDesiMentalModelsStudio initialDomain="os-db-core" />
+      )}
       {activeTab === 'db-algorithms-mermaid' && <BoundedDbNamedAlgorithmsMermaidLab />}
       {activeTab === 'db-deep-gaps' && <BoundedDbDeepGapsVisualLab />}
       {activeTab === 'vector-search' && <BoundedVectorSimilaritySearchLab />}

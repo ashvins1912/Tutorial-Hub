@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Activity, ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronUp, CircleHelp, Layers3, Network, Play, RotateCcw, ShieldCheck, Workflow } from 'lucide-react';
 import { useAccountState } from '../hooks/useAccountState';
+import { withStudioBoundary } from './hoc';
+import { SegmentedTabBar } from './ui';
+import { DesiMentalModelsStudio } from './shared/DesiMentalModelsStudio';
+
+const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
+  studioName: 'Desi Mental Models — Microservices, Sagas & Patterns',
+});
 
 type Lesson = {
   id: string;
@@ -109,6 +116,7 @@ export function MicroservicesEngineeringAcademy() {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [failureMode, setFailureMode] = useState<'healthy' | 'payment-slow' | 'payment-down' | 'broker-down'>('healthy');
+  const [workspaceMode, setWorkspaceMode] = useState<'academy' | 'desi-mental-models'>('academy');
   const [simulated, setSimulated] = useState(false);
   const phase = phases.find((item) => item.id === phaseId) ?? phases[0];
   const lesson = phase.lessons.find((item) => item.id === lessonId) ?? phase.lessons[0];
@@ -149,8 +157,22 @@ export function MicroservicesEngineeringAcademy() {
             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70"><div className="text-xs text-slate-500">Core method</div><div className="mt-1 text-xl font-bold">Design → Simulate → Defend</div></div>
             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70"><div className="text-xs text-slate-500">Portfolio outcome</div><div className="mt-1 text-xl font-bold">Architecture decision record</div></div>
           </div>
+          <div className="border-t border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-6">
+            <SegmentedTabBar<'academy' | 'desi-mental-models'>
+              ariaLabel="Microservices Engineering workspace mode"
+              activeTab={workspaceMode}
+              onChange={setWorkspaceMode}
+              tabs={[
+                { id: 'academy', label: 'Microservices Academy & Failure Simulator' },
+                { id: 'desi-mental-models', label: 'Desi Mental Models (Microservices · Sagas · Patterns)', count: 60 },
+              ]}
+            />
+          </div>
         </section>
 
+        {workspaceMode === 'desi-mental-models' ? (
+          <BoundedDesiMentalModelsStudio initialDomain="ood-microservices" />
+        ) : (
         <div className="grid gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="space-y-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -249,6 +271,7 @@ ReserveInventory.v1 {
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500"><span>Curriculum coverage: {allLessons.length} lessons across five phases.</span><span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5" /> Offline simulation · no external side effects</span></div>
           </main>
         </div>
+        )}
       </div>
     </div>
   );

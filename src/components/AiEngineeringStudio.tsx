@@ -42,6 +42,7 @@ import { AiMlHarnessHandbookView } from './ai/AiMlHarnessHandbookView';
 import { AiWeightsAndOpsHub } from './ai/AiWeightsAndOpsHub';
 import { AgenticAiMasterbook200View } from './ai/AgenticAiMasterbook200View';
 import { SpringAi2MasterStudio } from './ai/SpringAi2MasterStudio';
+import { DesiMentalModelsStudio } from './shared/DesiMentalModelsStudio';
 
 const AiDfdVisualizer = withStudioBoundary(AiDfdVisualizerBase, {
   studioName: 'AI Architecture DFD Visualizer',
@@ -57,6 +58,9 @@ const BoundedAgenticAiMasterbook200View = withStudioBoundary(AgenticAiMasterbook
 });
 const BoundedSpringAi2MasterStudio = withStudioBoundary(SpringAi2MasterStudio, {
   studioName: 'Spring AI 2.x Interactive Curriculum & Visual Simulator',
+});
+const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
+  studioName: 'Desi Mental Models — AI, LLMs, RAG & Spring AI 2.x',
 });
 
 interface AiEngineeringProgress {
@@ -75,6 +79,7 @@ const EMPTY_AI_PROGRESS: AiEngineeringProgress = {
 
 type WorkspaceTab =
   | 'spring-ai-2'
+  | 'desi-mental-models'
   | 'agentic-200'
   | 'weights-ops'
   | 'ontology-dfd'
@@ -518,6 +523,13 @@ export function AiEngineeringStudio() {
                 shortLabel: 'Spring AI 2.x',
                 count: 10,
                 icon: Code2,
+              },
+              {
+                id: 'desi-mental-models',
+                label: 'Desi Mental Models (AI · LLMs · Spring AI)',
+                shortLabel: 'Desi Models',
+                count: 60,
+                icon: BookOpen,
               },
               {
                 id: 'agentic-200',
@@ -1035,6 +1047,10 @@ export function AiEngineeringStudio() {
       )}
 
       {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
+
+      {activeTab === 'desi-mental-models' && (
+        <BoundedDesiMentalModelsStudio initialDomain="ai-llm" />
+      )}
 
       {activeTab === 'agentic-200' && <BoundedAgenticAiMasterbook200View />}
 

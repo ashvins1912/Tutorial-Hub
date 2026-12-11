@@ -14,7 +14,15 @@ import { useAsyncCatalog } from '../hooks/useAsyncCatalog';
 import { usePatternForgeStore } from '../store/usePatternForgeStore';
 import { apiFetch } from '../lib/apiFetch';
 import { BEGINNER_TO_ADVANCED_PATH } from '../data/knowledgeLinkRegistry';
-import { CopyButton } from './ui';
+import { CopyButton, SegmentedTabBar } from './ui';
+import { withStudioBoundary } from './hoc';
+import { DesiMentalModelsStudio } from './shared/DesiMentalModelsStudio';
+
+const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
+  studioName: 'Desi Mental Models — All 5 Engineering Domains',
+});
+
+type QuickRevisionMode = 'desi-mental-models' | 'flashcards-notes';
 
 export function QuickRevisionHub() {
   const {
@@ -23,6 +31,7 @@ export function QuickRevisionHub() {
   const { data: PROBLEMS } = useAsyncCatalog('interactive-problems');
   const selectProblem = usePatternForgeStore((s) => s.selectProblem);
   const setActiveView = usePatternForgeStore((s) => s.setActiveView);
+  const [hubMode, setHubMode] = useState<QuickRevisionMode>('desi-mental-models');
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
@@ -112,7 +121,34 @@ export function QuickRevisionHub() {
   const activePattern = CURRICULUM_PATTERNS[cardIdx % CURRICULUM_PATTERNS.length];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedTabBar<QuickRevisionMode>
+          ariaLabel="Quick Revision Hub workspaces"
+          activeTab={hubMode}
+          onChange={setHubMode}
+          tabs={[
+            {
+              id: 'desi-mental-models',
+              label: 'Desi Mental Models · All 7 Domains',
+              shortLabel: 'Desi Mental Models',
+              count: 60,
+              icon: Lightbulb,
+            },
+            {
+              id: 'flashcards-notes',
+              label: 'Spaced Revision, Flashcards & Notes',
+              shortLabel: 'Flashcards & Notes',
+              icon: NotebookPen,
+            },
+          ]}
+        />
+      </div>
+
+      {hubMode === 'desi-mental-models' ? (
+        <BoundedDesiMentalModelsStudio initialDomain="all" />
+      ) : (
+      <div className="space-y-8">
       <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl p-5 space-y-3" aria-label="Spaced revision queue">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><p className="text-xs font-mono text-sky-600 dark:text-sky-400">SPACED RETRIEVAL</p><h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Your objective review queue</h2><p className="text-[11px] text-slate-500">{reviewQueueStatus}</p></div>
@@ -380,6 +416,8 @@ export function QuickRevisionHub() {
           ))}
         </div>
       </section>
+      </div>
+      )}
     </div>
   );
 }

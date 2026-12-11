@@ -32,8 +32,10 @@ import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView
 import { InternetSearchAiWebLab } from './InternetSearchAiWebLab';
 import { ComputerNetworkingMasteryLab } from './ComputerNetworkingMasteryLab';
 import { SpringAi2MasterStudio } from '../ai/SpringAi2MasterStudio';
+import { DesiMentalModelsStudio } from '../shared/DesiMentalModelsStudio';
 
 type FullStackTab =
+  | 'desi-mental-models'
   | 'spring-ai-2'
   | 'networking-lan-wan-vpn'
   | 'internet-to-pixels'
@@ -82,6 +84,9 @@ const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkin
 });
 const BoundedSpringAi2MasterStudio = withStudioBoundary(SpringAi2MasterStudio, {
   studioName: 'Spring AI 2.x Interactive Curriculum & Visual Simulator',
+});
+const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
+  studioName: 'Desi Mental Models — Full-Stack, Auth, DBs & Networking',
 });
 
 export function FullStackSystemsStudio() {
@@ -183,6 +188,13 @@ export function FullStackSystemsStudio() {
             wrap
             tabs={[
               {
+                id: 'desi-mental-models',
+                label: 'Desi Mental Models (5-Layer · All 7 Domains)',
+                shortLabel: 'Desi Models',
+                count: 60,
+                icon: Layers,
+              },
+              {
                 id: 'spring-ai-2',
                 label: 'Spring AI 2.x · Boot 4 Simulator',
                 shortLabel: 'Spring AI 2.x',
@@ -264,6 +276,9 @@ export function FullStackSystemsStudio() {
       )}
 
       {/* Active Workspace */}
+      {activeTab === 'desi-mental-models' && (
+        <BoundedDesiMentalModelsStudio initialDomain="fullstack-network" />
+      )}
       {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
       {activeTab === 'networking-lan-wan-vpn' && <BoundedComputerNetworkingMasteryLab />}
       {activeTab === 'internet-to-pixels' && <BoundedInternetSearchAiWebLab />}
