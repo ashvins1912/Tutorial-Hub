@@ -13,8 +13,8 @@ export const DESI_MODELS_PART_3: DesiMentalModelTopic[] = [
     analogyTagline: 'India Post PIN-Code Sorting + Multi-Lane Express Highway With Zero Toll Stops',
     complexityOrSlo: 'DNS Cached: <5ms · HTTP/3 QUIC 0-RTT Mobile Gain: 30%–50%',
     desiStory: [
-      'When you type `zomato.com`, your phone first opens the global phonebook (**DNS**) to turn that human name into a numeric address like `104.18.22.4`. Then your message is sliced into 1,500-byte postcards (**Packets**). Just like India Post sorts letters by PIN code—first State, then City, then Post Office (**BGP Autonomous Systems & Longest Prefix Match**)—routers hop your packets across undersea fiber cables and Indian IXPs in milliseconds.',
-      'And why is modern **HTTP/3 (QUIC)** so much faster on Indian 4G/5G trains than old TCP? On a single-lane road (TCP HTTP/2), if ONE auto-rickshaw stalls (1 lost packet), every car behind it freezes (Head-of-Line Blocking). HTTP/3 over UDP builds independent parallel express lanes—if Lane 2 drops a packet, Lanes 1, 3, and 4 keep cruising at full speed, and your session stays alive seamlessly when you step out of home Wi-Fi onto Jio/Airtel 5G!',
+      'When you type `zomato.com`, your phone first checks the global phonebook (**DNS**) to turn that name into an IP like `104.18.22.4`. Next, your request splits into 1,500-byte postcards (**Packets**). Just like India Post sorts letters by PIN code—State, then City, then Post Office—routers use **BGP** and Longest Prefix Match to hop packets across fiber cables in milliseconds.',
+      'Why is **HTTP/3 (QUIC)** so much faster on Indian 4G/5G trains than older TCP? On a single-lane road (TCP HTTP/2), one stalled auto-rickshaw (one lost packet) freezes every car behind it (**Head-of-Line Blocking**). HTTP/3 over UDP builds independent express lanes. If Lane 2 drops a packet, Lanes 1, 3, and 4 keep cruising—and your session stays alive as you switch from home Wi-Fi to Jio or Airtel 5G.',
     ],
     mappingTable: [
       {
@@ -153,8 +153,8 @@ PersistentKeepalive = 25 # Keeps Society NAT pinhole alive every 25s`,
     analogyTagline: 'Tamper-Proof Airport Boarding Pass Signed by CISF + Short Validity',
     complexityOrSlo: 'JWT Signature Verify: <0.2ms (Zero DB Hit) · Access TTL: 15 min',
     desiStory: [
-      'When you check in at Bengaluru Airport, the airline counter verifies your Aadhaar once (Login / OAuth2 Identity Provider) and prints a **digitally stamped Boarding Pass** saying "Passenger: Asha, Flight: 6E-204, Seat: 12A, Valid till 4 PM." At Security, Lounge, and Boarding Gate (your Microservices), officers do NOT phone the check-in desk every time to ask who you are—they simply verify the tamper-proof stamp signature right on the pass in 1 second (**Stateless JWT**)!',
-      'What if someone edits "Seat 12A" to "Business 1A" with a pen? The cryptographic signature (RS256/ES256) instantly breaks, and the gate rejects the forged pass! And because you cannot easily recall a printed pass mid-air, Access Tokens expire quickly (15 minutes) while a secure HttpOnly Refresh Token silently fetches a fresh boarding pass.',
+      'At Bengaluru Airport check-in, the airline verifies your Aadhaar once (Login / OAuth2 Identity Provider) and prints a **digitally stamped Boarding Pass**. It lists your name, flight `6E-204`, Seat `12A`, and expiry time. At Security, the Lounge, and the Boarding Gate (your Microservices), officers never phone the check-in desk. They simply verify the tamper-proof stamp right on the pass in under a millisecond (**Stateless JWT**).',
+      'What if someone alters "Seat 12A" to "Business 1A" with a pen? The cryptographic signature (RS256/ES256) breaks immediately, and the gate rejects the pass. Because a printed pass cannot be recalled easily, Access Tokens expire fast (15 minutes) while an `HttpOnly` Refresh Token silently fetches a fresh one.',
     ],
     mappingTable: [
       {
@@ -300,8 +300,8 @@ ORDER BY created_at DESC LIMIT 20;`,
     analogyTagline: 'Smart Multi-Tasking Counter Staff + Restaurant Thali Plating Line',
     complexityOrSlo: 'JVM Concurrency: 100k Virtual Threads · Browser Target: 60fps (16.6ms/frame)',
     desiStory: [
-      'In old Java (Platform Threads), each HTTP request locked up one full human waiter standing frozen at the kitchen window for 2 seconds waiting for the dosa to cook (waiting on DB or LLM HTTP I/O). With 200 waiters (Tomcat thread pool = 200), customer #201 had to wait outside even though the restaurant had plenty of space! **Java 21/25 Virtual Threads** let one waiter take customer #1’s order, instantly walk away to serve 50 other tables while the dosa cooks, and come back the millisecond the bell rings—scaling to 100,000 concurrent waiting calls using simple readable code.',
-      'Meanwhile on the user’s phone, the browser turns raw HTML/CSS/JS into pixels like a **Thali Assembly Line (Critical Rendering Path)**: parse HTML (DOM) + parse CSS (CSSOM) -> combine into Render Tree -> measure exact bowl positions (**Layout/Reflow**) -> fill colors (**Paint**) -> layer glass plates on GPU (**Composite**). Animating `transform` & `opacity` glides smoothly on the GPU at 60fps; animating `width` or `top` forces the chef to re-measure the entire thali 60 times a second (jank!).',
+      'In older Java (Platform Threads), each HTTP request pinned one human waiter standing frozen at the kitchen window for two seconds while a dosa cooked (waiting on DB or LLM I/O). With 200 waiters in the Tomcat pool, customer #201 waited outside even with empty tables! **Java 21/25 Virtual Threads** fix this cleanly. One waiter takes Table 1’s order, walks away to serve 50 other tables while the dosa cooks, and returns the instant the bell rings—scaling to 100,000 concurrent calls with simple readable code.',
+      'On the user’s phone, the browser turns code into pixels like a **Thali Assembly Line (Critical Rendering Path)**. First, it parses HTML (DOM) and CSS (CSSOM) into a Render Tree. Next, it measures every bowl position (**Layout**), fills colors (**Paint**), and layers plates on the GPU (**Composite**). Animating `transform` and `opacity` glides on the GPU at 60fps. Animating `width` or `top` forces the chef to re-measure the whole thali 60 times a second, causing mobile jank.',
     ],
     mappingTable: [
       {
@@ -337,7 +337,7 @@ ORDER BY created_at DESC LIMIT 20;`,
           'Reserve explicit `width`/`height` on images (stops CLS layout shift), code-split heavy studio bundles (`React.lazy`), and keep animations strictly on compositor properties (`transform`, `opacity`).',
       },
     ],
-    mermaidTitle: 'Backend Virtual Threads -> Browser Critical Rendering Path (CRP)',
+    mermaidTitle: 'Backend Virtual Threads → Browser Critical Rendering Path (CRP)',
     mermaidCode: `flowchart LR
   VT["Spring Boot 4 Virtual Threads (10k I/O Calls)"] --> HTML["Stream HTML/JSON over HTTP/3"]
   HTML --> DOM["DOM + CSSOM -> Render Tree"]
@@ -353,11 +353,11 @@ server:
   shutdown: graceful # Finish active orders cleanly before Kubernetes pod exit`,
     productionReality: {
       tatkalSpikeFailure:
-        'Enabling Virtual Threads lets 5,000 requests hit your backend simultaneously—immediately overwhelming a downstream PostgreSQL database with only 20 connections unless guarded by a Semaphore/Bulkhead!',
+        'Virtual Threads let 5,000 requests enter your backend at once. Without a Semaphore or Bulkhead, that wave immediately overwhelms a PostgreSQL database that only allows 20 connections.',
       seniorEngineerFix:
-        'Virtual Threads eliminate thread-pool starvation, NOT downstream DB/API limits—always pair Virtual Threads with bounded HikariCP pools, Resilience4j bulkheads, and GPU-composited frontend code-splitting.',
+        'Virtual Threads fix thread-pool starvation, not downstream DB limits. Always pair them with bounded HikariCP pools, Resilience4j bulkheads, and GPU-composited frontend animations.',
       beginnerJugaadMistake:
-        'Pooling Virtual Threads inside a `ThreadPoolExecutor` (never pool Virtual Threads—create one cheap virtual thread per task!) or animating CSS `height`/`left` inside a React scroll handler.',
+        'Pooling Virtual Threads inside a `ThreadPoolExecutor`—never pool them, just spawn one cheap virtual thread per task. On the frontend, avoid animating CSS `height` or `left` inside scroll handlers.',
     },
   },
 ];

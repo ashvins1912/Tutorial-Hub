@@ -10,8 +10,8 @@ export const DESI_MODELS_PART_6_OOD_MICRO: DesiMentalModelTopic[] = [
     analogyTagline: 'ATM Machine Front Panel & Universal Indian 3-Pin Wall Socket',
     complexityOrSlo: 'Low coupling · High cohesion · Safe change velocity',
     desiStory: [
-      'An **ATM machine** teaches OOP in 10 seconds: you only press "Withdraw ₹2,000" on the clean keypad (**Abstraction**); the cash vault and PIN encryption stay locked behind steel (**Encapsulation**); and whether you insert an HDFC, SBI, or ICICI card, the same `withdraw()` button runs that bank’s custom logic (**Polymorphism**).',
-      '**SOLID** is why your house uses a standard 3-pin wall socket instead of soldering your phone charger directly into the house wiring! When you buy a new mixer, laptop, or TV, you never break open the wall (**Open/Closed Principle**: open for new appliances, closed for wall demolition). Your wall socket depends on the **3-pin interface**, never on a specific brand (**Dependency Inversion Principle**).',
+      'An **ATM machine** explains OOP in 10 seconds. You tap "Withdraw ₹2,000" on a simple screen (**Abstraction**), while cash and PIN logic stay locked behind steel (**Encapsulation**). Insert an HDFC, SBI, or ICICI card, and the same `withdraw()` button runs that bank’s own rules (**Polymorphism**).',
+      '**SOLID** is why your house uses a standard 3-pin wall socket instead of soldering a charger into wall wires. Buying a new mixer or laptop never requires breaking wall plaster (**Open/Closed Principle**). The wiring depends only on the **3-pin socket contract**, never on one TV brand (**Dependency Inversion**).',
     ],
     mappingTable: [
       {
@@ -89,11 +89,11 @@ public class CheckoutService {
 }`,
     productionReality: {
       tatkalSpikeFailure:
-        'A 2,500-line `OrderManager` god-class mixing PDF invoice formatting, Razorpay HTTP retries, and SQL queries causes an innocent invoice tweak to accidentally break UPI payment retries in production.',
+        'A 2,500-line `OrderManager` god-class mixes PDF invoices, Razorpay retries, and SQL queries. One tiny invoice edit accidentally breaks UPI retries in production.',
       seniorEngineerFix:
-        'Split responsibilities along business boundaries (Order, Billing, Notification), inject ports via constructor DI, and enforce boundaries with ArchUnit or module visibility.',
+        'Split classes along real business boundaries (Order, Billing, Alerts). Inject ports through constructors and guard boundaries with ArchUnit tests.',
       beginnerJugaadMistake:
-        'Writing a 15-branch `if (type.equals("UPI")) ... else if (type.equals("CARD")) ...` copy-pasted across 6 files instead of polymorphic strategy beans.',
+        'Copy-pasting a 15-branch `if (type.equals("UPI")) ...` chain across 6 files instead of using clean polymorphic strategy classes.',
     },
   },
   {
@@ -299,8 +299,8 @@ public class BankVerificationClient {
     analogyTagline: 'Single Master Kitchen vs. Mall Food Court + Reception & Security Intercom',
     complexityOrSlo: 'Start Modular Monolith · Split by team & scaling bottleneck',
     desiStory: [
-      'A **Modular Monolith** is a well-organized restaurant with clean internal sections (Tandoor, South Indian, Sweets) inside one building—passing a plate between sections takes nanoseconds (in-process function call) and one cashier handles the bill (single ACID DB). **Microservices** turn that into a giant Mall Food Court where Pizza, Dosa, and Chai are separate shops with their own kitchens, own billing, and independent scaling—so if 500 people want Chai, you hire 5 more Chai staff without touching the Pizza shop!',
-      'The **API Gateway** is the Mall Main Entrance checking tickets and routing visitors to the right floor. A **Service Mesh (Istio/Envoy Sidecars)** puts a standardized security guard beside every single shop door so every shop-to-shop delivery is automatically encrypted (**mTLS**), timed, and traced—without every chef having to learn cryptography.',
+      'A **Modular Monolith** is one tidy restaurant with separate Tandoor, Dosa, and Sweets counters. Passing a plate takes nanoseconds (a direct function call), and one cashier runs the bill (one ACID database). **Microservices** split that into a Mall Food Court. Pizza, Dosa, and Chai run separate kitchens and billing—so if 500 guests want Chai, you scale just the Chai shop!',
+      'The **API Gateway** is the Mall Entrance checking passes and routing guests. A **Service Mesh (Istio/Envoy)** places a security guard beside every shop door. Shop-to-shop deliveries stay encrypted (**mTLS**), timed, and traced automatically without every chef learning cryptography.',
     ],
     mappingTable: [
       {
@@ -428,22 +428,22 @@ spec:
       {
         stepTitle: 'Choreography vs. Orchestration Sagas',
         detail:
-          'Choreography lets services react to each other’s Kafka events (simple for 2–3 steps, spaghetti for 8+ steps). Orchestration uses a dedicated Saga Coordinator (Temporal.io / Camunda) that explicitly tracks state, retries, and compensations.',
+          'Choreography lets services react directly to Kafka events—great for 2–3 steps, messy past 6. Orchestration uses a central conductor (Temporal or Camunda) to track every step, retry, and undo cleanly.',
       },
       {
-        stepTitle: 'Idempotent Consumers Handle Duplicate Outbox Deliveries',
+        stepTitle: 'Idempotent Consumers Stop Duplicate Events',
         detail:
-          'Outbox + Debezium guarantees *at-least-once* delivery—never *exactly-once* over an unreliable network. Every downstream consumer stores `processed_event_id` in a unique table to ignore duplicates safely.',
+          'Outbox + Debezium guarantees *at-least-once* delivery, so duplicates can happen on network retries. Every consumer records `event_id` in a `UNIQUE` inbox table to skip repeats safely.',
       },
       {
-        stepTitle: 'Pivot Transaction Divides Retryable vs. Compensatable Steps',
+        stepTitle: 'The Pivot Step Splits Undo vs. Retry',
         detail:
-          'Before the Pivot (e.g., Payment Captured), failures trigger backward compensations. After the Pivot succeeds, downstream steps (Send Receipt, Dispatch Courier) must be retried forward until completion.',
+          'Before the Pivot (like Payment Captured), failures run undo steps backward. Once the Pivot succeeds, later steps (Email Receipt, Book Courier) keep retrying forward until done.',
       },
       {
-        stepTitle: 'Why 2PC (XA) Fails in Modern Cloud Microservices',
+        stepTitle: 'Why 2-Phase Commit (2PC) Hurts Cloud Scale',
         detail:
-          '2PC holds database locks across network round-trips; if the coordinator crashes mid-prepare, every participant remains stuck holding locks indefinitely, killing availability.',
+          '2PC locks rows across multiple services over the network. If the coordinator crashes mid-way, every database stays locked and stalls live traffic.',
       },
     ],
     mermaidTitle: 'Transactional Outbox + Saga Compensation Flow',
@@ -477,11 +477,11 @@ COMMIT;
 -- Debezium tails Postgres WAL -> publishes outbox_events row to Kafka -> marks relayed!`,
     productionReality: {
       tatkalSpikeFailure:
-        'A pod OOM-kills right after committing a Razorpay payment to Postgres but before calling `kafka.send()`, leaving 1,400 paid customers with "Order Pending Forever" during a flash sale.',
+        'A pod crashes right after saving a Razorpay payment to Postgres, before calling `kafka.send()`. Result: 1,400 paid customers sit stuck on "Order Pending" during a flash sale.',
       seniorEngineerFix:
-        'Use the Transactional Outbox + Debezium CDC for all state-to-event publishing, orchestrate complex multi-step checkouts with Temporal/Saga state machines, and enforce consumer idempotency.',
+        'Write the order and an outbox row in one Postgres commit, then relay via Debezium CDC. Orchestrate multi-step checkouts with Temporal and enforce consumer idempotency.',
       beginnerJugaadMistake:
-        'Calling `db.save(order); kafka.publish(order);` sequentially without an outbox—creating ghost orders and silent financial discrepancies whenever Kafka blips.',
+        'Calling `db.save(order)` followed directly by `kafka.publish(order)` without an outbox. Every brief Kafka hiccup leaves ghost orders and broken books.',
     },
   },
   {
@@ -493,8 +493,8 @@ COMMIT;
     analogyTagline: 'Multi-Counter Bank vs. One Ultra-Fast Chai-Wala vs. Single-Spoon Kitchen',
     complexityOrSlo: 'Match runtime concurrency model to CPU-bound vs. I/O-bound workload',
     desiStory: [
-      'Why do top companies run Java, Node.js, Go, and Python together? Picture 4 different Indian kitchens! **Node.js (Single-Threaded Event Loop)** is one super-fast chai-wala: he puts 50 kettles on the stove (async I/O) and immediately takes the next customer’s order while water boils—blazing fast for I/O, but if someone asks him to peel 10 kg of garlic by hand (CPU-heavy loop), the entire line freezes!',
-      '**Python’s GIL (Global Interpreter Lock)** is a kitchen with 4 chefs but only ONE cooking spoon for pure Python bytecode—great when chefs hand heavy math to C/CUDA GPU helpers (PyTorch/NumPy release the GIL!), bad for pure-Python CPU threads (use multiprocessing or Python 3.13+ free-threaded builds). **Go Goroutines & Java 21+ Virtual Threads** are lightweight 2 KB helpers multiplexed onto OS cores by a smart M:N scheduler—handling 100,000+ concurrent network calls effortlessly with simple synchronous code!',
+      'Why do top tech teams mix Java, Node.js, Go, and Python? Picture 4 Indian kitchens! **Node.js** is one lightning-fast chai-wala: he puts 50 kettles on the stove (async I/O) and takes the next order while water boils. Great for I/O—but ask him to peel 10 kg of garlic by hand (heavy CPU work), and the whole line freezes!',
+      '**Python’s GIL** is a kitchen with 4 chefs sharing ONE cooking spoon for pure Python code. It flies when chefs hand heavy math to C/GPU helpers (NumPy and PyTorch release the GIL), but needs multiple processes for pure-Python CPU work. **Go Goroutines and Java 21+ Virtual Threads** are 2 KB nimble waiters mapped onto OS cores—handling 100,000+ network calls with simple synchronous code.',
     ],
     mappingTable: [
       {
@@ -597,8 +597,8 @@ func FetchFastestQuote(ctx context.Context, fetchers []func(context.Context) int
     analogyTagline: 'How "Customer" Means Different Things at Sales, Billing & Delivery Desks',
     complexityOrSlo: 'Zero framework leakage · Long-term codebase maintainability',
     desiStory: [
-      'In a big Indian e-commerce company like Flipkart, the word **"Order"** means totally different things to different teams: to the **Cart Team**, it’s coupons and discounts; to **Payments**, it’s paise and UPI reference IDs; to the **Warehouse**, it’s box weight and PIN-code barcode. Trying to cram all 150 fields into ONE giant `Order` class creates chaos. **DDD Bounded Contexts** give each team its own clean, focused model with its own Ubiquitous Language.',
-      '**Hexagonal (Ports & Adapters) Architecture** puts your precious business rules inside an inner temple sanctum (Domain Core). Whether requests arrive via REST, gRPC, Kafka, or CLI—and whether data lives in PostgreSQL, MongoDB, or an in-memory test map—all external tech stays outside on the walls as pluggable **Adapters**.',
+      'At Flipkart, the word **"Order"** means something different to every team. For **Cart**, it is coupons and discounts; for **Payments**, it is paise and UPI IDs; for the **Warehouse**, it is box weight and PIN code. Stuffing 150 fields into one giant `Order` class creates chaos. **DDD Bounded Contexts** give each team its own clean, focused model.',
+      '**Hexagonal Architecture** keeps your core business rules inside an inner temple sanctum. Requests may arrive via REST, gRPC, or Kafka, and data may live in Postgres or MongoDB. All external tech stays outside as swappable **Adapters**.',
     ],
     mappingTable: [
       {

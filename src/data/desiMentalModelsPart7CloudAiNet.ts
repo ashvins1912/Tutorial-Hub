@@ -91,11 +91,11 @@ redis.call("PEXPIRE", key, 60000)
 return {1, math.floor(tokens)}   -- Allowed!`,
     productionReality: {
       tatkalSpikeFailure:
-        'A Fixed-Window rate limiter (`100 req/min`) lets a scraper fire 100 requests at `10:00:59` and 100 more at `10:01:01`—sneaking 200 requests in 2 seconds and overloading the origin.',
+        'A Fixed-Window limit (`100 req/min`) lets a scraper send 100 requests at `10:00:59` and 100 more at `10:01:01`. That sneaks 200 requests past the gate in two seconds.',
       seniorEngineerFix:
-        'Use Sliding Window Counter or Token Bucket in Redis Lua at the API Gateway (Envoy/Kong), partition keys by `(tenantId, route)` so one noisy tenant never starves others, and add consistent hashing with vnodes on caches.',
+        'Run Sliding Window Counter or Token Bucket in Redis Lua at your API Gateway (Envoy or Kong). Partition keys by `(tenantId, route)` so one noisy tenant never starves others, and add vnodes on caches.',
       beginnerJugaadMistake:
-        'Storing rate-limit counters in a local Node/Java `Map` when running 20 Kubernetes pods behind a load balancer—letting every user silently get 20× the intended quota.',
+        'Keeping rate-limit counters in a local Java or Node `Map` across 20 Kubernetes pods. Each user silently gets 20× the intended quota.',
     },
   },
   {
@@ -312,8 +312,8 @@ export function matchIncomingBuy(
     analogyTagline: 'Red-Cloth Bahi-Khata With Zero Eraser & Bank Vault + Second-City Backup Locker',
     complexityOrSlo: 'Σ(Debits) === Σ(Credits) always · RPO < 5s · RTO < 60s',
     desiStory: [
-      'A traditional Indian merchant’s red-cloth **Bahi-Khata** obeys one sacred rule: **NEVER use an eraser!** If you wrote ₹500 by mistake, you never overwrite the old line—you write a fresh reversing entry of −₹500 so every single rupee in history is auditable. That is **Double-Entry Event Sourcing**: every money movement writes TWO immutable rows (Debit Sender + Credit Receiver) summing strictly to ZERO. Current balance is just a cached projection of the immutable ledger!',
-      'To protect that ledger in AWS/GCP, **VPC Zero-Trust Networking** puts the bank vault (Databases) inside a windowless **Private Subnet** with zero public IP, behind a **Public Subnet** lobby (ALB + NAT Gateway). And **Multi-Region Disaster Recovery** mirrors the vault from Mumbai (`ap-south-1`) to Hyderabad (`ap-south-2`) so even a cyclone or regional power outage meets strict **RPO** (max data lost) and **RTO** (max recovery time) RBI norms.',
+      'An Indian merchant’s red-cloth **Bahi-Khata** obeys one sacred rule: **never use an eraser.** Wrote ₹500 by mistake? You never overwrite that line. Instead, you write a fresh reversing entry of −₹500 so every rupee stays auditable. That is **Double-Entry Event Sourcing**. Every transfer writes two immutable rows—Debit Sender and Credit Receiver—whose sum is always ZERO. Your current balance is just a fast cached projection of that ledger.',
+      'To protect that ledger in AWS or GCP, **VPC Zero-Trust Networking** locks the bank vault (Databases) inside a windowless **Private Subnet** with no public IP. Only the **Public Subnet** lobby (ALB + NAT Gateway) faces the street. **Multi-Region DR** then mirrors Mumbai (`ap-south-1`) to Hyderabad (`ap-south-2`) so even a cyclone meets strict RBI **RPO** (max data lost) and **RTO** (max recovery time) targets.',
     ],
     mappingTable: [
       {
@@ -389,11 +389,11 @@ CREATE TABLE ledger_postings (
 -- Never issue UPDATE or DELETE on ledger_postings; refund by inserting a reversing journal!`,
     productionReality: {
       tatkalSpikeFailure:
-        'A bank stores only a mutable `UPDATE accounts SET balance = balance - 500` column with no immutable double-entry ledger; when a buggy retry script runs twice, nobody can reconstruct which ₹12 lakh disappeared during audit.',
+        'A bank only updates a mutable `balance` column with no immutable ledger. When a buggy retry script runs twice, nobody can trace which ₹12 lakh went missing during an audit.',
       seniorEngineerFix:
-        'Make the double-entry append-only journal the single source of truth, lock DBs inside private VPC subnets with zero public IPs, and run automated quarterly Mumbai→Hyderabad DR failover drills.',
+        'Make an append-only double-entry journal your source of truth. Keep databases in private VPC subnets with zero public IPs, and run quarterly Mumbai-to-Hyderabad DR failover drills.',
       beginnerJugaadMistake:
-        'Putting RDS PostgreSQL in a Public Subnet with `0.0.0.0/0` security group "temporarily for debugging" or storing static `AWS_SECRET_ACCESS_KEY` strings in Docker env vars.',
+        'Opening RDS PostgreSQL in a Public Subnet to `0.0.0.0/0` "just for quick debugging," or pasting static `AWS_SECRET_ACCESS_KEY` strings into Docker env files.',
     },
   },
 
@@ -483,11 +483,11 @@ def causal_self_attention(Q: np.ndarray, K: np.ndarray, V: np.ndarray) -> np.nda
     return weights @ V  # Weighted blend of Value meanings`,
     productionReality: {
       tatkalSpikeFailure:
-        'Indian regional languages (Hindi/Tamil/Telugu) can consume 2–4× more tokens per sentence on English-centric tokenizers, silently blowing 4× your LLM API bill and hitting context-window limits early.',
+        'Hindi, Tamil, or Telugu text can use 2–4× more tokens per sentence on English-heavy tokenizers. That silently multiplies your LLM API bill and hits context limits early.',
       seniorEngineerFix:
-        'Benchmark exact token counts with the provider’s tokenizer on real Indian/Hinglish payloads before launch, pick multilingual tokenizers (Gemini/modern BPE), and cap `maxOutputTokens`.',
+        'Measure real token counts on Indian and Hinglish payloads before launch. Choose strong multilingual tokenizers (like Gemini or modern BPE) and always set `maxOutputTokens`.',
       beginnerJugaadMistake:
-        'Estimating prompt costs by `text.length / 4` for Devanagari or JSON payloads—underestimating real token consumption by 300% and triggering unexpected 429/context-length crashes.',
+        'Estimating prompt costs with `text.length / 4` on Devanagari or JSON text. That undercounts real tokens by 300% and causes sudden rate-limit or context errors.',
     },
   },
   {
@@ -499,8 +499,8 @@ def causal_self_attention(Q: np.ndarray, K: np.ndarray, V: np.ndarray) -> np.nda
     analogyTagline: 'Keeping Exam Rough-Work Formula Sheet on Desk & Packing Heavy Suitcases Efficiently',
     complexityOrSlo: 'Prefill = Compute-bound · Decode = HBM Memory-Bandwidth-bound',
     desiStory: [
-      'When an LLM writes a 500-word essay one token at a time, without a **KV Cache** it would have to re-read and recompute Key & Value matrices for all 499 previous words just to generate word #500! A **KV Cache** is your exam rough-work sheet taped to the desk: compute K and V for each past word ONCE, save them in GPU HBM VRAM, and only compute the single newest token at each step!',
-      'Why does a 70B model need 140 GB of VRAM at FP16 (2 bytes/weight) when your GPU only has 80 GB? **Quantization (FP8 / INT4)** is like vacuum-packing winter blankets for a train journey: instead of storing 16-bit precision for every weight (`0.1428571`), you round cleanly to 4-bit or 8-bit buckets—shrinking the 70B model from 140 GB down to ~38 GB so it fits on a single GPU and streams 3× faster from HBM memory!',
+      'When an LLM writes a 500-word essay one word at a time, it faces a huge trap. Without a **KV Cache**, it would re-read and recompute Key and Value math for all 499 earlier words just to write word #500! A **KV Cache** is your exam rough-work sheet taped to the desk. Compute K and V for each past word once, store them in GPU VRAM, and only compute the newest token each step.',
+      'Now suppose a 70B model needs 140 GB of VRAM at FP16, while your GPU only holds 80 GB. **Quantization (FP8 / INT4)** works like vacuum-packing winter blankets for a train trip. Instead of storing 16-bit precision for every weight, you round cleanly to 4-bit or 8-bit buckets. The 70B model shrinks from 140 GB down to ~38 GB—fitting on one GPU and streaming 3× faster from HBM memory.',
     ],
     mappingTable: [
       {
@@ -565,11 +565,11 @@ vllm serve Qwen/Qwen2.5-32B-Instruct \\
   --port 8000`,
     productionReality: {
       tatkalSpikeFailure:
-        'A team deploys a 70B FP16 model using naive HuggingFace `.generate()` in FastAPI with no batching; 8 concurrent users trigger `CUDA Out of Memory` and p99 latency climbs to 28 seconds.',
+        'A team serves a 70B FP16 model with naive HuggingFace `.generate()` inside FastAPI and no batching. Just 8 concurrent users trigger `CUDA Out of Memory` and 28-second delays.',
       seniorEngineerFix:
-        'Serve open-weights models strictly via vLLM, SGLang, or TensorRT-LLM with PagedAttention, Continuous Batching, Prefix Caching, and FP8/AWQ quantization—and monitor TTFT + KV-cache utilization.',
+        'Serve open-weights models on vLLM, SGLang, or TensorRT-LLM with PagedAttention, Continuous Batching, Prefix Caching, and FP8/AWQ quantization. Track TTFT and KV-cache usage continuously.',
       beginnerJugaadMistake:
-        'Putting a dynamic timestamp (`Current time: 14:22:09`) at the very TOP of a 6,000-token system prompt—invalidating Prefix Caching on every single request and losing 80% cost savings!',
+        'Putting a live timestamp (`Current time: 14:22:09`) at the top of a 6,000-token system prompt. That breaks Prefix Caching on every request and throws away 80% cost savings.',
     },
   },
   {
@@ -655,11 +655,11 @@ model = get_peft_model(quantized_base_model, lora_config)
 model.print_trainable_parameters()`,
     productionReality: {
       tatkalSpikeFailure:
-        'A fintech team fine-tunes a model on 2025 RBI interest rates hoping it will "know" policies—two months later RBI changes repo rates, and the fine-tuned model confidently hallucinates outdated numbers.',
+        'A fintech team fine-tunes a model on 2025 RBI interest rates hoping it will memorize policy rules. Two months later RBI changes repo rates, and the model confidently outputs stale numbers.',
       seniorEngineerFix:
-        'Keep dynamic facts in RAG with metadata timestamps; reserve LoRA fine-tuning for distilling expensive frontier prompts onto fast 8B models or enforcing domain tone/formats, gated by automated eval regressions.',
+        'Keep changing facts in RAG with metadata timestamps. Save LoRA fine-tuning for domain tone, strict schemas, or distilling prompts onto fast 8B models—and guard every release with automated evals.',
       beginnerJugaadMistake:
-        'Evaluating a fine-tuned model on the exact same prompts it was trained on (data leakage), celebrating 99% accuracy while it fails catastrophically on real unseen user queries.',
+        'Testing a fine-tuned model on its own training prompts (data leakage). The dashboard celebrates 99% accuracy while real unseen user queries fail.',
     },
   },
   {
@@ -671,8 +671,8 @@ model.print_trainable_parameters()`,
     analogyTagline: 'Indian Wedding Committee With Father’s Sign-Off & Universal Power Adapter',
     complexityOrSlo: 'Bounded agent loops · Typed Java Records · CI-gated LLM Evals',
     desiStory: [
-      'Planning a 600-guest Indian wedding is impossible for one stressed cousin—so you split roles (**Multi-Agent Orchestration**): Catering Chacha handles menus, Decor Mausi handles flowers, and Travel Bhaiya books cabs. Crucially, they can finalize flowers freely, but before signing a ₹5 Lakh caterer cheque, **Father must approve** (**Human-in-the-Loop / HITL interrupt**)!',
-      'In Java/Spring Boot 4, **Spring AI 2.x** gives your app a **Universal Travel Adapter** (`ChatClient` over `ChatModel`): swap OpenAI, Gemini, Anthropic, or local Ollama in `application.yml` without rewriting a single Java service. Add `.entity(OrderDecision.class)` (`BeanOutputConverter`) to turn messy LLM prose into strict type-safe Java Records, and run automated **LLM-as-a-Judge Evals** in CI just like JUnit tests before every deploy!',
+      'Planning a 600-guest Indian wedding is too much for one stressed cousin. You split the work (**Multi-Agent Orchestration**): Catering Chacha handles menus, Decor Mausi handles flowers, and Travel Bhaiya books cabs. They can pick flowers freely, but before signing a ₹5 Lakh caterer cheque, **Father must approve** (**Human-in-the-Loop**).',
+      'In Java and Spring Boot 4, **Spring AI 2.x** works like a **Universal Travel Adapter**. You can swap OpenAI, Gemini, Anthropic, or local Ollama in `application.yml` without rewriting Java services. Call `.entity(OrderDecision.class)` to turn messy AI text into strict Java Records, and run automated **LLM-as-a-Judge Evals** in CI before every deploy.',
     ],
     mappingTable: [
       {
@@ -753,11 +753,11 @@ public class SupportTriageService {
 }`,
     productionReality: {
       tatkalSpikeFailure:
-        'An autonomous customer-support agent with no `maxSteps` limit or HITL gate gets tricked by a prompt-injection message into issuing 40 unauthorized ₹10,000 refunds in 2 minutes.',
+        'A support agent with no `maxSteps` cap or approval gate falls for a prompt injection. In two minutes, it issues 40 unauthorized ₹10,000 refunds.',
       seniorEngineerFix:
-        'Enforce server-side authorization inside every `@Tool` (never trust LLM arguments blindly), require HITL approval for high-value writes, cap loop iterations, and gate prompt edits with CI evals.',
+        'Enforce server-side authorization inside every `@Tool`, and never trust LLM arguments blindly. Require HITL approval for high-value writes, cap loop steps, and gate prompt changes with CI evals.',
       beginnerJugaadMistake:
-        'Testing a new system prompt on 3 happy-path examples in a chat box and pushing straight to production—breaking 20% of edge cases unnoticed until users complain.',
+        'Testing a new system prompt on 3 easy examples in a chat box and pushing straight to production. Silent regressions break 20% of edge cases before anyone notices.',
     },
   },
 
@@ -771,8 +771,8 @@ public class SupportTriageService {
     analogyTagline: '"Hello–Sunai De Raha Hai–Haan", Sealed Wax Envelope & National Highway Signboards',
     complexityOrSlo: 'TCP = 1 RTT · TLS 1.3 = 1 RTT (0-RTT resume) · BGP = Global AS GPS',
     desiStory: [
-      'Before two computers swap data reliably over **TCP**, they run the exact Indian phone-call ritual (**3-Way Handshake**): You say *"Hello?"* (**SYN**), your friend replies *"Haan, sunai de raha hai, meri aawaz aa rahi hai?"* (**SYN-ACK**), and you confirm *"Haan, bolo!"* (**ACK**). Now both know the line works both ways!',
-      'Next, **TLS 1.3** stops anyone on café Wi-Fi from eavesdropping: the server shows its government-stamped ID card (**X.509 Certificate** signed by a trusted CA), and both sides mix secret colors via Diffie-Hellman (**ECDHE**) to create a shared AES-256 symmetric session key in just ONE round trip! Meanwhile across the planet, **BGP (Border Gateway Protocol)** is the National Highway Authority board between ISPs (Jio, Airtel, AWS, Cloudflare) advertising *"To reach 142.250.0.0/15, take the Mumbai subsea cable!"*',
+      'Before two computers trade data safely over **TCP**, they run the classic Indian phone-call check (**3-Way Handshake**). You say *"Hello?"* (**SYN**). Your friend replies *"Haan, sunai de raha hai, meri aawaz aa rahi hai?"* (**SYN-ACK**). You confirm *"Haan, bolo!"* (**ACK**). Now both sides know the line works both ways.',
+      'Next, **TLS 1.3** stops anyone on café Wi-Fi from eavesdropping. The server shows its trusted ID card (**X.509 Certificate**), and both sides mix secret keys via **ECDHE** to build a shared AES-256 session key in ONE round trip. Across the globe, **BGP** acts like highway signboards between Jio, Airtel, AWS, and Cloudflare—advertising which subsea cable reaches each IP range.',
     ],
     mappingTable: [
       {
@@ -840,11 +840,11 @@ openssl s_client -connect api.example.in:443 -tls1_3 -servername api.example.in 
   | openssl x509 -noout -dates -subject -issuer`,
     productionReality: {
       tatkalSpikeFailure:
-        'An expired TLS certificate on `api.bank.in` at 2:00 AM instantly breaks every mobile app and webhook worldwide—and a misconfigured BGP route leak (like historic global outages) can vanish an entire company from the internet.',
+        'An expired TLS certificate on `api.bank.in` at 2:00 AM breaks every mobile app and webhook at once. Worse, a bad BGP route leak can vanish an entire company from the internet.',
       seniorEngineerFix:
-        'Automate TLS cert rotation via ACME / cert-manager / AWS ACM with 30-day expiry alerts, enable TLS 1.3 + HTTP/3 + BBR congestion control, and sign BGP routes with RPKI (ROA).',
+        'Automate TLS renewals via ACME, `cert-manager`, or AWS ACM with 30-day alerts. Enable TLS 1.3, HTTP/3, and BBR congestion control, and sign BGP routes with RPKI.',
       beginnerJugaadMistake:
-        'Disabling certificate verification (`NODE_TLS_REJECT_UNAUTHORIZED=0` or trusting all certs in Java) to "fix" a dev SSL error and accidentally shipping it to production—opening wide Man-in-the-Middle attacks.',
+        'Turning off SSL verification (`NODE_TLS_REJECT_UNAUTHORIZED=0`) to silence a dev error and shipping it to production. That leaves users wide open to Man-in-the-Middle attacks.',
     },
   },
   {
@@ -938,11 +938,11 @@ export function verifyWebhookSignature(rawBody: Buffer, headerSig: string, secre
 }`,
     productionReality: {
       tatkalSpikeFailure:
-        'During an IPL super-over, a reconnect storm hits after a 3-second proxy blip: 2 million clients reconnect at the exact same millisecond (Thundering Herd), crashing all WebSocket servers.',
+        'During an IPL super-over, a 3-second proxy blip drops connections. Two million phones reconnect at the exact same millisecond (Thundering Herd) and crash every WebSocket server.',
       seniorEngineerFix:
-        'Add randomized exponential backoff + jitter on client reconnects, offload WebSockets to a dedicated stateless-backplane gateway (Go/Node + Redis/NATS), and default to SSE when push is strictly server-to-client.',
+        'Add randomized exponential backoff with jitter on client reconnects. Put WebSockets on a dedicated gateway backed by Redis or NATS, and default to SSE whenever push is one-way.',
       beginnerJugaadMistake:
-        'Using `setInterval(fetch, 1000)` short polling on 100,000 open browser tabs—generating 100,000 wasted HTTP requests/second even when nothing changed.',
+        'Running `setInterval(fetch, 1000)` short polling across 100,000 open tabs. That burns 100,000 wasted HTTP calls every second even when nothing changed.',
     },
   },
   {
@@ -1062,8 +1062,8 @@ export function FastCatalogFilter({ products }: { products: { id: string; name: 
     analogyTagline: 'Society Gate Pass Against Forged Cheques & Fixed Thali vs. Buffet vs. Coded Tiffin',
     complexityOrSlo: 'Defense-in-depth headers · Binary gRPC 5–10× smaller than JSON',
     desiStory: [
-      'Security attacks map cleanly to real-world scams: **XSS** is a trickster sneaking a fake instruction sticker onto your bank’s noticeboard so every visitor’s browser executes his JS; **CSRF** is a scammer handing you a hidden form that silently uses your already-logged-in bank cookie to transfer money (**SameSite=Lax/Strict** + CSRF tokens block it!); **CORS** is your apartment security checking the Approved Visitor Register (`Access-Control-Allow-Origin`) before letting an outside website read your private API; and **SQL Injection** is writing `"1 OR 1=1"` into a form so the clerk mistakes your name for a command!',
-      'Meanwhile, choosing an API protocol is like ordering food: **REST** is a fixed North Indian Thali (simple, cacheable HTTP verbs, great for public APIs); **GraphQL** is an open buffet where your mobile app picks *exact* fields with zero over-fetching; and **gRPC (Protobuf over HTTP/2)** is the Mumbai Dabbawala’s compact binary code—5–10× faster and smaller for internal microservice-to-microservice calls!',
+      'Web attacks mirror four classic real-world scams. **XSS** is a trickster pasting fake instructions onto your bank’s noticeboard so every visitor’s browser runs his script. **CSRF** is a scammer slipping you a hidden form that silently uses your logged-in bank cookie—blocked cleanly by `SameSite=Lax/Strict` and CSRF tokens. **CORS** is society security checking the Approved Visitor Register before letting outside sites read your private API. And **SQL Injection** is writing `"1 OR 1=1"` in a form’s Name box so the clerk mistakes text for a database command.',
+      'Picking an API protocol is just like ordering food. **REST** is a fixed North Indian Thali—simple, cacheable HTTP verbs ideal for public APIs. **GraphQL** is a custom buffet where your mobile app picks exact fields with zero extra payload. **gRPC (Protobuf over HTTP/2)** is the Mumbai Dabbawala’s compact binary code—5 to 10× smaller and faster for internal microservice calls.',
     ],
     mappingTable: [
       {
@@ -1138,11 +1138,11 @@ message ReserveStockResponse {
 }`,
     productionReality: {
       tatkalSpikeFailure:
-        'Setting `Access-Control-Allow-Origin: *` together with `credentials: true` (or reflecting arbitrary `Origin` headers dynamically) lets any malicious website read authenticated users’ private account JSON directly.',
+        'Combining `Access-Control-Allow-Origin: *` with `credentials: true`—or echoing back any `Origin` header—lets a malicious website read logged-in users’ private account JSON directly.',
       seniorEngineerFix:
-        'Allowlist exact trusted origins in CORS, use parameterized SQL exclusively, store auth tokens in `HttpOnly; Secure; SameSite` cookies, enforce GraphQL query-depth limits, and use gRPC for chatty internal service calls.',
+        'Allowlist exact trusted origins in CORS, use parameterized SQL everywhere, and store auth tokens in `HttpOnly; Secure; SameSite` cookies. Cap GraphQL query depth, and use gRPC for chatty internal calls.',
       beginnerJugaadMistake:
-        'Using `dangerouslySetInnerHTML` on un-sanitized user markdown/HTML or building dynamic `ORDER BY ${req.query.sort}` strings without a strict allowlist.',
+        'Passing unsanitized user HTML into `dangerouslySetInnerHTML`, or concatenating `ORDER BY ${req.query.sort}` without checking a strict allowlist.',
     },
   },
 ];

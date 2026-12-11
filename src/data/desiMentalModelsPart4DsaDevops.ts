@@ -131,8 +131,8 @@ export function longestUniqueSubstring(s: string): number {
     analogyTagline: 'Indian Joint Family Vanshavali & AIIMS Emergency Triage Ward',
     complexityOrSlo: 'O(log n) heap push/pop · O(h) BST lookup',
     desiStory: [
-      'A Binary Search Tree is like an organized Indian joint-family property ledger where every ancestor splits the next generation cleanly: younger cousins always stand on the left side, older cousins on the right. To find a specific cousin, you ask one question at each generation and immediately skip half the family tree.',
-      'A Min/Max Heap (Priority Queue) is the AIIMS Emergency Triage counter. Regular OPD queues follow strict FIFO—first come, first served. But in Emergency, if a heart-attack patient arrives after 40 people with mild fever, the triage nurse does not sort all 41 patients alphabetically; she only ensures the most critical patient is ALWAYS at the very top of the priority board in O(log n) time.',
+      'A **Binary Search Tree** works like an organized joint-family chart. At every branch, younger cousins stand on the left and older cousins stand on the right. To find one cousin, you ask one quick question at each level and skip half the remaining family.',
+      'A **Min/Max Heap (Priority Queue)** is the AIIMS Emergency Triage counter. Regular OPD lines serve first come, first served. In Emergency, a heart-attack patient jumps straight to the top of the board in `O(log n)` time—no need to sort all 40 waiting patients.',
     ],
     mappingTable: [
       {
@@ -253,8 +253,8 @@ export class MinHeap<T> {
     analogyTagline: 'Indian Postal PIN-Code Branching & Kirana Shopkeeper Decoding Misspelled Chits',
     complexityOrSlo: 'O(L) prefix lookup · O(m·n) Levenshtein edit distance',
     desiStory: [
-      'When you type "Beng..." into Swiggy or Google Maps, it does not scan all 50,000 Indian cities from top to bottom. It walks a Trie—just like India Post sorting PIN codes digit by digit: 5 (South) → 6 (Karnataka) → 0 (Bengaluru). Every shared prefix ("Ben") is stored once, so finding every matching city takes time proportional only to the word length L (4 steps), regardless of whether there are 1,000 or 10 million cities.',
-      'What if a hungry user types "biriyani" or "byryani" instead of "biryani"? A strict Trie misses on letter 2. So search engines act like an experienced kirana shopkeeper reading a hurriedly scribbled grocery slip: they slice every word into overlapping 3-letter chunks (trigrams: "bir", "iry", "rya", "yan", "ani") to fetch close candidates fast, then score them using Levenshtein Edit Distance (how many insert/delete/replace typos separate the two words).',
+      'When you type `"Beng..."` on Swiggy or Google Maps, it does not scan 50,000 cities one by one. It walks a **Trie**, just like India Post sorting PIN codes digit by digit: `5` (South) → `6` (Karnataka) → `0` (Bengaluru). Shared prefixes are stored once, so lookup takes only `L` steps (the length of your word), even with 10 million entries.',
+      'What if a hungry user types `"byryani"` instead of `"biryani"`? A strict Trie misses on letter 2. Instead, search engines act like a sharp kirana shopkeeper decoding a messy slip. They slice words into 3-letter chunks (**trigrams**: `"bir"`, `"iry"`, `"rya"`) to pull close matches fast, then rank them by **Edit Distance** (how many typos separate the words).',
     ],
     mappingTable: [
       {
@@ -368,8 +368,8 @@ export function trigrams(text: string): Set<string> {
     analogyTagline: 'Bhool Bhulaiyaa Maze Chalk Trail & Dividing a Giant Wedding Guest List',
     complexityOrSlo: 'O(b^d) search tree · O(d) call stack depth',
     desiStory: [
-      'Imagine walking inside Lucknow’s Bara Imambara Bhool Bhulaiyaa maze with a piece of chalk. At every fork, you choose one corridor, mark a chalk arrow, and walk forward. If you hit a dead end, you do not teleport back to the entrance—you walk back ONE fork, rub off your chalk mark (undo your choice), and try the next corridor. That exact "Choose → Explore → Un-choose" loop is Backtracking.',
-      'Divide-and-Conquer (Merge Sort, Quick Sort) works like counting 10,000 wedding invitations in one evening: you split the stack in half and hand each half to two cousins, who split theirs again until every kid holds just 1 card (already sorted!), then merge sorted piles back up.',
+      'Picture walking inside Lucknow’s Bhool Bhulaiyaa maze with chalk in hand. At each fork, you pick one corridor, mark a chalk arrow, and step forward. Hit a dead end? You step back one fork, rub off the mark, and try the next corridor. That **Choose → Explore → Un-choose** loop is **Backtracking**.',
+      '**Divide-and-Conquer** works like sorting 10,000 wedding cards in one evening. You split the stack in half for two cousins, who split it again until every kid holds 1 card. Merging sorted halves back up finishes the whole pile fast.',
     ],
     mappingTable: [
       {
@@ -470,9 +470,9 @@ export function combinationSum(candidates: number[], target: number): number[][]
     analogyTagline: 'Arranging Rummy Cards, Merging Gram Panchayats & Shaadi Task Dependencies',
     complexityOrSlo: 'O(n log n) Timsort · O(α(n)) ≈ O(1) DSU · O(V+E) Topo',
     desiStory: [
-      'When you pick up 13 cards in Indian Rummy, Insertion Sort places each new card into your already-sorted hand—super fast for tiny decks, which is why Java/Python’s Timsort uses Insertion Sort on small runs and Merge Sort to stitch large runs safely without disturbing equal-key order (stability).',
-      'Union-Find (Disjoint Set Union) is like merging neighboring villages under one Gram Panchayat Sarpanch: to check if Ramesh and Suresh belong to the same Panchayat, you just ask "who is your Sarpanch?" With Path Compression, every villager remembers the top Sarpanch directly—making connectivity checks virtually O(1).',
-      'Topological Sort (Kahn’s Algorithm) is a wedding planner’s checklist: you cannot serve dinner before the Halwai cooks, and the Halwai cannot cook before gas cylinders arrive. You always execute tasks with 0 pending prerequisites first, unlock the next wave, and if tasks remain stuck at the end, you just caught a circular deadlock!',
+      'Sorting 13 Rummy cards in your hand uses **Insertion Sort**—tiny and super fast. Real languages (Java, Python, V8) use **Timsort**: it uses Insertion Sort on small chunks and Merge Sort to stitch large runs without scrambling equal items.',
+      '**Union-Find (DSU)** works like merging villages under one Gram Panchayat Sarpanch. To check if Ramesh and Suresh share a Panchayat, just ask who their Sarpanch is. With **Path Compression**, every villager points straight to the head Sarpanch, making lookups almost `O(1)`.',
+      '**Topological Sort** is a wedding checklist. You cannot serve dinner before the Halwai cooks, and he cannot cook before gas cylinders arrive. Run tasks with 0 pending prerequisites first; if any task stays stuck at the end, you just caught a circular deadlock!',
     ],
     mappingTable: [
       {
@@ -572,11 +572,11 @@ export function topoSort(n: number, edges: [number, number][]): number[] | null 
 }`,
     productionReality: {
       tatkalSpikeFailure:
-        'Using JS `Array.prototype.sort()` without a comparator sorts numbers lexicographically (`[10, 2, 1]` → `[1, 10, 2]`), silently scrambling e-commerce price filters and financial ledgers.',
+        'Calling JavaScript `arr.sort()` with no comparator sorts numbers as text (`[10, 2, 1]` becomes `[1, 10, 2]`). That silently scrambles product price filters and ledger totals.',
       seniorEngineerFix:
-        'Always pass explicit numeric comparators `(a, b) => a - b`, use DSU for real-time fraud-ring account clustering, and validate CI/microservice DAGs with Kahn’s topological sort before deploying.',
+        'Always pass `(a, b) => a - b` for numbers. Use DSU to link fraud-ring accounts fast, and validate build/service graphs with Kahn’s sort before deploy.',
       beginnerJugaadMistake:
-        'Using `q.shift()` inside a JS BFS/Kahn loop—turning an O(V+E) algorithm into O(V²) because shifting an array re-indexes every remaining element.',
+        'Calling `q.shift()` inside a JS queue loop. Every shift re-indexes the whole array and turns a fast `O(V + E)` graph scan into slow `O(V²)`.',
     },
   },
   {

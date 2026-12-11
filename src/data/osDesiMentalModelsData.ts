@@ -18,9 +18,9 @@ export const OS_MODULE_DESI_MODELS: Record<OsModuleDesiKey, DesiMentalModelTopic
     analogyTagline: 'A Housing Society RWA Manager & Bank Locker Vault — Residents Ask, Only Vault Staff Touch Hardware',
     complexityOrSlo: 'Syscall trap ~100–300 ns · Multiprogramming CPU Util: 1 - p^n',
     desiStory: [
-      'Think of a giant gated housing society in Bengaluru. Hundreds of residents (User Programs in Ring 3) want water supply, parking slots, generator power, and lift access. If every flat owner walked straight into the society transformer room to flip switches themselves, one careless resident would short-circuit the entire tower.',
-      'So the Society RWA Manager (OS Kernel in Ring 0) sits behind a locked security counter (System Call Interface). Whenever a resident needs disk water or a network parcel, they submit a formal slip at the counter (syscall trap), the security guard checks their flat ID (privilege & bounds validation), executes the privileged hardware work, and hands back the result.',
-      'Meanwhile, the society has one shared elevator shaft carrying both residents and groceries between the basement godown (RAM) and the rooftop office (CPU) — that single shared corridor is the Von Neumann Bus bottleneck, which is why modern CPUs keep fast L1/L2 caches right on the desk.'
+      'Think of a gated housing society in Bengaluru. Hundreds of residents (User Programs in Ring 3) want water, parking, generator power, and lifts. If every flat owner walked into the transformer room to flip switches, one mistake would black out the tower.',
+      'Instead, the Society RWA Manager (OS Kernel in Ring 0) sits behind a locked security desk (System Call Interface). Need disk data or a network packet? You submit a formal slip at the desk (syscall trap). The guard checks your flat ID, runs the privileged hardware step safely, and hands back the result.',
+      'Meanwhile, one shared service elevator carries both people and groceries between the basement godown (RAM) and the rooftop office (CPU). That single shared corridor is the Von Neumann Bus bottleneck—and why modern CPUs keep fast L1 and L2 caches right on the desk.'
     ],
     mappingTable: [
       {
@@ -98,9 +98,9 @@ int main(void) {
     return 0;
 }`,
     productionReality: {
-      tatkalSpikeFailure: 'During a high-RPS API surge (100k req/s), calling tiny 1-byte read()/write() syscalls in a loop causes millions of Ring 3 ↔ Ring 0 mode switches, burning CPU cycles on kernel transitions and Spectre/Meltdown KPTI page-table flushes.',
-      seniorEngineerFix: 'Batch I/O with buffered reads/writes, use zero-copy syscalls like sendfile()/splice(), or use Linux io_uring ring buffers to submit thousands of I/O ops with near-zero syscall overhead.',
-      beginnerJugaadMistake: 'Writing unbuffered byte-by-byte file loops or flushing stdout on every single log line inside a hot production loop.',
+      tatkalSpikeFailure: 'During a 100k req/s surge, calling tiny 1-byte `read()` or `write()` syscalls in a loop triggers millions of Ring 3 ↔ Ring 0 switches. That burns CPU on kernel transitions and page-table flushes.',
+      seniorEngineerFix: 'Batch I/O with buffered reads and writes, or use zero-copy calls like `sendfile()` and `splice()`. For extreme throughput, Linux `io_uring` submits thousands of I/O ops with near-zero syscall cost.',
+      beginnerJugaadMistake: 'Reading files one byte at a time or flushing `stdout` on every log line inside a hot production loop.',
     },
   },
 
@@ -113,9 +113,9 @@ int main(void) {
     analogyTagline: 'A Printed Dosa Recipe Book (Program) vs. Ten Live Tawa Orders with Token Slips (Processes & PCBs)',
     complexityOrSlo: 'Context Switch ~1–5 µs · 3 Schedulers (LTS / MTS / STS)',
     desiStory: [
-      'A printed masala dosa recipe sitting on a shelf is a Program — completely passive, using zero gas and zero tawa space. The moment a customer pays at a Bengaluru Darshini and the cashier pins a printed KOT (Kitchen Order Ticket) onto the rail, that live cooking execution becomes a Process.',
-      'That KOT slip is the Process Control Block (PCB / task_struct): it records the Order ID (PID), exact current step ("batter poured, flip next" = Program Counter), spices on hand (CPU Registers), and table number (Open File Descriptors). Ten customers can order the exact same recipe simultaneously — one Program, ten independent Processes!',
-      'When the kitchen gets overcrowded (RAM full), the Floor Manager (Mid-Term Scheduler) temporarily moves half-waiting orders to the side counter (Swap Disk: Ready-Suspended / Blocked-Suspended) so active tawas keep sizzling without chaos.'
+      'A printed masala dosa recipe on a shelf is a **Program**. It sits quietly and uses zero gas or tawa space. The moment a customer pays at a Bengaluru Darshini and a printed KOT (Kitchen Order Ticket) lands on the rail, that live cooking job becomes a **Process**.',
+      'That KOT slip is the **Process Control Block (PCB)**. It tracks the Order ID (PID), exact step ("batter poured, flip next" = Program Counter), spices in hand (CPU Registers), and table number (Open File Descriptors). Ten diners can order the same dosa at once—one Program, ten separate Processes.',
+      'When the kitchen fills up (RAM full), the Floor Manager (Mid-Term Scheduler) shifts paused tickets to a side shelf (Swap Disk: Ready-Suspended or Blocked-Suspended). Active tawas keep sizzling smoothly without chaos.'
     ],
     mappingTable: [
       {
@@ -195,9 +195,9 @@ int main(void) {
     return 0;
 }`,
     productionReality: {
-      tatkalSpikeFailure: 'Spawning one OS process per incoming user request (like old CGI servers) during a flash sale exhausts PID limits and burns 40%+ CPU just on PCB allocation, context switches, and zombie accumulation when parents forget wait().',
-      seniorEngineerFix: 'Use bounded worker pools, event-driven I/O (epoll/kqueue), or lightweight threads/goroutines with proper SIGCHLD reaping so PIDs and kernel memory stay bounded.',
-      beginnerJugaadMistake: 'Calling fork() inside a loop without waitpid() or SIGCHLD handling, slowly leaking thousands of Zombie (<defunct>) processes until the server refuses new SSH logins.',
+      tatkalSpikeFailure: 'Spawning one OS process per user request during a flash sale quickly hits PID limits. Servers burn over 40% of CPU on context switches, and missing `wait()` calls pile up zombie entries.',
+      seniorEngineerFix: 'Use bounded worker pools, event loops (`epoll`/`kqueue`), or lightweight threads and goroutines. Always reap child processes via `SIGCHLD` so kernel memory stays bounded.',
+      beginnerJugaadMistake: 'Calling `fork()` in a loop without `waitpid()`. Thousands of Zombie (`<defunct>`) slots leak until the server refuses even new SSH logins.',
     },
   },
 
@@ -292,9 +292,9 @@ export function pickNextHrrnProcess(readyQueue: ReadyProcess[], currentTime: num
     analogyTagline: 'A 5-Tray Halwai Counter (Semaphores), Old Delhi Narrow Gali (Deadlock) & Cautious SBI Loan Officer (Banker’s)',
     complexityOrSlo: 'Banker’s Safety Check: O(m · n²) · Lock ordering breaks Circular Wait',
     desiStory: [
-      'Picture a busy Chandni Chowk Halwai frying hot jalebis (Producer) and placing them on a 5-plate counter (Bounded Buffer) while waiters serve customers (Consumer). If the Halwai and Waiter reach for the exact same plate simultaneously without coordination, syrup spills everywhere (Race Condition).',
-      'So they hang three wooden tokens on hooks: empty=5 (free plates), full=0 (ready plates), and mutex=1 (only one hand on the counter at a time). Crucially, the Halwai MUST grab wait(empty) BEFORE wait(mutex) — if he grabs mutex first when the counter is full, he blocks while holding the counter key so no waiter can ever pick up a plate (instant Deadlock!).',
-      'And how does Banker’s Algorithm avoid deadlock altogether? Like a cautious SBI Branch Manager with limited cash reserves: before approving any builder’s new loan request, he runs a quick mental simulation — "If I lend this today, is there still at least one safe sequence where everyone finishes and repays?" If not, the request waits!'
+      'Picture a busy Chandni Chowk Halwai frying hot jalebis (Producer) for a 5-plate counter (Bounded Buffer) while waiters serve guests (Consumer). If the Halwai and Waiter grab the same plate at once without coordination, syrup spills everywhere (Race Condition).',
+      'So they hang three wooden tokens on hooks: `empty = 5` (free plates), `full = 0` (ready plates), and `mutex = 1` (one hand at a time). The Halwai must grab `wait(empty)` BEFORE `wait(mutex)`. If he grabs `mutex` first when the counter is full, he blocks while holding the counter key—and no waiter can ever pick up a plate (instant Deadlock).',
+      'How does **Banker’s Algorithm** prevent deadlock? Like a careful SBI Branch Manager with finite cash. Before approving a new loan, he simulates one question: "If I lend this today, is there still a safe order where everyone finishes and repays?" If not, the request waits.'
     ],
     mappingTable: [
       {
@@ -443,9 +443,9 @@ void decode_virtual_address(uint32_t vaddr) {
            vaddr, outer_dir_idx, inner_tbl_idx, page_offset);
 }`,
     productionReality: {
-      tatkalSpikeFailure: 'Deploying a memory-leaking Java/Node service on a Kubernetes node with swap enabled causes silent thrashing: p99 API latency explodes from 20ms to 15 seconds while CPU usage looks deceptively low.',
-      seniorEngineerFix: 'Disable swap on latency-sensitive K8s worker nodes, size JVM/container memory limits strictly below RAM capacity, and use HugePages (2 MB) for large databases like Postgres/Redis to slash TLB misses.',
-      beginnerJugaadMistake: 'Adding a massive 32 GB disk swap file to "fix" an Out-Of-Memory app instead of fixing the unbounded in-memory cache leak.',
+      tatkalSpikeFailure: 'Running a memory-leaking service on a Kubernetes node with swap enabled causes silent thrashing. API p99 latency jumps from 20 ms to 15 seconds while CPU graphs look deceptively calm.',
+      seniorEngineerFix: 'Turn off swap on latency-sensitive K8s nodes, and cap container memory strictly below host RAM. Enable 2 MB HugePages for Postgres or Redis to cut TLB misses.',
+      beginnerJugaadMistake: 'Adding a giant 32 GB swap file to "fix" an Out-Of-Memory crash instead of fixing the unbounded in-memory cache leak.',
     },
   },
 
@@ -458,9 +458,9 @@ void decode_virtual_address(uint32_t vaddr) {
     analogyTagline: 'A 200-Floor Society Lift (SCAN/LOOK Disk Arm) & College Library Catalog Card (Unix Inode Pointers)',
     complexityOrSlo: 'Access = Seek + Avg Rotation (30,000/RPM ms) + Transfer · Inode scales KB → TB',
     desiStory: [
-      'Imagine a 200-floor Mumbai high-rise with one elevator (the Disk Read/Write Arm). If the lift operator answered button presses strictly in FCFS order — Floor 53 → 98 → 183 → 37 → 122 → 14 — the lift would zoom wildly up and down wasting electricity and time.',
-      'Instead, real lifts use SCAN / LOOK (the Elevator Algorithm): sweep smoothly upward serving Floors 65, 67, 98, 122, 124, 183, and only reverse once you reach the highest requested floor (LOOK doesn’t even waste a trip to empty Floor 199!). C-SCAN goes one step further for fairness by always serving in one direction so top-floor and ground-floor residents get uniform wait times.',
-      'And how does Linux store both a 2 KB config file and a 40 GB movie on scattered disk blocks without fragmentation? Like a College Library Index Card (Unix Inode): the first 12 lines point straight to shelf blocks (Direct Pointers for instant access to tiny files), while the last 3 lines point to Master Index Registers (Single, Double, Triple Indirect Blocks) that unlock terabytes!'
+      'Imagine a 200-floor Mumbai high-rise with one elevator (the Disk Arm). If the lift answered button presses in strict FCFS order—Floor 53 → 98 → 183 → 37 → 122 → 14—it would race wildly up and down wasting power and time.',
+      'Real lifts use **SCAN / LOOK** (the Elevator Algorithm). They sweep upward serving Floors 65, 67, 98, 122, 124, and 183, then reverse right at the highest requested floor. **LOOK** never wastes a trip to empty Floor 199, while **C-SCAN** serves in one direction for fair wait times across all floors.',
+      'How does Linux store both a 2 KB config file and a 40 GB movie across scattered blocks? Like a College Library Catalog Card (**Unix Inode**). The first 12 lines point straight to data blocks for tiny files. The last 3 lines point to Master Index Registers (Single, Double, and Triple Indirect Blocks) that unlock terabytes.'
     ],
     mappingTable: [
       {

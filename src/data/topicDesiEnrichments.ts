@@ -384,15 +384,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /factory|builder|singleton|prototype|adapter|decorator|facade|proxy|composite|bridge|flyweight|creational|structural|parking\s*lot|elevator/i,
     topicBadge: 'Creational & Structural GoF Patterns',
     plainOneLiner:
-      'Creational patterns build complex objects cleanly without messy constructors, while Structural patterns wrap or translate existing objects to add features without rewriting them.',
+      'Creational patterns build complex objects cleanly. Structural patterns wrap or translate existing objects to add features without rewriting them.',
     indianHook:
-      'A travel plug converting a UK laptop charger to an Indian socket (Adapter), customizing a chaat bowl step-by-step (Builder), and layering butter or cheese onto a dosa without changing the base batter (Decorator).',
+      'Think of three everyday tools. A travel plug converts a UK charger for an Indian wall socket (Adapter). You customize a chaat bowl step by step (Builder). Adding butter or cheese to a dosa changes the topping, never the base batter (Decorator).',
     quickExample:
-      'Instead of `new HttpRequest(url, null, null, 5000, true, false)`, a Builder reads `HttpRequest.builder().url(u).timeoutMs(5000).retry(true).build()` — impossible to swap boolean arguments by mistake.',
+      'Skip ugly `new HttpRequest(url, null, null, 5000, true, false)`. A Builder reads `HttpRequest.builder().url(u).timeoutMs(5000).retry(true).build()`, so you never swap booleans by mistake.',
     technicalBridge:
-      'Factory/Builder decouple construction from callers; Decorator/Proxy/Facade compose logging, caching, auth, and simplified APIs without subclass explosion.',
+      'Factory and Builder hide messy object creation. Decorator, Proxy, and Facade layer logging, caching, and auth cleanly without subclass clutter.',
     productionTakeaway:
-      'Avoid hand-coded global mutable `Singleton.getInstance()` — let your DI container (Spring/NestJS) manage singleton scope so unit tests stay isolated.',
+      'Avoid hand-coded global `Singleton.getInstance()` calls. Let Spring or NestJS manage singleton scope so unit tests stay isolated.',
     deepTopicId: 'ood-creational-structural-patterns',
   },
   {
@@ -432,15 +432,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /api\s*gateway|bff|service\s*mesh|istio|mtls|sidecar|service\s*discover|strangler|bounded\s*context|ddd|domain.?driven|business\s*capab|decompos/i,
     topicBadge: 'API Gateway, Service Mesh & DDD Bounded Contexts',
     plainOneLiner:
-      'Check auth, routing, and rate limits once at the front door (API Gateway), encrypt service-to-service hops via sidecars (Mesh), and keep each business domain owning its own data.',
+      'Check auth, routing, and rate limits once at the API Gateway. Let sidecars encrypt internal hops (Mesh), and keep each business domain owning its own data.',
     indianHook:
-      'An Airport Security & Check-in Concourse (API Gateway) verifying passports once at entry, while each airline runs its own gates and baggage rules independently (Bounded Contexts) with verified staff badges between terminals (mTLS).',
+      'Picture an airport concourse. Main security checks passports once at entry (API Gateway). Each airline runs its own gates and baggage rules (Bounded Contexts), while staff swipe verified badges between terminals (mTLS).',
     quickExample:
-      'Mobile app calls `GET /v1/home` on the Gateway: Gateway validates JWT in `2 ms`, applies `100 req/min` rate limit, and routes to Catalog + Cart services over encrypted mTLS without those services duplicating JWT logic.',
+      'Your app calls `GET /v1/home`. The Gateway checks JWT in `2 ms`, enforces `100 req/min`, and routes to Catalog and Cart over mTLS—so backend services skip duplicate auth code.',
     technicalBridge:
-      'Centralizes TLS termination, auth, and traffic shaping at the edge while DDD Bounded Contexts prevent shared-table coupling across teams.',
+      'Centralizes TLS, auth, and traffic shaping at the edge. DDD Bounded Contexts stop teams from coupling over shared database tables.',
     productionTakeaway:
-      'Keep your API Gateway thin — stuffing pricing or inventory business logic inside the gateway turns it into a single deploy-blocking monolith.',
+      'Keep your API Gateway thin. Putting pricing or inventory logic inside it turns it into a deploy-blocking monolith.',
     deepTopicId: 'ood-microservices-gateway-mesh',
   },
 
@@ -450,15 +450,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /java|python|jvm|gil|virtual\s*thread|completablefuture|thread|telemetry|version.?evol|coding.?mastery|java.?to.?python|collection|exception|runtime|compiler|ast|jit/i,
     topicBadge: 'JVM, Python GIL, Virtual Threads & Runtimes',
     plainOneLiner:
-      'Choose your concurrency model by workload: Virtual Threads / async event loops shine when waiting on network/DB I/O, while multi-process or compiled native threads shine on heavy CPU math.',
+      'Match your concurrency model to the job. Virtual Threads and event loops excel at waiting I/O, while multi-process or native threads win on heavy CPU math.',
     indianHook:
-      'One heavy waiter standing idle for 20 minutes beside a slow tandoor (OS Platform Thread) vs. a nimble waiter serving 50 tables while dishes cook (Java 21 Virtual Threads / Node Event Loop) vs. one shared master spatula across chefs (Python GIL).',
+      'Compare three kitchens. An OS thread is one waiter standing idle beside a slow tandoor. A Java 21 Virtual Thread or Node loop serves 50 tables while dishes cook. Python’s GIL is one shared master spatula passed between chefs.',
     quickExample:
-      'Handling 50,000 concurrent HTTP calls waiting `100 ms` on a DB: 50k OS threads eat `~50 GB` stack RAM and crash, whereas 50k Java 21 Virtual Threads park on ~16 carrier threads using `< 150 MB`.',
+      'Serving 50,000 calls waiting `100 ms` on Postgres: 50k OS threads need ~50 GB RAM and crash. Meanwhile, 50k Java 21 Virtual Threads park on ~16 carrier threads using under 150 MB.',
     technicalBridge:
-      'JVM JIT compiles hot bytecode to native CPU instructions; Java 21 Virtual Threads unmount during blocking I/O; Python uses `multiprocessing` or free-threaded 3.13t for true multi-core CPU work.',
+      'JVM JIT compiles hot bytecode to native CPU code, and Java 21 Virtual Threads unmount on blocking I/O. Python uses `multiprocessing` or free-threaded 3.13t for true multi-core CPU work.',
     productionTakeaway:
-      'Never run blocking JDBC or heavy crypto loops on Node’s Event Loop, and avoid pinning Java 21 virtual threads inside long `synchronized` I/O blocks (use `ReentrantLock` or upgrade to Java 24+).',
+      'Never run blocking CPU loops on Node’s Event Loop. In Java 21, avoid pinning virtual threads inside `synchronized` I/O blocks—use `ReentrantLock` or Java 24+.',
     deepTopicId: 'ood-polyglot-runtimes-jvm-node-go-python',
   },
 
@@ -598,15 +598,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /kafka|message\s*queue|broker|dlq|dead\s*letter|pub.?sub|async\s*worker|rabbitmq|sqs/i,
     topicBadge: 'Kafka & Async Message Queues',
     plainOneLiner:
-      'Drop slow work (emails, invoices, analytics) onto a durable conveyor belt so your API responds to the user in 20 ms while background workers process the spike safely.',
+      'Drop slow work like emails and invoices onto a durable conveyor belt. Your API replies in 20 ms while background workers drain the spike safely.',
     indianHook:
-      'A busy Udupi Darshini token counter: the cashier hands you a token in 3 seconds (fast HTTP response) and clips your order slip onto the kitchen rail (Kafka topic) so cooks prepare batches at steady speed without collapsing.',
+      'Think of a busy Udupi Darshini token counter. The cashier hands you a token in 3 seconds (fast HTTP reply) and clips your slip onto the kitchen rail (Kafka topic). Cooks then work at a steady pace without crashing.',
     quickExample:
-      'Diwali sale triggers 50,000 orders/sec: API writes order + publishes to 24 Kafka partitions (`15 ms` latency); Email, Warehouse, and Loyalty consumer groups each read the same event independently at their own pace.',
+      'A Diwali sale hits 50,000 orders/sec. Your API writes the order and publishes to 24 Kafka partitions in `15 ms`, while Email, Warehouse, and Loyalty groups read independently.',
     technicalBridge:
-      'Partitioned append-only commit logs guarantee ordering per partition key (e.g., `order_id`), replayability via offsets, and Dead-Letter Queues for poison pills.',
+      'Partitioned append-only logs keep strict order per key (like `order_id`), support offset replays, and quarantine poison pills in Dead-Letter Queues.',
     productionTakeaway:
-      'Always design consumers to be idempotent and route repeatedly failing messages to a DLQ after N retries so one bad payload never blocks the entire partition.',
+      'Make every consumer idempotent, and move repeatedly failing payloads to a DLQ after 3 retries so one bad message never stalls a partition.',
     deepTopicId: 'cloud-kafka-queues',
   },
   {
@@ -614,15 +614,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /instagram|twitter|x\s*feed|tiktok|youtube|netflix|whatsapp|slack|uber|swiggy|zomato|amazon|e-?commerce|url\s*short|dropbox|s3|case.?stud|masterbook|handbook|architecture|redis|cach|ttl|evict|stampede/i,
     topicBadge: 'Hyperscale Caching (Redis) & Feed Architecture',
     plainOneLiner:
-      'Keep hot, frequently read data in RAM (Redis) so 95% of reads finish in under 1 millisecond without hammering your primary database.',
+      'Keep hot data in RAM (Redis) so 95% of reads finish in under 1 millisecond without hammering your primary database.',
     indianHook:
-      'A smart kirana shopkeeper keeping Parle-G, milk, and sugar right on the front counter (Redis RAM) instead of walking to the back godown (Postgres SSD) for every single customer — and storing celebrity posts on a central billboard (Fan-Out-on-Read).',
+      'A smart kirana owner keeps Parle-G, milk, and sugar right on the front counter (Redis RAM) instead of walking to the back godown (Postgres SSD) every time. Celebrity posts live on a central billboard (Fan-Out-on-Read).',
     quickExample:
-      'Serving a product page at 50k reads/sec: Redis returns cached JSON in `0.8 ms` (`98%` hit rate), reducing Postgres load from 50,000 queries/sec down to just 1,000 queries/sec.',
+      'At 50k reads/sec on a product page, Redis replies in `0.8 ms` with a `98%` hit rate. That drops Postgres load from 50,000 queries/sec down to 1,000.',
     technicalBridge:
-      'Cache-Aside reads Redis first, falls back to DB on miss, and populates with jittered TTLs; hybrid fan-out pushes regular posts on write while merging celebrity posts on read.',
+      'Cache-Aside reads Redis first, loads Postgres on a miss, and writes back with jittered TTLs. Hybrid fan-out pushes normal posts on write and merges celebrity posts on read.',
     productionTakeaway:
-      'Add random TTL jitter (`300s + rand(0..60s)`) and singleflight locking on hot keys so one popular key expiring never triggers a database cache stampede.',
+      'Add random TTL jitter (`300s + 0–60s`) and singleflight locks on hot keys so one expiry never triggers a cache stampede.',
     deepTopicId: 'cloud-caching-redis',
   },
 
@@ -632,15 +632,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /spring\s*ai|chatclient|chatmodel|beanoutput|structured\s*output|prompttemplate|boot\s*4/i,
     topicBadge: 'Spring AI 2.x Architecture & Structured Outputs',
     plainOneLiner:
-      'Write clean, vendor-neutral Java with `ChatClient` so switching from OpenAI to Gemini or local Ollama is a 1-line YAML change, and map LLM text directly into strict Java Records.',
+      'Write vendor-neutral Java with `ChatClient` so swapping OpenAI, Gemini, or Ollama is a 1-line YAML change. Map replies straight into strict Java Records.',
     indianHook:
-      'One universal restaurant order pad (`ChatClient`) that sends the exact same clean Java order to any cloud or local kitchen just by flipping `application.yml`, while a strict form template (`BeanOutputConverter`) guarantees every dish returns structured fields.',
+      'Think of one universal restaurant order pad (`ChatClient`). Flip `application.yml` to route orders to any cloud or local kitchen, while a strict form (`BeanOutputConverter`) guarantees every reply returns clean typed fields.',
     quickExample:
-      '`chatClient.prompt().user("Extract invoice").call().entity(InvoiceRecord.class)` automatically injects the JSON Schema, parses the reply with Jackson, and retries if a required field is malformed.',
+      '`chatClient.prompt().user("Extract invoice").call().entity(InvoiceRecord.class)` adds the JSON Schema, parses the output with Jackson, and retries if a field breaks.',
     technicalBridge:
-      'Fluent `ChatClient` (mirroring `RestClient`) decouples business code from LLM SDKs; `PromptTemplate` hydrates `.st` files safely; `BeanOutputConverter` guarantees typed Java 21 `record` outputs.',
+      'Fluent `ChatClient` decouples your app from vendor SDKs. `PromptTemplate` loads `.st` templates safely, and `BeanOutputConverter` returns typed Java 21 records.',
     productionTakeaway:
-      'Pin exact model versions in `application.yml`, enforce structured Java records at service boundaries, and run automated eval suites before upgrading models.',
+      'Pin exact model IDs in `application.yml`, use typed records at service edges, and run automated evals before every model upgrade.',
     deepTopicId: 'ai-multi-agent-spring-ai-evals',
   },
   {
@@ -648,15 +648,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /advisor|guardrail|safeguard|session\s*api|chat\s*memory|compaction|red.?team|prompt\s*inject/i,
     topicBadge: 'Spring AI Advisors, Memory & Guardrails',
     plainOneLiner:
-      'Wrap every LLM call with reusable interceptors (`Advisors`) that attach chat history, block prompt injection or PII leaks, and compact old turns before hitting the token limit.',
+      'Wrap every LLM call in reusable `Advisors` that load chat history, block PII or prompt injection, and compact old turns before you hit token limits.',
     indianHook:
-      'Airport security scanners and customs officers (`Advisors`) standing on a corridor before and after the LLM — checking baggage for banned items (`SafeGuardAdvisor`), attaching your travel diary (`Session API`), and logging every crossing.',
+      'Picture airport security scanners and customs officers (`Advisors`) standing before and after the LLM. They stop banned items (`SafeGuardAdvisor`), hand over your travel log (`Session API`), and record every pass.',
     quickExample:
-      'A customer pastes an Aadhaar number into chat: `SafeGuardAdvisor` masks PII before the prompt leaves your VPC, and `MessageChatMemoryAdvisor` loads only the last 8 turns + a compact summary for `CONVERSATION_ID=c42`.',
+      'A user pastes an Aadhaar number into chat. `SafeGuardAdvisor` masks the PII before it leaves your VPC, while `MessageChatMemoryAdvisor` loads the last 8 turns plus a short recap.',
     technicalBridge:
-      'Advisors form an AOP-like chain (`Advisor 1 → Advisor 2 → LLM → Advisor 2 → Advisor 1`); Spring AI 2.0 `Session API` persists append-only logs with turn-aware context compaction.',
+      'Advisors run as an AOP chain around the model (`Advisor 1 → Advisor 2 → LLM`). Spring AI 2.0 `Session API` stores append-only logs with turn-aware compaction.',
     productionTakeaway:
-      'Always place a `SafeGuardAdvisor` (PII/injection filter) and a token-budget cap in front of paid frontier models in production.',
+      'Always put a `SafeGuardAdvisor` and a token-budget cap in front of paid frontier models in production.',
     deepTopicId: 'ai-advisors-guardrails-memory',
   },
   {
@@ -696,15 +696,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /transformer|attention|tokeniz|bpe|weight|kv\s*cache|quantiz|gpu|hbm|vllm|lora|qlora|rlhf|dpo|align|fine.?tun|pretrain|inference|chatgpt|gemini|claude/i,
     topicBadge: 'Transformers, Attention, KV-Cache & Alignment',
     plainOneLiner:
-      'Transformers link related words via Self-Attention, reuse past calculations via KV-Cache so every new word streams fast, and adapt to niche tasks cheaply via LoRA overlays.',
+      'Transformers link related words with Self-Attention, reuse past math via KV-Cache for fast streaming, and adapt to niche tasks cheaply with LoRA.',
     indianHook:
-      'Reading a contract by highlighting which earlier clause each pronoun points to (Self-Attention), keeping margin notes open so you never re-read pages 1–9 while writing page 10 (KV-Cache), and adding a thin sticky-note overlay for legal terms without reprinting the whole book (LoRA).',
+      'Think of reading a contract. You highlight which earlier clause each pronoun points to (Self-Attention). You keep margin notes open so you never re-read pages 1–9 on page 10 (KV-Cache). You clip on a thin sticky-note sheet for legal terms without reprinting the book (LoRA).',
     quickExample:
-      'Generating 500 tokens on a 70B model: without KV-Cache, token #500 re-processes all 499 earlier tokens (`O(N²)`); with KV-Cache + FP8 quantization + vLLM continuous batching, throughput jumps `4–8×`.',
+      'Without KV-Cache, writing token #500 on a 70B model re-processes all 499 earlier tokens (`O(N²)`). With KV-Cache, FP8 quantization, and vLLM batching, throughput jumps 4–8×.',
     technicalBridge:
-      'Scaled dot-product attention scores token relationships; PagedAttention prevents GPU HBM fragmentation; DPO/RLHF aligns base models to follow instructions safely.',
+      'Scaled dot-product attention scores word links, PagedAttention ends GPU VRAM waste, and DPO or RLHF aligns base models to follow instructions safely.',
     productionTakeaway:
-      'LLM decoding is GPU memory-bandwidth bound — try prompt engineering + RAG before fine-tuning, and enable prefix caching on shared system prompts to slash latency and cost.',
+      'LLM decoding is memory-bandwidth bound. Try prompting and RAG before fine-tuning, and turn on prefix caching for shared system prompts.',
     deepTopicId: 'ai-kv-cache-quantization-gpu',
   },
 
@@ -714,15 +714,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /\blan\b|\bwan\b|\bvlan\b|\bvpn\b|wireguard|ipsec|\bnat\b|cidr|subnet|ospf|bgp|routing|switch|arp|network/i,
     topicBadge: 'LAN, WAN, Subnets, BGP & VPN Tunnels',
     plainOneLiner:
-      'LANs connect local machines inside one office/VPC, NAT shares one public IP safely across private machines, BGP routes packets across global ISPs, and VPNs wrap traffic in an encrypted tunnel.',
+      'LANs link local machines inside one office or VPC, while NAT shares one public IP safely. BGP routes packets across global ISPs, and VPNs encrypt traffic inside a tunnel.',
     indianHook:
-      'Your office intercom & floor switch (LAN/VLAN), building reception sharing one public landline across 200 extensions (NAT), India Post highway hubs sorting between cities (BGP/WAN), and an armored cash van driving public roads with a locked vault inside (WireGuard VPN).',
+      'Map it to everyday life: your office floor intercom (LAN/VLAN), reception sharing one phone line across 200 rooms (NAT), India Post highway hubs between cities (BGP/WAN), and an armored cash van on public roads (WireGuard VPN).',
     quickExample:
-      'Private app server `10.0.2.15` calls Stripe API: outbound NAT Gateway swaps source IP to `52.66.x.y`, tracks the port mapping, and returns Stripe’s reply safely while keeping the database subnet completely unreachable from the internet.',
+      'Private server `10.0.2.15` calls Stripe. The NAT Gateway swaps its IP to `52.66.x.y` and routes the reply back—while keeping your database subnet unreachable from the internet.',
     technicalBridge:
-      'L2 switches forward frames by MAC table; L3 routers use CIDR Longest-Prefix Match + BGP AS-paths; WireGuard encapsulates encrypted L3 packets over UDP.',
+      'L2 switches forward frames by MAC table, and L3 routers use CIDR Longest-Prefix Match plus BGP paths. WireGuard wraps encrypted L3 packets inside UDP.',
     productionTakeaway:
-      'Never assign public IPv4 addresses to production databases — keep them in private VPC subnets reachable only from app security groups or private VPN/bastion tunnels.',
+      'Never give production databases a public IPv4 address. Keep them in private VPC subnets reachable only from app servers or a VPN.',
     deepTopicId: 'fs-lan-vlan-nat-vpn',
   },
   {
@@ -730,15 +730,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /internet|dns|tcp|tls|ssl|http\/?3|quic|browser|crp|render|pixel|search\s*engine|crawler|dom|cssom/i,
     topicBadge: 'DNS, TLS 1.3, HTTP/3 (QUIC) & Browser Rendering',
     plainOneLiner:
-      'Opening a webpage resolves the domain to an IP (DNS), establishes an encrypted 1-round-trip connection (TLS 1.3 / QUIC), and turns HTML/CSS into painted screen pixels step-by-step.',
+      'Opening a page looks up the IP (DNS), builds a fast encrypted pipe (TLS 1.3 / QUIC), and paints HTML and CSS onto your screen step by step.',
     indianHook:
-      'Sending an express parcel across oceans: look up the PIN code in a phonebook (DNS), lock a tamper-proof wax seal (TLS 1.3), receive numbered packets, and assemble a room from blueprint to paint (DOM → CSSOM → Layout → Paint).',
+      'Like sending an express parcel: find the PIN code in a phonebook (DNS), seal it with wax (TLS 1.3), receive numbered boxes, and build the room from blueprint to paint (DOM → CSSOM → Layout → Paint).',
     quickExample:
-      'On 4G mobile with 2% packet loss, HTTP/2 over TCP stalls all 6 parallel image downloads for one lost packet (head-of-line blocking), whereas HTTP/3 (QUIC over UDP) pauses only the single affected stream.',
+      'On flaky 4G, HTTP/2 over TCP stalls all 6 image downloads if one packet drops. HTTP/3 (QUIC over UDP) pauses only the single affected stream.',
     technicalBridge:
-      'DNS resolves hierarchically and caches via TTL; TLS 1.3 completes encrypted handshakes in 1-RTT; browsers minimize reflow/repaint by animating GPU-composited `transform`/`opacity`.',
+      'DNS resolves in layers and caches by TTL, while TLS 1.3 connects in 1 RTT. Browsers stay smooth at 60fps by animating GPU-composited `transform` and `opacity`.',
     productionTakeaway:
-      'Eliminate render-blocking scripts and preload hero images to keep LCP under `2.5s` — every `100 ms` shaved off page load directly improves checkout conversion.',
+      'Remove render-blocking scripts and preload hero images to keep LCP under `2.5s`. Every `100 ms` saved boosts checkout conversion.',
     deepTopicId: 'fs-internet-dns-quic',
   },
   {
@@ -746,15 +746,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /websocket|sse|server.?sent|webhook|long\s*poll|real.?time|live\s*stream|push\s*notif/i,
     topicBadge: 'WebSockets, SSE & Webhooks',
     plainOneLiner:
-      'Use SSE for one-way live updates (AI token streaming, cricket scores), WebSockets for two-way live chat/games, and signed Webhooks for server-to-server notifications.',
+      'Use SSE for one-way live updates (AI streams, cricket scores), WebSockets for two-way chat or games, and signed Webhooks for server-to-server alerts.',
     indianHook:
-      'A cricket stadium loudspeaker announcing every ball (SSE — one-way broadcast), an active phone call where both sides speak anytime (WebSocket — full duplex), and a courier ringing your doorbell only when the parcel arrives (Webhook).',
+      'Three everyday signals: a stadium speaker announcing every ball (SSE, one-way), a phone call where both people talk (WebSocket, two-way), and a courier ringing your doorbell on delivery (Webhook).',
     quickExample:
-      'Streaming an AI response uses plain HTTP SSE (`text/event-stream`) with automatic browser reconnect, while a live multiplayer whiteboard uses WebSockets for bidirectional `< 30 ms` cursor updates.',
+      'AI token streams use plain HTTP SSE (`text/event-stream`) with automatic reconnect. Multiplayer whiteboards use WebSockets for two-way `< 30 ms` cursor updates.',
     technicalBridge:
-      'SSE runs over standard HTTP/2 with zero upgrade headaches; WebSockets hold stateful TCP connections (needing Redis Pub/Sub to fan out across pods); Webhooks verify HMAC signatures.',
+      'SSE runs over HTTP/2 with zero upgrade fuss. WebSockets hold stateful TCP sockets (needing Redis Pub/Sub across pods), and Webhooks verify HMAC signatures.',
     productionTakeaway:
-      'Always verify webhook HMAC signatures with constant-time comparison and make webhook handlers idempotent — providers retry on any non-2xx timeout.',
+      'Verify webhook HMAC signatures with constant-time compare, and make handlers idempotent because vendors retry timeouts.',
     deepTopicId: 'web-websockets-sse-webhooks',
   },
   {
@@ -762,15 +762,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /react|fiber|hydrat|virtual\s*dom|frontend|ui\s*state|reconcil/i,
     topicBadge: 'React Fiber, Reconciliation & Hydration',
     plainOneLiner:
-      'React compares your updated UI blueprint against the previous one in memory and patches only the few changed DOM elements — pausing heavy renders whenever you type or click.',
+      'React compares your new UI sketch against the old one in memory and updates only changed DOM elements. It pauses heavy work the moment you type or click.',
     indianHook:
-      'A smart interior decorator who only repaints the one scuffed wall instead of demolishing and rebuilding the entire flat — and immediately pauses painting to answer the doorbell (urgent user click) first.',
+      'A smart painter who repaints only the one scuffed wall instead of rebuilding your whole flat. When the doorbell rings (a click or keystroke), he pauses immediately to answer it first.',
     quickExample:
-      'Typing into a filter box over 5,000 rows wrapped in `useTransition`: React updates the input box on the very next `16 ms` frame so typing feels instant while the heavy list re-renders in interruptible chunks.',
+      'Filter 5,000 rows inside `useTransition`: React updates your input box in `16 ms` so typing stays instant while the heavy list renders in small interruptible slices.',
     technicalBridge:
-      'Fiber splits rendering into interruptible work units prioritized by lanes; SSR sends fast HTML first and Hydration attaches interactive event listeners on the client.',
+      'Fiber splits rendering into interruptible priority lanes. SSR sends fast HTML first, and Hydration attaches live event listeners on the client.',
     productionTakeaway:
-      'Always give list items stable unique IDs (never array indices when sorting/filtering) and keep derived values computed inline instead of syncing extra `useEffect` state.',
+      'Always use stable unique IDs for list `key`s—never array indices on sortable lists—and compute derived values inline instead of syncing extra `useEffect` state.',
     deepTopicId: 'web-react-fiber-hydration-state',
   },
   {
@@ -778,15 +778,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /cors|csrf|xss|sqli|security|graphql|grpc|protobuf|api\s*design/i,
     topicBadge: 'REST vs. GraphQL vs. gRPC & Web Security',
     plainOneLiner:
-      'Use REST for public APIs, GraphQL when mobile/web screens need flexible nested fields in one call, gRPC for ultra-fast binary microservice hops, and sanitize/parameterize every untrusted input.',
+      'Use REST for public APIs, GraphQL for flexible mobile screens, and gRPC for fast internal hops. Always sanitize and parameterize untrusted input.',
     indianHook:
-      'Ordering a fixed thali combo (REST), picking exact dishes from a custom buffet counter (GraphQL), passing coded shorthand slips between internal kitchen chefs (gRPC Protobuf), and inspecting every visitor’s ID at the gate (XSS/CSRF/SQLi defense).',
+      'Ordering food explains all three: a fixed thali combo (REST), a custom buffet plate (GraphQL), and coded kitchen slips between chefs (gRPC Protobuf)—all behind an ID-checking gate guard (XSS, CSRF, SQLi defense).',
     quickExample:
-      'Internal Order → Inventory call: JSON REST takes `1,400 bytes` and `3 ms` parsing; gRPC Protobuf over HTTP/2 sends the same payload in `210 bytes` and `0.4 ms` with strict compile-time contracts.',
+      'An internal Order-to-Inventory call takes `1,400 bytes` and `3 ms` in JSON REST. Over gRPC Protobuf on HTTP/2, it shrinks to `210 bytes` and `0.4 ms` with strict typed contracts.',
     technicalBridge:
-      'Parameterized SQL stops SQLi; framework escaping + CSP stops XSS; `SameSite` cookies + CSRF tokens block forged cross-site writes; GraphQL `DataLoader` batches N+1 queries.',
+      'Parameterized SQL stops SQLi, escaping plus CSP stops XSS, and `SameSite` cookies block CSRF. GraphQL `DataLoader` batches N+1 lookups cleanly.',
     productionTakeaway:
-      'Never concatenate user input into SQL strings or `dangerouslySetInnerHTML`, and enforce depth/complexity limits on public GraphQL endpoints.',
+      'Never build SQL strings from user input or render raw HTML with `dangerouslySetInnerHTML`. Always cap depth on public GraphQL endpoints.',
     deepTopicId: 'web-security-graphql-grpc-rest',
   },
   {
@@ -794,15 +794,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /oauth|jwt|auth|token|session|oidc|sso|rbac|login|cookie/i,
     topicBadge: 'REST Auth, Stateless JWT & OAuth 2.0',
     plainOneLiner:
-      'Verify a user’s identity once, hand them a short-lived signed pass (JWT) or server session cookie, and use OAuth 2.0 + PKCE when delegating login to providers like Google.',
+      'Check a user’s identity once, issue a short-lived signed pass (JWT) or session cookie, and use OAuth 2.0 + PKCE for Google or SSO logins.',
     indianHook:
-      'A concert entry gate checking your Aadhaar once and clamping a tamper-proof hologram wristband (Signed JWT) on your wrist — every inner food stall verifies the hologram locally in microseconds without calling the front gate.',
+      'A concert gate checks your Aadhaar once and clips on a tamper-proof hologram wristband (Signed JWT). Every food stall inside verifies that wristband locally without phoning the front gate.',
     quickExample:
-      'Access JWT expires in `15 minutes` (stateless verification in `< 0.1 ms` across 50 pods); when it expires, an `HttpOnly` Refresh Token silently rotates a new pair and can be revoked instantly on logout.',
+      'Access JWTs expire in `15 minutes` and verify locally in `< 0.1 ms` across 50 pods. An `HttpOnly` Refresh Token silently renews them and revokes cleanly on logout.',
     technicalBridge:
-      'JWT headers/payloads are Base64-encoded (readable, never put secrets inside!) and cryptographically signed (RS256/ES256); OAuth2 Authorization Code + PKCE prevents token interception.',
+      'JWT payloads are readable Base64—never store secrets inside—and cryptographically signed (RS256/ES256). OAuth2 Authorization Code + PKCE stops token theft.',
     productionTakeaway:
-      'Keep access JWTs short-lived (5–15 min), store tokens in `HttpOnly; Secure; SameSite` cookies instead of `localStorage` where XSS exists, and never trust `alg: none`.',
+      'Keep access JWTs short-lived (5–15 min), prefer `HttpOnly; Secure; SameSite` cookies over `localStorage`, and always reject `alg: none`.',
     deepTopicId: 'fs-rest-jwt-oauth2',
   },
   {
@@ -810,15 +810,15 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     match: /spring\s*boot|fastapi|django|flask|nestjs|express|gin|fiber|axum|rails|jpa|hibernate|hikari|postgres|pool|polyglot|storyboard/i,
     topicBadge: 'Backend Frameworks, HikariCP Pools & ORM Queries',
     plainOneLiner:
-      'Reuse a small, warmed pool of database connections (HikariCP) instead of opening a fresh DB connection per request, and fetch related rows in 1 JOIN instead of 100 N+1 queries.',
+      'Reuse a small warm pool of database connections (HikariCP) instead of opening a fresh one per request. Fetch related rows in 1 JOIN instead of 100 N+1 queries.',
     indianHook:
-      'Keeping a disciplined fleet of 20 dedicated waiters (HikariCP Pool) carrying whole trays per table (`JOIN FETCH`) instead of hiring a brand-new waiter per order or running back to the kitchen 100 times for 100 chapatis (N+1 bug).',
+      'Keep 20 skilled waiters (HikariCP Pool) carrying full trays per table (`JOIN FETCH`). Never hire a new waiter per dish or walk to the kitchen 100 times for 100 chapatis (N+1 bug).',
     quickExample:
-      'Loading 50 orders + their customer names: lazy Hibernate triggers `1 + 50 = 51` SQL queries (`180 ms`); adding `JOIN FETCH o.customer` runs `1` single SQL query (`4 ms`).',
+      'Loading 50 orders with customer names lazily runs `1 + 50 = 51` SQL queries (`180 ms`). Adding `JOIN FETCH o.customer` runs `1` clean SQL query in `4 ms`.',
     technicalBridge:
-      'Each Postgres connection allocates ~10 MB RAM + OS process overhead; HikariCP keeps pool size near `(CPU cores × 2) + disk spindles` while queuing brief bursts cleanly.',
+      'Each Postgres connection takes ~10 MB RAM plus process overhead. HikariCP keeps pool size near `(CPU cores × 2) + disk spindles` while queuing brief bursts smoothly.',
     productionTakeaway:
-      'Turn on SQL query-count assertions in integration tests to catch ORM N+1 regressions before they reach production, and size DB pools intentionally rather than setting `maxPoolSize=500`.',
+      'Add SQL query-count checks in tests to catch N+1 bugs before deploy, and size DB pools carefully instead of setting `maxPoolSize=500`.',
     deepTopicId: 'fs-postgres-indexes-pooling',
   },
 ];

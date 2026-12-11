@@ -112,8 +112,8 @@ public class DeadlockFreeTransfer {
     analogyTagline: 'Hostel Study Table vs. Under-Bed Trunk & Municipal Safaiwala',
     complexityOrSlo: 'L1 Cache ~1 ns · RAM ~100 ns · NVMe Page Fault ~100 µs',
     desiStory: [
-      'Your hostel desk can only fit 4 open notebooks at once (Physical RAM), yet you are preparing for 12 subjects stored in a giant steel trunk under your bed (Disk/SSD). **Virtual Memory** lets you believe you have an infinite desk: you keep the 4 active chapters (4KB Pages) on the desk, and when you need Chapter 9 (a **Page Fault**), the OS pauses you, swaps an old notebook into the trunk, and pulls Chapter 9 onto the desk. If you constantly flip between 10 subjects every second, you spend all day opening the trunk and zero time studying (**Thrashing**)!',
-      '**Garbage Collection (ZGC / G1GC)** is your hostel’s safaiwala. Generational GC knows most garbage is fresh (chai cups thrown away within 5 minutes = Young Generation), so it cleans your dustbin rapidly every few seconds instead of inspecting your locked steel almirah (Old Generation) every time.',
+      'Your hostel desk fits only 4 open notebooks at once (**Physical RAM**), yet you have 12 subjects packed in a steel trunk under your bed (**Disk/SSD**). **Virtual Memory** gives the illusion of an infinite desk. You keep 4 active chapters (4 KB Pages) on the desk; when you need Chapter 9 (a **Page Fault**), the OS swaps an old book into the trunk and pulls Chapter 9 out. Flip between 10 subjects every second, and you spend all day opening the trunk with zero studying (**Thrashing**)!',
+      '**Garbage Collection (ZGC / G1GC)** is your hostel safaiwala. Most trash is fresh—like chai cups tossed within 5 minutes (**Young Generation**). So GC sweeps your desk dustbin quickly in under 1 ms instead of emptying your locked steel almirah (**Old Generation**) every time.',
     ],
     mappingTable: [
       {
@@ -286,8 +286,8 @@ COMMIT; -- Single fsync() makes both changes atomic & crash-durable`,
     analogyTagline: 'Permanent Bound Library Register vs. Daily Slip Box & State-Wise RTO Offices',
     complexityOrSlo: 'B+ Tree: fast reads · LSM-Tree: 10× write throughput',
     desiStory: [
-      'A **B+ Tree** (PostgreSQL, MySQL InnoDB) is a neatly bound alphabetical register where you erase and update entries directly on the exact page—super fast to look up any customer in 3 page hops, but writing 100,000 scattered updates per second means flipping pages nonstop. An **LSM-Tree** (Cassandra, RocksDB, ScyllaDB) is a busy courier counter that never edits the big register live: it scribbles every new parcel onto an in-memory notepad (MemTable), flushes sorted pages (SSTables) sequentially to disk, and merges them overnight (Compaction).',
-      'When even one mega-database runs out of CPU/disk, **Sharding** opens regional RTO offices (MH-01 Mumbai, KA-01 Bengaluru, DL-01 Delhi): each shard holds only its own state’s vehicles, multiplying write capacity linearly. **Replication** keeps mirror registers in Pune and Hyderabad so if Mumbai floods, reads and failover keep running.',
+      'A **B+ Tree** (Postgres, MySQL) is a bound A-to-Z register edited directly on the page. Reading any customer takes 3 quick page hops, though 100,000 random writes per second means constant page flipping. An **LSM-Tree** (Cassandra, RocksDB) skips live edits. It scribbles every write onto a fast RAM notepad (`MemTable`), flushes sorted bundles (`SSTables`) to disk, and merges them overnight (**Compaction**).',
+      'When one server hits its CPU or disk ceiling, **Sharding** opens state-wise RTO offices (`MH-01`, `KA-01`, `DL-01`). Each shard stores only its own slice of rows, multiplying write capacity. **Replication** keeps live mirror copies in Pune and Hyderabad so reads and failover stay online if Mumbai floods.',
     ],
     mappingTable: [
       {
@@ -378,8 +378,8 @@ CREATE INDEX idx_upi_user_dec
     analogyTagline: 'Choosing Between a Kirana Ledger, Passport Folder, Timetable & Rishtedar Tree',
     complexityOrSlo: 'Partition (P) is mandatory · Trade-off is CP vs. AP',
     desiStory: [
-      'You don’t store every Indian household record in the same format: bank passbooks use strict tables (**Relational SQL**); your family’s wedding folder holds nested documents of different shapes (**Document DB: MongoDB**); a temple shoe counter just maps token → shoes (**Key-Value: Redis/DynamoDB**); a railway timetable logs billions of time-ordered sensor ticks (**Wide-Column/Time-Series: Cassandra/Timescale**); and tracking "who is mama’s friend’s colleague" needs a **Graph DB (Neo4j)**.',
-      '**CAP Theorem** happens when the fiber cable between Mumbai and Bengaluru snaps (a **Network Partition P**). Suppose your Paytm wallet has ₹1,000 synced in both cities. When the cable snaps, Bengaluru must choose: refuse withdrawals until Mumbai reconnects (**CP = Consistency**, safe for money!) OR let you spend ₹1,000 anyway and reconcile later (**AP = Availability**, great for Instagram likes or shopping carts). You cannot have both during a split!',
+      'Every household record fits a different tool. Bank passbooks need strict tables (**SQL**). A wedding folder holds flexible nested sheets (**Document DB: MongoDB**). A temple shoe stand maps token to shoes (**Key-Value: Redis/DynamoDB**). Train logs record billions of time-ordered ticks (**Wide-Column: Cassandra**), and tracing "mama’s friend’s colleague" needs a **Graph DB (Neo4j)**.',
+      '**CAP Theorem** strikes when the fiber cable between Mumbai and Bengaluru snaps (**Partition P**). Suppose your wallet holds ₹1,000 in both cities. Bengaluru now faces one hard choice: block withdrawals until Mumbai reconnects (**CP = Consistency**, safe for money), or allow spending and sync later (**AP = Availability**, great for likes or carts). During a split, you cannot have both.',
     ],
     mappingTable: [
       {
@@ -454,11 +454,11 @@ export function quorumSettings(replicas: number, profile: ConsistencyProfile) {
 }`,
     productionReality: {
       tatkalSpikeFailure:
-        'Using an AP eventual-consistency store (`W=1, R=1`) for flash-sale coupon redemption lets a bot redeem the same single-use ₹500 coupon 12 times across lagging replicas before sync catches up.',
+        'Using an AP eventual-consistency store (`W=1, R=1`) for single-use ₹500 coupons lets bots redeem the same coupon 12 times across lagging replicas.',
       seniorEngineerFix:
-        'Use CP storage (PostgreSQL/Spanner/DynamoDB TransactWriteItems or Redis Lua atomic script) for money, seats, and coupons; reserve AP stores for feeds, telemetry, and product catalogs.',
+        'Keep money, seats, and coupons in CP stores (Postgres, Spanner, or atomic Redis Lua). Save AP stores for social feeds, metrics, and product catalogs.',
       beginnerJugaadMistake:
-        'Picking MongoDB for a deeply relational banking ledger "because schemas are annoying", then painfully re-implementing manual joins and transactions in application code.',
+        'Picking MongoDB for a banking ledger "to skip schemas", then struggling to hand-code multi-row joins and locks inside app code.',
     },
   },
   {
@@ -664,8 +664,8 @@ export class SimpleBloomFilter {
     analogyTagline: 'Cooking from a Written Recipe Once vs. Memorizing Your Bestseller Dish',
     complexityOrSlo: 'Interpreter fast startup · JIT C2 native machine-code peak speed',
     desiStory: [
-      'When you write Java, TypeScript, or Python, the CPU cannot read English words like `if` or `for`. First, a **Lexer & Parser** breaks your recipe into ingredients (Tokens) and builds a structured tree (**AST**). A **Static Compiler (AOT like Go/Rust/C++)** translates the entire recipe into native machine code before the restaurant even opens—super fast startup, zero runtime translation.',
-      'A **JIT Compiler (JVM HotSpot / V8 TurboFan)** acts like a street-side dosa master: the first few times someone orders a rare dish, he reads the recipe line-by-line (Interpreter—instant start). The moment he notices 10,000 customers ordering Masala Dosa every hour ("hot loop"), he memorizes the exact wrist movements into pure muscle memory (native CPU machine code)—sometimes running even faster than AOT because it optimizes for real live traffic!',
+      'Your CPU cannot read English keywords like `if` or `for`. First, a **Lexer and Parser** chop code into tokens and build a grammar tree (**AST**). An **AOT Compiler** (Go, Rust, C++) turns the whole file into native machine code before launch—giving instant startup with zero runtime translation.',
+      'A **JIT Compiler** (JVM HotSpot, V8 TurboFan) works like a street-side dosa master. For a rare dish, he reads the recipe line by line (**Interpreter**). Once 10,000 people order Masala Dosa (a hot loop), he burns it into pure muscle memory (**native machine code**). Because JIT watches live traffic, warmed-up code can even outrun AOT!',
     ],
     mappingTable: [
       {

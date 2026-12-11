@@ -62,7 +62,7 @@ export const DESI_PRACTICAL_GUIDES_PART_1: Record<string, DesiPracticalGuide> = 
     simpleOneLiner:
       'A Hash Map turns any key (email, userId, word) into an array slot number using a hash function so you find values in 1 step instead of scanning everything.',
     walkthroughSteps: [
-      'Insert `"ashvin" -> 98`: hash `"ashvin"` → number `184723` → `184723 % 16 = bucket 11` → store entry directly in slot 11.',
+      'Insert `"ashvin" → 98`: hash `"ashvin"` → number `184723` → `184723 % 16 = bucket 11` → store entry directly in slot 11.',
       'Collision: if `"priya"` also lands on slot 11, store both in a tiny bucket chain (or Red-Black tree in Java 8+ once a bucket exceeds 8 items).',
       'Resize: once 75% of slots fill (`loadFactor = 0.75`), double the array to 32 slots and re-distribute keys so lookups stay O(1).',
     ],
@@ -200,22 +200,22 @@ export const DESI_PRACTICAL_GUIDES_PART_1: Record<string, DesiPracticalGuide> = 
   },
   'dsa-sorting-dsu-toposort': {
     simpleOneLiner:
-      'Merge Sort guarantees stable O(N log N) ordering, Union-Find (DSU) merges connected groups in near-O(1), and Topological Sort orders tasks so prerequisites always finish first.',
+      'Merge Sort gives steady O(N log N) sorting, Union-Find merges connected groups almost instantly, and Topological Sort puts prerequisites first.',
     walkthroughSteps: [
-      'Topological Sort (Kahn’s BFS): push tasks with `inDegree == 0` (no unmet prerequisites), pop one, decrement its dependents’ `inDegree`; if fewer than N tasks finish, a dependency cycle exists!',
-      'Union-Find (DSU): `union(A, B)` attaches the shorter tree under the taller root (`union by rank`), and `find(x)` flattens pointers directly to the root (`path compression`).',
-      'Merge Sort: split array in half until size 1, then zip two sorted halves cleanly in O(N) — guaranteed O(N log N) even on reverse-sorted input.',
+      'Topological Sort (Kahn’s BFS): push tasks with `inDegree == 0`, pop one, and lower its dependents’ counts. If fewer than N tasks finish, you caught a cycle!',
+      'Union-Find (DSU): `union(A, B)` hangs the shorter tree under the taller root (`union by rank`). Then `find(x)` flattens pointers straight to the root (`path compression`).',
+      'Merge Sort: split the array down to size 1, then zip two sorted halves cleanly in O(N). It stays O(N log N) even on reverse-sorted data.',
     ],
     whenToUse:
-      'Use DSU for dynamic connectivity/Kruskal MST/account merging, Kahn’s Topo Sort for build graphs/course prerequisites/DAG scheduling, and Timsort/Merge Sort for stable sorting.',
+      'Use DSU for dynamic connectivity, Kruskal MST, or merging accounts. Use Kahn’s Topo Sort for build pipelines and prerequisites, and Timsort or Merge Sort for stable sorting.',
     whenNotToUse:
-      'Do not use DSU when edges are frequently DELETED dynamically (DSU only supports fast unions), and do not use naive Quicksort with first-element pivots on already-sorted arrays.',
+      'Skip DSU when edges are frequently deleted (it only shines on unions). Also avoid naive Quicksort with first-element pivots on already-sorted arrays.',
     interviewAnswer:
-      'DSU with path compression and union by rank tracks dynamic connected components in near-O(1) α(N), Kahn’s algorithm resolves DAG prerequisites and detects cycles in O(V+E), and Merge/Timsort guarantees O(N log N) stable ordering.',
+      'DSU tracks connected groups in near-O(1) time using path compression and union by rank. Kahn’s algorithm orders DAG prerequisites and spots cycles in O(V+E), while Merge Sort guarantees stable O(N log N) ordering.',
     quickCheck: {
-      question: 'In Kahn’s Topological Sort, how do you instantly know a build pipeline has a circular dependency (A depends on B, B depends on A)?',
+      question: 'In Kahn’s Topological Sort, how do you spot a circular dependency (A needs B, and B needs A)?',
       answer:
-        'Nodes inside a cycle never drop to `inDegree == 0`, so the BFS finishes having processed fewer than `N` total nodes (`processedCount < totalNodes`).',
+        'Nodes in a cycle never reach `inDegree == 0`. So BFS finishes early with fewer than `N` tasks processed (`processedCount < totalNodes`).',
     },
   },
 
@@ -282,42 +282,42 @@ export const DESI_PRACTICAL_GUIDES_PART_1: Record<string, DesiPracticalGuide> = 
   },
   'db-lsm-btree-sharding': {
     simpleOneLiner:
-      'B+Trees update sorted 8 KB pages in-place for blazing fast reads (Postgres/MySQL), LSM-Trees batch writes sequentially in memory + sorted files for massive write throughput (Cassandra/RocksDB), and Sharding splits huge tables across servers.',
+      'B+Trees give fast reads in Postgres and MySQL, LSM-Trees absorb massive writes in Cassandra and RocksDB, and Sharding splits huge tables across servers.',
     walkthroughSteps: [
-      'B+Tree read (`WHERE id = 4205`): traverses 3–4 levels from Root → Internal → Leaf page on SSD (`< 1 ms`), and leaf siblings link together for instant range scans.',
-      'LSM-Tree write: appends straight to WAL + in-memory **MemTable** (instant!), then flushes sorted immutable **SSTables** to disk and merges them in the background (Compaction).',
-      'Sharding by `user_id`: `shard = hash(user_id) % N` spreads 500M users evenly across 16 database servers so no single machine hits disk/CPU limits.',
+      'B+Tree read (`WHERE id = 4205`): walks 3 to 4 levels from Root → Internal → Leaf on SSD in under 1 ms. Linked leaves also make range scans fast.',
+      'LSM-Tree write: appends straight to WAL and an in-memory **MemTable** instantly. Later, it flushes sorted immutable **SSTables** and compacts them in the background.',
+      'Sharding by `user_id`: `shard = hash(user_id) % N` spreads 500M users evenly across 16 servers so no single machine hits disk or CPU limits.',
     ],
     whenToUse:
-      'Pick B+Tree engines (Postgres) for transactional read-heavy/mixed OLTP; pick LSM-Tree engines (Cassandra/ScyllaDB/RocksDB) for write-heavy logs, telemetry, and chat storage.',
+      'Pick B+Tree engines (Postgres) for mixed OLTP reads and transactions. Pick LSM-Tree engines (Cassandra, ScyllaDB, RocksDB) for write-heavy logs, telemetry, and chat.',
     whenNotToUse:
-      'Never shard early (optimize indexes, caching, and read replicas first!) and never shard on a monotonically increasing `created_at` date — all today’s writes will hammer Shard #1.',
+      'Never shard early—optimize indexes, caching, and read replicas first. Also never shard on `created_at`, or all of today’s writes will melt Shard #1.',
     interviewAnswer:
-      'B+Trees optimize read latency and range scans via balanced in-place disk pages, LSM-Trees convert random writes into sequential memtable/SSTable flushes for write-heavy workloads, and sharding horizontally partitions data when a single node hits write/storage limits.',
+      'B+Trees optimize fast point reads and range scans via balanced in-place pages. LSM-Trees convert random writes into sequential memtable and SSTable flushes for high write speed, while sharding partitions data horizontally when one server maxes out.',
     quickCheck: {
-      question: 'Why does an LSM-Tree database like Cassandra keep a Bloom Filter attached to every SSTable file?',
+      question: 'Why does an LSM-Tree database like Cassandra attach a Bloom Filter to every SSTable file?',
       answer:
-        'Because a key might live in any of 15 SSTable files on disk — a tiny in-RAM Bloom Filter instantly tells the engine "definitely not in this file," avoiding wasted SSD reads.',
+        'A key could sit in any of 15 SSTable files on disk. A tiny in-RAM Bloom Filter instantly says "definitely not in this file," skipping wasted SSD reads.',
     },
   },
   'db-nosql-cap-theorem': {
     simpleOneLiner:
-      'Pick your database by access pattern (Document, Wide-Column, Key-Value, Graph, Vector) — and remember that during a network split (P), you must choose either strict Consistency (CP) or always-on Availability (AP).',
+      'Pick a database by access pattern (SQL, Document, Key-Value, Wide-Column, Vector). During a network split (P), you must choose strict Consistency (CP) or always-on Availability (AP).',
     walkthroughSteps: [
-      'Network cable snaps between Mumbai Primary and Delhi Replica (Partition `P` happens in real life!).',
-      'CP system (Banking Ledger / Spanner / ZooKeeper): refuses writes on the isolated Delhi node rather than risking two different account balances.',
-      'AP system (Shopping Cart / Social Likes / Cassandra): keeps accepting writes on both sides and reconciles conflicts later once the cable heals.',
+      'A network cable snaps between Mumbai Primary and Delhi Replica. That real-world split is Partition `P`.',
+      'CP system (Banking Ledger, Spanner, ZooKeeper): rejects writes on the isolated Delhi node so balances never diverge.',
+      'AP system (Shopping Cart, Social Likes, Cassandra): keeps accepting writes on both sides and merges conflicts once the cable heals.',
     ],
     whenToUse:
-      'Use Relational SQL for financial/structured joins, Document DBs (MongoDB) for flexible catalogs, Key-Value (Redis) for sub-ms state, and Wide-Column (Cassandra) for massive time-series writes.',
+      'Use SQL for banking and joins, Document DBs (MongoDB) for flexible catalogs, Redis for sub-ms state, and Cassandra for huge time-series writes.',
     whenNotToUse:
-      'Don’t pick NoSQL just because "SQL doesn’t scale" — modern Postgres with partitioning and read replicas handles millions of users with full ACID safety.',
+      'Don’t pick NoSQL just because "SQL doesn’t scale." Modern Postgres with partitioning and read replicas handles millions of users with full ACID safety.',
     interviewAnswer:
-      'Since network partitions are unavoidable in distributed systems, CAP forces a trade-off during splits between linearizable consistency (CP, like banking) and high availability with eventual consistency (AP, like social feeds), while PACELC adds the normal-operation latency vs. consistency trade-off.',
+      'Network splits happen in every distributed cluster, so CAP forces a choice between strict consistency (CP, like banking) and high availability with eventual consistency (AP, like feeds). PACELC adds the everyday latency-versus-consistency trade-off.',
     quickCheck: {
-      question: 'Why is "Choose CA (Consistency + Availability without Partition tolerance)" not a real option for multi-node cloud databases?',
+      question: 'Why is "Choose CA (Consistency + Availability without Partition tolerance)" not realistic for multi-node cloud databases?',
       answer:
-        'Networks always drop packets or split eventually across availability zones. You cannot turn off partitions — you can only decide how your system behaves when one occurs (CP or AP).',
+        'Networks always drop packets or split across zones eventually. You cannot turn off partitions—you can only choose CP or AP when one hits.',
     },
   },
   'db-sql-optimizer-joins-explain': {
@@ -404,82 +404,82 @@ export const DESI_PRACTICAL_GUIDES_PART_1: Record<string, DesiPracticalGuide> = 
   },
   'ood-creational-structural-patterns': {
     simpleOneLiner:
-      'Creational patterns (Factory, Builder) keep object setup clean, while Structural patterns (Adapter, Decorator, Facade) let incompatible APIs work together and layer features without messy subclasses.',
+      'Creational patterns (Factory, Builder) keep object setup clean. Structural patterns (Adapter, Decorator, Facade) connect mismatched APIs and add features without subclass mess.',
     walkthroughSteps: [
-      'Builder (`new OrderRequest.Builder().user(id).coupon("DIWALI").express(true).build()`): replaces unreadable 8-parameter constructors with self-documenting fluent setup.',
-      'Adapter: wraps Razorpay’s unique SDK behind your internal `PaymentProcessor` interface so your checkout service stays vendor-neutral.',
-      'Decorator: wraps `BaseCoffee` with `LoggingDecorator` or `CachingDecorator` dynamically at runtime instead of creating 16 rigid subclasses.',
+      'Builder: `new OrderRequest.Builder().user(id).coupon("DIWALI").express(true).build()` replaces confusing 8-argument constructors with clear readable code.',
+      'Adapter: wraps Razorpay’s SDK behind your own `PaymentProcessor` interface so your checkout stays vendor-neutral.',
+      'Decorator: wraps `BaseCoffee` with `LoggingDecorator` or `CachingDecorator` at runtime instead of creating 16 rigid subclasses.',
     ],
     whenToUse:
-      'Use Builder for complex immutable DTOs, Adapter for 3rd-party SDK isolation, Facade to simplify noisy subsystems, and Decorator for composable cross-cutting layers (caching, logging, retries).',
+      'Use Builder for complex immutable DTOs, Adapter to isolate vendor SDKs, and Facade to simplify noisy subsystems. Use Decorator for composable layers like caching, logging, and retries.',
     whenNotToUse:
-      'Avoid global mutable `Singleton.getInstance()` — it hides dependencies and breaks parallel unit tests; let Spring/DI containers manage singletons instead.',
+      'Avoid global mutable `Singleton.getInstance()` calls. They hide dependencies and break parallel unit tests—let Spring or your DI container manage singletons.',
     interviewAnswer:
-      'Factory and Builder isolate complex object construction, while Adapter translates external interfaces and Decorator stacks runtime behaviors cleanly without inheritance explosion.',
+      'Factory and Builder simplify complex object creation. Adapter translates outside interfaces to match your app, while Decorator layers runtime features cleanly without inheritance explosion.',
     quickCheck: {
       question: 'What is the practical difference between an Adapter and a Decorator?',
       answer:
-        'An Adapter CHANGES an object’s interface to match what your code expects (like a UK-to-India plug), whereas a Decorator KEEPS the exact same interface while adding extra behavior around it (like caching or logging).',
+        'An Adapter changes an object’s interface to match your code (like a UK-to-India plug). A Decorator keeps the exact same interface while adding extra behavior like caching or logging.',
     },
   },
   'ood-behavioral-circuit-breaker': {
     simpleOneLiner:
-      'Strategy lets you swap algorithms cleanly at runtime, Observer broadcasts events to subscribers, and a Circuit Breaker stops your service from endlessly calling a dead dependency and crashing your whole app.',
+      'Strategy swaps algorithms at runtime, Observer broadcasts events, and a Circuit Breaker stops your app from endlessly calling a dead dependency.',
     walkthroughSteps: [
-      'Normal state (**Closed**): `OrderService` calls `SmsGateway` smoothly (`20 ms`).',
-      'Outage hits: `SmsGateway` hangs for 10 seconds on 50% of calls → **Circuit Breaker trips OPEN** and fails fast in `1 ms` (falling back to Email/Queue) so your API threads stay free!',
-      'After 30s cooldown (**Half-Open**): breaker sends 3 test probes; if they succeed, it closes again automatically.',
+      'Normal (**Closed**): `OrderService` calls `SmsGateway` smoothly in `20 ms`.',
+      'Outage: `SmsGateway` hangs for 10 seconds on half of all calls. The **Circuit Breaker trips OPEN** and fails fast in `1 ms`, falling back to Email so API threads stay free.',
+      'Cooldown (**Half-Open**): after 30 seconds, the breaker sends 3 test probes. Once they pass, it closes automatically.',
     ],
     whenToUse:
-      'Wrap EVERY external network call (payment gateways, LLM APIs, SMS, partner APIs) with strict timeouts + Circuit Breaker + Bulkhead isolation.',
+      'Wrap every external network call (payments, LLMs, SMS, partners) with strict timeouts, a Circuit Breaker, and Bulkhead isolation.',
     whenNotToUse:
-      'Never retry a failing call blindly without exponential backoff, random jitter, and an Idempotency Key — retry storms multiply outages by 10×.',
+      'Never retry failing calls without exponential backoff, random jitter, and an Idempotency Key. Blind retry storms multiply outages by 10×.',
     interviewAnswer:
-      'Behavioral patterns decouple how components collaborate (Strategy swaps logic, Observer broadcasts events), while Circuit Breakers protect distributed systems by failing fast when a downstream service degrades and auto-recovering via half-open probes.',
+      'Behavioral patterns decouple collaboration—Strategy swaps rules and Observer notifies subscribers. Circuit Breakers protect distributed systems by failing fast during outages and recovering via half-open probes.',
     quickCheck: {
       question: 'Why must you add random "jitter" to exponential backoff retries?',
       answer:
-        'Without jitter, 10,000 failed clients all retry at the exact same second (1s, 2s, 4s), creating synchronized "thundering herd" waves that knock the recovering server right back down.',
+        'Without jitter, 10,000 failed clients all retry at the exact same second (1s, 2s, 4s). Those synchronized waves knock the recovering server right back down.',
     },
   },
   'ood-microservices-gateway-mesh': {
     simpleOneLiner:
-      'An API Gateway acts as your single front security desk (auth, TLS, rate limits, routing), while a Service Mesh handles encrypted service-to-service traffic, retries, and tracing automatically via sidecars.',
+      'An API Gateway handles front-door security and routing (auth, TLS, rate limits). A Service Mesh handles encrypted service-to-service traffic, retries, and tracing via sidecars.',
     walkthroughSteps: [
-      'Mobile app calls `POST /api/orders`: **API Gateway** verifies the JWT token, enforces 100 req/min rate limit, and routes to `OrderService`.',
-      '`OrderService` calls `InventoryService`: the local **Envoy Sidecar** upgrades the connection to mutual TLS (mTLS), records an OpenTelemetry trace span, and load-balances across healthy pods.',
-      'Your Java/Node business code never writes raw certificate rotation or rate-limit boilerplate!',
+      'Your app calls `POST /api/orders`. The **API Gateway** verifies the JWT, checks the 100 req/min limit, and routes to `OrderService`.',
+      '`OrderService` calls `InventoryService`. Its local **Envoy Sidecar** adds mutual TLS (mTLS), logs an OpenTelemetry trace, and balances across healthy pods.',
+      'Your Java or Node business code never writes raw certificate rotation or rate-limit plumbing.',
     ],
     whenToUse:
-      'Adopt microservices when multiple independent teams need independent deploy velocity and scaling isolation; start with a well-structured Modular Monolith for small teams.',
+      'Use microservices when multiple teams need independent deploys and scaling. For small teams, start with a clean Modular Monolith.',
     whenNotToUse:
-      'Never put complex pricing/checkout business rules inside the API Gateway (it turns into a brittle single-point-of-failure monolith), and never let two microservices share the same database tables directly.',
+      'Never put checkout or pricing business rules inside the API Gateway. Also never let two microservices share the same database tables directly.',
     interviewAnswer:
-      'API Gateways centralize north-south edge concerns like authentication, routing, and rate limiting, while Service Meshes offload east-west mTLS, retries, and observability to sidecar proxies so services stay focused on business logic.',
+      'API Gateways centralize edge tasks like auth, routing, and rate limits. Service Meshes move east-west mTLS, retries, and tracing into sidecar proxies so services stay focused on business logic.',
     quickCheck: {
-      question: 'Why is sharing one single database table between `OrderService` and `InventoryService` considered an anti-pattern?',
+      question: 'Why is sharing one database table between `OrderService` and `InventoryService` an anti-pattern?',
       answer:
-        'Any schema change in one team breaks the other team’s deployments and locks — you end up with a "distributed monolith" that has all the network pain of microservices with none of the independence.',
+        'One team’s schema change immediately breaks the other team’s deploys and locks. You get a "distributed monolith" with all the network pain and none of the independence.',
     },
   },
   'ood-saga-outbox-distributed-tx': {
     simpleOneLiner:
-      'Because you cannot run one ACID transaction across 3 separate microservice databases, Sagas undo earlier steps via compensating actions on failure, and the Transactional Outbox guarantees DB writes and Kafka events never go out of sync.',
+      'You cannot run one ACID transaction across three microservice databases. Sagas undo earlier steps on failure, and the Transactional Outbox keeps DB writes and Kafka events in sync.',
     walkthroughSteps: [
-      'Step 1 (Outbox): `OrderService` inserts the `orders` row AND an `outbox_events` row inside ONE single local Postgres transaction (100% atomic — zero dual-write bug!).',
-      'Step 2 (CDC Relay): Debezium streams the outbox row into Kafka (`OrderCreated`) → `InventoryService` reserves stock → `PaymentService` tries to charge card.',
-      'Step 3 (Saga Rollback): Card declines! `PaymentFailed` triggers `InventoryService` to release the reserved items and `OrderService` to mark `CANCELLED`.',
+      'Outbox commit: `OrderService` saves both the `orders` row and an `outbox_events` row in ONE local Postgres transaction—zero dual-write bug.',
+      'CDC relay: Debezium streams the outbox row to Kafka (`OrderCreated`). Next, `InventoryService` reserves stock and `PaymentService` charges the card.',
+      'Saga rollback: if the card declines, `PaymentFailed` tells `InventoryService` to release stock and `OrderService` to mark `CANCELLED`.',
     ],
     whenToUse:
-      'Use Saga + Transactional Outbox + Idempotent Consumers whenever an action spans multiple independent services (checkout, travel booking, payout workflows).',
+      'Use Saga, Transactional Outbox, and Idempotent Consumers whenever one workflow spans multiple services (checkout, bookings, payouts).',
     whenNotToUse:
-      'Avoid distributed 2-Phase Commit (2PC) across web microservices — it holds database locks over the network and freezes everything when one coordinator crashes.',
+      'Avoid distributed 2-Phase Commit (2PC) across web microservices. It holds DB locks across the network and freezes everything if a coordinator crashes.',
     interviewAnswer:
-      'Sagas achieve eventual consistency across microservices through local transactions and compensating rollbacks, while the Transactional Outbox with CDC eliminates the dual-write problem between database commits and message brokers.',
+      'Sagas reach eventual consistency across services using local commits and compensating rollbacks. The Transactional Outbox with CDC eliminates dual-write bugs between databases and Kafka.',
     quickCheck: {
-      question: 'Why is writing to Postgres and then calling `kafka.send()` in the next line of Java code unsafe?',
+      question: 'Why is writing to Postgres and calling `kafka.send()` on the next line unsafe?',
       answer:
-        'If the pod crashes right after the Postgres commit and before `kafka.send()` completes, the order exists in the DB forever while Inventory and Payment never hear about it (the classic Dual-Write bug).',
+        'If the pod crashes right after Postgres commits and before `kafka.send()` runs, the order sits in the DB forever while Payment and Inventory never hear about it.',
     },
   },
   'ood-polyglot-runtimes-jvm-node-go-python': {

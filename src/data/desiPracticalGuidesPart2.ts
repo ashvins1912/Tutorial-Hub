@@ -4,22 +4,22 @@ export const DESI_PRACTICAL_GUIDES_PART_2: Record<string, DesiPracticalGuide> = 
   // ── DEVOPS & SRE (8) ───────────────────────────────────────────────────────
   'devops-docker-containers': {
     simpleOneLiner:
-      'Docker packs your app plus its exact runtime libraries into one sealed image so it runs identically on your laptop, staging, and AWS production — no more "works on my machine!"',
+      'Docker packs your app and its exact libraries into one sealed image. It runs identically on your laptop, staging, and AWS—ending "works on my machine."',
     walkthroughSteps: [
-      'Build: `Dockerfile` creates read-only layered snapshots (OS base → Java 21 → your JAR) — unchanged layers stay cached so rebuilds finish in 3 seconds.',
-      'Ship: push that exact immutable image digest (`sha256:...`) to ECR/GAR once — never rebuild separately for staging vs. prod.',
-      'Run: Linux **Namespaces** isolate its files/network and **cgroups** cap its CPU/RAM, booting in `~200 ms` instead of 60 seconds like a VM.',
+      'Build: a `Dockerfile` creates read-only cached layers (OS base → Java 21 → your JAR). Unchanged layers stay cached so rebuilds take 3 seconds.',
+      'Ship: push that exact immutable digest (`sha256:...`) to ECR or GAR once. Never rebuild separately for staging and production.',
+      'Run: Linux **Namespaces** isolate files and networks while **cgroups** cap CPU and RAM. Containers start in `~200 ms`, far faster than a 60-second VM.',
     ],
     whenToUse:
-      'Containerize every backend service and worker using multi-stage builds and minimal non-root images (distroless/alpine).',
+      'Containerize every backend service and worker using multi-stage builds and slim non-root images like distroless or Alpine.',
     whenNotToUse:
-      'Never run containers as `root`, never bake `.env` secrets into `Dockerfile` layers (anyone can inspect layers!), and never use mutable `:latest` tags in prod.',
+      'Never run containers as `root`, never bake `.env` secrets into image layers, and never deploy mutable `:latest` tags in production.',
     interviewAnswer:
-      'Docker containers share the host Linux kernel while isolating processes via namespaces and capping resources via cgroups, delivering immutable, millisecond-startup portability across environments.',
+      'Docker containers share the host Linux kernel while isolating processes with namespaces and capping resources with cgroups. That gives immutable, millisecond-startup portability across environments.',
     quickCheck: {
       question: 'Why does a multi-stage Dockerfile shrink a Spring Boot or Go image from 900 MB down to 40–120 MB?',
       answer:
-        'Stage 1 includes Maven/Go compilers and build caches to compile the artifact; Stage 2 copies ONLY the final compiled binary/JAR into a slim runtime image, dropping 800 MB of build tools and CVEs.',
+        'Stage 1 uses Maven or Go compilers to build the app. Stage 2 copies only the final binary or JAR into a slim runtime image, dropping 800 MB of build tools and CVEs.',
     },
   },
   'devops-kubernetes': {
@@ -124,42 +124,42 @@ export const DESI_PRACTICAL_GUIDES_PART_2: Record<string, DesiPracticalGuide> = 
   },
   'devops-linux-namespaces-nginx': {
     simpleOneLiner:
-      'Linux Namespaces + cgroups are the exact kernel primitives that power containers, while a Reverse Proxy (Nginx/Envoy) sits in front of your app servers handling TLS, compression, caching, and load balancing.',
+      'Linux Namespaces and cgroups are the kernel engine behind containers. A Reverse Proxy (Nginx or Envoy) sits in front of your apps handling TLS, caching, and load balancing.',
     walkthroughSteps: [
-      'Browser connects via HTTPS to **Nginx** (single public front door): Nginx terminates TLS 1.3, compresses responses (Brotli/Gzip), and checks rate limits.',
-      'Nginx forwards clean HTTP over private LAN to upstream backend pods running on port `8080`.',
-      'Inside each pod, Linux **PID/Net/Mount Namespaces** hide neighboring containers while **cgroups** ensure one leaky container cannot starve the whole host machine.',
+      'Browsers connect over HTTPS to **Nginx**. It terminates TLS 1.3, compresses replies (Brotli/Gzip), and enforces rate limits.',
+      'Nginx forwards clean HTTP over your private LAN to backend pods on port `8080`.',
+      'Inside each pod, Linux **Namespaces** hide neighbor processes while **cgroups** stop one leaky container from starving the whole host.',
     ],
     whenToUse:
-      'Always place Nginx/Envoy/ALB in front of raw Node/Java/Python app servers for TLS termination, slow-client buffering, static asset caching, and graceful zero-downtime reloads.',
+      'Always place Nginx, Envoy, or an ALB in front of Node, Java, or Python servers for TLS, slow-client buffering, static caching, and clean reloads.',
     whenNotToUse:
-      'Never expose raw app servers directly on public port 80/443 without reverse-proxy timeouts — slow mobile clients (Slowloris) will tie up every backend worker thread.',
+      'Never expose raw app servers straight to public ports 80/443 without proxy timeouts. Slow mobile clients (Slowloris) will tie up every backend worker thread.',
     interviewAnswer:
-      'Containers are just regular Linux processes isolated by kernel namespaces and constrained by cgroups, while reverse proxies like Nginx/Envoy absorb TLS, slow-client buffering, rate limiting, and upstream routing in front of application servers.',
+      'Containers are ordinary Linux processes isolated by namespaces and bounded by cgroups. Reverse proxies like Nginx and Envoy absorb TLS, slow-client buffering, rate limits, and routing in front of app servers.',
     quickCheck: {
-      question: 'Why does putting Nginx in front of Gunicorn/Tomcat protect your backend from slow 3G mobile users?',
+      question: 'Why does putting Nginx in front of Gunicorn or Tomcat protect your backend from slow 3G mobile users?',
       answer:
-        'Nginx uses an async event loop to buffer slow client uploads/downloads cleanly, only passing the complete request to your backend worker for a few milliseconds instead of tying up a thread for 10 seconds.',
+        'Nginx uses an async event loop to buffer slow uploads and downloads cleanly. It hands the finished request to your backend for just a few milliseconds instead of tying up a thread for 10 seconds.',
     },
   },
   'devops-sre-slo-chaos': {
     simpleOneLiner:
-      'Instead of chasing impossible 100% uptime, SRE sets a clear reliability target (SLO, e.g., 99.9%), uses the remaining Error Budget to pace risky launches, and runs controlled Chaos drills so failures never surprise you.',
+      'Instead of chasing impossible 100% uptime, SRE sets a clear target (like 99.9% SLO). Your leftover Error Budget paces risky launches, while Chaos drills prove failover works.',
     walkthroughSteps: [
-      'Define **SLI** (measured signal: `% of checkout requests < 300ms & non-5xx`) and **SLO** (`99.9%` over 30 days → `43.2 minutes` of allowed Error Budget).',
-      'If a bad release burns 25 minutes of error budget in one week, freeze non-urgent feature launches and focus 100% on reliability fixes.',
-      'Run a planned **Chaos Drill** (kill 1 Redis replica during business hours with guardrails) to prove failover actually works before IPL Finals!',
+      'Pick an **SLI** (for example, `% of checkouts under 300 ms without 5xx`) and an **SLO** (`99.9%` over 30 days = `43.2 minutes` of Error Budget).',
+      'If a bad release burns 25 minutes of budget in one week, pause non-urgent feature launches and focus on stability fixes.',
+      'Run a planned **Chaos Drill**—kill one Redis replica during office hours with guardrails—to verify failover works before IPL Finals.',
     ],
     whenToUse:
-      'Set SLOs on user-facing journeys (checkout, login, search), alert on error-budget burn rate instead of noisy CPU spikes, and write blameless postmortems.',
+      'Set SLOs on core user journeys (checkout, login, search), alert on error-budget burn rate instead of noisy CPU spikes, and run blameless postmortems.',
     whenNotToUse:
-      'Do not run Chaos experiments directly on production without a defined blast radius, kill switch, and baseline observability already working.',
+      'Never run Chaos drills on production without a strict blast radius, an instant kill switch, and working observability dashboards.',
     interviewAnswer:
-      'SRE quantifies reliability using SLIs and SLOs, translates the remaining error budget into an objective policy balancing feature velocity against stability, and validates resilience proactively through Chaos Engineering and blameless postmortems.',
+      'SRE measures user reliability with SLIs and SLOs, using the remaining error budget to balance feature speed against stability. Teams verify resilience early through controlled Chaos drills and blameless postmortems.',
     quickCheck: {
-      question: 'Why is 100% uptime actually the WRONG reliability target for almost every software product?',
+      question: 'Why is 100% uptime usually the WRONG reliability target for a software product?',
       answer:
-        'Every extra "9" costs exponentially more infrastructure and freezes feature shipping — leaving a small error budget (like 99.9% = 43 min/month) lets teams ship rapidly while protecting users.',
+        'Every extra "9" multiplies cloud cost and freezes feature shipping. Leaving a small budget (like 99.9% = 43 min/month) lets teams ship fast while keeping users happy.',
     },
   },
 
@@ -246,22 +246,22 @@ export const DESI_PRACTICAL_GUIDES_PART_2: Record<string, DesiPracticalGuide> = 
   },
   'cloud-cdn-distributed-db': {
     simpleOneLiner:
-      'A CDN puts images, videos, and static pages in local city edge servers (~10 ms away instead of crossing oceans), while Distributed Seat Locking uses atomic Redis TTL locks + DB unique constraints so two fans never buy the same seat.',
+      'A CDN serves images and static files from nearby city edge servers (~10 ms away). Distributed Seat Locking pairs Redis TTL locks with DB unique keys so two fans never buy the same seat.',
     walkthroughSteps: [
-      'Fan in Pune loads Coldplay poster + app JS from a Mumbai **CDN Edge PoP** in `12 ms` — origin servers handle 95% less traffic.',
-      'Fan clicks Seat G12: backend runs atomic Redis `SET lock:show101:G12 userA NX EX 420` — reserves G12 for 7 minutes (`NX` rejects any rival instantly with `409 Conflict`).',
-      'Payment completes → SQL ACID transaction verifies the lock token and commits `BOOKED` (if payment arrives after 7-min expiry, fencing token triggers an automatic refund!).',
+      'A Pune fan loads Coldplay posters from a Mumbai **CDN Edge PoP** in `12 ms`. Origin servers see 95% less traffic.',
+      'Fan clicks Seat G12: backend runs `SET lock:show101:G12 userA NX EX 420`. It holds G12 for 7 minutes and rejects rivals instantly with `409 Conflict`.',
+      'Payment finishes: a SQL ACID commit checks the lock token and saves `BOOKED`. If payment arrives after 7 minutes, the fencing token triggers an automatic refund.',
     ],
     whenToUse:
-      'Put a CDN (CloudFront/Cloudflare) in front of all static media/assets, and pair short-TTL Redis locks with a Postgres `UNIQUE` constraint for inventory/ticket reservations.',
+      'Put CloudFront or Cloudflare in front of static media and JS bundles. Pair short-TTL Redis locks with a Postgres `UNIQUE` constraint for seat or stock holds.',
     whenNotToUse:
-      'Never cache personalized user responses (`/api/me/balance`) on a public CDN without `Cache-Control: private, no-store` — you would leak one user’s data to another!',
+      'Never cache private user endpoints (`/api/me/balance`) on a public CDN without `Cache-Control: private, no-store`. Otherwise one user’s data leaks to another.',
     interviewAnswer:
-      'CDNs slash latency and origin load by caching content at geographically close edge PoPs, while high-contention booking systems pair atomic Redis NX+TTL locks with database unique constraints and fencing tokens to prevent double-booking.',
+      'CDNs slash latency and origin load by caching content at nearby edge PoPs. High-contention booking systems pair atomic Redis NX+TTL locks with database unique indexes and fencing tokens to block double-bookings.',
     quickCheck: {
-      question: 'What happens if User A’s Redis seat lock expires at minute 7, User B grabs the seat, and User A’s slow UPI payment webhook arrives at minute 8?',
+      question: 'What happens if User A’s seat lock expires at minute 7, User B grabs the seat, and User A’s slow UPI webhook arrives at minute 8?',
       answer:
-        'The database checks User A’s fencing/lock token, sees it is expired or no longer owns the seat, aborts the booking commit, and automatically triggers an idempotent refund to User A.',
+        'The database checks User A’s fencing token, sees they no longer own the seat, aborts the booking, and triggers an automatic idempotent refund.',
     },
   },
   'cloud-consistent-hashing-rate-limiting': {
@@ -326,22 +326,22 @@ export const DESI_PRACTICAL_GUIDES_PART_2: Record<string, DesiPracticalGuide> = 
   },
   'cloud-bahi-khata-vpc-dr': {
     simpleOneLiner:
-      'Financial systems record every rupee in an append-only Double-Entry Ledger (never erase/overwrite rows!), lock databases inside private VPC subnets, and replicate to a second city for Disaster Recovery.',
+      'Banks record every rupee in an append-only Double-Entry Ledger with zero erasures. They lock databases inside private VPC subnets and replicate to a second city for Disaster Recovery.',
     walkthroughSteps: [
-      'Double-Entry Ledger: sending ₹500 writes TWO immutable rows in one ACID transaction (`DEBIT Ashvin -500`, `CREDIT Chaiwala +500`) — total sum of all rows ALWAYS equals `0`!',
-      'Zero-Trust VPC: Public Subnet holds only the Load Balancer; App servers live in Private Subnet; Ledger DB lives in an Isolated Subnet with zero public IP.',
-      'Disaster Recovery (Mumbai → Hyderabad): measure **RPO** (max data loss allowed, e.g., `0 sec` sync replication) and **RTO** (max recovery time, e.g., `< 5 min` failover).',
+      'Double-Entry Ledger: sending ₹500 writes TWO immutable rows in one ACID commit (`DEBIT Ashvin -500`, `CREDIT Chaiwala +500`). The sum always equals `0`.',
+      'Zero-Trust VPC: Public Subnets hold only the Load Balancer. App servers run in Private Subnets, and the Ledger DB sits in an Isolated Subnet with zero public IP.',
+      'Disaster Recovery (Mumbai → Hyderabad): **RPO** sets max data loss (like `0 sec` sync replication), and **RTO** sets max recovery time (like `< 5 min` failover).',
     ],
     whenToUse:
-      'Always use append-only double-entry accounting for wallets/banking/billing, private subnets for all data stores, and regular cross-region DR failover drills.',
+      'Always use append-only double-entry accounting for wallets and billing, private subnets for every database, and quarterly cross-region DR drills.',
     whenNotToUse:
-      'Never fix a wrong financial transaction by running `UPDATE ledger SET amount = ...` or `DELETE` — always append a new compensating reversal entry so the audit trail stays 100% intact.',
+      'Never fix a wrong payment by running `UPDATE` or `DELETE` on the ledger. Always append a new reversing entry so the audit trail stays intact.',
     interviewAnswer:
-      'Production banking architectures enforce financial integrity with immutable double-entry ledgers, isolate data tiers inside private VPC subnets with least-privilege IAM, and guarantee continuity via explicit RPO/RTO multi-region DR.',
+      'Banking systems protect financial accuracy with immutable double-entry ledgers. They isolate databases inside private VPC subnets with least-privilege IAM, and meet uptime rules via RPO/RTO multi-region DR.',
     quickCheck: {
       question: 'What is the difference between RPO and RTO in Disaster Recovery?',
       answer:
-        '**RPO** (Recovery Point Objective) is how much data you can afford to lose (e.g., 0 seconds = synchronous replication); **RTO** (Recovery Time Objective) is how fast you must be back online (e.g., 5 minutes).',
+        '**RPO** (Recovery Point Objective) is the max data you can afford to lose (e.g., 0 seconds with sync replication). **RTO** (Recovery Time Objective) is how fast you must be back online.',
     },
   },
 
@@ -550,22 +550,22 @@ export const DESI_PRACTICAL_GUIDES_PART_2: Record<string, DesiPracticalGuide> = 
   },
   'fs-lan-vlan-nat-vpn': {
     simpleOneLiner:
-      'A LAN connects nearby devices via L2 Switches, VLANs logically split one switch into isolated office networks, NAT shares 1 public IP across 100 private devices, and a VPN wraps packets in an encrypted tunnel over the public internet.',
+      'A LAN links nearby devices via switches, and VLANs split one switch into separate networks. NAT shares one public IP across private devices, while a VPN wraps traffic in an encrypted tunnel.',
     walkthroughSteps: [
-      'Inside Office LAN: Laptop (`192.168.1.42`) finds local printer MAC address via **ARP**; Switch forwards frames directly at Layer 2 without leaving the office.',
-      'Going to Internet (**NAT**): Router swaps private `192.168.1.42:54321` → public `49.36.12.8:61002` in its NAT translation table and swaps it back on the reply.',
-      'Working from Cafe (**WireGuard VPN**): laptop encrypts the entire internal corporate IP packet inside a UDP payload to the office VPN gateway — cafe Wi-Fi snoops see only gibberish!',
+      'Office LAN: your laptop (`192.168.1.42`) finds a printer’s MAC address via **ARP**. The switch forwards frames directly at Layer 2.',
+      'Internet (**NAT**): your router swaps private `192.168.1.42:54321` to public `49.36.12.8:61002` in its table, then swaps it back on the reply.',
+      'Cafe Wi-Fi (**WireGuard VPN**): your laptop encrypts the entire inner corporate packet inside UDP. Anyone snooping on cafe Wi-Fi sees only random bytes.',
     ],
     whenToUse:
-      'Isolate prod databases in private RFC 1918 subnets (`10.0.x.x`), segment guest/IoT traffic with VLANs, and use modern WireGuard/Tailscale or Zero-Trust tunnels for remote admin access.',
+      'Keep prod databases in private RFC 1918 subnets (`10.0.x.x`), split guest/IoT gear with VLANs, and use WireGuard, Tailscale, or Zero-Trust tunnels for admin access.',
     whenNotToUse:
-      'Never put databases in public subnets with `0.0.0.0/0` open, and never confuse a consumer VPN with end-to-end application auth (you still need HTTPS + mTLS!).',
+      'Never open databases to `0.0.0.0/0` in a public subnet. Also remember a consumer VPN does not replace HTTPS or application auth.',
     interviewAnswer:
-      'LANs switch L2 frames locally and segment traffic with VLANs, NAT maps private RFC 1918 addresses onto shared public IPs, and VPNs like WireGuard encapsulate encrypted L3 traffic across untrusted WAN links.',
+      'LANs switch Layer-2 frames locally and segment groups with VLANs. NAT lets private RFC 1918 networks share public IPs, and WireGuard VPNs encrypt inner Layer-3 packets across untrusted links.',
     quickCheck: {
-      question: 'Why can both your home router and your neighbor’s router give your laptops the exact same IP `192.168.1.5` without breaking the internet?',
+      question: 'Why can your home router and your neighbor’s router both give laptops the IP `192.168.1.5` without conflict?',
       answer:
-        '`192.168.0.0/16` is a private RFC 1918 LAN range never routed on the public internet — each home router translates it to its own unique public ISP IP using NAT/PAT.',
+        '`192.168.0.0/16` is a private RFC 1918 range never routed on the public internet. Each home router translates it to its own public ISP IP via NAT.',
     },
   },
   'fs-rest-jwt-oauth2': {
@@ -650,22 +650,22 @@ export const DESI_PRACTICAL_GUIDES_PART_2: Record<string, DesiPracticalGuide> = 
   },
   'web-websockets-sse-webhooks': {
     simpleOneLiner:
-      'Use WebSockets for two-way live chat/games, Server-Sent Events (SSE) for simpler one-way live streams (AI token streaming, stock tickers), and Webhooks for server-to-server async callbacks (payment confirmed).',
+      'Use SSE for simple one-way live streams (AI tokens, live scores), WebSockets for two-way chat or games, and Webhooks for server-to-server alerts.',
     walkthroughSteps: [
-      'AI Streaming / Live Cricket Score (Server → Client only): **SSE** over standard HTTP automatically reconnects with `Last-Event-ID` — much simpler than WebSockets!',
-      'Multiplayer Game / WhatsApp Chat (Both directions fast): **WebSocket** upgrades HTTP to a full-duplex persistent TCP socket.',
-      'Razorpay / Stripe Payment Success (Server → Your Server): **Webhook** sends an HMAC-signed `POST` to your backend — always verify the HMAC signature and deduplicate event IDs!',
+      'AI Streaming & Cricket Scores (Server → Client): **SSE** runs over plain HTTP and auto-reconnects with `Last-Event-ID`. It is far simpler than WebSockets.',
+      'Multiplayer Games & Chat (Two-Way): **WebSockets** upgrade HTTP into a full-duplex persistent TCP channel.',
+      'Razorpay & Stripe Payments (Server → Server): **Webhooks** send an HMAC-signed `POST` to your backend. Always verify the signature and deduplicate event IDs.',
     ],
     whenToUse:
-      'Pick SSE first for one-way feeds and LLM token streaming, WebSockets for true bidirectional low-latency chat/collab, and HMAC-verified Webhooks for external async events.',
+      'Pick SSE first for one-way feeds and LLM token streaming. Use WebSockets for real two-way chat or collab, and HMAC-verified Webhooks for external async events.',
     whenNotToUse:
-      'Never use 1-second short polling (`setInterval(fetch)`) for 100k live users — 99% of requests return "nothing changed" and melt your servers.',
+      'Never run 1-second short polling (`setInterval(fetch)`) across 100k tabs. Almost every call returns "nothing changed" and melts your servers.',
     interviewAnswer:
-      'SSE handles unidirectional server-to-client streams like LLM tokens cleanly over HTTP, WebSockets provide full-duplex bidirectional channels for chat and collaboration, and HMAC-signed Webhooks deliver asynchronous server-to-server notifications.',
+      'SSE streams one-way updates like LLM tokens cleanly over standard HTTP. WebSockets offer full-duplex channels for live chat, while HMAC-signed Webhooks deliver async server-to-server events.',
     quickCheck: {
       question: 'Why do ChatGPT, Claude, and Gemini use Server-Sent Events (SSE) instead of WebSockets for streaming replies?',
       answer:
-        'Streaming LLM tokens is strictly one-way (server → browser) per prompt, and SSE works cleanly over standard HTTP/2 & HTTP/3 proxies, load balancers, and firewalls without stateful WebSocket upgrade complexity.',
+        'LLM token streaming is one-way from server to browser. SSE works smoothly over standard HTTP/2 and HTTP/3 proxies without stateful WebSocket upgrade complexity.',
     },
   },
   'web-react-fiber-hydration-state': {
@@ -690,22 +690,22 @@ export const DESI_PRACTICAL_GUIDES_PART_2: Record<string, DesiPracticalGuide> = 
   },
   'web-security-graphql-grpc-rest': {
     simpleOneLiner:
-      'Stop top web attacks via parameterized SQL, auto-escaped JSX, and CSRF/CORS controls — and pick REST for public APIs, GraphQL for flexible multi-client queries, and gRPC (Protobuf) for ultra-fast internal microservices.',
+      'Block top attacks with parameterized SQL, auto-escaped JSX, and CSRF/CORS controls. Pick REST for public APIs, GraphQL for flexible screens, and gRPC for fast internal calls.',
     walkthroughSteps: [
-      'Security Defense: Parameterized queries kill SQL Injection (`$1` never executes as SQL); React auto-escaping + CSP kills XSS; `SameSite` cookies + CSRF tokens stop forged cross-site requests.',
-      'Public / Mobile BFF: **REST** gives effortless HTTP caching & simplicity; **GraphQL** lets mobile ask for *only* `{ name, price }` avoiding over-fetching.',
-      'Internal Microservice Mesh: **gRPC** sends compact binary **Protobuf** over HTTP/2 — 5–10× smaller and faster than JSON!',
+      'Core Defenses: Parameterized SQL kills SQL Injection (`$1` never runs as code). React auto-escaping plus CSP stops XSS, while `SameSite` cookies block CSRF.',
+      'Public & Mobile APIs: **REST** is simple and CDN-cacheable. **GraphQL** lets mobile apps request exact fields like `{ name, price }` with zero over-fetching.',
+      'Internal Services: **gRPC** sends compact binary **Protobuf** over HTTP/2—5 to 10× smaller and faster than JSON.',
     ],
     whenToUse:
-      'Use REST for public/external APIs, gRPC for high-throughput internal service-to-service calls, and GraphQL when diverse web/iOS/Android clients need flexible nested data shapes (paired with DataLoader!).',
+      'Use REST for public APIs, gRPC for high-speed internal microservice calls, and GraphQL (with DataLoader) when web and mobile apps need flexible nested shapes.',
     whenNotToUse:
-      'Never concatenate user input into SQL strings, never use `dangerouslySetInnerHTML` on untrusted HTML, and never expose unbounded GraphQL query depth without depth/complexity limits.',
+      'Never stitch user input into SQL strings, never pass untrusted HTML to `dangerouslySetInnerHTML`, and always cap GraphQL query depth.',
     interviewAnswer:
-      'Defense-in-depth blocks SQLi with parameterized queries, XSS with escaping/CSP, and CSRF with SameSite tokens; architecturally, REST fits cacheable public APIs, GraphQL optimizes flexible client aggregation, and gRPC delivers binary HTTP/2 speed internally.',
+      'Parameterized SQL blocks SQLi, escaping plus CSP stops XSS, and SameSite cookies stop CSRF. For APIs, REST suits cacheable public endpoints, GraphQL fits flexible client views, and gRPC gives fast binary internal RPC.',
     quickCheck: {
-      question: 'Why is gRPC usually preferred over JSON REST for internal service-to-service calls, yet REST/GraphQL still dominates public browser APIs?',
+      question: 'Why does gRPC shine for internal services while REST and GraphQL still lead public browser APIs?',
       answer:
-        'gRPC uses strict Protobuf schemas and binary HTTP/2 framing for blazing internal speed, while browsers lack native raw gRPC support (requiring gRPC-Web proxies) and external developers prefer human-readable, CDN-cacheable REST.',
+        'gRPC gives strict Protobuf schemas and binary HTTP/2 speed internally. Browsers lack native raw gRPC support, and external developers prefer readable, CDN-cacheable REST.',
     },
   },
 };

@@ -170,11 +170,11 @@ darshanQueue.offer("Devotee-B");
 String firstServed = darshanQueue.poll(); // "Devotee-A" (FIFO — first come, first served)`,
     productionReality: {
       tatkalSpikeFailure:
-        'Unbounded in-memory thread-pool queues (Executors.newFixedThreadPool) accumulate 500,000 waiting requests during an IPL traffic burst, triggering OutOfMemoryError and 30-second GC freezes.',
+        'An unbounded thread-pool queue (`Executors.newFixedThreadPool`) piles up 500,000 waiting requests during an IPL spike. Soon the JVM runs out of memory and freezes for 30 seconds in GC.',
       seniorEngineerFix:
-        'Use bounded ArrayBlockingQueue (e.g., capacity 500) + fast-fail HTTP 429 Retry-After, or offload bursts into durable Kafka/SQS queues.',
+        'Cap queue size with a bounded `ArrayBlockingQueue` (for example, 500 items). Reject overflow fast with HTTP `429 Retry-After`, or push bursts to Kafka or SQS.',
       beginnerJugaadMistake:
-        'Using legacy java.util.Stack (extends synchronized Vector, locking every single push/pop) instead of ArrayDeque.',
+        'Using legacy `java.util.Stack` (which locks every single push and pop) instead of fast, lock-free `ArrayDeque`.',
     },
   },
   {
@@ -265,8 +265,8 @@ String myShoes = shoeStand.getOrDefault("DEVOTEE-9811", "Not Found");`,
     analogyTagline: 'Writing Down the Running Kirana Bill Total on Rough Paper',
     complexityOrSlo: 'Reduces Exponential O(2^N) -> Polynomial O(N) or O(N×W)',
     desiStory: [
-      'Your mom reads out 15 items from a kirana grocery list: atta ₹420, dal ₹180, oil ₹210... You carefully sum them up to ₹2,450 and jot "₹2,450" in the corner of a rough notepad. Two minutes later, she says, "Beta, add ₹50 for coriander too." Do you re-add all 15 items from the beginning? Of course not! You glance at ₹2,450 on your rough paper and just compute 2,450 + 50 = ₹2,500.',
-      'That rough notepad is Dynamic Programming (DP). Whenever a big problem repeats the exact same smaller sub-problems over and over (Overlapping Subproblems) and the best big answer is built from the best small answers (Optimal Substructure), you save each sub-answer once so you never waste CPU recomputing it a million times.',
+      'Your mom reads 15 items from a kirana list: atta ₹420, dal ₹180, oil ₹210. You total them up to ₹2,450 and write "₹2,450" on a rough notepad. Two minutes later, she adds ₹50 for coriander. You do not re-add all 15 items from zero—you glance at ₹2,450 and just add 50 to get ₹2,500.',
+      'That rough notepad is **Dynamic Programming (DP)**. Many hard problems repeat the exact same smaller sub-problems over and over. When the best big answer is built from the best small answers, you save each sub-answer once. Next time you need it, you read it in `O(1)` instead of wasting CPU recomputing it a million times.',
     ],
     mappingTable: [
       {
@@ -294,12 +294,12 @@ String myShoes = shoeStand.getOrDefault("DEVOTEE-9811", "Not Found");`,
       {
         stepTitle: 'Top-Down (Memoization) vs. Bottom-Up (Tabulation)',
         detail:
-          'Top-Down starts from solve(N) recursively and caches results in memo[state]. Bottom-Up fills dp[0..N] iteratively with a simple for-loop—eliminating JVM StackOverflowError risk and running ~2x faster.',
+          'Top-Down starts from `solve(N)` using recursion and saves answers in `memo[state]`. Bottom-Up fills `dp[0..N]` in a plain `for` loop. Loops skip call-stack limits and run about 2× faster.',
       },
       {
-        stepTitle: 'The 4-Step SRTBOT Framework',
+        stepTitle: 'The 4-Step DP Recipe',
         detail:
-          'Define (1) State variables (what changes?), (2) Recurrence relation (choices at each step), (3) Base cases, (4) Order of evaluation & space compression.',
+          'First, pick the state variables (what changes each step?). Second, write the choice rule linking smaller states. Third, set base cases like `dp[0] = 0`. Fourth, trim table RAM using rolling rows.',
       },
     ],
     mermaidTitle: 'Exponential Recursion Tree vs. Kirana Rough-Paper DP Cache',
@@ -441,8 +441,8 @@ int[] fastestCommuteMinutes(int junctions, List<List<Road>> cityMap, int start) 
     analogyTagline: 'Mumbai Dabbawala Sealed Tiffin Box Across Train, Cycle & Handcart',
     complexityOrSlo: 'Startup: ~200ms–1s · Multi-Stage Distroless Image: <80 MB',
     desiStory: [
-      'Every morning in Mumbai, a mother cooks hot dal, roti, and sabzi and packs them tightly into a 4-tier sealed steel dabba (tiffin box). Whether the Mumbai Dabbawala carries that dabba by suburban local train, bicycle, wooden handcart, or rains in Dadar, the food inside stays 100% isolated, unspilled, and tastes identical when opened at Nariman Point.',
-      'Docker ends the legendary developer excuse: "It worked on my laptop!" You pack your Spring Boot JAR, exact Java 21 JRE, and OS libraries into one immutable Container Image (the sealed dabba). Whether that container runs on your MacBook, a teammate’s Ubuntu machine, or AWS EKS in Mumbai, it behaves identically because nothing outside the dabba leaks in.',
+      'Every morning in Mumbai, a mother packs hot dal, roti, and sabzi into a 4-tier sealed steel dabba. The Dabbawala carries it by local train, cycle, and handcart through monsoon rain. When opened at Nariman Point, the meal is untouched and tastes exact.',
+      'Docker ends the classic excuse: "It worked on my laptop!" You pack your Spring Boot JAR, exact Java 21 runtime, and OS libraries into one sealed **Container Image**. Whether it runs on your MacBook, Ubuntu CI, or AWS EKS in Mumbai, it behaves the exact same way.',
     ],
     mappingTable: [
       {
@@ -505,11 +505,11 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]`,
     productionReality: {
       tatkalSpikeFailure:
-        'Container runs without -XX:MaxRAMPercentage or cgroup memory limits, causing Linux OOMKiller (Exit Code 137) to silently assassinate healthy pods during traffic surges.',
+        'Without `-XX:MaxRAMPercentage` or memory caps, a busy JVM grabs more RAM than the container allows. Linux OOMKiller (Exit 137) then kills healthy pods right during peak traffic.',
       seniorEngineerFix:
-        'Use multi-stage non-root images, pin exact digest/tags (never :latest), set explicit CPU/Memory requests & limits, and add container-aware JVM memory flags.',
+        'Build slim multi-stage non-root images and pin exact version tags (never `:latest`). Set clear CPU/RAM requests and limits, and turn on container-aware JVM memory flags.',
       beginnerJugaadMistake:
-        'Shipping a 1.2 GB image containing Maven, Git, curl, and root shell access—slowing Kubernetes auto-scaling by 45 seconds and widening CVE attack surface.',
+        'Shipping a 1.2 GB image packed with Maven, Git, and a root shell. It slows auto-scaling by 45 seconds and exposes dozens of security holes.',
     },
   },
   {
@@ -521,8 +521,8 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]`,
     analogyTagline: 'The Mumbai Dabbawala Network Supervisor & Route Self-Healing',
     complexityOrSlo: 'Pod Self-Heal: ~5–15s · Desired-State Control Loop Continuous',
     desiStory: [
-      'Running 1 Docker dabba on your laptop is easy. Running 500 microservices across 40 cloud servers at 2 AM is chaos. Enter the Mumbai Dabbawala Mukadam (Supervisor). He holds a single master register saying: "Nariman Point needs 6 delivery runners active at all times."',
-      'If Runner #3 catches a fever or his cycle tire punctures (a Pod crashes or an EC2 node dies), the supervisor does not panic or wake up the company CEO—he immediately spots "Actual = 5, Desired = 6", assigns a backup runner to pick up the exact route (Self-Healing), and updates the station counter so tiffins keep arriving without a single missed lunch.',
+      'Running 1 Docker dabba on your laptop is easy. Running 500 services across 40 cloud servers at 2 AM is chaos. Enter the Mumbai Dabbawala Mukadam (Supervisor). His master register holds one clear rule: "Nariman Point needs 6 active runners at all times."',
+      'Suppose Runner #3 gets a fever or a flat tire (a Pod crashes or a server dies). The supervisor does not panic or call the CEO. He simply spots "Actual = 5, Desired = 6" and dispatches a backup runner right away (**Self-Healing**). He updates the station counter so every lunch still arrives on time.',
     ],
     mappingTable: [
       {
@@ -588,11 +588,11 @@ spec:
             periodSeconds: 5`,
     productionReality: {
       tatkalSpikeFailure:
-        'Missing PodDisruptionBudget or readinessProbe causes rolling deploys during peak traffic to route live requests to cold JVMs still warming up—returning bursts of HTTP 502s.',
+        'Without a `readinessProbe`, rolling deploys send live traffic to half-booted Spring Boot pods. Users immediately hit bursts of HTTP `502` errors during peak rush.',
       seniorEngineerFix:
-        'Configure readinessProbe + preStop sleep 5s + server.shutdown=graceful + PodDisruptionBudget(minAvailable: 80%) + KEDA Kafka/RPS autoscaling.',
+        'Add `readinessProbe`, a 5-second `preStop` hook, and `server.shutdown=graceful`. Pair them with a `PodDisruptionBudget` (`minAvailable: 80%`) and KEDA autoscaling.',
       beginnerJugaadMistake:
-        'Setting identical Liveness and Readiness probes pointing to a DB health check—one 3-second Postgres hiccup triggers K8s to reboot ALL 20 app pods simultaneously (cascade outage!).',
+        'Pointing both Liveness and Readiness probes to a database check. One 3-second Postgres blip makes Kubernetes reboot all 20 app pods at once!',
     },
   },
   {
@@ -604,8 +604,8 @@ spec:
     analogyTagline: 'Haldiram’s Automated Bhujia Factory & Laser Quality Sensors',
     complexityOrSlo: 'PR Feedback <5 min · DORA Elite Deploy Frequency: On-Demand',
     desiStory: [
-      'Imagine how Haldiram’s makes millions of identical bhujia packets every day without human hands touching the food. Raw besan and spices (your Git commit) enter an automated conveyor belt: automated mixers compile them, optical laser quality sensors reject any burnt batch immediately (Unit + Integration + SAST Security Scans), and hygienic sealing machines stamp a unique batch code (Immutable Docker SHA) before shipping to stores (Production).',
-      'A CI/CD pipeline turns software releases from scary midnight manual SSH copy-pastes into a boring, repeatable conveyor belt. Every commit is automatically compiled, tested, vulnerability-scanned, signed, and deployed via GitOps.',
+      'Think of Haldiram’s factory packing millions of identical bhujia packets with zero human hand-offs. Raw besan and spices (your Git commit) roll onto a conveyor belt. Automated mixers build the code, and laser sensors reject any burnt batch right away (Unit, Integration, and Security scans).',
+      'Next, sealing machines stamp a unique batch code (an immutable Docker SHA) before trucks ship packets to stores (Production). A **CI/CD pipeline** turns scary midnight manual deploys into a calm, repeatable 5-minute routine.',
     ],
     mappingTable: [
       {
