@@ -5,9 +5,15 @@ import {
   ChevronDown,
   ChevronUp,
   Code2,
+  Compass,
   Cpu,
+  Eye,
+  EyeOff,
   Flame,
+  HelpCircle,
   Lightbulb,
+  ListChecks,
+  MessageSquareQuote,
   ShieldCheck,
   Table2,
   Wrench,
@@ -17,10 +23,12 @@ import {
   type DesiDomainId,
   type DesiMentalModelTopic,
 } from '../../data/desiMentalModelsData';
+import { getDesiPracticalGuide } from '../../data/desiPracticalGuides';
 import { resolveTopicDesiEnrichment } from '../../data/topicDesiEnrichments';
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { DesiRichText } from './DesiRichText';
 
 interface InlineDesiMentalModelBannerProps {
   /** Direct 5-layer topic object (used when a module defines its own bespoke content-level Desi model) */
@@ -40,19 +48,19 @@ interface InlineDesiMentalModelBannerProps {
 }
 
 const KEYWORD_RULES: { match: RegExp; topicId: string }[] = [
-  // DSA
+  // DSA (10)
   { match: /binary\s*search|sliding\s*window|two\s*pointer|subarray/i, topicId: 'dsa-binary-search-sliding-window' },
   { match: /tree|bst|heap|priority\s*queue|avl|red-black|top.?k/i, topicId: 'dsa-trees-bst-heaps' },
   { match: /trie|prefix|fuzzy|n.?gram|autocomplete|levenshtein/i, topicId: 'dsa-tries-ngram-fuzzy' },
   { match: /recursion|backtrack|n-queen|subset|permutation|divide/i, topicId: 'dsa-recursion-backtracking' },
   { match: /sort|merge\s*sort|quick\s*sort|union.?find|dsu|topo|kahn|kruskal/i, topicId: 'dsa-sorting-dsu-toposort' },
-  { match: /array|linked\s*list|pointer|matrix/i, topicId: 'dsa-arrays-linked-lists' },
-  { match: /stack|queue|deque|monotonic|bfs/i, topicId: 'dsa-stacks-queues' },
+  { match: /array|linked\s*list|pointer|matrix/i, topicId: 'dsa-arrays-vs-linked-lists' },
+  { match: /stack|queue|deque|monotonic|bfs/i, topicId: 'dsa-stacks-and-queues' },
   { match: /hash|map|set|frequency|anagram|two\s*sum/i, topicId: 'dsa-hash-maps' },
   { match: /dp|dynamic\s*prog|memo|knapsack|lcs|coin/i, topicId: 'dsa-dynamic-programming' },
-  { match: /graph|dijkstra|shortest\s*path|bellman|floyd/i, topicId: 'dsa-graphs-dijkstra' },
+  { match: /graph|dijkstra|shortest\s*path|bellman|floyd/i, topicId: 'dsa-graphs-dijkstra-bfs' },
 
-  // OS & Databases
+  // OS & Databases (8)
   { match: /process|thread|deadlock|mutex|semaphore|sync|lock|concurrency|pessimistic|optimistic/i, topicId: 'os-processes-threads-deadlock' },
   { match: /memory|paging|tlb|virtual\s*mem|gc|cache\s*local|heap/i, topicId: 'os-virtual-memory-paging-gc' },
   { match: /mvcc|isolation|wal|pitr|recovery|acid|transaction/i, topicId: 'db-mvcc-isolation-wal' },
@@ -62,7 +70,7 @@ const KEYWORD_RULES: { match: RegExp; topicId: string }[] = [
   { match: /bloom|hyperloglog|probabilistic|sketch|cardinality/i, topicId: 'db-probabilistic-bloom-hll' },
   { match: /compiler|ast|bytecode|jit|vm|internals/i, topicId: 'os-compilers-ast-jit' },
 
-  // OOP, Patterns, Microservices & Runtimes
+  // OOP, Patterns, Microservices & Runtimes (7)
   { match: /solid|encapsul|polymorph|abstract|inherit|oop/i, topicId: 'ood-oop-solid-principles' },
   { match: /factory|builder|adapter|decorator|facade|proxy|singleton|creational|structural/i, topicId: 'ood-creational-structural-patterns' },
   { match: /observer|strategy|circuit|resilience|bulkhead|behavioral|retry|state/i, topicId: 'ood-behavioral-circuit-breaker' },
@@ -71,47 +79,47 @@ const KEYWORD_RULES: { match: RegExp; topicId: string }[] = [
   { match: /jvm|python|gil|node|event\s*loop|goroutine|thread|async|future|version|coding/i, topicId: 'ood-polyglot-runtimes-jvm-node-go-python' },
   { match: /ddd|hexagonal|aggregate|bounded\s*context|clean\s*arch|value\s*object/i, topicId: 'ood-ddd-hexagonal-clean' },
 
-  // DevOps & SRE
+  // DevOps & SRE (8)
   { match: /git|gitops|argocd|rebase|branch/i, topicId: 'devops-git-gitops-argocd' },
   { match: /namespace|cgroup|nginx|envoy|reverse\s*proxy|linux/i, topicId: 'devops-linux-namespaces-nginx' },
   { match: /sre|slo|sli|error\s*budget|chaos|postmortem/i, topicId: 'devops-sre-slo-chaos' },
   { match: /docker|container|image|dockerfile/i, topicId: 'devops-docker-containers' },
-  { match: /k8s|kubernetes|pod|helm|cluster|orchestr/i, topicId: 'devops-kubernetes-orchestration' },
+  { match: /k8s|kubernetes|pod|helm|cluster|orchestr/i, topicId: 'devops-kubernetes' },
   { match: /ci\/?cd|pipeline|sdlc|jenkins|actions|build|flight/i, topicId: 'devops-cicd-pipeline' },
   { match: /blue.?green|canary|rollout|env|deploy/i, topicId: 'devops-blue-green-canary' },
   { match: /terraform|iac|observability|otel|metric|log|trace|cloud-vs-onprem/i, topicId: 'devops-iac-observability' },
 
-  // Cloud, System Design & FinTech
+  // Cloud, System Design & FinTech (9)
   { match: /consistent\s*hash|rate\s*limit|token\s*bucket|throttl/i, topicId: 'cloud-consistent-hashing-rate-limiting' },
   { match: /upi|payment|idempoten|npci|fintech/i, topicId: 'cloud-upi-idempotency-payments' },
   { match: /nse|bse|trading|stock|matching\s*engine|order\s*book|lmax/i, topicId: 'cloud-nse-bse-matching-engine' },
   { match: /bank|ledger|event\s*sourc|vpc|iam|dr|region|disaster|cloud-fintech/i, topicId: 'cloud-bahi-khata-vpc-dr' },
   { match: /load\s*balanc|alb|l4|l7|traffic/i, topicId: 'cloud-load-balancer' },
-  { match: /redis|cach|ttl|evict|stampede/i, topicId: 'cloud-redis-caching' },
-  { match: /auto.?scal|hpa|scale|elastic/i, topicId: 'cloud-autoscaling' },
-  { match: /kafka|queue|broker|dlq|pub.?sub|async|event|dfd/i, topicId: 'cloud-message-queues-kafka' },
-  { match: /cdn|bookmyshow|seat|lock|edge|akamai|cloudfront/i, topicId: 'cloud-cdn-and-seat-locking' },
+  { match: /redis|cach|ttl|evict|stampede/i, topicId: 'cloud-caching-redis' },
+  { match: /auto.?scal|hpa|scale|elastic/i, topicId: 'cloud-auto-scaling' },
+  { match: /kafka|queue|broker|dlq|pub.?sub|async|event|dfd/i, topicId: 'cloud-kafka-queues' },
+  { match: /cdn|bookmyshow|seat|lock|edge|akamai|cloudfront/i, topicId: 'cloud-cdn-distributed-db' },
 
-  // AI, LLMs & Spring AI 2.x
+  // AI, LLMs & Spring AI 2.x (9)
   { match: /transformer|attention|bpe|tokeniz|rope|flash/i, topicId: 'ai-transformers-attention-bpe' },
   { match: /kv\s*cache|quantiz|vllm|gpu|hbm|inference|serving|fp8|int4/i, topicId: 'ai-kv-cache-quantization-gpu' },
   { match: /lora|qlora|fine.?tun|rlhf|dpo|align|grpo|weight/i, topicId: 'ai-lora-rlhf-dpo-alignment' },
   { match: /multi.?agent|langgraph|hitl|spring.?ai|chatclient|eval|beanoutput|structured/i, topicId: 'ai-multi-agent-spring-ai-evals' },
   { match: /train|pretrain|backprop|foundation/i, topicId: 'ai-training-vs-inference' },
   { match: /embed|vector|cosine|semantic|similarity/i, topicId: 'ai-embeddings-vector-search' },
-  { match: /rag|retriev|chunk|rerank|questionanswer/i, topicId: 'ai-rag-question-answer-advisor' },
+  { match: /rag|retriev|chunk|rerank|questionanswer/i, topicId: 'ai-rag-open-book' },
   { match: /agent|@tool|tool\s*call|mcp|react|agentic/i, topicId: 'ai-agents-tools-mcp' },
   { match: /advisor|guardrail|safety|memory|compact|red.?team|security/i, topicId: 'ai-advisors-guardrails-memory' },
 
-  // Full-Stack, Networking & Security
+  // Full-Stack, Networking & Security (9)
   { match: /tcp|tls|ssl|bgp|handshake|anycast|encrypt/i, topicId: 'net-tcp-tls13-bgp-routing' },
   { match: /websocket|sse|webhook|poll|stream|real.?time/i, topicId: 'web-websockets-sse-webhooks' },
   { match: /react|fiber|hydrat|virtual\s*dom|frontend|ui|state/i, topicId: 'web-react-fiber-hydration-state' },
   { match: /cors|csrf|xss|sqli|security|graphql|grpc|protobuf|polyglot/i, topicId: 'web-security-graphql-grpc-rest' },
-  { match: /internet|dns|http\/?3|quic|pixel|search|browser/i, topicId: 'net-internet-dns-http3' },
-  { match: /lan|wan|vlan|nat|vpn|wireguard|cidr|subnet|network/i, topicId: 'net-lan-vlan-nat-vpn' },
-  { match: /rest|oauth|jwt|auth|token|session/i, topicId: 'fs-rest-oauth-jwt' },
-  { match: /postgres|hikari|jpa|pool|storage/i, topicId: 'fs-postgres-acid-btree-hikari' },
+  { match: /internet|dns|http\/?3|quic|pixel|search|browser/i, topicId: 'fs-internet-dns-quic' },
+  { match: /lan|wan|vlan|nat|vpn|wireguard|cidr|subnet|network/i, topicId: 'fs-lan-vlan-nat-vpn' },
+  { match: /rest|oauth|jwt|auth|token|session/i, topicId: 'fs-rest-jwt-oauth2' },
+  { match: /postgres|hikari|jpa|pool|storage/i, topicId: 'fs-postgres-indexes-pooling' },
   { match: /virtual\s*thread|crp|render|framework|storyboard/i, topicId: 'fs-virtual-threads-browser-crp' },
 ];
 
@@ -170,6 +178,7 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
 }) => {
   const [expanded, setExpanded] = useState(false);
   const [manualTopicId, setManualTopicId] = useState<string | null>(null);
+  const [showCheckAnswer, setShowCheckAnswer] = useState(false);
   const [masteredIds, setMasteredIds] = useAccountState<string[]>(
     'desi-mental-models-mastered',
     [],
@@ -186,13 +195,16 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
     [explicitTopic, domain, contextHint, subjectLabel, topicId]
   );
 
-  // Reset manual override automatically if the user navigates to a new context/explicit topic
+  // Reset manual override & self-check answer automatically if the user navigates to a new context/topic
   const contextKey = `${resolvedDefault.id}|${subjectLabel ?? ''}`;
   const [lastContextKey, setLastContextKey] = useState(contextKey);
   if (contextKey !== lastContextKey) {
     setLastContextKey(contextKey);
     if (manualTopicId !== null) {
       setManualTopicId(null);
+    }
+    if (showCheckAnswer) {
+      setShowCheckAnswer(false);
     }
   }
 
@@ -205,6 +217,11 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
     }
     return resolvedDefault;
   }, [explicitTopic, manualTopicId, resolvedDefault]);
+
+  const practicalGuide = useMemo(
+    () => getDesiPracticalGuide(activeTopic.id),
+    [activeTopic.id]
+  );
 
   const relatedDomainTopics = useMemo(() => {
     if (explicitTopic || !allowDomainSwitcher || variant === 'compact') return [];
@@ -226,13 +243,17 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
 
   const showEnrichmentHook = Boolean(topicEnrichment && !manualTopicId);
   const isCompact = variant === 'compact';
+  const plainOneLiner =
+    (showEnrichmentHook && topicEnrichment?.plainOneLiner) ||
+    practicalGuide?.simpleOneLiner ||
+    null;
 
   return (
     <section
       aria-label={`Desi Mental Model: ${subjectLabel || activeTopic.shortTitle}`}
       className="rounded-xl border border-amber-200/90 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 overflow-hidden"
     >
-      {/* Always-Visible Layer 1 (Topic-Wise Indian Analogy + Quick Mapping Summary) */}
+      {/* Always-Visible Layer 1 (Plain-English Summary + Indian Story + Concrete Example) */}
       <div className={isCompact ? 'p-3.5 sm:p-4 space-y-2.5' : 'p-4 sm:p-5 space-y-3.5'}>
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
           <div className="space-y-1 min-w-0">
@@ -259,7 +280,7 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
               </span>
             </div>
             <h3 className="text-sm sm:text-base font-display font-bold text-slate-900 dark:text-slate-100">
-              {activeTopic.analogyTagline}
+              <DesiRichText text={activeTopic.analogyTagline} />
             </h3>
           </div>
 
@@ -268,7 +289,10 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
               <select
                 aria-label="Switch related Desi Mental Model"
                 value={activeTopic.id}
-                onChange={(e) => setManualTopicId(e.target.value)}
+                onChange={(e) => {
+                  setManualTopicId(e.target.value);
+                  setShowCheckAnswer(false);
+                }}
                 className="max-w-[205px] rounded-lg border border-amber-300/80 dark:border-amber-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
                 {relatedDomainTopics.map((item) => (
@@ -301,12 +325,12 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
             >
               {expanded ? (
                 <>
-                  Hide 5 Layers
+                  Hide Deep Dive
                   <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
                 </>
               ) : (
                 <>
-                  5-Layer Deep Dive
+                  Walkthrough &amp; 5 Layers
                   <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                 </>
               )}
@@ -314,28 +338,86 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
           </div>
         </div>
 
-        {/* Topic-Specific Indian Hook + Technical Bridge (Tailored directly to active topic/concept) */}
+        {/* Zero-Jargon 5-Second Plain-English Summary */}
+        {plainOneLiner && (
+          <div className="rounded-lg border border-amber-200/80 dark:border-amber-800/60 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
+            <span className="font-semibold text-amber-800 dark:text-amber-300">
+              In Simple Words:{' '}
+            </span>
+            <DesiRichText text={plainOneLiner} />
+          </div>
+        )}
+
+        {/* Topic-Specific Indian Hook + Concrete Example + Bridge */}
         {showEnrichmentHook && topicEnrichment ? (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
-              {topicEnrichment.indianHook}
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                Desi Story:{' '}
+              </span>
+              <DesiRichText text={topicEnrichment.indianHook} />
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg border border-amber-200/70 dark:border-amber-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2">
-                <span className="font-semibold text-sky-800 dark:text-sky-300">How It Maps Under the Hood: </span>
-                <span className="text-slate-700 dark:text-slate-300">{topicEnrichment.technicalBridge}</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs leading-relaxed">
+              <div className="rounded-lg border border-amber-200/70 dark:border-amber-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2.5">
+                <div className="font-semibold text-amber-800 dark:text-amber-300 mb-0.5">
+                  Real Example
+                </div>
+                <DesiRichText
+                  text={topicEnrichment.quickExample}
+                  className="text-slate-700 dark:text-slate-300"
+                />
               </div>
-              <div className="rounded-lg border border-emerald-200/70 dark:border-emerald-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2">
-                <span className="font-semibold text-emerald-800 dark:text-emerald-300">Production Rule: </span>
-                <span className="text-slate-700 dark:text-slate-300">{topicEnrichment.productionTakeaway}</span>
+              <div className="rounded-lg border border-sky-200/70 dark:border-sky-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2.5">
+                <div className="font-semibold text-sky-800 dark:text-sky-300 mb-0.5">
+                  How It Maps Under the Hood
+                </div>
+                <DesiRichText
+                  text={topicEnrichment.technicalBridge}
+                  className="text-slate-700 dark:text-slate-300"
+                />
+              </div>
+              <div className="rounded-lg border border-emerald-200/70 dark:border-emerald-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2.5">
+                <div className="font-semibold text-emerald-800 dark:text-emerald-300 mb-0.5">
+                  Production Rule
+                </div>
+                <DesiRichText
+                  text={topicEnrichment.productionTakeaway}
+                  className="text-slate-700 dark:text-slate-300"
+                />
               </div>
             </div>
           </div>
         ) : (
-          <div className="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
-            {(isCompact ? activeTopic.desiStory.slice(0, 1) : activeTopic.desiStory).map((para, idx) => (
-              <p key={idx}>{para}</p>
-            ))}
+          <div className="space-y-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+            {(isCompact ? activeTopic.desiStory.slice(0, 1) : activeTopic.desiStory).map(
+              (para, idx) => (
+                <p key={idx}>
+                  <DesiRichText text={para} />
+                </p>
+              )
+            )}
+            {practicalGuide && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs leading-relaxed pt-0.5">
+                <div className="rounded-lg border border-amber-200/70 dark:border-amber-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2">
+                  <span className="font-semibold text-amber-800 dark:text-amber-300">
+                    Concrete Example:{' '}
+                  </span>
+                  <DesiRichText
+                    text={practicalGuide.walkthroughSteps[0]}
+                    className="text-slate-700 dark:text-slate-300"
+                  />
+                </div>
+                <div className="rounded-lg border border-emerald-200/70 dark:border-emerald-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2">
+                  <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                    When To Use:{' '}
+                  </span>
+                  <DesiRichText
+                    text={practicalGuide.whenToUse}
+                    className="text-slate-700 dark:text-slate-300"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -348,7 +430,7 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
                 className="rounded-lg border border-amber-200/70 dark:border-amber-900/50 bg-white/85 dark:bg-slate-900/80 px-3 py-2 space-y-0.5"
               >
                 <div className="text-[11px] font-medium text-slate-600 dark:text-slate-400 line-clamp-1">
-                  {row.indianElement}
+                  <DesiRichText text={row.indianElement} />
                 </div>
                 <div className="text-xs font-mono font-semibold text-emerald-800 dark:text-emerald-300 line-clamp-1">
                   → {row.technicalComponent}
@@ -359,9 +441,111 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
         )}
       </div>
 
-      {/* Expandable Layers 1–5: Full Story, Complete Mapping Table, Mechanics + Mermaid, Code & IPL Scale Reality */}
+      {/* Expandable Practical Walkthrough + Layers 1–5 */}
       {expanded && (
         <div className="border-t border-amber-200/80 dark:border-amber-900/60 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-6">
+          {/* Practical Walkthrough, Decision Rules, Interview Takeaway & Self-Check */}
+          {practicalGuide && (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 sm:p-5 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                <ListChecks className="w-4 h-4" aria-hidden="true" />
+                <span>Practical Step-by-Step Walkthrough &amp; Quick Self-Check</span>
+              </div>
+
+              {/* 3-Step Concrete Worked Example */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {practicalGuide.walkthroughSteps.map((step, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-1"
+                  >
+                    <div className="text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400">
+                      Step 0{idx + 1}
+                    </div>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <DesiRichText text={step} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Use When vs. Avoid When */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+                <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 p-3 space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-300">
+                    <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Use This When</span>
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-300">
+                    <DesiRichText text={practicalGuide.whenToUse} />
+                  </p>
+                </div>
+                <div className="rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 p-3 space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold text-rose-800 dark:text-rose-300">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Avoid / Pick Alternative When</span>
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-300">
+                    <DesiRichText text={practicalGuide.whenNotToUse} />
+                  </p>
+                </div>
+              </div>
+
+              {/* 30-Second Interview Answer */}
+              <div className="rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-950/20 p-3.5 space-y-1 text-xs leading-relaxed">
+                <div className="flex items-center gap-1.5 font-semibold text-sky-800 dark:text-sky-300">
+                  <MessageSquareQuote className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>30-Second Interview Answer</span>
+                </div>
+                <p className="text-slate-800 dark:text-slate-200">
+                  <DesiRichText text={practicalGuide.interviewAnswer} />
+                </p>
+              </div>
+
+              {/* Interactive Active-Recall Self-Check */}
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-2.5 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
+                    <HelpCircle
+                      className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>Quick Self-Check</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCheckAnswer((v) => !v)}
+                    aria-expanded={showCheckAnswer}
+                    className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-amber-500 transition-colors"
+                  >
+                    {showCheckAnswer ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                        Hide Answer
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                        Reveal Answer
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+                  <DesiRichText text={practicalGuide.quickCheck.question} />
+                </p>
+                {showCheckAnswer && (
+                  <div className="rounded-md border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/30 p-3 text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                      Answer:{' '}
+                    </span>
+                    <DesiRichText text={practicalGuide.quickCheck.answer} />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Full Story when enrichment hook replaced it in collapsed state */}
           {(showEnrichmentHook || isCompact) && (
             <div className="space-y-2">
@@ -370,7 +554,9 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
               </div>
               <div className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                 {activeTopic.desiStory.map((para, idx) => (
-                  <p key={idx}>{para}</p>
+                  <p key={idx}>
+                    <DesiRichText text={para} />
+                  </p>
                 ))}
               </div>
             </div>
@@ -397,13 +583,13 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
                   {activeTopic.mappingTable.map((row) => (
                     <tr key={row.indianElement}>
                       <td className="py-2.5 pr-4 font-medium text-slate-900 dark:text-slate-100">
-                        {row.indianElement}
+                        <DesiRichText text={row.indianElement} />
                       </td>
                       <td className="py-2.5 pr-4 font-mono text-xs text-emerald-800 dark:text-emerald-300">
                         {row.technicalComponent}
                       </td>
                       <td className="py-2.5 text-xs text-slate-600 dark:text-slate-300">
-                        {row.roleInSystem}
+                        <DesiRichText text={row.roleInSystem} />
                       </td>
                     </tr>
                   ))}
@@ -428,10 +614,10 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
                     Mechanic 0{idx + 1}
                   </div>
                   <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    {step.stepTitle}
+                    <DesiRichText text={step.stepTitle} />
                   </h4>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {step.detail}
+                    <DesiRichText text={step.detail} />
                   </p>
                 </div>
               ))}
@@ -480,7 +666,7 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
                   <span>What Breaks Under Rush</span>
                 </div>
                 <p className="text-slate-700 dark:text-slate-300">
-                  {activeTopic.productionReality.tatkalSpikeFailure}
+                  <DesiRichText text={activeTopic.productionReality.tatkalSpikeFailure} />
                 </p>
               </div>
               <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-1.5">
@@ -489,7 +675,7 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
                   <span>Senior Engineer Fix</span>
                 </div>
                 <p className="text-slate-700 dark:text-slate-300">
-                  {activeTopic.productionReality.seniorEngineerFix}
+                  <DesiRichText text={activeTopic.productionReality.seniorEngineerFix} />
                 </p>
               </div>
               <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 p-3.5 space-y-1.5">
@@ -498,7 +684,7 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
                   <span>Beginner &quot;Jugaad&quot; Mistake</span>
                 </div>
                 <p className="text-slate-700 dark:text-slate-300">
-                  {activeTopic.productionReality.beginnerJugaadMistake}
+                  <DesiRichText text={activeTopic.productionReality.beginnerJugaadMistake} />
                 </p>
               </div>
             </div>

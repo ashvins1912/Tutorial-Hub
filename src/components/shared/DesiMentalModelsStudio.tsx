@@ -6,10 +6,16 @@ import {
   BookOpen,
   CheckCircle2,
   Code2,
+  Compass,
   Cpu,
+  Eye,
+  EyeOff,
   Flame,
+  HelpCircle,
   Layers,
   Lightbulb,
+  ListChecks,
+  MessageSquareQuote,
   Search,
   ShieldCheck,
   Table2,
@@ -20,20 +26,23 @@ import {
   DESI_MENTAL_MODEL_TOPICS,
   type DesiDomainId,
 } from '../../data/desiMentalModelsData';
+import { getDesiPracticalGuide } from '../../data/desiPracticalGuides';
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton } from '../ui';
+import { DesiRichText } from './DesiRichText';
 
 interface DesiMentalModelsStudioProps {
   initialDomain?: DesiDomainId | 'all';
 }
 
 type MasteryFilter = 'all' | 'remaining' | 'mastered';
-type LayerFocus = 'all' | 1 | 2 | 3 | 4 | 5;
+type LayerFocus = 'all' | 1 | 'practical' | 2 | 3 | 4 | 5;
 
 const LAYER_TABS: { id: LayerFocus; label: string }[] = [
-  { id: 'all', label: 'All 5 Layers' },
+  { id: 'all', label: 'All Layers' },
   { id: 1, label: '01 Story' },
+  { id: 'practical', label: 'Walkthrough & Check' },
   { id: 2, label: '02 Mapping' },
   { id: 3, label: '03 Internals' },
   { id: 4, label: '04 Code' },
@@ -47,6 +56,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all');
   const [layerFocus, setLayerFocus] = useState<LayerFocus>('all');
   const [search, setSearch] = useState('');
+  const [showCheckAnswer, setShowCheckAnswer] = useState(false);
   const [masteredIds, setMasteredIds] = useAccountState<string[]>(
     'desi-mental-models-mastered',
     [],
@@ -66,6 +76,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
       if (masteryFilter === 'mastered' && !masteredSet.has(topic.id)) return false;
       if (masteryFilter === 'remaining' && masteredSet.has(topic.id)) return false;
       if (!q) return true;
+      const guide = getDesiPracticalGuide(topic.id);
       return (
         topic.title.toLowerCase().includes(q) ||
         topic.analogyTagline.toLowerCase().includes(q) ||
@@ -76,6 +87,13 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
           (row) =>
             row.indianElement.toLowerCase().includes(q) ||
             row.technicalComponent.toLowerCase().includes(q)
+        ) ||
+        Boolean(
+          guide &&
+            (guide.simpleOneLiner.toLowerCase().includes(q) ||
+              guide.whenToUse.toLowerCase().includes(q) ||
+              guide.interviewAnswer.toLowerCase().includes(q) ||
+              guide.walkthroughSteps.some((s) => s.toLowerCase().includes(q)))
         )
       );
     });
@@ -97,6 +115,19 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
   const resolvedIndex = Math.max(
     0,
     filteredTopics.findIndex((t) => t.id === activeTopic.id)
+  );
+
+  const [lastActiveTopicId, setLastActiveTopicId] = useState(activeTopic.id);
+  if (activeTopic.id !== lastActiveTopicId) {
+    setLastActiveTopicId(activeTopic.id);
+    if (showCheckAnswer) {
+      setShowCheckAnswer(false);
+    }
+  }
+
+  const practicalGuide = useMemo(
+    () => getDesiPracticalGuide(activeTopic.id),
+    [activeTopic.id]
   );
 
   const totalTopics = DESI_MENTAL_MODEL_TOPICS.length;
@@ -130,7 +161,8 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
     }
   };
 
-  const showLayer = (n: 1 | 2 | 3 | 4 | 5) => layerFocus === 'all' || layerFocus === n;
+  const showLayer = (n: 1 | 'practical' | 2 | 3 | 4 | 5) =>
+    layerFocus === 'all' || layerFocus === n;
 
   return (
     <div className="space-y-6">
@@ -140,7 +172,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
           <div className="space-y-1.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span className="font-semibold text-amber-700 dark:text-amber-400">
-                Desi Mental Models · 100% Full-Curriculum 5-Layer Guide
+                Desi Mental Models · Practical 5-Layer Engineering Guide
               </span>
               <span aria-hidden="true">·</span>
               <span>
@@ -151,10 +183,10 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
               Everyday Indian Analogies Mapped 1-to-1 to Production Engineering
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Complete 100% coverage across DSA, OS &amp; Databases, OOP &amp; Microservices,
-              DevOps &amp; SRE, Cloud &amp; Indian FinTech (UPI/NSE), AI/LLMs &amp; Spring AI 2.x,
-              and Full-Stack Networking &amp; Security—each with story, mapping table, internals
-              diagram, runnable code, and IPL-final scale checks.
+              Every concept starts in plain everyday English with a real-world Indian analogy, a
+              concrete 3-step numerical walkthrough, clear &quot;Use When vs. Avoid When&quot; rules,
+              a 30-second interview takeaway, and an active self-check before diving into internals,
+              Mermaid diagrams, production code, and IPL-final scale checks.
             </p>
           </div>
 
@@ -233,7 +265,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
           })}
         </div>
 
-        {/* Search + Status Filter + Layer Reading Mode */}
+        {/* Search + Status Filter */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search
@@ -297,7 +329,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                 Topics ({filteredTopics.length})
               </span>
               <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                5 Layers Each
+                Practical + 5 Layers
               </span>
             </div>
 
@@ -339,9 +371,9 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
             </div>
           </aside>
 
-          {/* Right 5-Layer Detailed Content Canvas */}
+          {/* Right Detailed Content Canvas */}
           <main className="min-w-0 space-y-5">
-            {/* Active Topic Title Header + Layer Focus Bar */}
+            {/* Active Topic Title Header + Plain-English 1-Liner + Layer Focus Bar */}
             <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="space-y-1.5 min-w-0">
@@ -356,7 +388,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                     {activeTopic.title}
                   </h3>
                   <p className="text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300">
-                    Mental Model: {activeTopic.analogyTagline}
+                    Mental Model: <DesiRichText text={activeTopic.analogyTagline} />
                   </p>
                 </div>
 
@@ -374,6 +406,15 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                   {masteredSet.has(activeTopic.id) ? 'Concept Mastered' : 'Mark Complete'}
                 </button>
               </div>
+
+              {practicalGuide && (
+                <div className="rounded-lg border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/25 px-4 py-3 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
+                  <span className="font-semibold text-amber-800 dark:text-amber-300">
+                    In Simple Words:{' '}
+                  </span>
+                  <DesiRichText text={practicalGuide.simpleOneLiner} />
+                </div>
+              )}
 
               {/* Layer View Switcher */}
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
@@ -407,8 +448,117 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                 </div>
                 <div className="space-y-3 text-sm text-slate-800 dark:text-slate-200 leading-7">
                   {activeTopic.desiStory.map((para, idx) => (
-                    <p key={idx}>{para}</p>
+                    <p key={idx}>
+                      <DesiRichText text={para} />
+                    </p>
                   ))}
+                </div>
+              </section>
+            )}
+
+            {/* PRACTICAL WALKTHROUGH, DECISION RULES & ACTIVE SELF-CHECK */}
+            {showLayer('practical') && practicalGuide && (
+              <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                  <ListChecks className="w-4 h-4" aria-hidden="true" />
+                  <span>Practical Walkthrough, Decision Rules &amp; Quick Self-Check</span>
+                </div>
+
+                {/* 3-Step Worked Example */}
+                <div className="space-y-2.5">
+                  <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Concrete 3-Step Example (See It Working)
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    {practicalGuide.walkthroughSteps.map((step, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-1.5"
+                      >
+                        <div className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400">
+                          Step 0{idx + 1}
+                        </div>
+                        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                          <DesiRichText text={step} />
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Use When vs. Avoid When */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm leading-relaxed">
+                  <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                      <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Use This When</span>
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300">
+                      <DesiRichText text={practicalGuide.whenToUse} />
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-4 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Avoid / Pick Alternative When</span>
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300">
+                      <DesiRichText text={practicalGuide.whenNotToUse} />
+                    </p>
+                  </div>
+                </div>
+
+                {/* 30-Second Interview Answer */}
+                <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/45 dark:bg-sky-950/20 p-4 space-y-1.5 text-xs sm:text-sm leading-relaxed">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-800 dark:text-sky-300">
+                    <MessageSquareQuote className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>How to Explain It in an Interview (30 Seconds)</span>
+                  </div>
+                  <p className="text-slate-800 dark:text-slate-200">
+                    <DesiRichText text={practicalGuide.interviewAnswer} />
+                  </p>
+                </div>
+
+                {/* Interactive Self-Check */}
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <HelpCircle
+                        className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Test Your Understanding</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowCheckAnswer((v) => !v)}
+                      aria-expanded={showCheckAnswer}
+                      className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-amber-500 transition-colors"
+                    >
+                      {showCheckAnswer ? (
+                        <>
+                          <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                          Hide Answer
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                          Reveal Answer
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <DesiRichText text={practicalGuide.quickCheck.question} />
+                  </p>
+                  {showCheckAnswer && (
+                    <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/30 p-3.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                      <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                        Answer:{' '}
+                      </span>
+                      <DesiRichText text={practicalGuide.quickCheck.answer} />
+                    </div>
+                  )}
                 </div>
               </section>
             )}
@@ -436,13 +586,13 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                       {activeTopic.mappingTable.map((row) => (
                         <tr key={row.indianElement}>
                           <td className="py-3 pr-4 font-medium text-slate-900 dark:text-slate-100">
-                            {row.indianElement}
+                            <DesiRichText text={row.indianElement} />
                           </td>
                           <td className="py-3 pr-4 font-mono text-xs text-emerald-800 dark:text-emerald-300">
                             {row.technicalComponent}
                           </td>
                           <td className="py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                            {row.roleInSystem}
+                            <DesiRichText text={row.roleInSystem} />
                           </td>
                         </tr>
                       ))}
@@ -470,10 +620,10 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                         Mechanic 0{idx + 1}
                       </div>
                       <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {step.stepTitle}
+                        <DesiRichText text={step.stepTitle} />
                       </h4>
                       <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {step.detail}
+                        <DesiRichText text={step.detail} />
                       </p>
                     </div>
                   ))}
@@ -530,7 +680,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                       <span>What Breaks Under Tatkal / IPL Rush</span>
                     </div>
                     <p className="text-slate-700 dark:text-slate-300">
-                      {activeTopic.productionReality.tatkalSpikeFailure}
+                      <DesiRichText text={activeTopic.productionReality.tatkalSpikeFailure} />
                     </p>
                   </div>
 
@@ -540,7 +690,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                       <span>How Senior Engineers Fix It</span>
                     </div>
                     <p className="text-slate-700 dark:text-slate-300">
-                      {activeTopic.productionReality.seniorEngineerFix}
+                      <DesiRichText text={activeTopic.productionReality.seniorEngineerFix} />
                     </p>
                   </div>
 
@@ -550,7 +700,7 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
                       <span>Common Beginner &quot;Jugaad&quot; Mistake</span>
                     </div>
                     <p className="text-slate-700 dark:text-slate-300">
-                      {activeTopic.productionReality.beginnerJugaadMistake}
+                      <DesiRichText text={activeTopic.productionReality.beginnerJugaadMistake} />
                     </p>
                   </div>
                 </div>
