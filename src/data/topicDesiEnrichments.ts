@@ -1,3 +1,5 @@
+import type { DesiDomainId } from './desiMentalModelsTypes';
+
 export interface TopicDesiEnrichment {
   id: string;
   match: RegExp;
@@ -105,7 +107,7 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
   },
   {
     id: 'topic-monotonic-stack-queue',
-    match: /monotonic|next\s*greater|histogram|daily\s*temp|stack|queue|deque|parenthes/i,
+    match: /monotonic|next\s*greater|histogram|daily\s*temp|\bstack\b|\bqueue\b|\bdeque\b|parenthes/i,
     topicBadge: 'Stacks, Queues & Monotonic Deques',
     plainOneLiner:
       'Use a Stack when the newest item must be handled first (Undo, brackets), a Queue for strict fair order (tickets), and a Monotonic Stack to discard shadowed items immediately.',
@@ -121,7 +123,7 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
   },
   {
     id: 'topic-hashing-maps',
-    match: /hash\s*map|hash\s*table|hash\s*set|two\s*sum|anagram|frequency|bucket/i,
+    match: /hash\s*map|hash\s*table|hash\s*set|two\s*sum|anagram|frequency|hash\s*bucket/i,
     topicBadge: 'Hash Maps & Constant-Time Lookup',
     plainOneLiner:
       'Turn any key (like a phone number or email) into a direct slot number so you can look up or store its value instantly without scanning a list.',
@@ -264,7 +266,71 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     deepTopicId: 'dsa-dynamic-programming',
   },
 
-  // ===================== DATABASES & INTERNALS =====================
+  // ===================== OPERATING SYSTEMS & DATABASES =====================
+  {
+    id: 'topic-os-processes-threads',
+    match: /process|pcb|context\s*switch|fork|syscall|kernel\s*mode|user\s*mode|mutex|semaphore|race\s*condition|ipc|os\s*deadlock/i,
+    topicBadge: 'OS Processes, Threads, Syscalls & Synchronization',
+    plainOneLiner:
+      'Each Process runs in its own isolated memory room, while Threads share that room for speed and use locks so two workers never corrupt the same shared variable.',
+    indianHook:
+      'Two separate restaurant kitchens (Processes) have walled-off pantries, while two chefs inside one kitchen (Threads) share one spice rack and pass a single ladle token (Mutex) so they never spill oil together.',
+    quickExample:
+      'A context switch between two Threads in the same Process keeps the page table and TLB warm (~1 µs), whereas switching Processes flushes address-space state and costs ~5–15 µs.',
+    technicalBridge:
+      'The kernel saves registers in the PCB/TCB on traps/syscalls; mutexes, semaphores, and strict lock ordering prevent data races and Coffman deadlocks.',
+    productionTakeaway:
+      'Always acquire multiple locks in one global canonical order (e.g., lowest `accountId` first) so circular wait deadlocks become mathematically impossible.',
+    deepTopicId: 'os-processes-threads-deadlock',
+  },
+  {
+    id: 'topic-os-cpu-scheduling',
+    match: /cpu\s*schedul|round\s*robin|sjf|srtf|fcfs|\bcfs\b|time\s*quantum|preempt|starvation|convoy\s*effect/i,
+    topicBadge: 'CPU Scheduling, Time Quanta & Fairness',
+    plainOneLiner:
+      'The OS scheduler slices CPU time into tiny millisecond turns so quick clicks and background jobs share cores fairly without one slow task freezing the system.',
+    indianHook:
+      'A smart bank token desk giving every customer a 2-minute slot (Round-Robin Quantum) so a person depositing 100 cheques never traps someone making a 10-second passbook update behind them.',
+    quickExample:
+      'With a `4 ms` time quantum, an interactive keystroke thread wakes up within milliseconds even while a video encoder is burning 100% CPU in the background.',
+    technicalBridge:
+      'Linux CFS/EEVDF tracks virtual runtime (`vruntime`) in a Red-Black tree so I/O-bound interactive tasks always receive low-latency preemption over CPU hogs.',
+    productionTakeaway:
+      'Set Kubernetes CPU `requests` accurately and watch `nr_throttled` — aggressive CPU `limits` cause Linux CFS quota throttling spikes on latency-sensitive Java/Node pods.',
+    deepTopicId: 'os-processes-threads-deadlock',
+  },
+  {
+    id: 'topic-os-virtual-memory-paging',
+    match: /virtual\s*memory|page\s*table|\btlb\b|page\s*fault|thrashing|paging|swap|mmu|oom\s*killer|memory\s*manag/i,
+    topicBadge: 'Virtual Memory, Page Tables, TLB & Paging',
+    plainOneLiner:
+      'Every app sees a clean, private address space while the CPU and OS silently map 4 KB virtual pages onto physical RAM frames and cache hot translations in the TLB.',
+    indianHook:
+      'A hotel reception ledger mapping your clean room card "Suite 101" (Virtual Address) to whichever physical wing room is free (RAM Frame), with a sticky note at the desk for repeat VIPs (TLB Cache).',
+    quickExample:
+      'A TLB hit translates a virtual address in `~1 ns`, while a major page fault reading evicted data back from SSD stalls the thread for `~100,000 ns` (100,000× slower).',
+    technicalBridge:
+      'Multi-level page tables save RAM on sparse 64-bit address spaces, the hardware MMU caches hot PTEs in the TLB, and Clock/LRU eviction prevents thrashing.',
+    productionTakeaway:
+      'Disable swap (or keep `vm.swappiness=1`) on latency-critical database and JVM nodes — swapping a heap page during GC causes 10-second freeze storms.',
+    deepTopicId: 'os-virtual-memory-paging-gc',
+  },
+  {
+    id: 'topic-os-filesystem-inode-disk',
+    match: /file\s*system|inode|ext4|nvme|disk\s*schedul|page\s*cache|journaling|\bvfs\b|fsync|raid|block\s*storage/i,
+    topicBadge: 'File Systems, Inodes, Page Cache & NVMe I/O',
+    plainOneLiner:
+      'Linux separates human filenames from file metadata (`inodes`), buffers hot disk blocks in RAM (`Page Cache`), and uses a journal so sudden power cuts never corrupt folders.',
+    indianHook:
+      'A library catalog drawer where the title card (Filename) points to a numbered index card (Inode) listing the exact shelf numbers (Disk Blocks), while a crash diary (Journal) prevents half-filed books.',
+    quickExample:
+      'Writing without `fsync()` lands in RAM Page Cache in `~5 µs` (fast, lost on power cut); calling `fsync()` flushes cleanly to NVMe flash in `~80 µs` for true durability.',
+    technicalBridge:
+      'VFS unifies ext4, XFS, and network mounts; `io_uring` and `sendfile()` bypass repeated user-kernel copies for zero-copy high-throughput I/O.',
+    productionTakeaway:
+      'Monitor inode exhaustion (`df -i`) alongside disk space (`df -h`) — millions of tiny temp/cache files can hit 100% inodes even with 60% free gigabytes.',
+    deepTopicId: 'os-virtual-memory-paging-gc',
+  },
   {
     id: 'topic-db-mvcc-locking',
     match: /mvcc|isolation|snapshot|pessimistic|optimistic|locking|deadlock|serializ|phantom|repeatable\s*read/i,
@@ -299,7 +365,7 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
   },
   {
     id: 'topic-db-btree-lsm-sharding',
-    match: /b\+?tree|lsm|sstable|memtable|compaction|shard|partition|oltp|olap|columnar|parquet/i,
+    match: /b\+?tree|lsm|sstable|memtable|compaction|shard|table\s*partition|db\s*partition|partitioning|oltp|olap|columnar|parquet/i,
     topicBadge: 'B+Tree vs. LSM-Tree, Sharding & OLTP/OLAP',
     plainOneLiner:
       'B+Trees excel at fast point lookups and range reads (Postgres/MySQL), while LSM-Trees turn heavy random writes into super-fast sequential appends (Cassandra/RocksDB).',
@@ -381,7 +447,7 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
   },
   {
     id: 'topic-ood-creational-structural',
-    match: /factory|builder|singleton|prototype|adapter|decorator|facade|proxy|composite|bridge|flyweight|creational|structural|parking\s*lot|elevator/i,
+    match: /factory|builder|singleton|prototype|adapter|decorator|facade|proxy|composite|bridge\s*pattern|flyweight|creational|structural|parking\s*lot|elevator/i,
     topicBadge: 'Creational & Structural GoF Patterns',
     plainOneLiner:
       'Creational patterns build complex objects cleanly. Structural patterns wrap or translate existing objects to add features without rewriting them.',
@@ -447,7 +513,7 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
   // ===================== LANGUAGES & RUNTIMES =====================
   {
     id: 'topic-lang-jvm-python-concurrency',
-    match: /java|python|jvm|gil|virtual\s*thread|completablefuture|thread|telemetry|version.?evol|coding.?mastery|java.?to.?python|collection|exception|runtime|compiler|ast|jit/i,
+    match: /java|python|jvm|\bgil\b|virtual\s*thread|completablefuture|thread|telemetry|version.?evol|coding.?mastery|java.?to.?python|collection|exception|runtime|compiler|\bast\b|\bjit\b/i,
     topicBadge: 'JVM, Python GIL, Virtual Threads & Runtimes',
     plainOneLiner:
       'Match your concurrency model to the job. Virtual Threads and event loops excel at waiting I/O, while multi-process or native threads win on heavy CPU math.',
@@ -611,7 +677,7 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
   },
   {
     id: 'topic-cloud-social-feed-caching',
-    match: /instagram|twitter|x\s*feed|tiktok|youtube|netflix|whatsapp|slack|uber|swiggy|zomato|amazon|e-?commerce|url\s*short|dropbox|s3|case.?stud|masterbook|handbook|architecture|redis|cach|ttl|evict|stampede/i,
+    match: /instagram|twitter|x\s*feed|tiktok|youtube|netflix|whatsapp|slack|uber|swiggy|zomato|amazon|e-?commerce|url\s*short|dropbox|\bs3\b|redis|cach|ttl|evict|stampede/i,
     topicBadge: 'Hyperscale Caching (Redis) & Feed Architecture',
     plainOneLiner:
       'Keep hot data in RAM (Redis) so 95% of reads finish in under 1 millisecond without hammering your primary database.',
@@ -624,6 +690,22 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     productionTakeaway:
       'Add random TTL jitter (`300s + 0–60s`) and singleflight locks on hot keys so one expiry never triggers a cache stampede.',
     deepTopicId: 'cloud-caching-redis',
+  },
+  {
+    id: 'topic-cloud-system-design-hld',
+    match: /system\s*design|\bhld\b|scalab|high\s*availab|fault\s*toleran|back.?of.?the.?envelope|capacity\s*estim|handbook|masterbook|distributed\s*architecture|multi.?region|disaster\s*recov|active.?active/i,
+    topicBadge: 'System Design (HLD), Scale & Multi-Region Resilience',
+    plainOneLiner:
+      'Scale any system by removing single points of failure, caching hot reads near users, buffering write bursts in queues, and sizing capacity with quick back-of-the-envelope math.',
+    indianHook:
+      'Planning a national railway network: keep multiple parallel tracks across zones (Multi-AZ/Region), run ticket windows at local stations (CDN & Cache), and hold extra trains ready for Diwali rush (Auto-Scaling + Queues).',
+    quickExample:
+      '10M daily active users averaging 20 requests/day ≈ `2,300 avg RPS` and `~7,000 peak RPS` (3× burst) — instant back-of-the-envelope math tells you whether 1 Postgres primary + Redis suffices before over-sharding.',
+    technicalBridge:
+      'Combines stateless horizontal compute, CDN/Redis read offloading, async Kafka write decoupling, and multi-region failover aligned to clear RPO/RTO targets.',
+    productionTakeaway:
+      'Always start with concrete QPS, storage, and read:write ratio math — adding Kafka or sharding too early adds operational pain without solving the actual bottleneck.',
+    deepTopicId: 'cloud-bahi-khata-vpc-dr',
   },
 
   // ===================== AI, LLMS, AGENTIC & SPRING AI 2.X =====================
@@ -790,8 +872,24 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
     deepTopicId: 'web-security-graphql-grpc-rest',
   },
   {
+    id: 'topic-web-js-event-loop',
+    match: /event\s*loop|microtask|macrotask|call\s*stack|promise|async.?await|web\s*api|node\.?js|v8\s*engine|single.?threaded\s*js/i,
+    topicBadge: 'JavaScript Event Loop, Microtasks & Async I/O',
+    plainOneLiner:
+      'JavaScript runs one fast main thread by offloading slow timers and network calls to the browser or OS, then draining urgent Promise microtasks before the next timer or screen paint.',
+    indianHook:
+      'One nimble South Indian tiffin-counter cashier who takes orders nonstop on the main desk (Call Stack), hands cooking tickets to the kitchen (Web APIs/libuv), and clears VIP urgent pickups (Microtasks) before regular queue slips (Macrotasks).',
+    quickExample:
+      '`setTimeout(fn, 0)` runs AFTER `Promise.resolve().then(fn)` because the Event Loop empties the entire Microtask Queue before picking the next Macrotask timer.',
+    technicalBridge:
+      'V8 executes synchronous frames on the Call Stack while libuv/browser threads handle non-blocking I/O; starving the loop with heavy synchronous JSON or crypto loops freezes every request or UI frame.',
+    productionTakeaway:
+      'Never run heavy CPU loops (image resizing, large bcrypt/JSON transforms) on the Node/browser main thread — offload to Worker Threads or Web Workers.',
+    deepTopicId: 'fs-virtual-threads-browser-crp',
+  },
+  {
     id: 'topic-fs-auth-jwt-oauth',
-    match: /oauth|jwt|auth|token|session|oidc|sso|rbac|login|cookie/i,
+    match: /oauth|jwt|\bauth\b|access\s*token|refresh\s*token|auth\s*session|session\s*cookie|oidc|sso|rbac|login|cookie/i,
     topicBadge: 'REST Auth, Stateless JWT & OAuth 2.0',
     plainOneLiner:
       'Check a user’s identity once, issue a short-lived signed pass (JWT) or session cookie, and use OAuth 2.0 + PKCE for Google or SSO logins.',
@@ -823,16 +921,52 @@ export const TOPIC_DESI_ENRICHMENTS: TopicDesiEnrichment[] = [
   },
 ];
 
+function inferEnrichmentDomain(deepTopicId: string): DesiDomainId {
+  if (deepTopicId.startsWith('dsa-')) return 'dsa';
+  if (deepTopicId.startsWith('os-') || deepTopicId.startsWith('db-')) return 'os-db-core';
+  if (deepTopicId.startsWith('ood-')) return 'ood-microservices';
+  if (deepTopicId.startsWith('devops-')) return 'devops';
+  if (deepTopicId.startsWith('cloud-')) return 'cloud-system-design';
+  if (deepTopicId.startsWith('ai-')) return 'ai-llm';
+  return 'fullstack-network';
+}
+
 export function resolveTopicDesiEnrichment(
   contextHint?: string,
-  subjectLabel?: string
+  subjectLabel?: string,
+  preferredDomain?: DesiDomainId
 ): TopicDesiEnrichment | null {
-  const combined = `${subjectLabel ?? ''} ${contextHint ?? ''}`.trim();
-  if (!combined) return null;
+  const label = (subjectLabel ?? '').trim();
+  const hint = (contextHint ?? '').trim();
+  if (!label && !hint) return null;
+
+  let best: TopicDesiEnrichment | null = null;
+  let bestScore = 0;
+
   for (const item of TOPIC_DESI_ENRICHMENTS) {
-    if (item.match.test(combined)) {
-      return item;
+    const globalRe = new RegExp(item.match.source, 'gi');
+    const labelMatches = label ? Array.from(label.matchAll(globalRe)) : [];
+    const hintMatches = hint ? Array.from(hint.matchAll(globalRe)) : [];
+    if (labelMatches.length === 0 && hintMatches.length === 0) continue;
+
+    let score = 0;
+    if (labelMatches.length > 0) {
+      const longestLabel = Math.max(...labelMatches.map((m) => m[0].length));
+      score += 60 + Math.min(20, longestLabel) + Math.min(48, (labelMatches.length - 1) * 28);
+    }
+    if (hintMatches.length > 0) {
+      const longestHint = Math.max(...hintMatches.map((m) => m[0].length));
+      score += 15 + Math.min(12, longestHint) + Math.min(10, (hintMatches.length - 1) * 5);
+    }
+    if (preferredDomain && inferEnrichmentDomain(item.deepTopicId) === preferredDomain) {
+      score += 38;
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = item;
     }
   }
-  return null;
+
+  return best;
 }

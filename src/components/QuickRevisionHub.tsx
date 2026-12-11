@@ -17,9 +17,13 @@ import { BEGINNER_TO_ADVANCED_PATH } from '../data/knowledgeLinkRegistry';
 import { CopyButton, SegmentedTabBar } from './ui';
 import { withStudioBoundary } from './hoc';
 import { DesiMentalModelsStudio } from './shared/DesiMentalModelsStudio';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+} from '../utils/globalSearchEngine';
 
 const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
-  studioName: 'Desi Mental Models — All 5 Engineering Domains',
+  studioName: 'Desi Mental Models — All 7 Engineering Domains',
 });
 
 type QuickRevisionMode = 'desi-mental-models' | 'flashcards-notes';
@@ -32,8 +36,23 @@ export function QuickRevisionHub() {
   const selectProblem = usePatternForgeStore((s) => s.selectProblem);
   const setActiveView = usePatternForgeStore((s) => s.setActiveView);
   const [hubMode, setHubMode] = useState<QuickRevisionMode>('desi-mental-models');
+  const [requestedDesiTopicId, setRequestedDesiTopicId] = useState<string | null>(null);
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
+
+  // Deep-link directly to any Desi Mental Model clicked in Global Search
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('revision');
+      if (pending?.subSection) {
+        setHubMode('desi-mental-models');
+        setRequestedDesiTopicId(pending.subSection);
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, []);
 
   // Unified Notes Maker across all problems
   const [selectedNoteId, setSelectedNoteId] = useState(PROBLEMS[0].id);
@@ -146,7 +165,10 @@ export function QuickRevisionHub() {
       </div>
 
       {hubMode === 'desi-mental-models' ? (
-        <BoundedDesiMentalModelsStudio initialDomain="all" />
+        <BoundedDesiMentalModelsStudio
+          initialDomain="all"
+          requestedTopicId={requestedDesiTopicId}
+        />
       ) : (
       <div className="space-y-8">
       <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl p-5 space-y-3" aria-label="Spaced revision queue">
@@ -171,7 +193,7 @@ export function QuickRevisionHub() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           {[
             {
-              title: '1. Building -> Optimizing',
+              title: '1. Building → Optimizing',
               body: 'App building asks "does it work?". Product IT interviews ask "can it survive N = 10^5 in < 100ms using Big O analysis?"',
             },
             {

@@ -34,6 +34,7 @@ import { DesiRichText } from './DesiRichText';
 
 interface DesiMentalModelsStudioProps {
   initialDomain?: DesiDomainId | 'all';
+  requestedTopicId?: string | null;
 }
 
 type MasteryFilter = 'all' | 'remaining' | 'mastered';
@@ -51,6 +52,7 @@ const LAYER_TABS: { id: LayerFocus; label: string }[] = [
 
 export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
   initialDomain = 'all',
+  requestedTopicId = null,
 }) => {
   const [selectedDomain, setSelectedDomain] = useState<DesiDomainId | 'all'>(initialDomain);
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all');
@@ -100,6 +102,9 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
   }, [selectedDomain, masteryFilter, masteredSet, search]);
 
   const [selectedTopicId, setSelectedTopicId] = useState<string>(() => {
+    if (requestedTopicId && DESI_MENTAL_MODEL_TOPICS.some((t) => t.id === requestedTopicId)) {
+      return requestedTopicId;
+    }
     const firstMatch =
       initialDomain === 'all'
         ? DESI_MENTAL_MODEL_TOPICS[0]
@@ -107,6 +112,19 @@ export const DesiMentalModelsStudio: React.FC<DesiMentalModelsStudioProps> = ({
           DESI_MENTAL_MODEL_TOPICS[0];
     return firstMatch.id;
   });
+
+  const [lastRequestedTopicId, setLastRequestedTopicId] = useState<string | null>(requestedTopicId);
+  if (requestedTopicId && requestedTopicId !== lastRequestedTopicId) {
+    setLastRequestedTopicId(requestedTopicId);
+    const target = DESI_MENTAL_MODEL_TOPICS.find((t) => t.id === requestedTopicId);
+    if (target) {
+      setSelectedDomain('all');
+      setMasteryFilter('all');
+      setLayerFocus('all');
+      setSearch('');
+      setSelectedTopicId(target.id);
+    }
+  }
 
   const activeTopicIndex = filteredTopics.findIndex((t) => t.id === selectedTopicId);
   const activeTopic =

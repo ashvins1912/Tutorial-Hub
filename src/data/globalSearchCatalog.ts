@@ -10,6 +10,7 @@ import { PATTERNS_AND_OOD_CONCEPTS } from './ood/patternsAndOodData';
 import { EXTENDED_GOF_PATTERNS } from './ood/extendedPatternsData';
 import { OS_DEFINITION_LENSES, OS_TYPE_PROFILES, PROCESS_STATES_7 } from './operatingSystemsData';
 import { OS_MODULE_DESI_MODELS } from './osDesiMentalModelsData';
+import { getDesiPracticalGuide } from './desiPracticalGuides';
 import { JOIN_ALGORITHMS, OUTAGE_SCENARIOS, QUERY_PIPELINE_STAGES } from './databaseInternalsData';
 import { DB_NAMED_ALGORITHMS } from './dbNamedAlgorithmsArchitectureData';
 import { BLUEPRINT_LIST } from './blueprints';
@@ -876,19 +877,31 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     });
   }
 
-  // 16. All 60 Desi Mental Models
+  // 16. All 60 Desi Mental Models (with direct topic deep-linking & full Indian analogy keywords)
   for (const desi of DESI_MENTAL_MODEL_TOPICS) {
+    const guide = getDesiPracticalGuide(desi.id);
+    const analogyKeywords = [
+      desi.shortTitle,
+      desi.analogyTagline,
+      desi.domainLabel,
+      desi.domain,
+      ...desi.mappingTable.flatMap((row) => [row.indianElement, row.technicalComponent]),
+      'desi',
+      'analogy',
+      'mental model',
+      'indian',
+    ];
     docs.push({
       id: `desi:${desi.id}`,
       title: `${desi.title}`,
       subtitle: `Desi Mental Model · ${desi.domainLabel} · ${desi.complexityOrSlo}`,
-      summary: desi.analogyTagline,
+      summary: guide ? `${desi.analogyTagline} — ${guide.simpleOneLiner}` : desi.analogyTagline,
       studioLabel: 'Desi Mental Models (60 Topics)',
       category: 'desi',
-      keywords: [desi.shortTitle, desi.domainLabel, desi.domain, 'desi', 'analogy', 'mental model', 'indian'],
+      keywords: analogyKeywords,
       desiHook: desi.analogyTagline,
-      action: { type: 'hub-tab', view: 'revision' },
-      priority: 6,
+      action: { type: 'hub-tab', view: 'revision', subSection: desi.id },
+      priority: 7,
     });
   }
 

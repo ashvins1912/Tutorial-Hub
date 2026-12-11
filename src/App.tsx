@@ -511,6 +511,14 @@ export default function App() {
           setActiveView('roadmap');
           break;
         case 'hub-tab': {
+          if (action.subSection) {
+            setPendingGlobalSearchTarget({
+              view: action.view,
+              subSection: action.subSection,
+              docId: doc.id,
+              title: doc.title,
+            });
+          }
           const tabMap: Record<'system-design' | 'revision' | 'skill-tree' | 'schemas', HubSubTab> = {
             'system-design': 'system-design',
             revision: 'notes',

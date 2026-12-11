@@ -24,7 +24,7 @@ export type GlobalSearchAction =
   | { type: 'pattern28'; patternId: string }
   | { type: 'solver-problem'; title: string; statement: string; difficulty?: 'Easy' | 'Medium' | 'Hard'; topics?: string[] }
   | { type: 'roadmap-tab'; tab: 'patterns28' | 'product-master' | 'bigtech48' | 'highroi45' | 'skilltree' }
-  | { type: 'hub-tab'; view: 'system-design' | 'revision' | 'skill-tree' | 'schemas' };
+  | { type: 'hub-tab'; view: 'system-design' | 'revision' | 'skill-tree' | 'schemas'; subSection?: string };
 
 export interface GlobalSearchDocument {
   id: string;
@@ -137,7 +137,7 @@ const CONTEXT_CLUSTERS: string[][] = [
   ['python', 'cpython', 'gil', 'asyncio', 'generator', 'decorator', 'mro', 'metaclasses', 'list comprehension', 'pydantic', 'fastapi', 'django', 'uvicorn'],
   ['java', 'jvm', 'gc', 'zgc', 'g1gc', 'virtual threads', 'loom', 'record', 'sealed class', 'stream api', 'completablefuture', 'concurrenthashmap', 'spring boot', 'tomcat', 'netty'],
   ['fullstack', 'full stack', 'backend', 'frontend', 'rest', 'graphql', 'oauth', 'jwt', 'rbac', 'orm', 'prisma', 'hibernate', 'nestjs', 'express', 'go', 'rust', 'rails', 'dotnet'],
-  ['desi', 'analogy', 'mental model', 'indian', 'irctc', 'tatkal', 'dabbawala', 'kirana', 'shaadi', 'wedding', 'chai', 'traffic police', 'jugaad', 'mumbai local', 'tiffin', 'token', 'challan'],
+  ['desi', 'analogy', 'mental model', 'indian', 'irctc', 'tatkal', 'dabbawala', 'kirana', 'shaadi', 'wedding', 'chai', 'traffic police', 'jugaad', 'mumbai local', 'tiffin', 'token', 'challan', 'parle-g', 'amul', 'haldiram', 'silk board', 'bahi khata', 'biryani', 'rajdhani', 'baraat', 'thali', 'darshan', 'darshini', 'aadhaar'],
 ];
 
 const STOP_WORDS = new Set([

@@ -47,7 +47,17 @@ export const DESI_MODELS_PART_3: DesiMentalModelTopic[] = [
       {
         stepTitle: 'BBRv3 Congestion Control Beats Loss-Based CUBIC',
         detail:
-          'BBR measures actual link bandwidth and minimum RTT rather than waiting for router bufferbloat packet drops—boosting cross-ocean throughput 2x–5x on mobile networks.',
+          'BBR measures actual link bandwidth and minimum RTT rather than waiting for router bufferbloat packet drops—boosting cross-ocean throughput 2×–5× on mobile networks.',
+      },
+      {
+        stepTitle: 'QUIC Connection Migration Across Wi-Fi and 5G',
+        detail:
+          'TCP identifies a session by `(srcIP, srcPort, dstIP, dstPort)`, so stepping out of home Wi-Fi onto 5G breaks every open socket. QUIC uses a 64-bit `Connection ID` so video calls and checkouts migrate seamlessly.',
+      },
+      {
+        stepTitle: 'DNS Caching Hierarchy & Anycast Edge Selection',
+        detail:
+          'Lookups check Browser cache → OS stub resolver → ISP/1.1.1.1 recursive resolver → Root/TLD/Authoritative NS. Anycast advertises one IP from 300+ cities so BGP routes Chennai users straight to the Chennai edge.',
       },
     ],
     mermaidTitle: 'India Post PIN-Code BGP Routing & Multi-Lane QUIC Express',
@@ -58,10 +68,20 @@ export const DESI_MODELS_PART_3: DesiMentalModelTopic[] = [
   Edge --> Origin["Backend API"]`,
     codeLanguage: 'bash',
     codeFileName: 'network-xray.sh',
-    codeSnippet: `# Inspect DNS resolution, HTTP/3 QUIC handshake & exact hop latency (India Post trace!)
-dig +short A zomato.com
-curl --http3 -w "DNS:%{time_namelookup}s TLS:%{time_appconnect}s TTFB:%{time_starttransfer}s\n" -o /dev/null -s https://cloudflare.com
-mtr -r -c 10 1.1.1.1 # Live hop-by-hop packet loss & RTT profiler`,
+    codeSnippet: `# 1. Phonebook Lookup (DNS): check authoritative IPv4/IPv6 + TTL seconds
+dig +noall +answer A zomato.com AAAA zomato.com
+
+# 2. Multi-Lane Expressway (HTTP/3 QUIC): measure exact DNS, TLS 1.3, and TTFB timings
+curl --http3 -s -o /dev/null \\
+  -w "HTTP/%{http_version} | DNS:%{time_namelookup}s | TLS:%{time_appconnect}s | TTFB:%{time_starttransfer}s\\n" \\
+  https://cloudflare.com
+
+# 3. Verify TLS 1.3 cipher & certificate chain expiry before an outage hits
+openssl s_client -connect zomato.com:443 -servername zomato.com -tls1_3 </dev/null 2>/dev/null \\
+  | openssl x509 -noout -subject -dates
+
+# 4. India Post Hop-by-Hop Trace: pinpoint exact ISP/IXP router dropping packets
+mtr --report --report-cycles 10 1.1.1.1`,
     productionReality: {
       tatkalSpikeFailure:
         'A misconfigured DNS TTL of 24 hours prevents quick failover when a primary regional load balancer degrades—leaving 60% of users stuck on the dead IP for hours.',
@@ -115,6 +135,16 @@ mtr -r -c 10 1.1.1.1 # Live hop-by-hop packet loss & RTT profiler`,
         stepTitle: 'Split Tunnel vs. Full Tunnel + DNS Leak Kill Switch',
         detail:
           'Split Tunnel (`AllowedIPs = 10.20.0.0/16`) routes only office VPC traffic through VPN while Zoom/YouTube stays fast on local fiber. Full Tunnel (`0.0.0.0/0`) routes everything—mandatory on untrusted cafe Wi-Fi paired with a firewall Kill Switch.',
+      },
+      {
+        stepTitle: 'VPC Subnets, Route Tables & Stateful Security Groups',
+        detail:
+          'Public subnets attach an Internet Gateway for ALBs; private subnets hold app pods and RDS databases with outbound-only NAT Gateway access. Security Groups enforce least-privilege port rules per tier.',
+      },
+      {
+        stepTitle: 'MTU Overhead & NAT Traversal (`PersistentKeepalive`)',
+        detail:
+          'WireGuard headers add ~60 bytes per packet, so tuning tunnel MTU to `1420` prevents silent IP fragmentation drops. `PersistentKeepalive = 25` sends tiny heartbeats so home/hotel NAT pinholes never time out.',
       },
     ],
     mermaidTitle: 'Gated Society NAT & Armored Cash Van WireGuard Tunnel',
@@ -189,6 +219,16 @@ PersistentKeepalive = 25 # Keeps Society NAT pinhole alive every 25s`,
         detail:
           'Keep Access Token TTL short (10–15 min). On logout or stolen device, revoke the Refresh Token in PostgreSQL/Redis and optionally check a lightweight Redis revocation list for high-risk banking transfers.',
       },
+      {
+        stepTitle: 'OAuth 2.1 Authorization Code + PKCE Flow',
+        detail:
+          'SPAs and mobile apps generate a one-time `code_verifier` and send its SHA-256 `code_challenge` during login. Even if an attacker intercepts the redirect `code`, they cannot exchange it for tokens without the secret verifier.',
+      },
+      {
+        stepTitle: 'Asymmetric JWKS Key Rotation Without Downtime',
+        detail:
+          'Sign tokens with RS256/ES256 private keys in the Auth Server and publish public keys at `/.well-known/jwks.json` tagged by `kid`. Microservices cache JWKS locally and rotate signing keys smoothly with zero restarts.',
+      },
     ],
     mermaidTitle: 'Airport Boarding Pass OAuth 2.1 + Stateless Microservice Verification',
     mermaidCode: `flowchart LR
@@ -262,7 +302,17 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
       {
         stepTitle: 'Eliminating the Hibernate N+1 Query Trap',
         detail:
-          'Loading 100 Orders and looping `order.getItems()` lazily fires 1 + 100 = 101 SQL round-trips! Use `JOIN FETCH` or `@EntityGraph` to fetch everything in 1 clean SQL query.',
+          'Loading 100 Orders and looping `order.getItems()` lazily fires `1 + 100 = 101` SQL round-trips! Use `JOIN FETCH` or `@EntityGraph` to fetch everything in 1 clean SQL query.',
+      },
+      {
+        stepTitle: 'Covering Indexes (`INCLUDE`) & Index-Only Scans',
+        detail:
+          'Adding `INCLUDE (total_inr)` stores the extra column in B-Tree leaf pages. PostgreSQL answers the entire query straight from the index without ever reading main table heap pages.',
+      },
+      {
+        stepTitle: 'Two-Tier Pooling: HikariCP Inside Pods + PgBouncer at Fleet Scale',
+        detail:
+          'Keep per-pod HikariCP small (`10–15` connections). Once you scale to 40 Kubernetes pods (`40 × 15 = 600` connections), place PgBouncer in Transaction Pooling mode in front of Postgres to multiplex 600 app sockets onto 40 backend DB workers.',
       },
     ],
     mermaidTitle: 'HikariCP Seated Tellers + B-Tree Textbook Index Lookup',
@@ -336,6 +386,16 @@ ORDER BY created_at DESC LIMIT 20;`,
         detail:
           'Reserve explicit `width`/`height` on images (stops CLS layout shift), code-split heavy studio bundles (`React.lazy`), and keep animations strictly on compositor properties (`transform`, `opacity`).',
       },
+      {
+        stepTitle: 'Structured Concurrency & Downstream Semaphores',
+        detail:
+          'Virtual threads let 10,000 requests run concurrently—use a `Semaphore` or Resilience4j Bulkhead around Postgres and external payment gateways so boundless concurrency never DDoSes your own database.',
+      },
+      {
+        stepTitle: 'Avoiding Layout Thrashing in Browser JS',
+        detail:
+          'Reading `el.offsetHeight` right after writing `el.style.width` inside a loop forces synchronous browser reflows on every iteration. Batch all DOM reads first, then batch DOM writes inside `requestAnimationFrame`.',
+      },
     ],
     mermaidTitle: 'Backend Virtual Threads → Browser Critical Rendering Path (CRP)',
     mermaidCode: `flowchart LR
@@ -344,13 +404,28 @@ ORDER BY created_at DESC LIMIT 20;`,
   DOM --> Lay["Layout -> Paint -> GPU Composite (60fps)"]`,
     codeLanguage: 'yaml',
     codeFileName: 'application-virtual-threads.yml',
-    codeSnippet: `# Spring Boot 4: Enable Project Loom Virtual Threads across Tomcat & @Async!
+    codeSnippet: `# Spring Boot 4: Project Loom Virtual Threads + Bounded DB Bulkhead
 spring:
   threads:
     virtual:
-      enabled: true
+      enabled: true # Waiter unmounts on blocking DB/REST/LLM I/O automatically
+  datasource:
+    hikari:
+      maximum-pool-size: 16       # Never let 10k virtual threads overwhelm Postgres!
+      connection-timeout: 3000    # Fail fast in 3s instead of hanging users
+      leak-detection-threshold: 10000
+
 server:
-  shutdown: graceful # Finish active orders cleanly before Kubernetes pod exit`,
+  shutdown: graceful              # Finish active orders cleanly before K8s SIGTERM
+  compression:
+    enabled: true                 # Gzip/Brotli shrinks JSON/HTML for faster browser CRP
+    min-response-size: 1024
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus`,
     productionReality: {
       tatkalSpikeFailure:
         'Virtual Threads let 5,000 requests enter your backend at once. Without a Semaphore or Bulkhead, that wave immediately overwhelms a PostgreSQL database that only allows 20 connections.',

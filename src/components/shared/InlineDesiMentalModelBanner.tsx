@@ -140,8 +140,8 @@ function resolveContextualTopic(
 
   const combinedHint = `${subjectLabel ?? ''} ${contextHint ?? ''}`.trim();
 
-  // Check granular topic-level enrichment deepTopicId first
-  const topicEnrichment = resolveTopicDesiEnrichment(contextHint, subjectLabel);
+  // Check granular topic-level enrichment deepTopicId first (domain-aware!)
+  const topicEnrichment = resolveTopicDesiEnrichment(contextHint, subjectLabel, domain);
   if (topicEnrichment) {
     const exactEnriched = DESI_MENTAL_MODEL_TOPICS.find((t) => t.id === topicEnrichment.deepTopicId);
     if (exactEnriched) return exactEnriched;
@@ -186,8 +186,8 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
   );
 
   const topicEnrichment = useMemo(
-    () => (explicitTopic ? null : resolveTopicDesiEnrichment(contextHint, subjectLabel)),
-    [explicitTopic, contextHint, subjectLabel]
+    () => (explicitTopic ? null : resolveTopicDesiEnrichment(contextHint, subjectLabel, domain)),
+    [explicitTopic, contextHint, subjectLabel, domain]
   );
 
   const resolvedDefault = useMemo(
@@ -226,8 +226,12 @@ export const InlineDesiMentalModelBanner: React.FC<InlineDesiMentalModelBannerPr
   const relatedDomainTopics = useMemo(() => {
     if (explicitTopic || !allowDomainSwitcher || variant === 'compact') return [];
     const targetDomain = domain ?? activeTopic.domain;
-    return DESI_MENTAL_MODEL_TOPICS.filter((t) => t.domain === targetDomain);
-  }, [explicitTopic, allowDomainSwitcher, variant, domain, activeTopic.domain]);
+    const list = DESI_MENTAL_MODEL_TOPICS.filter((t) => t.domain === targetDomain);
+    if (!list.some((t) => t.id === activeTopic.id)) {
+      return [activeTopic, ...list];
+    }
+    return list;
+  }, [explicitTopic, allowDomainSwitcher, variant, domain, activeTopic]);
 
   const safeMastered = Array.isArray(masteredIds) ? masteredIds : [];
   const isMastered = safeMastered.includes(activeTopic.id);

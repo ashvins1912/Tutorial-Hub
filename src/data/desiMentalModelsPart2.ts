@@ -50,6 +50,16 @@ export const DESI_MODELS_PART_2: DesiMentalModelTopic[] = [
         detail:
           'Instead of pure Round-Robin (which blindly sends heavy queries to already-struggling pods), Envoy picks 2 random healthy pods and routes to whichever has fewer active requests—dramatically cutting p99 tail latency.',
       },
+      {
+        stepTitle: 'Active Health Checks vs. Passive Outlier Ejection',
+        detail:
+          'Active `/healthz` polls every 5s catch dead processes, while passive outlier detection ejects a pod immediately after 5 consecutive HTTP `5xx` replies or latency spikes—even before the next health poll runs.',
+      },
+      {
+        stepTitle: 'Consistent Hashing & Connection Draining',
+        detail:
+          'Stateful cache proxies use Consistent Hashing with virtual nodes so adding a server only moves `1/N` keys. During deploys, graceful draining lets active requests finish before closing sockets.',
+      },
     ],
     mermaidTitle: 'Bank Floor Manager L7 Load Balancing & Health-Check Routing',
     mermaidCode: `flowchart LR
@@ -126,7 +136,17 @@ server {
       {
         stepTitle: 'Single-Flight Lock Against Cache Stampede',
         detail:
-          'Suppose a super-hot key like the IPL live score expires at 8:00:00 PM. Suddenly 50,000 users miss Redis at once and slam PostgreSQL. A short Redis SETNX mutex lets only ONE worker query the database while others wait 20 ms or read stale-while-revalidate data.',
+          'Suppose a super-hot key like the IPL live score expires at 8:00:00 PM. Suddenly 50,000 users miss Redis at once and slam PostgreSQL. A short Redis `SETNX` mutex lets only ONE worker query the database while others wait 20 ms or read stale-while-revalidate data.',
+      },
+      {
+        stepTitle: 'Write-Through vs. Write-Behind & Cache Invalidation',
+        detail:
+          'On price or inventory updates, commit to PostgreSQL first and then `DEL` (invalidate) the Redis key rather than overwriting it—preventing race conditions where an older concurrent read writes stale data back into cache.',
+      },
+      {
+        stepTitle: 'Single-Threaded Event Loop & Pipelining Hygiene',
+        detail:
+          'Redis executes commands on one fast event-loop thread. Avoid `KEYS *` (use `SCAN`) and oversized multi-megabyte values, and batch multi-key fetches with `MGET` or pipelining to cut network round-trips.',
       },
     ],
     mermaidTitle: 'Kirana Front Counter (Redis) vs. Back-Godown (PostgreSQL)',
@@ -205,6 +225,16 @@ public ProductDto getProduct(String sku) {
         detail:
           'Buying one giant superhero chef (Vertical Scaling) eventually hits a hardware ceiling and requires reboot downtime. Adding 10 identical chefs (Horizontal Scaling) scales elastically across AZs.',
       },
+      {
+        stepTitle: 'Two-Layer Scaling: Pods (HPA/KEDA) + Nodes (Karpenter)',
+        detail:
+          'Scaling pods fails if the underlying EC2/GKE cluster is out of RAM. Pair fast pod autoscaling (HPA/KEDA) with Karpenter or Cluster Autoscaler to provision right-sized Spot + On-Demand nodes in ~35 seconds.',
+      },
+      {
+        stepTitle: 'Downstream Bottleneck & Cold-Start Protection',
+        detail:
+          'Before scaling from 4 to 60 pods, verify your PostgreSQL connection budget (PgBouncer), Redis pool, and third-party API quotas. Pre-warm JVM classes (AppCDS/CRaC) so new pods handle peak traffic immediately.',
+      },
     ],
     mermaidTitle: 'Wedding Rush Horizontal Auto-Scaling Loop (KEDA + Karpenter)',
     mermaidCode: `flowchart LR
@@ -273,12 +303,22 @@ spec:
       {
         stepTitle: 'Transactional Outbox Pattern (No Dual-Write Bugs)',
         detail:
-          'Writing to PostgreSQL AND calling kafka.send() directly can fail halfway (DB saved, Kafka missed). Instead, save the Order + Outbox Event in the SAME local PostgreSQL ACID transaction, and let Debezium CDC stream it to Kafka reliably.',
+          'Writing to PostgreSQL AND calling `kafka.send()` directly can fail halfway (DB saved, Kafka missed). Instead, save the Order + Outbox Event in the SAME local PostgreSQL ACID transaction, and let Debezium CDC stream it to Kafka reliably.',
       },
       {
         stepTitle: 'Partition Key Ordering Guarantee',
         detail:
-          'Kafka ONLY guarantees strict FIFO ordering *within a single partition*. Always use orderId or accountId as the Kafka partition key so ORDER_CREATED never arrives after ORDER_CANCELLED.',
+          'Kafka ONLY guarantees strict FIFO ordering *within a single partition*. Always use `orderId` or `accountId` as the Kafka partition key so `ORDER_CREATED` never arrives after `ORDER_CANCELLED`.',
+      },
+      {
+        stepTitle: 'Consumer Groups, Rebalancing & Parallelism Ceiling',
+        detail:
+          'Each partition is read by at most one consumer inside a Consumer Group. A topic with 12 partitions scales up to 12 parallel workers—spawning 20 workers leaves 8 idle until you increase partitions.',
+      },
+      {
+        stepTitle: 'Durability Tuning (`acks=all`, `min.insync.replicas=2`)',
+        detail:
+          'For financial orders, configure producer `acks=all` + `enable.idempotence=true` and broker `replication.factor=3` with `min.insync.replicas=2` so even a sudden broker disk crash loses zero committed messages.',
       },
     ],
     mermaidTitle: 'SBI / Aadhaar Token Slip Async Kafka Decoupling & DLQ',
@@ -335,6 +375,11 @@ public void processTokenSlip(OrderEvent event) {
         technicalComponent: 'Atomic Redis SET NX EX 600 + DB Optimistic/Pessimistic Lock',
         roleInSystem: 'Guarantees zero double-booking under extreme write contention',
       },
+      {
+        indianElement: 'Automated lobby counter letting 500 fans in per minute',
+        technicalComponent: 'Virtual Waiting Room + Edge Token Queue',
+        roleInSystem: 'Smooths 2M-user concert spikes before they ever touch database locks',
+      },
     ],
     technicalBreakdownSteps: [
       {
@@ -346,6 +391,16 @@ public void processTokenSlip(OrderEvent event) {
         stepTitle: 'Two-Phase Seat Reservation (Hold → Payment → Confirm)',
         detail:
           'Never hold a PostgreSQL row lock across a 30-second UPI HTTP call. Instead, insert a `HELD` row with `expires_at = now + 10m` guarded by a `UNIQUE(show_id, seat_no)` index. Release the DB transaction right away, and confirm only on a verified payment webhook.',
+      },
+      {
+        stepTitle: 'Origin Shield & Request Collapsing on Cache Miss',
+        detail:
+          'When a brand-new IPL highlight clip misses 40 regional CDN PoPs at once, an Origin Shield layer collapses all 40 misses into ONE fetch to S3—saving origin bandwidth and preventing origin meltdowns.',
+      },
+      {
+        stepTitle: 'Fencing Tokens & Expired-Hold Reaper Job',
+        detail:
+          'If a user’s payment webhook arrives at minute 10:05 after their hold expired, a monotonic fencing check (`WHERE status=\'HELD\' AND expires_at > NOW()`) prevents overwriting another buyer’s confirmed seat and triggers an automatic refund.',
       },
     ],
     mermaidTitle: 'Amul Local Parlor CDN + Atomic Tatkal Seat-Lock Architecture',
@@ -422,7 +477,17 @@ RETURNING booking_id;`,
       {
         stepTitle: 'INT4 / FP8 Quantization (Fitting Giant Brains on Local GPUs)',
         detail:
-          'Shrinking weights from 16-bit floats to 4-bit integers cuts VRAM by 4x. A 70B model drops from 140 GB down to ~38 GB with minimal quality loss, so vLLM or Ollama can run on one GPU.',
+          'Shrinking weights from 16-bit floats to 4-bit integers cuts VRAM by 4×. A 70B model drops from 140 GB down to ~38 GB with minimal quality loss, so vLLM or Ollama can run on one GPU.',
+      },
+      {
+        stepTitle: 'Continuous Batching & Prefix Caching in Production Serving',
+        detail:
+          'Instead of waiting for the slowest reply in a static batch, vLLM inserts new user requests the instant any slot finishes and caches shared system-prompt KV tensors across users to slash TTFT by 60%.',
+      },
+      {
+        stepTitle: 'Sampling Controls (Temperature, Top-P & Structured Schemas)',
+        detail:
+          'Set low `temperature` (0.0–0.2) for deterministic SQL/JSON extraction and higher values (0.7) for brainstorming. Pair with constrained JSON-schema decoding so production parsers never crash on malformed replies.',
       },
     ],
     mermaidTitle: 'UPSC Prep (Training GPUs) vs. Exam Hall (Frozen-Weight Inference)',
@@ -479,6 +544,11 @@ spring:
         technicalComponent: 'HNSW Index (Hierarchical Navigable Small World)',
         roleInSystem: 'Finds nearest vectors in O(log N) instead of scanning all 10M rows',
       },
+      {
+        indianElement: 'Department badge stamped on every book spine (HR / Claims)',
+        technicalComponent: 'Metadata Pre-Filtering & Tenant ACL Columns',
+        roleInSystem: 'Enforces strict department isolation before returning nearest chunks',
+      },
     ],
     technicalBreakdownSteps: [
       {
@@ -490,6 +560,16 @@ spring:
         stepTitle: 'Hybrid Search (Dense Vectors + BM25 Keyword RRF)',
         detail:
           'Vectors shine on meaning ("refund rules") while BM25 shines on exact codes ("GST-Form-2A", "ERR-5041"). Combine both via Reciprocal Rank Fusion (RRF) for enterprise-grade recall.',
+      },
+      {
+        stepTitle: 'Vector Compression (`halfvec` FP16 & Matryoshka Dimensions)',
+        detail:
+          'Storing 1536-dim embeddings as `halfvec(1536)` halves RAM and index build time with virtually zero recall drop; Matryoshka-trained models let you truncate to 512 dims for 3× faster search.',
+      },
+      {
+        stepTitle: 'Iterative HNSW Filtering & Idempotent Re-Indexing',
+        detail:
+          'Highly selective `WHERE tenant_id = ?` filters can return too few rows in naive HNSW. Enable PGVector `hnsw.iterative_scan = relaxed_order` and hash chunk IDs deterministically so document updates overwrite cleanly.',
       },
     ],
     mermaidTitle: 'Meaning-Shelf Vector ETL & PGVector HNSW Lookup',
@@ -547,6 +627,11 @@ vectorStore.add(chunks); // Auto-embeds and indexes via HNSW`,
         technicalComponent: 'Grounded System Prompt + Similarity Threshold (0.75)',
         roleInSystem: 'Eliminates confident hallucinations when no matching docs exist',
       },
+      {
+        indianElement: 'Senior examiner re-sorting the 20 fetched pages to top 4',
+        technicalComponent: 'Cross-Encoder Reranker + Citation Verification',
+        roleInSystem: 'Boosts precision so only directly relevant evidence enters the LLM window',
+      },
     ],
     technicalBreakdownSteps: [
       {
@@ -558,6 +643,16 @@ vectorStore.add(chunks); // Auto-embeds and indexes via HNSW`,
         stepTitle: 'Retrieve Broad (Top-20), Then Rerank Sharp (Top-4)',
         detail:
           'Vector search grabs top-20 candidates fast. Next, a Cross-Encoder Reranker scores query and chunk together to keep only the 4 sharpest paragraphs, preventing "Lost in the Middle" drift.',
+      },
+      {
+        stepTitle: 'Zero-Trust Document ACL Filtering Inside SQL',
+        detail:
+          'Pass the authenticated user’s `tenantId` and `department` from Spring Security JWT into `SearchRequest.filterExpression`—never filter retrieved chunks inside the LLM prompt.',
+      },
+      {
+        stepTitle: 'Automated RAG Triad Evals (Recall, Faithfulness, Relevancy)',
+        detail:
+          'Measure retrieval `Recall@5` separately from generation Faithfulness in CI using golden Q&A pairs—80% of production RAG errors stem from poor chunking or missed retrieval, not the LLM.',
       },
     ],
     mermaidTitle: 'Open-Book NCERT Exam RAG Pipeline in Spring AI 2.x',
@@ -628,12 +723,22 @@ return chatClient.prompt()
       {
         stepTitle: 'The LLM Never Runs Code—It Only Emits JSON Intent',
         detail:
-          'When the LLM replies with `finish_reason: tool_calls`, Spring AI intercepts it, validates RBAC + ToolContext inside your JVM, executes your Java method, and sends the JSON return value back for the final reply.',
+          'When the LLM replies with `finish_reason: tool_calls`, Spring AI intercepts it, validates RBAC + `ToolContext` inside your JVM, executes your Java method, and sends the JSON return value back for the final reply.',
       },
       {
         stepTitle: 'Idempotency & Max-Hop Circuit Breakers',
         detail:
           'Cap every agent loop at <=5 tool hops and pass an idempotency key on mutating calls so a network retry never books two Goa flights or issues two refunds.',
+      },
+      {
+        stepTitle: 'Strict Tool Schema Hygiene & Bounded Tool Catalogs',
+        detail:
+          'Giving an LLM 40 overlapping tools bloats input tokens and spikes wrong-tool picks. Scope each agent to 5–8 focused tools with crystal-clear `@ToolParam` descriptions and enum constraints.',
+      },
+      {
+        stepTitle: 'MCP Streamable HTTP & OAuth2 Least-Privilege Scopes',
+        detail:
+          'Production MCP servers authenticate via OAuth2 Bearer tokens, expose explicit read vs. write tool scopes, and log every tool invocation with trace IDs for full compliance auditing.',
       },
     ],
     mermaidTitle: 'Goa Trip Agent Loop: @Tool / @McpTool + UPI Approval Gate',
@@ -693,6 +798,11 @@ public class GoaTripTools {
         technicalComponent: 'Turn-Aware Context Compaction (`SessionSummaryEvent`)',
         roleInSystem: 'Keeps context window & token bills flat on long conversations',
       },
+      {
+        indianElement: 'Airport entry log recording flight time & passenger count',
+        technicalComponent: 'OpenTelemetry GenAI Token & Latency Advisor',
+        roleInSystem: 'Tracks cost per tenant, prompt/completion tokens, and guardrail blocks',
+      },
     ],
     technicalBreakdownSteps: [
       {
@@ -704,6 +814,16 @@ public class GoaTripTools {
         stepTitle: 'Atomic Turn Compaction Prevents HTTP 400 Errors',
         detail:
           'Never slice message history right between a `tool_calls` message and its `tool_response`—always compact complete User-to-Assistant turns.',
+      },
+      {
+        stepTitle: 'Inbound + Outbound Defense-in-Depth Guardrails',
+        detail:
+          'Run fast regex/classifier checks before the LLM to catch prompt injections and secrets (0 tokens spent), then inspect the LLM output before returning it to prevent leaked internal URLs or policy violations.',
+      },
+      {
+        stepTitle: 'Per-Tenant Token Budgets & Multi-Pod Persistence',
+        detail:
+          'Back `ChatMemory` with PostgreSQL or Redis keyed by `tenantId:userId:sessionId` so stateless Kubernetes pods share history cleanly, and enforce per-tenant daily token quotas inside an outer BudgetAdvisor.',
       },
     ],
     mermaidTitle: 'Airport Security Advisor Chain & Patient-Chart Memory Compaction',

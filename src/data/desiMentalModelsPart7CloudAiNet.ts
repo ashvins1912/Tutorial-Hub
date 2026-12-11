@@ -107,8 +107,8 @@ return {1, math.floor(tokens)}   -- Allowed!`,
     analogyTagline: 'Double-Tap "Pay ₹500" PhonePe Guard & NPCI Traffic Clearing House',
     complexityOrSlo: '500M+ daily txns · Zero double-debit · End-to-end < 2s',
     desiStory: [
-      'You are standing at a chai tapri with weak 4G signal. You enter your UPI PIN and tap **Pay ₹20**. The spinner hangs—did the bank debit you or did the packet drop in the air? If you tap Pay again, you must NEVER pay ₹40! **Idempotency Keys** work like writing a unique cheque number (`TXN-8812`) on your payment slip: if the bank receives `TXN-8812` three times due to shaky 4G retries, it executes the first one, saves the receipt under `TXN-8812`, and simply replays the exact same receipt for attempts #2 and #3.',
-      'And how does GPay (HDFC) send money to PhonePe (SBI) in 1.2 seconds without every bank building 500 private cables to every other bank? **NPCI UPI Switch** acts as the central hub-and-spoke clearing house translating `ashvin@okhdfcbank` → encrypted account routing, coordinating Payer Bank Debit → Payee Bank Credit → Async Reconciliation.',
+      'You are at a chai tapri on weak 4G, enter your UPI PIN, and tap **Pay ₹20**. The spinner hangs—did the bank debit you or did the packet drop? Tapping Pay again must NEVER charge ₹40! **Idempotency Keys** stamp one unique cheque number (`TXN-8812`) on your request. If 4G retries send `TXN-8812` three times, the bank executes it once, stores the receipt, and replays that same receipt for retries #2 and #3.',
+      'How does GPay (HDFC) send money to PhonePe (SBI) in 1.2 seconds without 500 banks wiring private cables to one another? **NPCI UPI Switch** acts as the central clearing house, translating `ashvin@okhdfcbank` into encrypted routing across Payer Debit → Payee Credit → Async Reconciliation.',
     ],
     mappingTable: [
       {
@@ -954,8 +954,8 @@ export function verifyWebhookSignature(rawBody: Buffer, headerSig: string, secre
     analogyTagline: 'Interior Designer Comparing Tracing-Paper Blueprints Before Touching Real Bricks',
     complexityOrSlo: '60fps = 16.6ms frame budget · Zero unnecessary DOM reflows',
     desiStory: [
-      'Touching the real browser DOM is like breaking and rebuilding actual brick walls in your house—slow and expensive (triggers Layout Reflow & Repaint)! **React’s Virtual DOM** is an interior designer sketching changes on lightweight tracing paper first, diffing old vs. new blueprint (**Reconciliation**), and sending masons to update ONLY the 1 brick that actually changed.',
-      '**React Fiber** breaks big blueprint work into interruptible 5ms chunks—so if you type in a search box while a 2,000-row table is rendering, React pauses the heavy table (`startTransition`), handles your keystroke instantly at 60fps, and resumes the table afterward! And **SSR + Hydration** hands the user a fully-printed newspaper immediately on arrival (fast FCP/SEO), then quietly wires up interactive event listeners behind the scenes.',
+      'Touching the real browser DOM is like breaking brick walls in your flat—slow and expensive because it triggers Layout Reflow and Repaint! **React’s Virtual DOM** works like an interior designer sketching on tracing paper first. It diffs old vs. new blueprint (**Reconciliation**) and sends masons to update ONLY the 1 brick that changed.',
+      '**React Fiber** splits big UI updates into interruptible 5ms chunks. If you type in a search box while a 2,000-row table renders, React pauses the heavy list (`startTransition`), handles your keystroke at 60fps, and resumes afterward! Meanwhile, **SSR + Hydration** delivers a printed newspaper immediately (fast FCP/SEO) and quietly attaches live click listeners behind the scenes.',
     ],
     mappingTable: [
       {

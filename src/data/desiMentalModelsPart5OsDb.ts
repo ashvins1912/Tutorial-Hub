@@ -10,8 +10,8 @@ export const DESI_MODELS_PART_5_OS_DB: DesiMentalModelTopic[] = [
     analogyTagline: 'Separate Restaurants vs. Shared Kitchen Chefs & Narrow Village Bridge Jam',
     complexityOrSlo: 'Process switch ~5–50 µs · Thread switch ~1–5 µs',
     desiStory: [
-      'A **Process** is an entire independent restaurant with its own kitchen, pantry, cash register, and electricity meter (isolated virtual memory). If Restaurant A catches fire (segfault), Restaurant B across the street keeps serving biryani untouched. **Threads** are 4 chefs working inside the SAME kitchen: they share the same fridge and spice rack (heap memory) so passing paneer takes zero effort—but if two chefs grab the same ladle at the same time without a lock, your dal spills (race condition)!',
-      'A **Deadlock** is two autos entering a narrow one-lane bridge in Old Delhi from opposite sides: Auto A holds the left half and waits for the right half; Auto B holds the right half and waits for the left half. Neither backs up (no preemption), so traffic freezes forever.',
+      'A **Process** is an entire independent restaurant with its own kitchen, pantry, cash register, and electricity meter (isolated virtual memory). If Restaurant A catches fire (segfault), Restaurant B across the street keeps serving biryani untouched. **Threads** are 4 chefs inside the SAME kitchen sharing one fridge and spice rack (heap memory). Passing paneer takes zero effort—but if two chefs grab the same ladle at once without a lock, your dal spills (race condition)!',
+      'A **Deadlock** is two autos entering a narrow one-lane Old Delhi bridge from opposite sides. Auto A holds the left half and waits for the right; Auto B holds the right and waits for the left. Neither backs up (no preemption), so traffic freezes forever.',
     ],
     mappingTable: [
       {
@@ -560,8 +560,8 @@ CREATE INDEX CONCURRENTLY idx_orders_user_cursor_cover
     analogyTagline: 'Wedding Gate Guest-List Punch Card & Counting Crowd Size by Longest Coin Streak',
     complexityOrSlo: 'Bloom: ~10 bits/item (1% FP) · HLL: 12 KB for 1B uniques',
     desiStory: [
-      'Imagine checking if a new username like `@rohit_2026` is already taken out of 1 billion Instagram users. Storing 1 billion strings in RAM needs ~40 GB! Instead, a **Bloom Filter** is like a giant bit-array punch card at a wedding gate: every registered guest passes through 3 rubber stamps (hash functions) that punch 3 specific holes. When a new guy walks up, you check his 3 hole positions. If EVEN ONE hole is unpunched, he is **100% definitely NOT on the list** (zero false negatives!). If all 3 are punched, he is *probably* registered, so you double-check the main register (tiny ~1% false positive rate)—using only ~1.2 GB instead of 40 GB.',
-      '**HyperLogLog (HLL)** counts how many unique viewers watched the IPL Final without storing 50 million user IDs! Just like estimating how many coins were flipped by noting the longest streak of consecutive heads (seeing 10 heads in a row means roughly 2¹⁰ ≈ 1,024 tries), HLL tracks the max leading zeros in hashed user IDs across buckets—counting 1 billion uniques accurately (~0.81% error) in just **12 KB of RAM**!',
+      'Imagine checking if `@rohit_2026` is already taken out of 1 billion Instagram users. Storing 1 billion strings in RAM needs ~40 GB! Instead, a **Bloom Filter** works like a bit-array punch card at a wedding gate. Every registered guest passes through 3 rubber stamps (hash functions) that punch 3 specific holes. When someone walks up, you check those 3 holes. If even ONE hole is unpunched, they are **100% NOT on the list** (zero false negatives). If all 3 are punched, you double-check the main register (~1% false positives)—using just 1.2 GB instead of 40 GB.',
+      '**HyperLogLog (HLL)** counts unique IPL Final viewers without storing 50 million user IDs! Imagine estimating coin flips by noting the longest streak of heads: seeing 10 heads in a row means roughly 2¹⁰ ≈ 1,024 tries. HLL tracks max leading zeros in hashed user IDs across buckets, counting 1 billion uniques within 0.81% error in just **12 KB of RAM**!',
     ],
     mappingTable: [
       {

@@ -13,8 +13,8 @@ export const DESI_MODELS_PART_1: DesiMentalModelTopic[] = [
     analogyTagline: 'Reserved Rajdhani Train Coach Seats vs. A Wedding Baraat Chain',
     complexityOrSlo: 'Array Read O(1) · Insert Mid O(N) · Linked List Head Insert O(1)',
     desiStory: [
-      'Imagine boarding Coach B4 of the Rajdhani Express. Every seat from 1 to 72 is bolted right next to the previous one in a straight, unbroken line. If the TTE wants to check seat 42, he does not ask passengers 1 through 41—he walks straight to seat 42 in one instant jump. That is an Array. The catch? If a family of 5 suddenly wants to squeeze in between seat 14 and seat 15, you cannot just magically widen the train coach—you would have to shift everyone from seat 15 to 72 backward or move the entire group into a bigger coach!',
-      'Now compare that to a wedding baraat dancing down the road. Nobody has a fixed seat number; Ramesh only knows that Suresh is dancing right behind him, and Suresh holds onto Mahesh’s shoulder. If a cousin joins in the middle, Ramesh simply lets go of Suresh, grabs the cousin’s hand, and the cousin grabs Suresh—instant insertion with zero shifting! The catch? If you want to find the 42nd dancer, you cannot jump there directly; you must walk past all 41 people one by one asking, "Who is next?" That is a Linked List.',
+      'Imagine boarding Coach B4 of the Rajdhani Express. Every seat from 1 to 72 is bolted right next to the previous one in a straight line. When the TTE checks seat 42, he skips seats 1 through 41 and walks straight there in one jump. That is an Array. If a family of 5 wants to squeeze between seats 14 and 15, though, you cannot widen the coach—you must shift everyone from seat 15 onward or move to a larger coach!',
+      'Now compare that to a wedding baraat dancing down the road. Nobody has a fixed seat number. Ramesh only knows Suresh is right behind him, and Suresh holds Mahesh’s shoulder. If a cousin joins in the middle, Ramesh grabs the cousin’s hand and the cousin grabs Suresh—instant insertion with zero shifting! To find the 42nd dancer, however, you must walk past 41 people one by one asking, "Who is next?" That is a Linked List.',
     ],
     mappingTable: [
       {
@@ -297,9 +297,19 @@ String myShoes = shoeStand.getOrDefault("DEVOTEE-9811", "Not Found");`,
           'Top-Down starts from `solve(N)` using recursion and saves answers in `memo[state]`. Bottom-Up fills `dp[0..N]` in a plain `for` loop. Loops skip call-stack limits and run about 2× faster.',
       },
       {
-        stepTitle: 'The 4-Step DP Recipe',
+        stepTitle: 'The 4-Step DP Recipe (State → Choice → Base → Space)',
         detail:
           'First, pick the state variables (what changes each step?). Second, write the choice rule linking smaller states. Third, set base cases like `dp[0] = 0`. Fourth, trim table RAM using rolling rows.',
+      },
+      {
+        stepTitle: 'Optimal Substructure & Overlapping Subproblems Check',
+        detail:
+          'DP applies only when two traits hold: smaller subproblems repeat (overlapping) and the best global answer is built from optimal sub-answers (optimal substructure). Without overlap, plain Divide & Conquer suffices.',
+      },
+      {
+        stepTitle: 'Rolling-Row Space Compression & Path Reconstruction',
+        detail:
+          'When `dp[i]` depends only on `dp[i-1]`, shrink a 2D `O(N×W)` table to a 1D `O(W)` array (iterating capacity backwards for 0/1 Knapsack). Keep a small `parent[]` pointer array if you must print the chosen items.',
       },
     ],
     mermaidTitle: 'Exponential Recursion Tree vs. Kirana Rough-Paper DP Cache',
@@ -375,12 +385,22 @@ int minNotesForBill(int[] denominations, int billAmount) {
       {
         stepTitle: 'BFS vs. Dijkstra vs. Bellman-Ford Rule of Thumb',
         detail:
-          'All edges equal weight (e.g., 1 hop)? Use Queue BFS in O(V+E). Non-negative weights (minutes, OSPF link cost)? Use Dijkstra in O((V+E) log V). Negative weights (currency arbitrage)? Use Bellman-Ford in O(V×E).',
+          'All edges equal weight (e.g., 1 hop)? Use Queue BFS in `O(V+E)`. Non-negative weights (minutes, OSPF link cost)? Use Dijkstra in `O((V+E) log V)`. Negative weights (currency arbitrage)? Use Bellman-Ford in `O(V×E)`.',
       },
       {
         stepTitle: 'Lazy Deletion Trick in PriorityQueue',
         detail:
-          'Instead of expensive O(V) decreaseKey() inside Java’s PriorityQueue, simply push the improved (newDist, neighbor) pair and skip popped entries where poppedDist > dist[node].',
+          'Instead of expensive `O(V)` `decreaseKey()` inside Java’s `PriorityQueue`, simply push the improved `(newDist, neighbor)` pair and skip popped entries where `poppedDist > dist[node]`.',
+      },
+      {
+        stepTitle: 'Adjacency List vs. Adjacency Matrix Memory',
+        detail:
+          'Road networks are sparse (most junctions have 3–4 roads). An Adjacency List uses `O(V+E)` RAM, whereas an `N×N` Matrix for 100,000 junctions would waste 40 GB of zeros.',
+      },
+      {
+        stepTitle: 'A* Heuristic & Multi-Source BFS Upgrades',
+        detail:
+          'Add an admissible straight-line heuristic `h(node)` to Dijkstra (`f = g + h`) to steer search straight toward Whitefield instead of exploring backward. For nearest-hospital problems, enqueue all starting nodes into BFS at once.',
       },
     ],
     mermaidTitle: 'Bengaluru Traffic Weighted Graph & Dijkstra Min-Heap Expansion',
@@ -470,12 +490,22 @@ int[] fastestCommuteMinutes(int junctions, List<List<Road>> cityMap, int start) 
       {
         stepTitle: 'OverlayFS Copy-on-Write Layers',
         detail:
-          'Docker images are stacks of read-only layers cached by SHA-256 hash. Put stable dependencies (pom.xml / package.json) BEFORE copying source code so rebuilds reuse cached layers in 2 seconds.',
+          'Docker images are stacks of read-only layers cached by SHA-256 hash. Put stable dependencies (`pom.xml` / `package.json`) BEFORE copying source code so rebuilds reuse cached layers in 2 seconds.',
       },
       {
         stepTitle: 'Multi-Stage Non-Root Builds',
         detail:
           'Stage 1 uses the full JDK/Maven image (600 MB) to compile your app. Stage 2 copies ONLY the final compiled JAR into a slim JRE/Distroless runtime image (~95 MB) running as non-root UID 1001.',
+      },
+      {
+        stepTitle: 'Linux Namespaces & cgroups v2 Under the Hood',
+        detail:
+          'Containers are not mini-VMs—they are ordinary Linux processes isolated by kernel namespaces (`PID`, `NET`, `MNT`, `USER`) and capped by `cgroups v2` CPU/RAM quotas on the shared host kernel.',
+      },
+      {
+        stepTitle: 'PID 1 Signal Handling & Container-Aware JVM',
+        detail:
+          'Always use JSON exec-form `ENTRYPOINT ["java", ...]` so `SIGTERM` reaches the JVM directly instead of getting swallowed by `/bin/sh`. Pair with `-XX:MaxRAMPercentage=75.0` so the heap respects cgroup RAM caps.',
       },
     ],
     mermaidTitle: 'Mumbai Dabbawala Multi-Stage Docker Packaging Flow',
@@ -555,7 +585,17 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]`,
       {
         stepTitle: 'PodDisruptionBudget (PDB) & Graceful SIGTERM',
         detail:
-          'Before draining a node, K8s sends SIGTERM and waits terminationGracePeriodSeconds (e.g., 30s) so Spring Boot (server.shutdown=graceful) finishes in-flight UPI/order HTTP calls cleanly.',
+          'Before draining a node, K8s sends `SIGTERM` and waits `terminationGracePeriodSeconds` (e.g., 30s) so Spring Boot (`server.shutdown=graceful`) finishes in-flight UPI/order HTTP calls cleanly.',
+      },
+      {
+        stepTitle: 'Control Plane Reconciliation (etcd + API Server + Controllers)',
+        detail:
+          'Every `kubectl apply` writes desired state into Raft-backed `etcd`. Controllers watch event streams continuously and converge actual Pods toward desired YAML—even after a full node power loss.',
+      },
+      {
+        stepTitle: 'Requests, Limits & QoS Classes (Guaranteed vs. Burstable)',
+        detail:
+          'The scheduler places Pods using `resources.requests`, while Linux cgroups enforce `limits`. Setting equal CPU/memory requests and limits gives critical payment pods `Guaranteed` QoS so they are evicted last under node pressure.',
       },
     ],
     mermaidTitle: 'Kubernetes Desired-State Reconciliation Loop (Dabbawala Supervisor)',
@@ -633,12 +673,22 @@ spec:
       {
         stepTitle: 'Build Once, Promote Everywhere',
         detail:
-          'Never re-compile code separately for Dev, Staging, and Prod. Build ONE immutable container image digest in CI and inject environment configs (DB URL, secrets) at runtime.',
+          'Never re-compile code separately for Dev, Staging, and Prod. Build ONE immutable container image digest (`@sha256:...`) in CI and inject environment configs (DB URL, secrets) at runtime.',
       },
       {
-        stepTitle: 'Shift-Left DevSecOps Gates',
+        stepTitle: 'Shift-Left DevSecOps Gates (SAST, SCA & Secrets)',
         detail:
-          'Block leaked API keys (Gitleaks), critical CVEs (Trivy), and license violations right inside PR checks rather than discovering them during a yearly security audit.',
+          'Block leaked API keys (Gitleaks), critical OS/library CVEs (Trivy), and risky SQL/XSS patterns right inside PR checks rather than discovering them during a yearly security audit.',
+      },
+      {
+        stepTitle: 'Real Integration Tests via Ephemeral Testcontainers',
+        detail:
+          'In-memory H2 mocks hide real PostgreSQL SQL/lock bugs. Spinning up disposable Postgres, Redis, and Kafka containers inside CI tests verifies real migrations and queries before merge.',
+      },
+      {
+        stepTitle: 'OIDC Keyless Cloud Auth & Signed Supply Chain (SBOM/Cosign)',
+        detail:
+          'Replace long-lived AWS keys in GitHub Secrets with short-lived OIDC federation tokens, and sign container digests with Cosign + SBOM attestations so production clusters reject tampered images.',
       },
     ],
     mermaidTitle: 'Haldiram Factory CI/CD Conveyor Belt to Production',
@@ -711,12 +761,22 @@ jobs:
       {
         stepTitle: 'Expand-and-Contract Database Migrations (The Golden Rule)',
         detail:
-          'Both Blue (v1.4) and Green (v1.5) share the SAME live PostgreSQL database during cutover! Never run destructive ALTER TABLE DROP COLUMN in the same release. Step 1 (Expand): add new column & dual-write. Step 2: migrate reads. Step 3 (Contract): drop old column in the next release.',
+          'Both Blue (v1.4) and Green (v1.5) share the SAME live PostgreSQL database during cutover! Never run destructive `ALTER TABLE DROP COLUMN` in the same release. Step 1 (Expand): add new column & dual-write. Step 2: migrate reads. Step 3 (Contract): drop old column next release.',
       },
       {
         stepTitle: 'Automated Metric Analysis (Argo Rollouts)',
         detail:
-          'Argo Rollouts queries Prometheus every 60 seconds during Canary: if error_rate > 0.5% or p99 > 400ms, it automatically aborts and restores 100% traffic to Blue.',
+          'Argo Rollouts queries Prometheus every 60 seconds during Canary: if `error_rate > 0.5%` or `p99 > 400ms`, it automatically aborts and restores 100% traffic to Blue.',
+      },
+      {
+        stepTitle: 'Decouple Deploy From Release via Feature Flags',
+        detail:
+          'Ship dark code to production behind a server-side Feature Flag, enable it for internal QA and 1% of Mumbai users first, and toggle it off in 200 ms without even redeploying containers.',
+      },
+      {
+        stepTitle: 'Shadow Traffic Mirroring for High-Risk Rewrites',
+        detail:
+          'Before sending real customers onto a rewritten pricing engine, Envoy/Istio mirrors a live copy of production read traffic to Green asynchronously and discards Green’s replies while comparing latency and output diffs.',
       },
     ],
     mermaidTitle: 'Parallel Flyover Canary -> Blue-Green Traffic Switch',
@@ -785,12 +845,22 @@ spec:
       {
         stepTitle: 'Remote State Locking Prevents Team Collisions',
         detail:
-          'Store terraform.tfstate in encrypted S3/GCS with state locking so two engineers running terraform apply simultaneously never corrupt live cloud networking.',
+          'Store `terraform.tfstate` in encrypted S3/GCS with state locking so two engineers running `terraform apply` simultaneously never corrupt live cloud networking.',
       },
       {
         stepTitle: 'Alert on Symptoms (SLO Burn), Not Causes',
         detail:
           'Page engineers when checkout 5xx error rate or p99 latency threatens user SLO—not every time a single pod’s CPU briefly touches 82% at 3 AM.',
+      },
+      {
+        stepTitle: 'W3C Trace Context Correlation Across Microservices',
+        detail:
+          'OpenTelemetry injects one `traceparent` HTTP/Kafka header at the API Gateway and stamps that same `traceId` into every JSON log line and SQL span so clicking one slow alert jumps straight to the exact offending query.',
+      },
+      {
+        stepTitle: 'High-Cardinality Label Guardrails & Tail Sampling',
+        detail:
+          'Keep Prometheus metric labels low-cardinality (route, status, region—never raw `userId` or `orderId`), and use OTel Tail Sampling to keep 100% of error/slow traces while sampling 5% of fast healthy traffic.',
       },
     ],
     mermaidTitle: 'Terraform Blueprint + 3-Pillar OpenTelemetry Observability',

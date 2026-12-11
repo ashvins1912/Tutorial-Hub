@@ -399,8 +399,8 @@ spec:
     analogyTagline: 'Goa Trip Booking Cancellation Chain & Post-Box Inside the Bank Branch',
     complexityOrSlo: 'Zero cross-service DB locks · Guaranteed at-least-once delivery',
     desiStory: [
-      'When you book a Goa holiday across 3 separate companies—Flight (IndiGo), Hotel (Taj), and Cab (Uber)—there is no single database locking all 3 companies together (**2-Phase Commit / 2PC** would hold locks across airlines while waiting on cabs and collapse at scale!). Instead, you run a **Saga**: Book Flight → Book Hotel → Book Cab. If the Cab fails, you run **Compensating Transactions** in reverse: Cancel Hotel → Refund Flight.',
-      'Now spot the classic **Dual-Write Bug**: if your Order Service saves the order in PostgreSQL and then tries to publish `OrderCreated` to Kafka, what if the pod crashes in the 2 milliseconds *between* DB commit and Kafka publish? Money is deducted, but Shipping never gets notified! The **Transactional Outbox Pattern** fixes this by writing the Kafka message into an `outbox_events` table inside the *exact same PostgreSQL transaction*, and a background relay (Debezium CDC) reliably ships it to Kafka.',
+      'When you book a Goa holiday across Flight (IndiGo), Hotel (Taj), and Cab (Uber), no single database locks all 3 companies together. Holding locks across airlines while waiting on cabs (**2-Phase Commit / 2PC**) collapses at scale! Instead, you run a **Saga**: Book Flight → Book Hotel → Book Cab. If the Cab fails, you run **Compensating Transactions** in reverse: Cancel Hotel → Refund Flight.',
+      'Now spot the classic **Dual-Write Bug**. Suppose Order Service commits to PostgreSQL and crashes 2 ms before publishing `OrderCreated` to Kafka—money is deducted, yet Shipping never hears! The **Transactional Outbox Pattern** writes the event into an `outbox_events` table inside the *exact same PostgreSQL commit*, and Debezium CDC relays it safely to Kafka.',
     ],
     mappingTable: [
       {
