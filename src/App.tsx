@@ -1,6 +1,9 @@
+import { studyHref } from './features/start/version';
+import { StudioIntroduction } from './features/start/StudioActivity';
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import {
   ArrowLeft,
+  ArrowUpRight,
   BrainCircuit,
   BookOpen,
   Bot,
@@ -182,6 +185,11 @@ const DevOpsCloudStudio = withLazyStudio(
   () => import('./components/devops/DevOpsCloudStudio').then((m) => ({ default: m.DevOpsCloudStudio })),
   { studioName: 'DevOps & Cloud Engineering Studio' }
 );
+const StartHere = withLazyStudio(
+  () => import('./features/start/StartHere').then(m => ({ default: m.StartHere })),
+  { studioName: 'Start here' }
+);
+
 const FlightSimulatorStudio = withLazyStudio(
   () => import('./components/flight/FlightSimulatorStudio').then((m) => ({ default: m.FlightSimulatorStudio })),
   { studioName: 'SDLC & System Architecture Flight Simulator' }
@@ -215,6 +223,7 @@ export default function App() {
   const clearRubricResult = useSprintStore((s) => s.clearRubricResult);
   const activeSprintTaskContext = useSprintStore((s) => s.activeSprintTaskContext);
 
+  const [startTarget, setStartTarget] = useState<{id?: string; key: number}>({key: 0});
   const [workspaceMode, setWorkspaceMode] = useState<'curriculum' | 'classic-lab'>('curriculum');
   const [isPrimaryNavCollapsed, setIsPrimaryNavCollapsed] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
@@ -448,6 +457,7 @@ export default function App() {
     isActive: boolean;
     icon: ComponentType<{ className?: string }>;
   }[] = [
+    { id: 'start', label: 'Start here', isActive: activeView === 'start', icon: GraduationCap },
     { id: 'pattern-forge', label: 'Pattern Forge', isActive: activeView === 'pattern-forge', icon: BookOpen },
     { id: 'solver', label: 'Logic Solver', isActive: activeView === 'solver', icon: BrainCircuit },
     { id: 'knowledge-engine', label: 'Concept Engine', isActive: activeView === 'knowledge-engine', icon: Lightbulb },
@@ -471,6 +481,7 @@ export default function App() {
   ];
 
   const handleSelectNav = (id: TopView) => {
+    if (id === 'start') setStartTarget(t => ({ key: t.key }));
     if (id === 'workspace') {
       setWorkspaceMode('curriculum');
     } else if (id === 'system-design') {
@@ -540,6 +551,11 @@ export default function App() {
           setActiveView('solver');
           break;
         case 'view':
+          if (action.view === 'start') {
+            setStartTarget(t => ({id: action.subSection, key: t.key + 1}));
+            setActiveView('start');
+            break;
+          }
           setPendingGlobalSearchTarget({
             view: action.view,
             subSection: action.subSection,
@@ -575,16 +591,31 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col transition-colors">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-950/95">
-        <div className="mx-auto flex h-14 max-w-[1920px] items-center justify-between gap-3 px-3 sm:h-16 sm:px-6">
-          <button
-            type="button"
-            onClick={() => handleSelectNav('pattern-forge')}
-            className="text-left text-base font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg"
-          >
-            PatternForge DSA
-          </button>
+        <div className="mx-auto flex min-h-14 max-w-[1920px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:min-h-16 sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => handleSelectNav('pattern-forge')}
+              className="text-left text-base font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg"
+            >
+              PatternForge DSA
+            </button>
+            <nav aria-label="Application version" className="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
+              {activeView === 'start' ? (
+                <a href={window.location.pathname} className="flex items-center gap-1 rounded-lg px-3 py-2 hover:bg-white dark:hover:bg-slate-700">
+                  <ArrowLeft className="size-4" aria-hidden="true" /> Current app
+                </a>
+              ) : (
+                <a href={studyHref} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1 rounded-lg bg-teal-800 px-3 py-2 text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2">
+                  New version <ArrowUpRight className="size-4" aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+            </nav>
+          </div>
 
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setIsMobileNavOpen((open) => !open)}
@@ -675,6 +706,12 @@ export default function App() {
         </div>
       </header>
 
+      <GlobalFixedSearch
+        inlineLauncher={activeView === 'start'}
+        customProblems={customProblems}
+        onNavigate={handleGlobalSearchNavigate}
+      />
+
       <div className={`mx-auto grid w-full max-w-[1920px] flex-1 items-start gap-4 px-3 py-4 sm:px-6 ${
         isPrimaryNavCollapsed
           ? 'lg:grid-cols-[4.25rem_minmax(0,1fr)]'
@@ -743,6 +780,9 @@ export default function App() {
         </aside>
 
         <div className="min-w-0">
+          {activeView !== 'start' && (
+            <StudioIntroduction key={activeView} studio={activeView} />
+          )}
       {promotionToast && (
         <div className="mb-4">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
@@ -899,6 +939,7 @@ export default function App() {
             </>
           )}
 
+          {activeView === 'start' && <StartHere key={user?.id + '-' + startTarget.key} initial={startTarget.id} userId={user?.id ?? 'local'} navigate={handleSelectNav} />}
           {activeView === 'algorithms' && (
             <AlgorithmsStudio
               onOpenCurriculumTopic={(topicId) => {
@@ -1149,12 +1190,6 @@ export default function App() {
             setActiveView('roadmap');
           }
         }}
-      />
-
-      {/* Fixed-Position Global Search (Hybrid Context + N-Gram + Word Matching) */}
-      <GlobalFixedSearch
-        customProblems={customProblems}
-        onNavigate={handleGlobalSearchNavigate}
       />
     </div>
   );

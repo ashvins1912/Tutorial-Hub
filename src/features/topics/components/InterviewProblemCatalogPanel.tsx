@@ -1,3 +1,4 @@
+import { InterviewHints } from '../../start/InterviewHints';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
@@ -219,6 +220,7 @@ export function InterviewProblemCatalogPanel({
 
   return (
     <section className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-5">
+      <InterviewHints/>
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">

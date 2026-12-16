@@ -382,12 +382,12 @@ export const NETWORK_8_MODULES: NetworkModule[] = [
     shortTitle: '6. TCP, UDP & QUIC',
     layerScope: 'Layer 4 Reliability & Multiplexing',
     summary:
-      'Layer 4 uses 16-bit Port Numbers (0–65535) to multiplex sockets on one IP. Understand how TCP guarantees ordered lossless delivery via sliding windows and congestion control, why UDP powers real-time streaming/gaming, and how QUIC merges the best of both.',
+      'Layer 4 uses 16-bit Port Numbers (0–65535) to multiplex sockets on one IP. Understand how TCP provides a reliable ordered byte stream while the connection works via sliding windows and congestion control, why UDP powers real-time streaming/gaming, and how QUIC merges the best of both.',
     topics: [
       {
         id: 'tcp-mechanics',
         title: 'TCP Reliability: 3-Way Handshake, Flow & Congestion Control',
-        kicker: 'Connection-Oriented · Lossless · Ordered Byte Stream',
+        kicker: 'Connection-oriented · Ordered byte stream',
         summary:
           'TCP opens with SYN → SYN-ACK → ACK, numbers every byte, retransmits lost segments, paces senders via Receiver Window (`rwnd` flow control), and avoids network meltdown via Congestion Window (`cwnd` Slow Start → CUBIC / BBR).',
         details: [
@@ -412,14 +412,14 @@ export const NETWORK_8_MODULES: NetworkModule[] = [
       {
         id: 'quic-http3',
         title: 'QUIC & HTTP/3 (Modern Encrypted Transport over UDP)',
-        kicker: '1-RTT / 0-RTT Setup · Zero Head-of-Line Blocking · Connection Migration',
+        kicker: '1-RTT / 0-RTT Setup · Independent streams · Connection Migration',
         summary:
-          'QUIC runs over UDP port 443 with TLS 1.3 baked directly into the transport handshake. Independent multiplexed streams mean one lost packet never stalls unrelated streams, and Connection IDs survive Wi-Fi → 5G handoffs seamlessly.',
+          'HTTP/3 commonly uses QUIC over UDP port 443. TLS 1.3 secures the connection. A gap in one stream need not block other streams, but one lost packet may carry several streams and congestion can affect all of them.',
         details: [
-          'TCP+TLS 1.3 takes 2 RTTs on fresh connect; QUIC completes transport + encryption in 1 RTT (0 RTT on resume).',
+          'TCP+TLS 1.3 takes 2 RTTs on fresh connect; QUIC can complete the handshake in 1 RTT. Some resumed connections allow early data, which may be rejected or replayed.',
           'Eliminates TCP-level Head-of-Line (HoL) blocking that plagued HTTP/2 on lossy mobile links.',
         ],
-        exampleLine: 'Wi-Fi → 5G IP change keeps active QUIC Connection ID alive with zero drop',
+        exampleLine: 'Wi-Fi → 5G can preserve a QUIC connection if migration is allowed and the new path validates.',
       },
     ],
     mermaidTitle: 'TCP 3-Way Handshake vs. QUIC 1-RTT Transport + TLS 1.3',
@@ -439,9 +439,9 @@ export const NETWORK_8_MODULES: NetworkModule[] = [
   S->>C: QUIC Handshake + Cert + Finished
   C->>S: Encrypted Multiplexed HTTP/3 Streams`,
     keyTakeaways: [
-      'TCP guarantees ordered lossless delivery via sequence numbers, ACKs, flow control (`rwnd`), and congestion control (`cwnd`).',
+      'TCP provides a reliable ordered byte stream while the connection works via sequence numbers, ACKs, flow control (`rwnd`), and congestion control (`cwnd`).',
       'UDP removes handshake and retransmission overhead for DNS, WebRTC video, gaming, WireGuard, and financial multicast.',
-      'QUIC (HTTP/3) runs encrypted multiplexed streams over UDP to fix TCP Head-of-Line blocking and survive Wi-Fi/5G roaming.',
+      'QUIC (HTTP/3) runs encrypted multiplexed streams over UDP to reduce cross-stream blocking. Migration can fail. With either protocol, verify application success separately because a connection may break.',
     ],
   },
   {

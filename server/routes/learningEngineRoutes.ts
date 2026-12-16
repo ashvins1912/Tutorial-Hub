@@ -1,3 +1,5 @@
+import workshopRoutes from './workshopRoutes';
+import { gradeCheck, readChecks } from '../data/startChecks';
 import express, { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
 import { isMongoConnected } from '../db/connectMongo';
@@ -32,6 +34,20 @@ import { auditCurriculumGovernance } from '../../shared/learningValidator';
 import { buildLearningTrace } from '../../shared/traceEngine';
 
 const router = express.Router();
+router.use('/workshops', workshopRoutes);
+
+// Formative only. These checks do not update the authenticated mastery record.
+router.get('/start/:id/checks', requireAuth, (req, res) => {
+  const questions = readChecks(req.params.id);
+  if (!questions) return res.status(404).json({code:'LESSON_NOT_FOUND'});
+  return res.json({questions});
+});
+
+router.post('/start/:id/checks', requireAuth, (req, res) => {
+  const feedback = gradeCheck(req.params.id, req.body?.question, req.body?.choice);
+  if (!feedback) return res.status(400).json({code:'INVALID_CHECK'});
+  return res.json(feedback);
+});
 
 interface LearnerLearningState {
   evidenceByTopic: Record<string, MasteryEvidence>;

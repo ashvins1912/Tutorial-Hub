@@ -258,8 +258,8 @@ export const NGRAM_STAGE_1_2: NGramAlgorithmEntry[] = [
     formula: 'J(A, B) = |A ∩ B| / |A ∪ B|',
     complexityReduction: 'O(|A|·|B|) edit DP → O(|A| + |B|) hash-set intersection',
     summary: 'Ratio of shared unique n-grams to total unique n-grams across both strings.',
-    problemSolved: 'Need a bounded [0, 1] metric metric-space distance (1 - J satisfies triangle inequality) for fast fuzzy deduplication.',
-    howItReducesComplexity: 'Computes in linear O(|A|+|B|) set operations and admits MinHash O(k) sublinear estimation.',
+    problemSolved: 'Need a bounded [0, 1] metric-space distance (1 - J satisfies triangle inequality) for fast fuzzy deduplication.',
+    howItReducesComplexity: 'Building sets takes expected linear work. Jaccard measures unique overlap, whereas edit distance counts edits. For example, {ab, bc} and {ab, bd} share one of three distinct pairs. This demo defines two empty sets as a perfect match.',
     realLifeUseCases: [
       'PostgreSQL pg_trgm default similarity() metric',
       'MinHash + LSH web-scale document deduplication',
@@ -276,8 +276,8 @@ export const NGRAM_STAGE_1_2: NGramAlgorithmEntry[] = [
       '}',
     ],
     traceSteps: [
-      { title: 'Deduplicate into sets A and B', activeLine: 1, detail: 'Convert both n-gram arrays into O(1) hash sets.', stateNote: 'Unweighted unique grams' },
-      { title: 'Count intersection |A ∩ B|', activeLine: 4, detail: 'Iterate smaller set and probe larger set in O(1) per gram.', stateNote: 'Counts shared n-grams' },
+      { title: 'Deduplicate into sets A and B', activeLine: 1, detail: 'Build two sets in expected linear time. Duplicate fragments contribute only once.', stateNote: 'Unweighted unique grams' },
+      { title: 'Count intersection |A ∩ B|', activeLine: 4, detail: 'Visit each gram in set A and test membership in set B. A hash lookup takes constant time on average under ordinary hashing assumptions.', stateNote: 'Counts shared n-grams' },
       { title: 'Compute union |A ∪ B|', activeLine: 6, detail: 'Apply inclusion-exclusion: |A| + |B| - |A ∩ B| without allocating a union set.', stateNote: 'O(1) extra memory' },
       { title: 'Normalize to [0, 1]', activeLine: 7, detail: 'Divide overlap by total union size; 1.0 means identical gram sets.', stateNote: 'Metric space: d = 1 - J' },
     ],

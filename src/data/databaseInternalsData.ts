@@ -223,16 +223,16 @@ export const JOIN_ALGORITHMS: JoinAlgorithmSpec[] = [
   {
     id: 'nested-loop',
     name: 'Nested Loop Join',
-    complexity: 'O(N log M)',
+    complexity: 'Indexed probes O(N log M + K) under a balanced index model. A full inner scan per row costs O(N × M + K). K counts output pairs.',
     bestWhen: 'Outer input is small (e.g., 10–500 rows) and inner table has a B-Tree index on the join key.',
     memoryFootprint: 'Minimal — O(1) streaming without building a hash table.',
-    mechanism: 'For each outer tuple, probes the inner index directly to fetch matching rows.',
+    mechanism: 'Take each of N outer rows in turn. Find its matches among M inner rows by scanning or by probing an index. Two customers with three orders each produce six pairs.',
     watchOut: 'If cardinality estimates under-predict N by 100x, Nested Loop turns into millions of random probes.',
   },
   {
     id: 'hash-join',
     name: 'Hash Join',
-    complexity: 'O(N + M)',
+    complexity: 'Expected O(N + M + K) for an in-memory equality join with well-distributed hashes, including K matching pairs.',
     bestWhen: 'Large, unindexed equi-joins (=) where one side fits comfortably inside work_mem.',
     memoryFootprint: 'O(min(N, M)) in work_mem; spills to temp hash batches on disk if oversized.',
     mechanism: 'Builds an in-memory hash table on the smaller relation, then streams the larger table to probe buckets.',
@@ -241,7 +241,7 @@ export const JOIN_ALGORITHMS: JoinAlgorithmSpec[] = [
   {
     id: 'merge-join',
     name: 'Merge Join',
-    complexity: 'O(N + M)',
+    complexity: 'O(N + M + K) for sorted streams with K result pairs. Add sorting costs for unordered inputs.',
     bestWhen: 'Both join inputs are already ordered on the join key (via B-Tree indexes or upstream sort).',
     memoryFootprint: 'Low when inputs are pre-sorted; requires sort memory otherwise.',
     mechanism: 'Zips two sorted tuple streams together in a single linear forward pass like merge sort.',

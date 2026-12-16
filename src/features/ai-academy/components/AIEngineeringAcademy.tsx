@@ -1,3 +1,5 @@
+import { GuidedReading } from '../../start/Primer';
+import { aiGuides } from '../../start/guides';
 import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Code2, Compass, GraduationCap, Lightbulb, ListChecks, Pause, Play, RotateCcw, Search, SkipBack, SkipForward, Target } from 'lucide-react';
 import { AI_ENGINEERING_CURRICULUM, getAcademyCounts, type AcademyLesson } from '../data/aiEngineeringCurriculum';
@@ -457,6 +459,7 @@ export function AIEngineeringAcademy() {
               </div>
 
               {tab === 'learn' && <div className="mt-5 space-y-4">
+                <GuidedReading entry={aiGuides[AI_ENGINEERING_CURRICULUM.find(p => p.modules.some(m => m.lessons.includes(lesson)))?.id ?? phase.id]}/>
                 <div className="rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900 p-4"><div className="text-[11px] font-bold uppercase tracking-wide text-sky-700 dark:text-sky-300 mb-1">Complete Definition &amp; Why This Matters</div><p className="text-sm leading-6">{lesson.why}</p></div>
                 <div><h3 className="font-bold text-sm flex items-center gap-2"><Lightbulb className="w-4 h-4 text-amber-500"/>Simple mental model</h3><p className="text-sm text-slate-600 dark:text-slate-300 leading-6 mt-2">{lesson.analogy}</p></div>
                 <div><h3 className="font-bold text-sm">Deep Architecture &amp; Implementation Mechanics</h3><p className="text-sm text-slate-600 dark:text-slate-300 leading-7 mt-2 whitespace-pre-line">{lesson.explanation}</p></div>

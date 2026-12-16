@@ -52,7 +52,7 @@ export const KARUMANCHI_CHAPTER_NOTES: KarumanchiChapterNote[] = [
     madeEasyDefinition:
       'An algorithm is a step-by-step finite set of instructions written to solve a specific problem. Asymptotic Analysis measures how an algorithm\'s running time and memory grow as input size n becomes very large, independent of CPU speed or programming language.',
     adtOperations:
-      'Three Core Notations: Big-O gives the tight upper bound (worst-case ceiling), Big-Omega (Ω) gives the lower bound (best-case floor), and Big-Theta (Θ) gives the exact tight bound when upper and lower growth rates match.',
+      'Three Core Notations: Big-O bounds growth from above, Big-Omega (Ω) from below and Big-Theta (Θ) from both sides. Choose best, worst or average case separately. A worst-case running time can have all three bounds.',
     memoryRepresentation:
       'Space Complexity counts both Fixed Auxiliary Space (loop counters and constants) and Variable Space (arrays, hash maps, and recursion call-stack frames proportional to input size n).',
     corePrinciple:
