@@ -1,3 +1,5 @@
+import {systemModes} from '../features/library/navigation';
+import {curriculum as designCourse} from '../features/library/designCurriculum';
 import { useEffect, useMemo, useState } from 'react';
 import { SystemDesignLearningAcademy as SystemDesignLearningAcademyBase } from './SystemDesignLearningAcademy';
 import { SystemDesignMasterRoadmap as SystemDesignMasterRoadmapBase } from './SystemDesignMasterRoadmap';
@@ -632,10 +634,12 @@ const SCENARIO_TO_DFD_PATTERN: Record<string, string> = {
 };
 
 export interface SystemDesignStudioProps {
+  initialMode?:string;
+  initialItem?:string;
   onOpenLabProblem?: (problemId: string) => void;
 }
 
-export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps) {
+export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem }: SystemDesignStudioProps) {
   const openAlgorithm = usePatternForgeStore((s) => s.openAlgorithm);
   const selectProblem = usePatternForgeStore((s) => s.selectProblem);
   const setActiveView = usePatternForgeStore((s) => s.setActiveView);
@@ -647,38 +651,21 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
       layers: SYSTEM_LAYERS,
     },
   } = useAsyncCatalog('system-design-scenarios');
-  const [subTab, setSubTab] = useState<
-    | 'mermaid-flows'
-    | 'llm-internals'
-    | 'real-world-interview'
-    | 'masterbook-30d'
-    | 'bookmyshow-lab'
-    | 'case-studies-30'
-    | 'cloud-fintech-blueprints'
-    | 'internet-search-ai'
-    | 'networking-lan-wan-vpn'
-    | 'playground'
-    | 'dfd-simulator'
-    | 'db-dfd'
-    | 'roadmap'
-    | 'builder'
-    | 'animations'
-    | 'probabilistic'
-    | 'academy'
-    | 'handbook'
-  >('mermaid-flows');
-  const [selectedDfdPatternId, setSelectedDfdPatternId] = useState<string>(SYSTEM_DFD_PATTERNS[0].id);
+  const [subTab,setSubTab] = useState<keyof typeof systemModes>(
+    initialMode && Object.hasOwn(systemModes,initialMode) ? initialMode as keyof typeof systemModes : 'mermaid-flows'
+  );
+  const [selectedDfdPatternId, setSelectedDfdPatternId] = useState<string>(SYSTEM_DFD_PATTERNS.find(b=>b.id===initialItem)?.id ?? SYSTEM_DFD_PATTERNS[0].id);
   const [selectedDbFlowId, setSelectedDbFlowId] = useState<string>(VISUAL_FLOW_SCENARIOS[0].id);
   const [selectedMermaidArchId, setSelectedMermaidArchId] = useState<string>(
-    SYSTEM_DESIGN_MERMAID_BLUEPRINTS[0].id
+    SYSTEM_DESIGN_MERMAID_BLUEPRINTS.find(b=>b.id===initialItem)?.id ?? SYSTEM_DESIGN_MERMAID_BLUEPRINTS[0].id
   );
   const [selectedLlmPlatformId, setSelectedLlmPlatformId] =
-    useState<FrontierLlmPlatformId>('chatgpt');
+    useState<FrontierLlmPlatformId>(FRONTIER_LLM_PLATFORMS.find(p=>p.id===initialItem)?.id ?? 'chatgpt');
   const [selectedRealWorldId, setSelectedRealWorldId] = useState<string>(
-    REAL_WORLD_SYSTEM_BLUEPRINTS[0].id
+    REAL_WORLD_SYSTEM_BLUEPRINTS.find(b=>b.id===initialItem)?.id ?? REAL_WORLD_SYSTEM_BLUEPRINTS[0].id
   );
   const [selectedCaseStudy30, setSelectedCaseStudy30] = useState<RealWorldCaseStudy30>(
-    THIRTY_CASE_STUDIES[0]
+    THIRTY_CASE_STUDIES.find(c=>c.id===initialItem) ?? THIRTY_CASE_STUDIES[0]
   );
   const [explainerOpen, setExplainerOpen] = useState<boolean>(false);
   const [explainTriggerCount, setExplainTriggerCount] = useState<number>(0);
@@ -699,8 +686,11 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
   const [academyExternalTarget, setAcademyExternalTarget] = useState<{
     categoryId: string;
     topicId: string;
-  } | null>(null);
-  const [scenarioId, setScenarioId] = useState(SYSTEM_SCENARIOS[0].id);
+  } | null>(() => {
+    const cat = designCourse.find(c=>c.topics.some(t=>t.id===initialItem));
+    return initialMode==='academy' && initialItem && cat ? {categoryId:cat.id,topicId:initialItem} : null;
+  });
+  const [scenarioId, setScenarioId] = useState(SYSTEM_SCENARIOS.find(s=>s.id===initialItem)?.id ?? SYSTEM_SCENARIOS[0].id);
 
   const scenario = SYSTEM_SCENARIOS.find((s) => s.id === scenarioId) ?? SYSTEM_SCENARIOS[0];
   const matchedScenarioDfd =
@@ -1511,7 +1501,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
 
       {/* Mode 00A: Interactive Expandable & Clickable Mermaid.js Architecture Flows */}
       {subTab === 'mermaid-flows' && (
-        <InteractiveSystemMermaidFlows
+        <InteractiveSystemMermaidFlows initialId={selectedMermaidArchId}
           onActiveBlueprintChange={setSelectedMermaidArchId}
           externalSimulateSignal={flowSimSignal}
         />
@@ -1519,7 +1509,7 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
 
       {/* Mode 00B: Frontier LLM Systems — ChatGPT, Google Gemini & Anthropic Claude Internals + Token Streaming */}
       {subTab === 'llm-internals' && (
-        <FrontierLlmArchitectureLab
+        <FrontierLlmArchitectureLab initialId={selectedLlmPlatformId}
           externalSimulateSignal={flowSimSignal}
           onActivePlatformChange={setSelectedLlmPlatformId}
         />
@@ -1527,18 +1517,18 @@ export function SystemDesignStudio({ onOpenLabProblem }: SystemDesignStudioProps
 
       {/* Mode 00: 16 Real-World Production Blueprints (DB Design + Animated DFD), Webhooks/WebSockets/Enqueue Lab & 45-Min Mock Interview */}
       {subTab === 'real-world-interview' && (
-        <RealWorldArchitecturesAndInterviewLab onActiveBlueprintChange={setSelectedRealWorldId} />
+        <RealWorldArchitecturesAndInterviewLab initialId={selectedRealWorldId} onActiveBlueprintChange={setSelectedRealWorldId} />
       )}
 
       {/* Mode 00C: 30-Day Backend Engineering & System Design Masterbook + Day 30 Scalable Order Platform */}
-      {subTab === 'masterbook-30d' && <BackendMasterbook30DaysView />}
+      {subTab === 'masterbook-30d' && <BackendMasterbook30DaysView initialDay={Number(initialItem)} />}
 
       {/* Mode 00D: BookMyShow Real-World Architecture Handbook & Live Seat-Locking Lab */}
       {subTab === 'bookmyshow-lab' && <BookMyShowArchitectureLab />}
 
       {/* Mode 00E: 30 Real-World System Design Case Studies Masterbook (UPI through Amazon S3) */}
       {subTab === 'case-studies-30' && (
-        <CaseStudies30MasterbookView onActiveCaseChange={setSelectedCaseStudy30} />
+        <CaseStudies30MasterbookView initialId={selectedCaseStudy30.id} onActiveCaseChange={setSelectedCaseStudy30} />
       )}
 
       {/* Mode 00F: AWS/GCP Cloud Deployment, NSE/BSE Trading, HDFC/SBI Banking & UPI Blueprints */}

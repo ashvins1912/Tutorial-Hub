@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 25,
-    "contentSourcePathCount": 322,
-    "testSourcePathCount": 41,
-    "allRegisteredPathCount": 363
+    "contentSourcePathCount": 330,
+    "testSourcePathCount": 42,
+    "allRegisteredPathCount": 372
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -881,6 +881,7 @@
         "component"
       ],
       "surfaceIds": [
+        "start",
         "workspace"
       ],
       "reviewStatus": "not_reviewed",
@@ -895,6 +896,7 @@
         "component"
       ],
       "surfaceIds": [
+        "start",
         "workspace"
       ],
       "reviewStatus": "not_reviewed",
@@ -2143,7 +2145,8 @@
         "data"
       ],
       "surfaceIds": [
-        "knowledge-engine"
+        "knowledge-engine",
+        "start"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -3992,6 +3995,120 @@
       "evidence": []
     },
     {
+      "path": "src/features/library/Library.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/library/Reader.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/library/catalog.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/library/designCurriculum.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start",
+        "system-design"
+      ]
+    },
+    {
+      "path": "src/features/library/microservicesCurriculum.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "microservices",
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/library/navigation.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/library/supplement.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/library/useLibrary.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
       "path": "src/features/pattern-forge-unified/UnifiedPatternForgeWorkspace.tsx",
       "roles": [
         "component"
@@ -5293,6 +5410,20 @@
       "evidence": []
     },
     {
+      "path": "tests/content-authoring/library.test.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
       "path": "tests/content-authoring/mastery-stepper-accessibility.test.mjs",
       "roles": [
         "global-test"
@@ -5835,9 +5966,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 322,
-    "testPathCount": 41,
-    "allPathCount": 363,
+    "registeredContentPathCount": 330,
+    "testPathCount": 42,
+    "allPathCount": 372,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

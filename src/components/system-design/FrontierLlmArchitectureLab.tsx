@@ -29,6 +29,7 @@ import { CopyButton } from '../ui';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 
 interface FrontierLlmArchitectureLabProps {
+  initialId?: FrontierLlmPlatformId;
   externalSimulateSignal?: number;
   onActivePlatformChange?: (platformId: FrontierLlmPlatformId) => void;
 }
@@ -44,10 +45,10 @@ const ALGO_CATEGORIES: AlgoCategoryFilter[] = [
 ];
 
 export const FrontierLlmArchitectureLab: React.FC<FrontierLlmArchitectureLabProps> = ({
-  externalSimulateSignal,
+  externalSimulateSignal, initialId,
   onActivePlatformChange,
 }) => {
-  const [platformId, setPlatformId] = useState<FrontierLlmPlatformId>('chatgpt');
+  const [platformId, setPlatformId] = useState<FrontierLlmPlatformId>(initialId ?? 'chatgpt');
   const [diagramMode, setDiagramMode] = useState<'dfd' | 'sequence'>('dfd');
   const [showCompareMatrix, setShowCompareMatrix] = useState<boolean>(false);
 

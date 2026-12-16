@@ -15,7 +15,7 @@ const levelStyles: Record<DsaLevel, string> = {
 };
 type Progress = Record<string, { completed: boolean; gates: string[] }>;
 
-export function CompleteDsaRoadmap() {
+export function CompleteDsaRoadmap({initialId, onChoose}: {initialId?:string;onChoose?:(id:string)=>void} = {}) {
   const {
     data: {
       topics: COMPLETE_DSA_ROADMAP,
@@ -26,7 +26,8 @@ export function CompleteDsaRoadmap() {
   } = useAsyncCatalog('complete-dsa-roadmap');
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<'All' | DsaLevel>('All');
-  const [activeTopicId, setActiveTopicId] = useState(COMPLETE_DSA_ROADMAP[0].id);
+  const [activeTopicId, chooseLocal] = useState(initialId ?? COMPLETE_DSA_ROADMAP[0].id);
+  const setActiveTopicId = onChoose ?? chooseLocal;
   const [progress, setProgress] = useAccountState<Progress>('dsa-roadmap-progress', {});
   const activeTopic = COMPLETE_DSA_ROADMAP.find((item) => item.id === activeTopicId) ?? COMPLETE_DSA_ROADMAP[0];
 
@@ -56,7 +57,7 @@ export function CompleteDsaRoadmap() {
   const groups = [...new Set(filtered.map((item) => item.group))];
 
   return <div className="space-y-8">
-    <CompleteDsaCourse />
+    {!initialId && <CompleteDsaCourse />}
     <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-7">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-3xl">

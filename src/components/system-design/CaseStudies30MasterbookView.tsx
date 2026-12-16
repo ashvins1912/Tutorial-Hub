@@ -54,6 +54,7 @@ const INITIAL_PROGRESS: CaseStudiesProgress = {
 };
 
 export interface CaseStudies30MasterbookViewProps {
+  initialId?: string;
   onActiveCaseChange?: (caseStudy: RealWorldCaseStudy30) => void;
 }
 
@@ -81,12 +82,12 @@ function formatBandwidthFromKbPerSec(kbPerSec: number): string {
 }
 
 export function CaseStudies30MasterbookView({
-  onActiveCaseChange,
+  onActiveCaseChange, initialId,
 }: CaseStudies30MasterbookViewProps) {
   const [mode, setMode] = useState<WorkspaceMode>('explorer');
   const [domainFilter, setDomainFilter] = useState<'all' | CaseStudyDomainId>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<string>(THIRTY_CASE_STUDIES[0].id);
+  const [selectedId, setSelectedId] = useState<string>(initialId ?? THIRTY_CASE_STUDIES[0].id);
   const [upiTab, setUpiTab] = useState<UpiDeepTab>('flow');
   const [revealedQa, setRevealedQa] = useState<Record<string, boolean>>({});
 

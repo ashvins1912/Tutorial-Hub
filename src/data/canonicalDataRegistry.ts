@@ -269,7 +269,7 @@ export const CANONICAL_BUNDLE_DEFINITIONS: {
     key: 'dsa-complete-lessons',
     label: 'Complete DSA Lessons',
     domain: 'curriculum',
-    description: '15 end-to-end academy lessons and 8-step lesson workflow.',
+    description: 'Full DSA course with worked examples and an eight-step lesson workflow.',
     getData: () => ({
       lessons: DSA_COMPLETE_LESSONS,
       steps: DSA_LESSON_STEPS,

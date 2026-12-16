@@ -1,3 +1,4 @@
+import {aiModes} from '../features/library/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -90,14 +91,14 @@ type WorkspaceTab =
   | 'handbooks';
 type RoadmapPace = 'fast-3m' | 'deep-6m';
 
-export function AiEngineeringStudio() {
+export function AiEngineeringStudio({initialMode,initialItem}:{initialMode?:string; initialItem?:string} = {}) {
   const { data: AI_ENGINEERING_PHASES } = useAsyncCatalog('ai-engineering-phases');
   const [progress, setProgress] = useAccountState<AiEngineeringProgress>(
     'ai-engineering-progress',
     EMPTY_AI_PROGRESS
   );
-  const [activePhaseId, setActivePhaseId] = useState<AiPhaseId>(AI_ENGINEERING_PHASES[0].id);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('spring-ai-2');
+  const [activePhaseId, setActivePhaseId] = useState<AiPhaseId>(AI_ENGINEERING_PHASES.find(p=>p.id===initialItem)?.id ?? AI_ENGINEERING_PHASES[0].id);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialMode && Object.hasOwn(aiModes,initialMode) ? initialMode as WorkspaceTab : 'spring-ai-2');
   const [patternSearch, setPatternSearch] = useState('');
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -1073,9 +1074,9 @@ export function AiEngineeringStudio() {
         </div>
       )}
 
-      {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
+      {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio initialItem={initialItem} />}
 
-      {activeTab === 'agentic-200' && <BoundedAgenticAiMasterbook200View />}
+      {activeTab === 'agentic-200' && <BoundedAgenticAiMasterbook200View initialItem={initialItem} />}
 
       {activeTab === 'weights-ops' && <BoundedAiWeightsAndOpsHub />}
 

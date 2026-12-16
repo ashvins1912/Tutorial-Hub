@@ -64,17 +64,19 @@ function emptyProgress(): ProgressState {
   return { completed: [], quizCorrect: [], practiceCompleted: [], records: [], reviewQueue: [] };
 }
 
-export function AIEngineeringAcademy() {
+export function AIEngineeringAcademy({initialLesson}:{initialLesson?:string} = {}) {
+  const firstPhase = AI_ENGINEERING_CURRICULUM.find(p=>p.modules.some(m=>m.lessons.some(l=>l.id===initialLesson))) ?? AI_ENGINEERING_CURRICULUM[0];
+  const firstModule = firstPhase.modules.find(m=>m.lessons.some(l=>l.id===initialLesson)) ?? firstPhase.modules[0];
   const counts = getAcademyCounts();
   const [progress, setProgress] = useState<ProgressState>(emptyProgress);
   const [progressStatus, setProgressStatus] = useState('Loading account progress…');
   const [revisionRefresh, setRevisionRefresh] = useState(0);
   const [quizResult, setQuizResult] = useState<boolean | null>(null);
-  const [phaseId, setPhaseId] = useState(AI_ENGINEERING_CURRICULUM[0].id);
-  const [lessonId, setLessonId] = useState(AI_ENGINEERING_CURRICULUM[0].modules[0].lessons[0].id);
+  const [phaseId, setPhaseId] = useState(firstPhase.id);
+  const [lessonId, setLessonId] = useState(firstModule.lessons.find(l=>l.id===initialLesson)?.id ?? firstModule.lessons[0].id);
   const [tab, setTab] = useState<Tab>('learn');
   const [search, setSearch] = useState('');
-  const [expandedModules, setExpandedModules] = useState<string[]>(['python']);
+  const [expandedModules, setExpandedModules] = useState<string[]>([firstModule.id]);
   const [activeStep, setActiveStep] = useState(0);
   const [isPlayingFlow, setIsPlayingFlow] = useState(false);
   const [showHeaderTraffic, setShowHeaderTraffic] = useState(false);

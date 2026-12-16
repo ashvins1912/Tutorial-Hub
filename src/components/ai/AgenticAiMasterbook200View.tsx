@@ -54,11 +54,12 @@ function sanitizeProgress(raw: AgenticMasterbookProgress | null | undefined): Ag
   };
 }
 
-export function AgenticAiMasterbook200View() {
+export function AgenticAiMasterbook200View({initialItem}:{initialItem?:string} = {}) {
+  const initialChapter=AGENTIC_QA_200.find(q=>String(q.number)===initialItem)?.chapterId ?? AGENTIC_CHAPTERS_20.find(c=>c.id===initialItem)?.id;
   const [mode, setMode] = useState<WorkspaceMode>('chapters');
   const [pillarFilter, setPillarFilter] = useState<'all' | AgenticPillarId>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(AGENTIC_CHAPTERS_20[0].id);
+  const [selectedChapterId, setSelectedChapterId] = useState<string>(initialChapter ?? AGENTIC_CHAPTERS_20[0].id);
   const [revealedMap, setRevealedMap] = useState<Record<number, boolean>>({});
   const [allExpanded, setAllExpanded] = useState<boolean>(true);
 

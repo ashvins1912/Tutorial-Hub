@@ -31,8 +31,8 @@ import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBann
 
 type CodeFileTab = 'java' | 'pom' | 'yml';
 
-export const SpringAi2MasterStudio: React.FC = () => {
-  const [activeModuleId, setActiveModuleId] = useState<SpringAiModuleId>(SPRING_AI_2_MODULES[0].id);
+export const SpringAi2MasterStudio: React.FC<{initialItem?:string}> = ({initialItem}) => {
+  const [activeModuleId, setActiveModuleId] = useState<SpringAiModuleId>(SPRING_AI_2_MODULES.find(m=>m.id===initialItem)?.id ?? SPRING_AI_2_MODULES[0].id);
   const [activeFrameIdx, setActiveFrameIdx] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [codeTab, setCodeTab] = useState<CodeFileTab>('java');

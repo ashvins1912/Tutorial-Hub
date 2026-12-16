@@ -2,7 +2,7 @@
 
 ## First session
 
-From the original app, select **New version** to open `?version=2` in a separate browser tab. Switch back to the original tab to resume unfinished work. **Current app** opens the original home screen in the study tab. The sidebar also offers **Start here** for same-tab study. If you have never written a program, begin with **How a computer runs a program**. You can read the whole example without installing anything. Predict where the calculator stores the result, then use **Explain first line** and **Next line**. Reopen the saved file in your mind. Which information survives a restart?
+From the original app, select **New version** to open `?version=2` in a separate browser tab. The [learning library](VERSION_2_LIBRARY.md) opens first. Choose **Guided study** for the beginner course, or select a subject to browse the original material and studios. Switch back to the original tab to resume unfinished work. **Current app** opens the original home screen in the study tab. The sidebar also offers **Start here** for same-tab study. If you have never written a program, begin with **How a computer runs a program**. You can read the whole example without installing anything. Predict where the calculator stores the result, then use **Explain first line** and **Next line**. Reopen the saved file in your mind. Which information survives a restart?
 
 Pick **Choose a learning path** to follow one goal. Each path adds all earlier lessons it depends on. Select **I practised this** after an attempt. **Continue path** finds the first lesson you have yet to practise. **Next lesson** always follows the complete course. A path is a suggestion and you can open any lesson. The **Review first** links inside other studios open prerequisite explanations without leaving an unfinished exercise.
 
@@ -111,6 +111,7 @@ From the project root with Node 22, JDK 21 and Python 3.12 installed, run the fo
 ```sh
 npm run lint
 npm run audit:study
+npm run audit:library
 npm run export:study
 npm run audit:learning-surfaces
 npm run audit:learning-content

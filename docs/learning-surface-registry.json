@@ -426,7 +426,8 @@
         "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
-        "src/features/start/studioActivities.ts"
+        "src/features/start/studioActivities.ts",
+        "src/features/library/microservicesCurriculum.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -733,7 +734,8 @@
         "src/data/systemDesignHandbookData.ts",
         "src/data/systemDesignMermaidFlowsData.ts",
         "src/data/systemDesignMockInterviewData.ts",
-        "src/features/start/studioActivities.ts"
+        "src/features/start/studioActivities.ts",
+        "src/features/library/designCurriculum.ts"
       ],
       "apiRoutes": [
         "server/routes/systemDesignAiRoutes.ts"
@@ -833,7 +835,11 @@
         "src/features/start/InterviewPractice.tsx",
         "src/features/start/PatternStudy.tsx",
         "src/features/start/StudioActivity.tsx",
-        "src/features/start/WorkshopCheck.tsx"
+        "src/features/start/WorkshopCheck.tsx",
+        "src/features/library/Library.tsx",
+        "src/features/library/Reader.tsx",
+        "src/components/CompleteDsaCourse.tsx",
+        "src/components/CompleteDsaRoadmap.tsx"
       ],
       "dataSources": [
         "src/features/start/lessons.ts",
@@ -857,7 +863,14 @@
         "src/data/dsa28Patterns.ts",
         "src/features/start/studioActivities.ts",
         "server/data/workshopChecks.ts",
-        "src/features/start/predictions.ts"
+        "src/features/start/predictions.ts",
+        "src/features/library/catalog.ts",
+        "src/features/library/supplement.ts",
+        "src/features/library/navigation.ts",
+        "src/features/library/useLibrary.ts",
+        "src/features/library/designCurriculum.ts",
+        "src/features/library/microservicesCurriculum.ts",
+        "src/data/canonicalDataRegistry.ts"
       ],
       "apiRoutes": [
         "server/routes/learningEngineRoutes.ts",
@@ -870,7 +883,8 @@
         "tests/content-authoring/interview-reference.py",
         "tests/content-authoring/study-routes.test.mjs",
         "tests/content-authoring/workshop-grading.test.mjs",
-        "tests/study-browser.mjs"
+        "tests/study-browser.mjs",
+        "tests/content-authoring/library.test.mjs"
       ]
     }
   ]

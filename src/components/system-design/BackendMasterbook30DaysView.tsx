@@ -60,11 +60,11 @@ interface SagaStepLog {
   detail: string;
 }
 
-export function BackendMasterbook30DaysView() {
+export function BackendMasterbook30DaysView({initialDay}:{initialDay?:number} = {}) {
   const [mode, setMode] = useState<MasterbookMode>('curriculum');
   const [phaseFilter, setPhaseFilter] = useState<'all' | MasterbookPhaseId>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDayNum, setSelectedDayNum] = useState<number>(1);
+  const [selectedDayNum, setSelectedDayNum] = useState<number>(MASTERBOOK_30_DAYS.find(d=>d.day===initialDay)?.day ?? 1);
   const [revealedQaKeys, setRevealedQaKeys] = useState<Record<string, boolean>>({});
   const [progress, setProgress] = useAccountState<MasterbookProgress>(
     'sd-backend-masterbook-30d',

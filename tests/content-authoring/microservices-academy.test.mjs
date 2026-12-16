@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const component = await readFile(new URL('../../src/components/MicroservicesEngineeringAcademy.tsx', import.meta.url), 'utf8');
+const curriculum = await readFile(new URL('../../src/features/library/microservicesCurriculum.ts',import.meta.url),'utf8');
+const component = curriculum + await readFile(new URL('../../src/components/MicroservicesEngineeringAcademy.tsx', import.meta.url), 'utf8');
 const app = await readFile(new URL('../../src/App.tsx', import.meta.url), 'utf8');
 const store = await readFile(new URL('../../src/store/usePatternForgeStore.ts', import.meta.url), 'utf8');
 
@@ -29,7 +30,7 @@ test('microservices academy covers the required architecture patterns', () => {
 test('academy is reachable from application navigation and registered in TopView', () => {
   assert.ok(app.includes("id: 'microservices', label: 'Microservices'"));
   assert.ok(app.includes("import('./components/MicroservicesEngineeringAcademy')"));
-  assert.ok(app.includes("activeView === 'microservices' && <MicroservicesEngineeringAcademy />"));
+  assert.ok(app.includes("activeView === 'microservices' && <MicroservicesEngineeringAcademy "));
   assert.ok(store.includes("| 'microservices'"));
 });
 
