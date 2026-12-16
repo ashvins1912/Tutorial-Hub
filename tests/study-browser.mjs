@@ -117,6 +117,10 @@ try {
   await button('Check both answers').click();
   await heading('Scored practice · 2 / 2').waitFor();
   await button('Try another input').click();
+  // The score is already visible on the feedback screen. Only the next round has an answer field.
+  const nextAnswer = study.getByRole('spinbutton', { name: '1. Your result' });
+  await nextAnswer.waitFor();
+  assert.equal(await nextAnswer.inputValue(), '');
   await study.getByText('Attempts · 1 · Last 2/2', { exact: false }).waitFor();
   assert.notEqual(
     await study.getByText('Readers borrow books numbered', { exact: false }).innerText(),
