@@ -86,10 +86,17 @@ try {
   }
   await audit('first lesson');
   await button('Start here', page).click();
+  // Prove that both reading positions are mounted before testing a live update.
+  await button('Save', page).waitFor();
   await button('Save').click();
+  await button('Saved').waitFor();
   await button('Saved', page).waitFor();
   await button('Next lesson', page).click();
   await page.getByRole('heading', { name: 'Files, folders and the terminal' }).waitFor();
+  await heading('How a computer runs a program').waitFor();
+  await button('Save', page).click();
+  await button('Saved', page).waitFor();
+  await study.getByRole('button', { name: /Files, folders and the terminal/ }).getByLabel('Saved').waitFor();
   await heading('How a computer runs a program').waitFor();
   await study.setViewportSize({ width: 360, height: 810 });
   const first = study.locator('summary').filter({ hasText: 'First exercises' }).first();

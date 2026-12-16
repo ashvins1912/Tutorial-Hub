@@ -130,14 +130,23 @@ export function StartHere({ userId, initial, navigate }: Props) {
   }, []);
   // Each tab keeps its own place. Only saves, reviews and goals propagate.
   useEffect(() => {
-    function sync(event: StorageEvent) {
-      if (event.key !== null && event.key !== storageKey) return;
+    if (temporary) return;
+    function refresh() {
       const latest = read(storageKey);
       setNotes((n) => ({ ...latest, current: n.current }));
     }
+    function sync(event: StorageEvent) {
+      if (event.key === null || event.key === storageKey) refresh();
+    }
     window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, [storageKey]);
+    window.addEventListener('pageshow', refresh);
+    // Catch writes from another tab between the initial render and subscribing.
+    refresh();
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, [storageKey, temporary]);
 
   function update(action: StudyAction) {
     const latest = temporary ? notes : read(storageKey, notes);
