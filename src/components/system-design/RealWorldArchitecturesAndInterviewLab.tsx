@@ -481,6 +481,7 @@ function BlueprintAnimatedDfd({ blueprint }: { blueprint: RealWorldSystemBluepri
    ============================================================================ */
 
 interface RealWorldArchitecturesAndInterviewLabProps {
+  initialId?: string;
   onActiveBlueprintChange?: (blueprintId: string) => void;
 }
 
@@ -492,7 +493,7 @@ export function RealWorldArchitecturesAndInterviewLab(
   // Track 1: Real-World Blueprints state
   const [domainFilter, setDomainFilter] = useState<'all' | RealWorldDomain>('all');
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>(
-    REAL_WORLD_SYSTEM_BLUEPRINTS[0].id
+    props.initialId ?? REAL_WORLD_SYSTEM_BLUEPRINTS[0].id
   );
 
   useEffect(() => {

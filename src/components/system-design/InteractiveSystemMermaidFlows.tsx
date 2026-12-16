@@ -21,16 +21,17 @@ import type { FlightNodeData } from '../../data/flightSimulatorData';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 
 interface InteractiveSystemMermaidFlowsProps {
+  initialId?: string;
   onActiveBlueprintChange?: (archId: string) => void;
   externalSimulateSignal?: number;
 }
 
 export const InteractiveSystemMermaidFlows: React.FC<InteractiveSystemMermaidFlowsProps> = ({
   onActiveBlueprintChange,
-  externalSimulateSignal,
+  externalSimulateSignal, initialId,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [archId, setArchId] = useState<string>(SYSTEM_DESIGN_MERMAID_BLUEPRINTS[0].id);
+  const [archId, setArchId] = useState<string>(initialId ?? SYSTEM_DESIGN_MERMAID_BLUEPRINTS[0].id);
   const [expandedFull, setExpandedFull] = useState<boolean>(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string>(
     SYSTEM_DESIGN_MERMAID_BLUEPRINTS[0].nodes[4]?.id ??

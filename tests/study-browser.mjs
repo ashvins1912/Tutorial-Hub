@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 import express from 'express';
+import profile from '../server/routes/profileRoutes.ts';
 import router from '../server/routes/learningEngineRoutes.ts';
 
 const require = createRequire(import.meta.url);
@@ -13,6 +14,7 @@ const api = express();
 api.use(express.json());
 api.get('/auth/v1/user', (_req, res) => res.json({ id: 'browser-test' }));
 api.use('/api/learning', router);
+api.use('/api/profile', profile);
 const server = api.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
@@ -49,7 +51,8 @@ try {
   await context.route('**/api/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
-    if (!url.pathname.startsWith('/api/learning/')) return route.fulfill({ status: 401, json: {} });
+    if (url.pathname !== '/api/profile/stats' && !url.pathname.startsWith('/api/learning/'))
+      return route.fulfill({ status: 401, json: {} });
     const response = await route.fetch({
       url: origin + url.pathname,
       headers: { ...req.headers(), authorization: 'Bearer local-fixture' },
@@ -63,12 +66,86 @@ try {
   const study = await popup;
   const button = (name, p = study) => p.getByRole('button', { name, exact: true });
   const heading = (name) => study.getByRole('heading', { name, exact: true });
-  await heading('Guided study').waitFor();
+  await heading('Learning library').waitFor();
   assert.equal(study.url(), base + '?version=2');
   assert.equal(page.url(), base);
   assert.ok(await study.evaluate(() => window.opener === null));
   await study.addScriptTag({ content: axe.source });
   const failures = [];
+  const library = study.locator('.lib');
+  const libraryLink = (name) => library.getByRole('link', { name, exact: true });
+  const menu = (name) =>
+    study.getByRole('navigation', { name: 'Application version' }).getByRole('link', { name, exact: true });
+  const libraryAudit = async (label) => {
+    const issues = await study.evaluate(async () => {
+      const result = await window.axe.run('.lib', {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      });
+      return result.violations.map((v) => [v.id, v.nodes[0]?.target, v.nodes[0]?.failureSummary]);
+    });
+    console.log(label, JSON.stringify(issues));
+    failures.push(...issues);
+    assert.ok(await study.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label);
+  };
+  await libraryAudit('Library home');
+  assert.equal(await library.locator('.lib-chips a').count(), 24);
+  // Exercise the actual lazy imports and mounts, not just the presence of a link.
+  for (const href of await library
+    .locator('.lib-chips a')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')))) {
+    const view = new URL(href, base).searchParams.get('view');
+    await library.locator('.lib-chips a[href="' + href + '"]').click();
+    await study.getByRole('navigation', { name: 'Studio path' }).waitFor();
+    await study.waitForFunction(() => {
+      const main = document.querySelector('main');
+      return main && !main.querySelector('[role=status].animate-pulse') && main.innerText.trim().length > 0;
+    });
+    if (view === 'profile') await study.getByText('Edit Profile & Goals', { exact: true }).waitFor();
+    const content = await study.locator('main').first().innerText();
+    assert.doesNotMatch(content, /encountered a temporary error|needs the latest app update/, view);
+    assert.equal(new URL(study.url()).searchParams.get('view'), view);
+    console.log('Opened', view, content.slice(0, 45).replaceAll('\n', ' '));
+    await menu('Library').click();
+    await heading('Learning library').waitFor();
+  }
+  await libraryLink('Data structures & algorithms').click();
+  await library.locator('.lib-shelves a').filter({ hasText: 'Complete DSA course' }).first().click();
+  await library.getByRole('heading', { name: '2. Arrays', exact: true }).click();
+  await study.getByRole('heading', { name: '2. Arrays', level: 2, exact: true }).waitFor();
+  assert.equal(new URL(study.url()).searchParams.get('item'), 'arrays');
+  await study.reload();
+  await study.getByRole('heading', { name: '2. Arrays', level: 2, exact: true }).waitFor();
+  await study.addScriptTag({ content: axe.source });
+  await study.goBack();
+  await heading('Complete DSA course').waitFor();
+  await menu('Library').click();
+  await study.setViewportSize({ width: 360, height: 810 });
+  await heading('Learning library').waitFor();
+  await libraryAudit('Phone library');
+  const search = study.getByRole('searchbox', { name: 'Search the library' });
+  await search.fill('Netflix');
+  const caseTitle = 'Netflix — Video Streaming Platform';
+  await library
+    .locator('.lib-list a[href*="shelf=case-studies"]')
+    .filter({ hasText: 'Netflix' })
+    .first()
+    .click();
+  await heading(caseTitle).waitFor();
+  await libraryAudit('Case study');
+  await study.setViewportSize({ width: 1360, height: 850 });
+  await libraryLink('Open System Design Studio').click();
+  await study.getByRole('heading', { name: caseTitle, level: 3, exact: true }).waitFor();
+  assert.equal(new URL(study.url()).searchParams.get('version'), '2');
+  await study.getByRole('link', { name: 'Return to reading' }).click();
+  await heading(caseTitle).waitFor();
+  await menu('Library').click();
+  await search.fill('numpy arrays');
+  const lesson = 'NumPy arrays, shapes and vectorization';
+  await library.getByRole('heading', { name: lesson, exact: true }).click();
+  await libraryLink('Open AI Academy').click();
+  await study.getByRole('heading', { name: lesson, level: 2, exact: true }).waitFor();
+  await menu('Guided study').click();
+  await heading('Guided study').waitFor();
   async function audit(label) {
     await study.locator('.study fieldset').first().waitFor({ state: 'attached' });
     const issues = await study.evaluate(async () => {
@@ -96,7 +173,10 @@ try {
   await heading('How a computer runs a program').waitFor();
   await button('Save', page).click();
   await button('Saved', page).waitFor();
-  await study.getByRole('button', { name: /Files, folders and the terminal/ }).getByLabel('Saved').waitFor();
+  await study
+    .getByRole('button', { name: /Files, folders and the terminal/ })
+    .getByLabel('Saved')
+    .waitFor();
   await heading('How a computer runs a program').waitFor();
   await study.setViewportSize({ width: 360, height: 810 });
   const first = study.locator('summary').filter({ hasText: 'First exercises' }).first();

@@ -8,7 +8,7 @@ The repository contains learning experiences for data structures and algorithms,
 
 ## Start here
 
-Select **New version** in the header to open guided study in a fresh tab at `?version=2`. The original tab stays open. **Current app** loads the original home screen. You can also open **Start here** in the sidebar and choose a goal or follow the 24 lessons in order. Each lesson explains its prerequisites and includes a worked example, practice and a reading prompt. Try the five interactive labs and build a small checkout with Python and SQLite.
+Select **New version** in the header to open the [Version 2 learning library](docs/VERSION_2_LIBRARY.md) in a fresh tab at `?version=2`. Browse six subjects, search the original collections, or open one of the 24 interactive studios. For a first programming lesson, choose **Guided study**. The original tab stays open. **Current app** loads the original home screen. You can also open **Start here** in the sidebar and choose a goal or follow the 24 lessons in order. Each lesson explains its prerequisites and includes a worked example, practice and a reading prompt. Try the five interactive labs and build a small checkout with Python and SQLite.
 
 Each of the 24 existing studios has a **First exercise** with an explanation, a worked answer, a variation and a guided source. Open **First exercises** on the study page to try any of them.
 
@@ -122,6 +122,8 @@ Do not paste secrets into issues, PRs, source files or client-side variables. Le
 | `npm run lint` | TypeScript check (`tsc --noEmit`) |
 | `npm run test:dsa:arrays:01` | Run verified DSA arrays batch 01 tests |
 | `npm run test:content-authoring` | Run content-authoring and learning-runtime tests |
+| `npm run audit:library -- --details` | List Version 2 collections and item URLs |
+| `npm run export:library` | Build the offline library, workbook and source PDFs in `build/library/` |
 | `npm run export:study` | Generate a script-free offline workbook at `build/Tutorial-Hub-workbook.html` |
 | `npm run audit:study-links` | Check reading URLs and section anchors over HTTPS using curl |
 | `npm run test:study-browser` | Run the Chromium accessibility and workflow checks with the [study test setup](docs/BEGINNER_STUDY.md#repeatable-integration-checks) |

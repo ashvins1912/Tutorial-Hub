@@ -1,4 +1,4 @@
-import { initialStudio } from '../features/start/version';
+import { initialView } from '../features/library/navigation';
 import { apiFetch } from '../lib/apiFetch';
 import { create } from 'zustand';
 import {
@@ -203,7 +203,7 @@ function createFreshBrainProfile(): UserBrainProfile {
 }
 
 export const usePatternForgeStore = create<PatternForgeState>((set, get) => ({
-  activeView: initialStudio(typeof window === 'undefined' ? '' : window.location.search),
+  activeView: initialView(typeof window === 'undefined' ? '' : window.location.search),
   activeAlgorithmId: 'prefix-sum-hash',
   activeAlgorithmTab: 'mental',
   algorithmsStudioMode: 'studio',

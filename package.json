@@ -22,6 +22,8 @@
     "test:study-browser": "node --import tsx tests/study-browser.mjs",
     "audit:study-links": "node --import tsx scripts/study-references.mjs",
     "audit:study": "node scripts/reconcile-learning-ledger.mjs && node --import tsx scripts/study-coverage.mjs",
+    "audit:library": "node --import tsx scripts/audit-library.mjs",
+    "export:library": "node --import tsx scripts/export-library.mjs",
     "export:study": "node --import tsx scripts/export-study.mjs",
     "audit:learning-content": "node scripts/validate-learning-content-quality-audit.mjs",
     "audit:topic-inventory": "node scripts/audit-topic-content-inventory.mjs",

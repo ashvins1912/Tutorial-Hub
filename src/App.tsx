@@ -1,3 +1,5 @@
+import { useLibrary } from './features/library/useLibrary';
+import { hrefFor, studios, bankModes, searchDestination } from './features/library/navigation';
 import { studyHref } from './features/start/version';
 import { StudioIntroduction } from './features/start/StudioActivity';
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
@@ -185,6 +187,10 @@ const DevOpsCloudStudio = withLazyStudio(
   () => import('./components/devops/DevOpsCloudStudio').then((m) => ({ default: m.DevOpsCloudStudio })),
   { studioName: 'DevOps & Cloud Engineering Studio' }
 );
+const Library = withLazyStudio(
+  () => import('./features/library/Library'),
+  { studioName: 'Learning library' }
+);
 const StartHere = withLazyStudio(
   () => import('./features/start/StartHere').then(m => ({ default: m.StartHere })),
   { studioName: 'Start here' }
@@ -201,6 +207,8 @@ export default function App() {
   const { user, signOut } = useAuth();
   const activeView = usePatternForgeStore((s) => s.activeView);
   const setActiveView = usePatternForgeStore((s) => s.setActiveView);
+  const library = useLibrary(activeView, setActiveView);
+  const destination = library.location;
   const theme = usePatternForgeStore((s) => s.theme);
   const toggleTheme = usePatternForgeStore((s) => s.toggleTheme);
   const activeProblemId = usePatternForgeStore((s) => s.activeProblemId);
@@ -225,7 +233,7 @@ export default function App() {
 
   const [startTarget, setStartTarget] = useState<{id?: string; key: number}>({key: 0});
   const [workspaceMode, setWorkspaceMode] = useState<'curriculum' | 'classic-lab'>('curriculum');
-  const [isPrimaryNavCollapsed, setIsPrimaryNavCollapsed] = useState(false);
+  const [isPrimaryNavCollapsed, setIsPrimaryNavCollapsed] = useState(library.enabled);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [jumpTopicId, setJumpTopicId] = useState<string | null>(null);
   const consumeExternalTopic = useCallback(() => setJumpTopicId(null), []);
@@ -264,6 +272,24 @@ export default function App() {
   const [hubSubTab, setHubSubTab] = useState<HubSubTab>('notes');
 
   const { data: PROBLEMS } = useAsyncCatalog('interactive-problems');
+  useEffect(() => {
+    if (!library.enabled) return;
+    setIsMobileNavOpen(false);
+    const {view, item, mode, shelf} = destination;
+    if (view === 'workspace' && shelf === 'curriculum-topics') {
+      setWorkspaceMode('curriculum');
+      setJumpTopicId(item ?? null);
+    }
+    if (view === 'workspace' && mode === 'classic-lab' && item && PROBLEMS.some(p=>p.id===item)) {
+      selectProblem(item);
+      setWorkspaceMode('classic-lab');
+    }
+    if (view === 'pattern-forge' && shelf==='dsa-28-patterns.patterns') setJumpTopicId(item??null);
+    if (view === 'algorithms' && shelf==='algorithms-catalog' && item) openAlgorithm(item);
+    if (view === 'fuzzy-search' && shelf==='ngram-fuzzy-catalog.algorithms' && item) openNGramAlgorithm(item);
+    if (view === 'roadmap' && mode && Object.hasOwn(bankModes,mode)) setBankSubTab(mode as keyof typeof bankModes);
+  }, [library.enabled, destination, openAlgorithm, openNGramAlgorithm, selectProblem, PROBLEMS]);
+
   const activeProblem = PROBLEMS.find((p) => p.id === activeProblemId) ?? PROBLEMS[0];
   const trainerProblem = activeTrainerSlug
     ? BIG_TECH_36_PROBLEMS.find((p) => p.slug === activeTrainerSlug) ?? null
@@ -449,7 +475,7 @@ export default function App() {
         ? 'skill-tree'
         : activeView === 'schemas'
           ? 'schemas'
-          : hubSubTab;
+          : activeView === 'revision' ? 'notes' : hubSubTab;
 
   const navItems: {
     id: TopView;
@@ -457,7 +483,7 @@ export default function App() {
     isActive: boolean;
     icon: ComponentType<{ className?: string }>;
   }[] = [
-    { id: 'start', label: 'Start here', isActive: activeView === 'start', icon: GraduationCap },
+    { id: 'start', label: 'Start here', isActive: activeView === 'start' && !library.home, icon: GraduationCap },
     { id: 'pattern-forge', label: 'Pattern Forge', isActive: activeView === 'pattern-forge', icon: BookOpen },
     { id: 'solver', label: 'Logic Solver', isActive: activeView === 'solver', icon: BrainCircuit },
     { id: 'knowledge-engine', label: 'Concept Engine', isActive: activeView === 'knowledge-engine', icon: Lightbulb },
@@ -481,7 +507,10 @@ export default function App() {
   ];
 
   const handleSelectNav = (id: TopView) => {
-    if (id === 'start') setStartTarget(t => ({ key: t.key }));
+    if (id === 'start') {
+      setStartTarget(t => ({ key: t.key }));
+      if (library.enabled) library.visit({view:'start'});
+    }
     if (id === 'workspace') {
       setWorkspaceMode('curriculum');
     } else if (id === 'system-design') {
@@ -495,6 +524,11 @@ export default function App() {
     (doc: GlobalSearchDocument) => {
       const action = doc.action;
       setIsMobileNavOpen(false);
+      const reading = library.enabled && searchDestination(doc);
+      if (reading) {
+        library.visit(reading);
+        return;
+      }
       switch (action.type) {
         case 'algorithm':
           openAlgorithm(action.algorithmId, 'mental');
@@ -552,6 +586,7 @@ export default function App() {
           break;
         case 'view':
           if (action.view === 'start') {
+            if (library.enabled) library.visit({view:'start',item:action.subSection});
             setStartTarget(t => ({id: action.subSection, key: t.key + 1}));
             setActiveView('start');
             break;
@@ -580,7 +615,7 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [openAlgorithm, openNGramAlgorithm, selectProblem, setActiveView]
+    [openAlgorithm, openNGramAlgorithm, selectProblem, setActiveView, library.enabled, library.visit]
   );
 
   const isCurriculumFullBleed = activeView === 'workspace' && workspaceMode === 'curriculum';
@@ -589,19 +624,25 @@ export default function App() {
   if (publishedLessonId) return <PublishedLessonView lessonId={publishedLessonId} />;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col transition-colors">
+    <div onClick={library.follow} className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col transition-colors">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-950/95">
         <div className="mx-auto flex min-h-14 max-w-[1920px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:min-h-16 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => handleSelectNav('pattern-forge')}
+              onClick={() => library.enabled ? library.visit({}) : handleSelectNav('pattern-forge')}
               className="text-left text-base font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg"
             >
-              PatternForge DSA
+              {library.enabled ? 'Tutorial Hub · V2' : 'PatternForge DSA'}
             </button>
             <nav aria-label="Application version" className="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
-              {activeView === 'start' ? (
+              {library.enabled ? (
+                <>
+                  <a data-library href={studyHref} aria-current={library.home?'page':undefined} className="rounded-lg px-2 py-2 aria-current:bg-teal-800 aria-current:text-white">Library</a>
+                  <a data-library href={hrefFor({view:'start'})} aria-current={activeView==='start'&&!library.home?'page':undefined} className="rounded-lg px-2 py-2 aria-current:bg-teal-800 aria-current:text-white">Guided study</a>
+                  <a href={window.location.pathname} className="rounded-lg px-2 py-2 hover:underline">Current app</a>
+                </>
+              ) : activeView === 'start' ? (
                 <a href={window.location.pathname} className="flex items-center gap-1 rounded-lg px-3 py-2 hover:bg-white dark:hover:bg-slate-700">
                   <ArrowLeft className="size-4" aria-hidden="true" /> Current app
                 </a>
@@ -707,7 +748,7 @@ export default function App() {
       </header>
 
       <GlobalFixedSearch
-        inlineLauncher={activeView === 'start'}
+        inlineLauncher={library.enabled || activeView === 'start'}
         customProblems={customProblems}
         onNavigate={handleGlobalSearchNavigate}
       />
@@ -780,6 +821,12 @@ export default function App() {
         </aside>
 
         <div className="min-w-0">
+          {library.enabled && activeView !== 'start' && (
+            <nav aria-label="Studio path" className="mb-3 text-sm font-semibold text-teal-800 dark:text-teal-300">
+              <a data-library className="underline" href={hrefFor({subject:studios[activeView][0]})}>← {studios[activeView][0] === 'dsa' ? 'DSA' : 'Subject library'}</a>
+              {destination.shelf && destination.item && <a className="ml-4 underline" data-library href={hrefFor({shelf:destination.shelf,item:destination.item})}>Return to reading</a>}
+            </nav>
+          )}
           {activeView !== 'start' && (
             <StudioIntroduction key={activeView} studio={activeView} />
           )}
@@ -939,7 +986,8 @@ export default function App() {
             </>
           )}
 
-          {activeView === 'start' && <StartHere key={user?.id + '-' + startTarget.key} initial={startTarget.id} userId={user?.id ?? 'local'} navigate={handleSelectNav} />}
+          {library.home && <Library location={destination} visit={library.visit} />}
+          {activeView === 'start' && !library.home && <StartHere key={user?.id + '-' + startTarget.key} initial={library.enabled ? destination.item : startTarget.id} userId={user?.id ?? 'local'} navigate={handleSelectNav} />}
           {activeView === 'algorithms' && (
             <AlgorithmsStudio
               onOpenCurriculumTopic={(topicId) => {
@@ -951,14 +999,14 @@ export default function App() {
           )}
 
           {activeView === 'knowledge-engine' && <IntelligentEngineStudio />}
-          {activeView === 'ai-academy' && <AIEngineeringAcademy />}
-          {activeView === 'microservices' && <MicroservicesEngineeringAcademy />}
+          {activeView === 'ai-academy' && <AIEngineeringAcademy initialLesson={destination.item} />}
+          {activeView === 'microservices' && <MicroservicesEngineeringAcademy initialLesson={destination.item} />}
 
           {activeView === 'fuzzy-search' && <NGramFuzzyStudio />}
 
           {activeView === 'ood' && <OodPrinciplesStudio />}
 
-          {activeView === 'ai-engineering' && <AiEngineeringStudio />}
+          {activeView === 'ai-engineering' && <AiEngineeringStudio initialMode={destination.mode} initialItem={destination.item} />}
 
           {activeView === 'os-internals' && <OperatingSystemsStudio />}
 
@@ -1116,6 +1164,7 @@ export default function App() {
 
               {currentHubTab === 'system-design' && (
                 <SystemDesignStudio
+                  initialMode={destination.mode} initialItem={destination.item}
                   onOpenLabProblem={(problemId) => {
                     selectProblem(problemId);
                     setWorkspaceMode('classic-lab');

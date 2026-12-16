@@ -436,7 +436,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 2,
-        "mappedDataSources": 1,
+        "mappedDataSources": 2,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -825,7 +825,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 6,
-        "mappedDataSources": 14,
+        "mappedDataSources": 15,
         "mappedApiRoutes": 1,
         "mappedTestFiles": 0
       },
@@ -899,10 +899,10 @@
         "accessibility review where interactive"
       ],
       "knownEvidence": {
-        "mappedComponents": 12,
-        "mappedDataSources": 22,
+        "mappedComponents": 16,
+        "mappedDataSources": 29,
         "mappedApiRoutes": 3,
-        "mappedTestFiles": 6
+        "mappedTestFiles": 7
       }
     }
   ]
