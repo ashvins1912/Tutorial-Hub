@@ -1,3 +1,4 @@
+import { interviewHints } from '../../shared/interviewHints';
 import express, { Request, Response } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { InterviewProblem } from '../models/InterviewProblem';
@@ -61,7 +62,7 @@ router.get('/:slug',async(req:Request,res:Response)=>{
   if(!isMongoConnected())return res.status(503).json({error:'MongoDB is required for the interview problem catalog.'});
   const problem=await InterviewProblem.findOne({slug:req.params.slug}).lean();
   if(!problem)return res.status(404).json({error:'Problem not found'});
-  res.json({problem});
+  res.json({problem, studyHint: Object.hasOwn(interviewHints, problem.slug) ? interviewHints[problem.slug] : undefined});
 });
 
 // POST /api/interview-problems/upsert — idempotent create/update with conservative hybrid matching.

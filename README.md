@@ -6,6 +6,14 @@ The repository contains learning experiences for data structures and algorithms,
 
 > **Learning principle:** Teach understanding, not memorization. Measure demonstrated capability, not content consumption.
 
+## Start here
+
+Select **New version** in the header to open guided study in a fresh tab at `?version=2`. The original tab stays open. **Current app** loads the original home screen. You can also open **Start here** in the sidebar and choose a goal or follow the 24 lessons in order. Each lesson explains its prerequisites and includes a worked example, practice and a reading prompt. Try the five interactive labs and build a small checkout with Python and SQLite.
+
+Open **Python practice** on the guided study page to select an interview topic, trace a worked solution and download the example. All 293 questions have practice versions across 22 topics.
+
+See the [beginner study guide](docs/BEGINNER_STUDY.md) for the six learning paths, project checks, correction log and remaining review work.
+
 ## Learning areas
 
 | Area | Examples |
@@ -110,6 +118,7 @@ Do not paste secrets into issues, PRs, source files or client-side variables. Le
 | `npm run lint` | TypeScript check (`tsc --noEmit`) |
 | `npm run test:dsa:arrays:01` | Run verified DSA arrays batch 01 tests |
 | `npm run test:content-authoring` | Run content-authoring and learning-runtime tests |
+| `npm run audit:study` | Reconcile the learning ledger and report study coverage without changing files |
 | `npm run audit:learning-surfaces` | Validate all typed TopView IDs and referenced registry paths |
 | `npm run test:dsa:handwritten` | Validate source-aligned handwritten-notes DSA modules |
 | `npm run test:dsa:inventory` | Verify the 293-question inventory, unique topic IDs/slugs and honest blueprint evidence states |

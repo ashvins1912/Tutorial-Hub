@@ -1,3 +1,4 @@
+import { interviewHints } from '../../shared/interviewHints';
 import type { MasterProblemSeed } from './masterInterviewProblemSeed';
 
 type TopicProfile = {
@@ -63,7 +64,7 @@ export function buildMasterProblemLesson(item:MasterProblemSeed) {
     constraints: [],
     stages: {
       understand: {
-        concept:`${item.title} belongs to ${item.topic}. ${p.model}`,
+        concept:`${item.title} belongs to ${item.topic}. ${interviewHints[item.slug] ?? p.model}`,
         problemGoal:`Restate “${item.title}” as an input → transformation/decision → output contract. Write down what must be returned, whether the input may be mutated, and how empty/minimal inputs behave.`,
         recognitionSignals:[...p.recognition,signal],
         prerequisites:p.prerequisites,

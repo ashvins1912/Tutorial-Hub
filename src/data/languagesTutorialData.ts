@@ -312,13 +312,13 @@ export const LANGUAGE_VISUAL_FLOWS: LangVisualFlow[] = [
     title: 'Python Memory Management: Reference Counting + Generational Cyclic GC',
     tagline: 'In CPython, the reference count of an object reaching zero usually triggers prompt deallocation; this is an implementation detail, not a language-wide timing guarantee. The cyclic garbage collector handles unreachable reference cycles, and collection timing should not be relied on for resource cleanup—use context managers or explicit close methods.',
     standardDefinition:
-      'CPython combines deterministic Immediate Reference Counting (ob_refcnt on every PyObject) with a 3-generation tri-color Cyclic Garbage Collector to detect unreachable reference cycles.',
-    algorithmName: 'Immediate Reference Counting + Generational Cycle Detection (Gen 0/1/2)',
-    complexity: 'RefCount free O(1) immediate · Cyclic sweep O(reachable gen objects)',
+      'CPython 3.12 usually counts strong references to objects. A separate collector can find unreachable groups of containers that still point to one another.',
+    algorithmName: 'Reference counting and cycle detection in CPython 3.12',
+    complexity: 'Releasing a container may release many other objects. Cycle detection visits tracked objects and their references.',
     nodes: [
       { id: 'alloc', label: 'PyObject Alloc', sublabel: 'refcnt = 1', x: 80, y: 120, kind: 'source' },
       { id: 'bind', label: 'Variable Refs', sublabel: 'a = b -> refcnt++', x: 245, y: 120, kind: 'process' },
-      { id: 'zero', label: 'Zero RefCount', sublabel: 'Instant Free', x: 425, y: 65, kind: 'output' },
+      { id: 'zero', label: 'Zero RefCount', sublabel: 'May be reclaimed', x: 425, y: 65, kind: 'output' },
       { id: 'cycle', label: 'Cycle Detected', sublabel: 'A <-> B (refcnt=1)', x: 425, y: 185, kind: 'memory' },
       { id: 'gc', label: 'Cyclic GC', sublabel: 'Gen 0 -> 1 -> 2', x: 585, y: 185, kind: 'runtime' },
     ],
@@ -332,49 +332,49 @@ export const LANGUAGE_VISUAL_FLOWS: LangVisualFlow[] = [
       {
         stepNumber: 1,
         title: '1. Everything Is a Heap PyObject',
-        plainEnglish: 'In Python, even integers and functions are objects living on the heap with a sticky note showing how many variables point to them.',
-        technicalDetail: 'Every object header carries ob_refcnt and a pointer to its PyTypeObject. Using __slots__ on classes removes per-instance __dict__ overhead by 40–60%.',
+        plainEnglish: 'Names are labels. If a and b name the same list, deleting a leaves b pointing to the list. Other lists can also hold references.',
+        technicalDetail: 'In CPython, a reference can come from a name, a container or a temporary result. Counting names alone can miss references.',
         activeNodeIds: ['alloc', 'bind'],
         activeEdgeIds: ['e1'],
         packetEdgeId: 'e1',
         packetLabel: 'refcnt++',
         metrics: [
-          { label: 'Default Attrs', value: 'Per-object __dict__' },
-          { label: 'With __slots__', value: '~50% less RAM' },
+          { label: 'Start', value: 'a = []' },
+          { label: 'Add a label', value: 'b = a' },
         ],
       },
       {
         stepNumber: 2,
-        title: '2. Deterministic Instant Deallocation',
-        plainEnglish: 'The exact microsecond the last variable stops pointing to an object, its counter hits zero and Python frees its memory immediately.',
-        technicalDetail: 'Unlike pure tracing GCs, reference counting reclaims non-cyclic objects deterministically at function exit without waiting for a GC pause.',
+        title: '2. Remove the last strong reference',
+        plainEnglish: 'After del a, b still keeps the list alive. After del b, CPython can usually reclaim this ordinary list promptly if nothing else holds it.',
+        technicalDetail: 'Python leaves collection timing to the implementation. Use a with block to close a file reliably. Reusing memory inside Python and returning it to the operating system are separate events.',
         activeNodeIds: ['bind', 'zero'],
         activeEdgeIds: ['e2'],
         packetEdgeId: 'e2',
         packetLabel: 'refcnt == 0',
         metrics: [
-          { label: 'Latency', value: 'O(1) Immediate' },
-          { label: 'Handles', value: '95%+ of objects' },
+          { label: 'Remaining names', value: 'None' },
+          { label: 'Collection timing', value: 'Implementation dependent' },
         ],
       },
       {
         stepNumber: 3,
         title: '3. The Circular Reference Trap (A -> B -> A)',
-        plainEnglish: 'If Node A points to Node B and Node B points back to Node A, neither counter ever hits zero—even after your function finishes!',
+        plainEnglish: 'If A and B reference each other, their counts can stay positive after the function returns. The cycle may still be unreachable from the running program.',
         technicalDetail: 'Container types (list, dict, custom objects) can form isolated reference islands with ob_refcnt >= 1, which reference counting alone cannot free.',
         activeNodeIds: ['bind', 'cycle'],
         activeEdgeIds: ['e3'],
         packetEdgeId: 'e3',
-        packetLabel: 'A <-> B Leak?',
+        packetLabel: 'A and B refer to each other',
         metrics: [
-          { label: 'RefCount Status', value: 'Stuck at 1' },
+          { label: 'RefCount Status', value: 'Positive in cycle' },
           { label: 'Prevention', value: 'weakref.ref()' },
         ],
       },
       {
         stepNumber: 4,
         title: '4. Generational Cyclic GC Sweeps Islands',
-        plainEnglish: 'Periodically, Python checks young container objects (Generation 0) for closed loops that nobody outside can reach and clears them safely.',
+        plainEnglish: 'CPython 3.12 can check tracked containers for unreachable groups and break reference cycles. A cycle reachable from your program stays alive.',
         technicalDetail: 'CPython tracks containers across Generations 0, 1, and 2 (weak generational hypothesis). Subtracting internal references reveals unreachable cycles with effective count 0.',
         activeNodeIds: ['cycle', 'gc'],
         activeEdgeIds: ['e4'],
@@ -382,15 +382,15 @@ export const LANGUAGE_VISUAL_FLOWS: LangVisualFlow[] = [
         packetLabel: 'Reclaim Cycle',
         metrics: [
           { label: 'Generations', value: 'Gen 0 / 1 / 2' },
-          { label: '3.13+ Note', value: 'Incremental GC tuned' },
+          { label: '3.13+ Note', value: 'Check runtime version' },
         ],
       },
     ],
     asciiDfd: {
       level0: `[Object Creation] ---> ( RefCount + Cyclic GC Engine ) ---> [Reclaimed Heap RAM]`,
-      level1: `[PyObject] --> (ob_refcnt == 0?) --YES--> [Immediate O(1) Free]
+      level1: `[PyObject] --> (ob_refcnt == 0?) --YES--> [Deallocation can begin]
                         |
-                       NO (Circular Island A <-> B)
+                       NO (if part of an unreachable cycle)
                         v
                  (Generational Cyclic GC: Gen 0 -> 1 -> 2) --> [Break & Free]`,
     },

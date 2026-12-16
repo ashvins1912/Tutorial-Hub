@@ -47,7 +47,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 9,
-        "mappedDataSources": 16,
+        "mappedDataSources": 25,
         "mappedApiRoutes": 3,
         "mappedTestFiles": 10
       },
@@ -82,7 +82,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 2,
-        "mappedDataSources": 3,
+        "mappedDataSources": 13,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -120,7 +120,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 3,
-        "mappedDataSources": 5,
+        "mappedDataSources": 24,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 1
       },
@@ -190,7 +190,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 5,
-        "mappedDataSources": 5,
+        "mappedDataSources": 9,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -227,7 +227,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 4,
-        "mappedDataSources": 3,
+        "mappedDataSources": 9,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -297,7 +297,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 4,
-        "mappedDataSources": 3,
+        "mappedDataSources": 7,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -368,7 +368,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 3,
-        "mappedDataSources": 1,
+        "mappedDataSources": 17,
         "mappedApiRoutes": 3,
         "mappedTestFiles": 4
       },
@@ -406,7 +406,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 5,
-        "mappedDataSources": 4,
+        "mappedDataSources": 8,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -470,7 +470,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 3,
-        "mappedDataSources": 3,
+        "mappedDataSources": 4,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -498,7 +498,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 1,
-        "mappedDataSources": 0,
+        "mappedDataSources": 2,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 0
       },
@@ -541,8 +541,8 @@
         "Evidence-based mastery and spaced revision behavior"
       ],
       "knownEvidence": {
-        "mappedComponents": 6,
-        "mappedDataSources": 7,
+        "mappedComponents": 7,
+        "mappedDataSources": 9,
         "mappedApiRoutes": 1,
         "mappedTestFiles": 1
       },
@@ -648,7 +648,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 5,
-        "mappedDataSources": 4,
+        "mappedDataSources": 16,
         "mappedApiRoutes": 1,
         "mappedTestFiles": 1
       },
@@ -752,7 +752,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 5,
-        "mappedDataSources": 3,
+        "mappedDataSources": 5,
         "mappedApiRoutes": 2,
         "mappedTestFiles": 0
       },
@@ -825,7 +825,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 5,
-        "mappedDataSources": 5,
+        "mappedDataSources": 13,
         "mappedApiRoutes": 1,
         "mappedTestFiles": 0
       },
@@ -862,10 +862,10 @@
         "Transfer assessment"
       ],
       "knownEvidence": {
-        "mappedComponents": 6,
-        "mappedDataSources": 7,
-        "mappedApiRoutes": 2,
-        "mappedTestFiles": 12
+        "mappedComponents": 9,
+        "mappedDataSources": 27,
+        "mappedApiRoutes": 3,
+        "mappedTestFiles": 14
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -875,6 +875,35 @@
         "objective-linked assessment",
         "accessibility review where interactive"
       ]
+    },
+    {
+      "surfaceId": "start",
+      "title": "Start here",
+      "priority": "P0",
+      "inventoryStatus": "mapped",
+      "contentStatus": "topic_review_in_progress",
+      "verificationStatus": "not_assessed",
+      "reviewedSourcePaths": [],
+      "reviewFocus": [
+        "Prerequisite reachability",
+        "Example output",
+        "Reading guidance",
+        "Independent recall"
+      ],
+      "requiredEvidence": [
+        "topic-and-subtopic inventory",
+        "lesson-level quality scorecard",
+        "technical accuracy review",
+        "example or simulator fixture validation",
+        "objective-linked assessment",
+        "accessibility review where interactive"
+      ],
+      "knownEvidence": {
+        "mappedComponents": 9,
+        "mappedDataSources": 14,
+        "mappedApiRoutes": 1,
+        "mappedTestFiles": 3
+      }
     }
   ]
 }

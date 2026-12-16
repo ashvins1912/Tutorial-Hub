@@ -113,18 +113,18 @@ export const AI_ENGINEERING_PHASES: AiEngineeringPhase[] = [
         id: 'p1-python-vec',
         title: 'Vectorized Python & Async I/O',
         plainEnglish:
-          'Perform math on entire arrays at once in compiled C/SIMD memory instead of slow Python for-loops, and fetch external APIs concurrently with asyncio.',
+          'Use array operations to apply a calculation to many entries. NumPy can run these loops in compiled code. Separately, asyncio lets other tasks run while one waits for a network response.',
         analogy:
           'A Python loop moves bricks one by one by hand; NumPy vectorization drives an entire forklift pallet across the warehouse in one trip.',
-        keyFormulaOrRule: 'NumPy array op = 50x–100x faster than Python list loop',
+        keyFormulaOrRule: 'Measure the same calculation on the same data. Divide loop time by array time and report sizes, data types and conversion costs.',
       },
       {
         id: 'p1-linear-algebra',
         title: 'Linear Algebra: Vectors, Matrices & Dot Products',
         plainEnglish:
-          'Vectors represent a single item’s features as a list of numbers; Matrices stack rows of items into a 2D table; Dot Products measure how closely two vectors align.',
+          'Vectors represent a single item’s features as a list of numbers; Matrices stack rows of items into a 2D table; Dot products depend on both length and direction.',
         analogy:
-          'Every product or word is a pin dropped in 3D space. Cosine similarity measures the angle between two pins—0° means identical meaning, 90° means unrelated.',
+          'Picture two product vectors as arrows from the same starting point. Cosine similarity is the cosine of the angle between them—0° means the same direction and 90° means perpendicular. Semantic similarity depends on how the vectors were learned. A zero vector has no direction.',
         keyFormulaOrRule: 'cos(θ) = (A · B) / (‖A‖ · ‖B‖)',
       },
       {
@@ -326,7 +326,9 @@ maxs = X.max(axis=0)
 X_norm = (X - mins) / np.where(maxs - mins == 0, 1.0, maxs - mins)
 
 # 4. Vectorized Cosine Similarity Matrix (zero Python loops!)
-norms = np.linalg.norm(X_norm, axis=1, keepdims=True) + 1e-8
+norms = np.linalg.norm(X_norm, axis=1, keepdims=True)
+if np.any(norms == 0):
+    raise ValueError("Cannot compare a zero vector. Check the features.")
 unit_vecs = X_norm / norms
 sim_matrix = unit_vecs @ unit_vecs.T
 
@@ -338,11 +340,11 @@ print("Cosine similarity (Laptop Pro vs USB-C Cable):", round(float(sim_matrix[0
         id: 'q1-normalize',
         scenario:
           'You are training a K-Nearest Neighbors (KNN) model with two features: Annual Salary ($20,000–$250,000) and Customer Age (18–75).',
-        question: 'Why must you normalize both features to a comparable scale before training?',
+        question: 'If both features should matter, why scale them before using ordinary Euclidean distance?',
         options: [
           {
             id: 'a',
-            text: 'Because raw magnitude differences cause Salary to dominate distance and gradient calculations over Age',
+            text: 'Because raw magnitude differences cause Salary to dominate the distance used to pick neighbours. Standard KNN needs no gradient step.',
             isCorrect: true,
             explanation:
               'Correct! Without scaling, a $1,000 difference in Salary outweighs a 40-year difference in Age, making the model practically ignore Age.',

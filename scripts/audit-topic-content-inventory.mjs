@@ -38,6 +38,7 @@ const propertyMap = (node) => {
   return values;
 };
 const records = [];
+const occurrences = new Map();
 const sourceSummaries = [];
 
 for (const source of sources) {
@@ -54,19 +55,23 @@ for (const source of sources) {
       if (id && title) {
         candidates++;
         const keys = [...props.keys()];
-        const lessonSignals = ['explanation', 'workedExample', 'keyPoints', 'question', 'project', 'pitfalls'];
+        const lessonSignals = ['explanation', 'workedExample', 'prediction', 'keyPoints', 'question', 'project', 'pitfalls'];
         const conceptSignals = ['oneSentenceRule', 'plainEnglish', 'standardDefinition', 'whyItMatters'];
         const kind = lessonSignals.some((key) => props.has(key)) ? 'lesson-candidate'
           : conceptSignals.some((key) => props.has(key)) ? 'concept-candidate' : 'topic-candidate';
+        // Preserve the key across edits above a record. Scope repeated local IDs to the source.
+        const base = JSON.stringify([source.surfaceId, source.path, id]);
+        const occurrence = (occurrences.get(base) ?? 0) + 1;
+        occurrences.set(base, occurrence);
         records.push({
-          recordKey: `${source.surfaceId}#${source.path}#${node.getStart(ast)}#${id}`,
+          recordKey: JSON.stringify([source.surfaceId, source.path, id, occurrence]),
           surfaceId: source.surfaceId,
           sourcePath: source.path,
           sourceLine: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1,
           id,
           title,
           candidateKind: kind,
-          fieldsPresent: keys.filter((key) => ['why','outcome','explanation','analogy','keyPoints','workedExample','code','steps','question','project','pitfalls','practice','complexity','frames','quizzes'].includes(key)).sort(),
+          fieldsPresent: keys.filter((key) => ['why','outcome','explanation','analogy','keyPoints','workedExample','code','steps','question','project','pitfalls','practice','complexity','frames','quizzes','reading','requires','prediction','debug','transfer','result'].includes(key)).sort(),
           reviewStatus: 'not_assessed',
           qualityReview: {
             status: 'not_assessed',

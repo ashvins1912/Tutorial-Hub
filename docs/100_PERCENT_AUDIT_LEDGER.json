@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "registrySurfaceCount": 24,
-    "contentSourcePathCount": 177,
-    "testSourcePathCount": 35,
-    "allRegisteredPathCount": 212
+    "registrySurfaceCount": 25,
+    "contentSourcePathCount": 313,
+    "testSourcePathCount": 38,
+    "allRegisteredPathCount": 351
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -278,9 +278,48 @@
       "requiredStatesTotal": null,
       "requiredStatesDispositioned": 0,
       "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "start",
+      "title": "Start here",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
     }
   ],
   "paths": [
+    {
+      "path": "server/data/startChecks.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "server/db/seedMasterInterviewProblems.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
     {
       "path": "server/models/ProductionRagDocument.ts",
       "roles": [
@@ -399,7 +438,8 @@
         "api"
       ],
       "surfaceIds": [
-        "roadmap"
+        "roadmap",
+        "workspace"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -413,7 +453,8 @@
         "api"
       ],
       "surfaceIds": [
-        "pattern-forge"
+        "pattern-forge",
+        "start"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -549,6 +590,34 @@
       "evidence": []
     },
     {
+      "path": "server/seed/masterInterviewProblemSeed.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
+      "path": "server/seed/masterProblemLessonAuthor.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
       "path": "server/services/productionRag.ts",
       "roles": [
         "data"
@@ -591,6 +660,22 @@
       "evidence": []
     },
     {
+      "path": "shared/interviewHints.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap",
+        "start",
+        "workspace"
+      ]
+    },
+    {
       "path": "shared/learningContract.ts",
       "roles": [
         "data"
@@ -603,6 +688,36 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "shared/learningStageEngine.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "shared/masterInterviewInventory.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap",
+        "start",
+        "workspace"
+      ]
     },
     {
       "path": "shared/masteryEngine.ts",
@@ -661,6 +776,34 @@
       "evidence": []
     },
     {
+      "path": "shared/unifiedLearningContract.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/App.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
       "path": "src/components/AiEngineeringStudio.tsx",
       "roles": [
         "component"
@@ -675,7 +818,245 @@
       "evidence": []
     },
     {
-      "path": "src/components/algorithms/AlgorithmsStudio.tsx",
+      "path": "src/components/CommunityHubView.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "community"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/CompleteDsaCourse.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/CompleteDsaRoadmap.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/DpLearningLab.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/MasteryStepper.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/MatrixProblemBank.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/MicroservicesEngineeringAcademy.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "microservices"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/OodAnimationStage.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ood"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/OodPrinciplesStudio.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ood"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/PairProgrammingCanvas.jsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "community"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/Patterns28RoadmapView.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/ProblemBank45View.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/ProfileStatsView.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "profile"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/QuickRevisionHub.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "revision"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/SchemasReferenceView.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "schemas"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/SystemDesignLearningAcademy.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/SystemDesignStudio.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
+      "path": "src/components/algorithms/AlgorithmVisualStage.tsx",
       "roles": [
         "component"
       ],
@@ -689,7 +1070,7 @@
       "evidence": []
     },
     {
-      "path": "src/components/algorithms/AlgorithmVisualStage.tsx",
+      "path": "src/components/algorithms/AlgorithmsStudio.tsx",
       "roles": [
         "component"
       ],
@@ -738,48 +1119,6 @@
       "surfaceIds": [
         "roadmap",
         "skill-tree"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/CommunityHubView.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "community"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/CompleteDsaCourse.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "workspace"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/CompleteDsaRoadmap.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "workspace"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -906,20 +1245,6 @@
       ],
       "surfaceIds": [
         "devops-cloud"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/DpLearningLab.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "workspace"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -1110,7 +1435,7 @@
       "evidence": []
     },
     {
-      "path": "src/components/languages/LanguagesTutorialStudio.tsx",
+      "path": "src/components/languages/LanguageVisualAnimator.tsx",
       "roles": [
         "component"
       ],
@@ -1124,7 +1449,7 @@
       "evidence": []
     },
     {
-      "path": "src/components/languages/LanguageVisualAnimator.tsx",
+      "path": "src/components/languages/LanguagesTutorialStudio.tsx",
       "roles": [
         "component"
       ],
@@ -1166,76 +1491,6 @@
       "evidence": []
     },
     {
-      "path": "src/components/MasteryStepper.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "workspace"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/MatrixProblemBank.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "workspace"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/MicroservicesEngineeringAcademy.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "microservices"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/OodAnimationStage.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "ood"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/OodPrinciplesStudio.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "ood"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -1248,48 +1503,6 @@
       "surfaceIds": [
         "os-internals"
       ]
-    },
-    {
-      "path": "src/components/PairProgrammingCanvas.jsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "community"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/Patterns28RoadmapView.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "roadmap"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/ProblemBank45View.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "roadmap"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
     },
     {
       "path": "src/components/profile/DbSyncInspectorCard.tsx",
@@ -1312,48 +1525,6 @@
       ],
       "surfaceIds": [
         "profile"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/ProfileStatsView.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "profile"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/QuickRevisionHub.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "revision"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/SchemasReferenceView.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "schemas"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -1474,34 +1645,6 @@
       "evidence": []
     },
     {
-      "path": "src/components/SystemDesignLearningAcademy.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "system-design"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
-      "path": "src/components/SystemDesignStudio.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "system-design"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
       "path": "src/data/academyResources.ts",
       "roles": [
         "data"
@@ -1514,6 +1657,48 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/agenticAiMasterbook200Data.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "path": "src/data/agenticAiMasterbookPart1.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "path": "src/data/agenticAiMasterbookPart2.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
     },
     {
       "path": "src/data/aiEngineeringData.ts",
@@ -1530,6 +1715,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/aiMlHarnessHandbookData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
       "path": "src/data/aiStudioDeepEnrichmentData.ts",
       "roles": [
         "data"
@@ -1544,6 +1743,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/aiWeightsAndOpsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
       "path": "src/data/algorithmCombinationsAndRoadmap.ts",
       "roles": [
         "data"
@@ -1556,6 +1769,188 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/algorithmLogicBoards.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmLogicBoardsAdvA.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmLogicBoardsAdvB.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmLogicBoardsCoreA.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmLogicBoardsCoreB.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmMasterMetadata.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmTutorGuides.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmUpgradeLadders.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsAdvDp.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsAdvGraphs.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsAdvMathRand.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsAdvStrings.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsAdvTrees.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
     },
     {
       "path": "src/data/algorithmsCatalog.ts",
@@ -1615,6 +2010,90 @@
       "evidence": []
     },
     {
+      "path": "src/data/algorithmsPracticeExtras.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsSpecialistPack.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/backendDevopsHandbooksData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "devops-cloud"
+      ]
+    },
+    {
+      "path": "src/data/backendMasterbook30DaysData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "full-stack"
+      ]
+    },
+    {
+      "path": "src/data/blueprints.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
+    },
+    {
+      "path": "src/data/bookMyShowHandbookData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
+    },
+    {
       "path": "src/data/canonicalDataRegistry.ts",
       "roles": [
         "data"
@@ -1627,6 +2106,48 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/caseStudies30MasterbookData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
+    },
+    {
+      "path": "src/data/cloudDevVisualAnimationsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "devops-cloud"
+      ]
+    },
+    {
+      "path": "src/data/cloudFintechDeploymentData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "devops-cloud"
+      ]
     },
     {
       "path": "src/data/completeDsaRoadmap.ts",
@@ -1644,6 +2165,34 @@
       "evidence": []
     },
     {
+      "path": "src/data/componentCatalog.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/computerNetworkingMasteryData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "full-stack"
+      ]
+    },
+    {
       "path": "src/data/curriculum.ts",
       "roles": [
         "data"
@@ -1657,6 +2206,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/dataEngAndAiDbData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "db-internals"
+      ]
     },
     {
       "path": "src/data/databaseInternalsData.ts",
@@ -1701,6 +2264,48 @@
       "evidence": []
     },
     {
+      "path": "src/data/dbCompleteObjectsAndSchemaData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "db-internals"
+      ]
+    },
+    {
+      "path": "src/data/dbDeepGapVisualTopicsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "db-internals"
+      ]
+    },
+    {
+      "path": "src/data/dbNamedAlgorithmsArchitectureData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
       "path": "src/data/dbQueryDataFlowData.ts",
       "roles": [
         "data"
@@ -1713,6 +2318,174 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/desiMentalModelsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsPart1.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsPart2.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsPart3.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsPart4DsaDevops.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "devops-cloud"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsPart5OsDb.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsPart6OodMicro.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsPart7CloudAiNet.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "devops-cloud"
+      ]
+    },
+    {
+      "path": "src/data/desiMentalModelsTypes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiPracticalGuides.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiPracticalGuidesPart1.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/desiPracticalGuidesPart2.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
     },
     {
       "path": "src/data/devopsCloudCurriculumData.ts",
@@ -1741,6 +2514,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/devopsMasterclassBlueprints.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "devops-cloud"
+      ]
     },
     {
       "path": "src/data/dockerK8sCloudDevTutorialData.ts",
@@ -1785,6 +2572,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/dsa28PatternTemplates.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
       "path": "src/data/dsa28Patterns.ts",
       "roles": [
         "data"
@@ -1812,6 +2613,76 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/dsaHandwrittenQuickNotesData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/data/dsaLineByLineMasteryData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/data/dsaLineByLinePatternsPart1.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/data/dsaLineByLinePatternsPart2.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/data/eventDrivenAnd30ConceptsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
     },
     {
       "path": "src/data/flightSimulatorData.ts",
@@ -1870,6 +2741,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/globalSearchCatalog.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
       "path": "src/data/highRoi45.ts",
       "roles": [
         "data"
@@ -1885,6 +2770,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/internetSearchAiWebData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "full-stack"
+      ]
+    },
+    {
       "path": "src/data/javaPythonCodingMasteryData.ts",
       "roles": [
         "data"
@@ -1897,6 +2796,34 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/javaToPythonThinkingData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "languages"
+      ]
+    },
+    {
+      "path": "src/data/knowledgeLinkRegistry.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
     },
     {
       "path": "src/data/langCollectionsConcurrencyData.ts",
@@ -1927,6 +2854,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/langOopCustomDsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "languages"
+      ]
+    },
+    {
       "path": "src/data/languagesTutorialData.ts",
       "roles": [
         "data"
@@ -1941,6 +2882,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/leetcode75.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
       "path": "src/data/llmFrontierArchitectureData.ts",
       "roles": [
         "data"
@@ -1953,6 +2908,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/logicBoardMathTypes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
     },
     {
       "path": "src/data/matrixProblems.ts",
@@ -1982,6 +2951,34 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/multithreadingConcurrencyLabData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "languages"
+      ]
+    },
+    {
+      "path": "src/data/networkingAdvancedDepthData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "full-stack"
+      ]
     },
     {
       "path": "src/data/ngramTaxonomy.ts",
@@ -2040,6 +3037,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/ood/oodTypes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ood"
+      ]
+    },
+    {
       "path": "src/data/ood/oopsAndSolidData.ts",
       "roles": [
         "data"
@@ -2068,6 +3079,48 @@
       "evidence": []
     },
     {
+      "path": "src/data/operatingSystemsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "os-internals"
+      ]
+    },
+    {
+      "path": "src/data/osDesiMentalModelsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "os-internals"
+      ]
+    },
+    {
+      "path": "src/data/patternDrillScenarios.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "solver"
+      ]
+    },
+    {
       "path": "src/data/problems.ts",
       "roles": [
         "data"
@@ -2094,6 +3147,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/realWorldBlueprintMermaidDfdData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
     },
     {
       "path": "src/data/realWorldPlaygroundBlueprints.ts",
@@ -2138,6 +3205,104 @@
       "evidence": []
     },
     {
+      "path": "src/data/sharedTopicAcademy.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/springAi2AdvancedDepthData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "path": "src/data/springAi2CurriculumData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "path": "src/data/springAi2ModulesPart1.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "path": "src/data/springAi2ModulesPart2.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "path": "src/data/springAi2Types.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-engineering"
+      ]
+    },
+    {
+      "path": "src/data/sqlMasteryIntelligenceData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "db-internals"
+      ]
+    },
+    {
       "path": "src/data/systemDesignData.ts",
       "roles": [
         "data"
@@ -2152,6 +3317,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/systemDesignHandbookData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
+    },
+    {
       "path": "src/data/systemDesignMasterRoadmapData.ts",
       "roles": [
         "data"
@@ -2164,6 +3343,34 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/systemDesignMermaidFlowsData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
+    },
+    {
+      "path": "src/data/systemDesignMockInterviewData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "system-design"
+      ]
     },
     {
       "path": "src/data/systemDfdLibraryData.ts",
@@ -2192,6 +3399,104 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/topInterviewProblemsA.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
+      "path": "src/data/topInterviewProblemsB.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
+      "path": "src/data/topInterviewProblemsC.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
+      "path": "src/data/topProblemHelpers.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
+      "path": "src/data/topicDesiEnrichments.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/topicLogicBoards.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/versionEvolutionData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "languages"
+      ]
     },
     {
       "reviewStatus": "not_reviewed",
@@ -2320,6 +3625,34 @@
       "evidence": []
     },
     {
+      "path": "src/features/ai-academy/data/aiEngineeringAcceleratorArchitecture.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
+      "path": "src/features/ai-academy/data/aiEngineeringAdvancedProduction.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
       "path": "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
       "roles": [
         "data"
@@ -2348,6 +3681,20 @@
       "evidence": []
     },
     {
+      "path": "src/features/ai-academy/data/aiEngineeringDeepLearningTransformers.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
       "path": "src/features/ai-academy/data/aiEngineeringExtraLessons.ts",
       "roles": [
         "data"
@@ -2360,6 +3707,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/features/ai-academy/data/aiEngineeringFineTuning.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
     },
     {
       "path": "src/features/ai-academy/data/aiEngineeringMcpSystems.ts",
@@ -2376,6 +3737,20 @@
       "evidence": []
     },
     {
+      "path": "src/features/ai-academy/data/aiEngineeringOfflineRailway.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
       "path": "src/features/ai-academy/data/aiEngineeringRagSystems.ts",
       "roles": [
         "data"
@@ -2388,6 +3763,48 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/features/ai-academy/data/aiEngineeringRealTimeRagUpgrades.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
+      "path": "src/features/ai-academy/data/aiEngineeringSelfLearningRag.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
+    },
+    {
+      "path": "src/features/ai-academy/data/aiEngineeringSystemsPracticum.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy"
+      ]
     },
     {
       "reviewStatus": "not_reviewed",
@@ -2530,6 +3947,20 @@
       "evidence": []
     },
     {
+      "path": "src/features/pattern-forge-unified/UnifiedPatternForgeWorkspace.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "pattern-forge"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "src/features/pattern-forge-unified/components/StageImplementView.tsx",
       "roles": [
         "component"
@@ -2600,20 +4031,6 @@
       "evidence": []
     },
     {
-      "path": "src/features/pattern-forge-unified/UnifiedPatternForgeWorkspace.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "pattern-forge"
-      ],
-      "reviewStatus": "not_reviewed",
-      "learnerUnitCount": null,
-      "dispositionedUnitCount": 0,
-      "findings": [],
-      "evidence": []
-    },
-    {
       "path": "src/features/pattern-forge-unified/useUnifiedLearningStore.ts",
       "roles": [
         "data"
@@ -2626,6 +4043,34 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/features/quiz/data/constraintDrills.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "solver"
+      ]
+    },
+    {
+      "path": "src/features/recursion-lab/data/recursionLabData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
     },
     {
       "path": "src/features/solver-studio/AdaptiveCoachPanel.tsx",
@@ -2684,6 +4129,20 @@
       "evidence": []
     },
     {
+      "path": "src/features/solver-studio/UniversalSolverStudio.tsx",
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "solver"
+      ],
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": []
+    },
+    {
       "path": "src/features/solver-studio/systemProblemsAdapter.ts",
       "roles": [
         "data"
@@ -2698,18 +4157,290 @@
       "evidence": []
     },
     {
-      "path": "src/features/solver-studio/UniversalSolverStudio.tsx",
-      "roles": [
-        "component"
-      ],
-      "surfaceIds": [
-        "solver"
-      ],
+      "path": "src/features/start/BookGuide.tsx",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
       "findings": [],
-      "evidence": []
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/InterviewHints.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start",
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/start/InterviewPractice.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start",
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/start/PatternStudy.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "pattern-forge"
+      ]
+    },
+    {
+      "path": "src/features/start/Primer.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/Project.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/QuickChecks.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/StartHere.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/StudyLabs.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/adapter.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/books.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/checkout.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/guides.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy",
+        "start",
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/start/interviewPrograms.json",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start",
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/start/interviewTraces.json",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start",
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/start/lessons.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/patternLanguages.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "pattern-forge"
+      ]
+    },
+    {
+      "path": "src/features/start/patterns.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "pattern-forge"
+      ]
+    },
+    {
+      "path": "src/features/start/trace.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/version.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
     },
     {
       "path": "src/features/topics/components/CurriculumWorkbench.tsx",
@@ -2726,6 +4457,48 @@
       "evidence": []
     },
     {
+      "path": "src/features/topics/components/InterviewProblemCatalogPanel.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/curatedInterviewBank.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/curriculumDfdBuilder.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
       "path": "src/features/topics/data/curriculumIndex.ts",
       "roles": [
         "data"
@@ -2738,6 +4511,160 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/features/topics/data/deepBlueprintsPart1.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/deepBlueprintsPart2.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/deepTopicBlueprints.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/topicExpertisePlaybooks.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/topicsAdvanced.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/topicsAppliedFuzzy.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/topicsFoundations.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/topicsIntermediate.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/topics/data/topicsRecursionBacktrackingSorting.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/visualizer/data/algorithmComplexityProfiles.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/features/visualizer/data/complexityComparisonData.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
     },
     {
       "path": "src/store/usePatternForgeStore.ts",
@@ -2785,8 +4712,8 @@
     {
       "path": "tests/ai-academy-advanced-rag-lab.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "ai-academy"
@@ -2860,8 +4787,8 @@
     {
       "path": "tests/ai-academy-production-rag.test.mjs",
       "roles": [
-        "test",
-        "global-test"
+        "global-test",
+        "test"
       ],
       "surfaceIds": [
         "ai-academy"
@@ -2954,6 +4881,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "tests/content-authoring/beginner-study.test.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
     },
     {
       "path": "tests/content-authoring/code-execution.test.mjs",
@@ -3082,6 +5023,36 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "tests/content-authoring/interview-practice.test.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "start",
+        "workspace"
+      ]
+    },
+    {
+      "path": "tests/content-authoring/interview-reference.py",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "start",
+        "workspace"
+      ]
     },
     {
       "path": "tests/content-authoring/learning-content-quality-audit.test.mjs",
@@ -3564,20 +5535,90 @@
       "evidence": [
         "tests/content-authoring/dp-learning-lab-quality.test.mjs: problem statement assumptions and exact score assertions"
       ]
+    },
+    {
+      "unitId": "beginner:gc",
+      "sourcePath": "src/data/languagesTutorialData.ts",
+      "reviewStatus": "content-corrected-awaiting-ci",
+      "finding": "Cleanup timing presented as a Python guarantee",
+      "fix": "Separate CPython behavior from language semantics and replace fixed metrics.",
+      "evidence": [
+        "docs/BEGINNER_STUDY.md#correction-log"
+      ]
+    },
+    {
+      "unitId": "beginner:price",
+      "sourcePath": "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
+      "reviewStatus": "content-corrected-awaiting-ci",
+      "finding": "Mean of empty records and Boolean prices",
+      "fix": "Filter invalid records and return None for no observations.",
+      "evidence": [
+        "docs/BEGINNER_STUDY.md#correction-log"
+      ]
+    },
+    {
+      "unitId": "beginner:joins",
+      "sourcePath": "src/data/databaseInternalsData.ts",
+      "reviewStatus": "content-corrected-awaiting-ci",
+      "finding": "Join cost hides the number of output pairs",
+      "fix": "State indexed and unindexed assumptions and count output pairs.",
+      "evidence": [
+        "docs/BEGINNER_STUDY.md#correction-log"
+      ]
+    },
+    {
+      "unitId": "beginner:transport",
+      "sourcePath": "src/data/computerNetworkingMasteryData.ts",
+      "reviewStatus": "content-corrected-awaiting-ci",
+      "finding": "Unconditional delivery and migration promises",
+      "fix": "Explain broken connections and shared congestion.",
+      "evidence": [
+        "docs/BEGINNER_STUDY.md#correction-log"
+      ]
+    },
+    {
+      "unitId": "beginner:retry",
+      "sourcePath": "src/data/flightSimulatorData.ts",
+      "reviewStatus": "content-corrected-awaiting-ci",
+      "finding": "Order retry example missing atomic idempotency checks",
+      "fix": "Describe unique key, transaction, stock guard and duplicate delivery.",
+      "evidence": [
+        "docs/BEGINNER_STUDY.md#correction-log"
+      ]
+    },
+    {
+      "unitId": "beginner:ai-math",
+      "sourcePath": "src/data/aiEngineeringData.ts",
+      "reviewStatus": "content-corrected-awaiting-ci",
+      "finding": "Speed and semantic similarity claims overgeneralized",
+      "fix": "Explain benchmark inputs and distinguish vector direction from meaning.",
+      "evidence": [
+        "docs/BEGINNER_STUDY.md#correction-log"
+      ]
+    },
+    {
+      "unitId": "beginner:sets",
+      "sourcePath": "src/data/ngramTaxonomyPart1.ts",
+      "reviewStatus": "content-corrected-awaiting-ci",
+      "finding": "Trace iterated a different set from code",
+      "fix": "Align iteration and clarify the empty convention.",
+      "evidence": [
+        "docs/BEGINNER_STUDY.md#correction-log"
+      ]
     }
   ],
   "counts": {
-    "registeredContentPathCount": 155,
-    "testPathCount": 26,
-    "allPathCount": 181,
+    "registeredContentPathCount": 313,
+    "testPathCount": 38,
+    "allPathCount": 351,
     "reviewedPaths": 0,
-    "reviewedUnits": 30,
+    "reviewedUnits": 37,
     "verifiedUnits": 0,
     "correctedUnitsAwaitingCi": 12,
     "unresolvedP0": 0,
     "unresolvedP1": 1,
     "contentAddedUnitsAwaitingCi": 4,
-    "contentCorrectedUnitsAwaitingCi": 7,
+    "contentCorrectedUnitsAwaitingCi": 14,
     "uiCorrectedUnitsAwaitingCi": 7
   },
   "limitations": [

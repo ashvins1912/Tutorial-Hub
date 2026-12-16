@@ -4,6 +4,7 @@
  */
 
 export type AcademyId =
+  | 'start'
   | 'pattern-forge'
   | 'dsa-academy'
   | 'java-academy'

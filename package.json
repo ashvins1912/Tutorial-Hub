@@ -19,6 +19,7 @@
     "test:content-bootstrap-security": "node --import tsx --test tests/content-bootstrap-security.test.mjs",
     "test:system-design-ai-security": "node --import tsx --test tests/system-design-ai-security.test.mjs",
     "test:solver-endpoint-security": "node --import tsx --test tests/solver-endpoint-security.test.mjs",
+    "audit:study": "node scripts/reconcile-learning-ledger.mjs && node --import tsx scripts/study-coverage.mjs",
     "audit:learning-content": "node scripts/validate-learning-content-quality-audit.mjs",
     "audit:topic-inventory": "node scripts/audit-topic-content-inventory.mjs",
     "audit:application-content": "node scripts/audit-application-content.mjs",

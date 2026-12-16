@@ -46,20 +46,44 @@ test('100 percent audit ledger reconciles every registered content and test path
     assert.ok(source, 'unregistered ledger path: ' + item.path);
     assert.deepEqual([...item.roles].sort(), [...source.roles].sort(), item.path + ': role drift');
     assert.deepEqual([...item.surfaceIds].sort(), [...source.surfaceIds].sort(), item.path + ': surface drift');
-    assert.equal(item.reviewStatus, 'not_reviewed',
-      item.path + ': path-level review cannot be implied by registry membership');
-    assert.equal(item.dispositionedUnitCount, 0);
-    assert.equal(item.learnerUnitCount, null, 'unit denominator must remain unknown until reconciled');
-    assert.deepEqual(item.findings, []);
-    assert.deepEqual(item.evidence, []);
+    assert.ok(['not_reviewed','in_progress','reviewed'].includes(item.reviewStatus));
+    if (item.reviewStatus === 'not_reviewed') {
+      assert.equal(item.dispositionedUnitCount, 0);
+      assert.equal(item.learnerUnitCount, null);
+      assert.deepEqual(item.evidence, []);
+    } else {
+      assert.ok(Number.isInteger(item.learnerUnitCount) && item.learnerUnitCount >= 0);
+      assert.ok(Number.isInteger(item.dispositionedUnitCount) && item.dispositionedUnitCount >= 0);
+      assert.ok(item.dispositionedUnitCount <= item.learnerUnitCount);
+      assert.ok(item.evidence.length > 0);
+      if (item.reviewStatus === 'reviewed') {
+        assert.equal(item.learnerUnitCount, item.dispositionedUnitCount);
+        assert.equal(item.findings.filter(f => f.status === 'open').length, 0);
+      }
+    }
   }
-
+  assert.equal(ledger.counts.registeredContentPathCount, ledger.baseline.contentSourcePathCount);
+  assert.equal(ledger.counts.testPathCount, ledger.baseline.testSourcePathCount);
+  assert.equal(ledger.counts.allPathCount, ledger.paths.length);
+  assert.equal(ledger.counts.reviewedUnits, ledger.reviewedUnits.length);
+  assert.equal(ledger.counts.verifiedUnits, ledger.reviewedUnits.filter(u=>u.reviewStatus==='verified').length);
   assert.equal(ledger.surfaces.length, registry.surfaces.length);
   assert.deepEqual(ledger.surfaces.map((surface) => surface.surfaceId).sort(),
     registry.surfaces.map((surface) => surface.id).sort());
-  assert.ok(ledger.surfaces.every((surface) => surface.contentStatus === 'not_reviewed' && surface.uiStatus === 'not_reviewed'));
+  for (const s of ledger.surfaces) {
+    for (const [status,total,done] of [[s.contentStatus,s.contentUnitsTotal,s.contentUnitsDispositioned],[s.uiStatus,s.requiredStatesTotal,s.requiredStatesDispositioned]]) {
+      assert.ok(['not_reviewed','in_progress','reviewed'].includes(status));
+      if (status === 'reviewed') {
+        assert.ok(Number.isInteger(total) && total > 0 && done === total);
+        assert.ok(s.evidence?.length);
+      }
+    }
+  }
   assert.ok(ledger.reviewedUnits.every((unit) => expected.has(unit.sourcePath)));
-  const allowedUnitStatuses = new Set(['corrected-awaiting-ci', 'content-added-awaiting-ci', 'content-corrected-awaiting-ci', 'ui-corrected-awaiting-ci']);
+  const allowedUnitStatuses = new Set(['corrected-awaiting-ci', 'content-added-awaiting-ci', 'content-corrected-awaiting-ci', 'ui-corrected-awaiting-ci','verified']);
+  for (const item of ledger.reviewedUnits.filter(u => u.reviewStatus === 'verified')) {
+    assert.ok(item.reviewer && item.reviewedAt && item.evidence?.length && item.contentVersion);
+  }
   assert.ok(ledger.reviewedUnits.every((unit) => allowedUnitStatuses.has(unit.reviewStatus)));
   assert.equal(ledger.counts.correctedUnitsAwaitingCi, ledger.reviewedUnits.filter((unit) => unit.reviewStatus === 'corrected-awaiting-ci').length);
   assert.equal(ledger.counts.contentAddedUnitsAwaitingCi, ledger.reviewedUnits.filter((unit) => unit.reviewStatus === 'content-added-awaiting-ci').length);
@@ -68,14 +92,14 @@ test('100 percent audit ledger reconciles every registered content and test path
   assert.ok(Array.isArray(ledger.openFindings));
   for (const finding of ledger.openFindings) {
     assert.ok(expected.has(finding.sourcePath), 'unregistered open finding path: ' + finding.sourcePath);
-    assert.equal(finding.status, 'open');
+    assert.ok(finding.status === 'open' || (finding.status === 'resolved' && finding.evidence?.length));
   }
   assert.equal(ledger.counts.unresolvedP0, ledger.openFindings.filter((finding) => finding.status === 'open' && finding.severity === 'P0').length);
   assert.equal(ledger.counts.unresolvedP1, ledger.openFindings.filter((finding) => finding.status === 'open' && finding.severity === 'P1').length);
-  assert.equal(ledger.counts.reviewedPaths, 0);
+  assert.equal(ledger.counts.reviewedPaths, ledger.paths.filter(p => p.reviewStatus === 'reviewed').length);
   assert.equal(
     ledger.counts.correctedUnitsAwaitingCi + ledger.counts.contentAddedUnitsAwaitingCi +
-    ledger.counts.contentCorrectedUnitsAwaitingCi + ledger.counts.uiCorrectedUnitsAwaitingCi,
+    ledger.counts.contentCorrectedUnitsAwaitingCi + ledger.counts.uiCorrectedUnitsAwaitingCi + ledger.counts.verifiedUnits,
     ledger.reviewedUnits.length,
     'reviewed-unit status buckets must reconcile to the total'
   );

@@ -55,4 +55,4 @@ assert.equal(registry.globalTestFiles.length, new Set(registry.globalTestFiles).
   'Global test file list must not contain duplicates');
 
 console.log('Learning surface inventory valid: ' + registry.surfaces.length + ' TopView entries, ' +
-  allReferencedPaths.size + ' unique referenced paths, ' + registry.globalTestFiles.length + ' test files.');
+  allReferencedPaths.size + ' unique referenced paths, ' + new Set([...registry.globalTestFiles, ...registry.surfaces.flatMap(s => s.testFiles)]).size + ' test files.');

@@ -74,6 +74,10 @@ export function buildSentenceInventory() {
     const visit = (node) => {
       if (ts.isStringLiteral(node) && !isImportOrExportLiteral(node)) add(node.text, node, 'string-literal');
       else if (ts.isNoSubstitutionTemplateLiteral(node)) add(node.text, node, 'template-literal');
+      else if (ts.isTemplateExpression(node)) {
+        const text = node.head.text + node.templateSpans.map(span => '{expression}' + span.literal.text).join('');
+        add(text, node, 'interpolated-template');
+      }
       else if (ts.isJsxText(node)) add(node.getText(ast), node, 'jsx-text');
       ts.forEachChild(node, visit);
     };

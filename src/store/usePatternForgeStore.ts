@@ -1,3 +1,4 @@
+import { initialStudio } from '../features/start/version';
 import { apiFetch } from '../lib/apiFetch';
 import { create } from 'zustand';
 import {
@@ -12,6 +13,7 @@ import { PROBLEMS } from '../data/problems';
 import { INITIAL_BRAIN_PROFILE, SEED_TOPIC_QUIZZES } from '../../server/seed/cognitiveSeed';
 
 export type TopView =
+  | 'start'
   | 'pattern-forge'
   | 'solver'
   | 'knowledge-engine'
@@ -201,7 +203,7 @@ function createFreshBrainProfile(): UserBrainProfile {
 }
 
 export const usePatternForgeStore = create<PatternForgeState>((set, get) => ({
-  activeView: 'ai-engineering',
+  activeView: initialStudio(typeof window === 'undefined' ? '' : window.location.search),
   activeAlgorithmId: 'prefix-sum-hash',
   activeAlgorithmTab: 'mental',
   algorithmsStudioMode: 'studio',

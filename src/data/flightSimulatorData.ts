@@ -540,17 +540,17 @@ export const INFRA_NODE_CATALOG: Record<InfraNodeType, InfraNodeCatalogItem> = {
     capacityRpsPerReplica: 3200,
     whatAndWhy: {
       definition: 'Handles high-integrity transactional workflows: inventory locking, idempotent payment capture, and async event emission.',
-      role: 'Guarantees exactly-once order creation even when mobile clients retry timed-out requests.',
+      role: 'A timeout can hide a successful order. Reuse a request key on retries so the same customer and key can return the saved result. A new key is a new operation.',
       whatBreaksIfRemoved: 'Customers cannot complete purchases, or retries create duplicate charges and negative inventory.',
     },
     liveDataDfd: {
       protocol: 'HTTPS + Transactional Outbox',
-      samplePayload: `BEGIN;\nUPDATE inventory SET qty = qty - 1 WHERE sku='SKU-902' AND qty >= 1;\nINSERT INTO outbox_events (topic, payload) VALUES ('orders.created', '{"orderId":"ord_77412"}');\nCOMMIT;`,
+      samplePayload: `Transaction outline (pseudocode)\nBEGIN\n  Insert order with UNIQUE(customer_id, request_key) and a fingerprint of the request.\n  On conflict, compare the saved fingerprint. Reject different inputs or return the committed order.\n  Decrement stock only where sku matches and qty >= 1.\n  If one row was not updated, ROLLBACK and report unavailable.\n  Insert an order-created event with a unique event ID into the outbox.\nCOMMIT\nA separate publisher retries delivery. Consumers record processed event IDs with their writes.`,
     },
     algorithm: {
       name: 'Idempotency Key Deduplication + Saga / Transactional Outbox',
       complexity: 'O(log N) indexed lock',
-      explanation: 'Prevents double charges on network retries and atomically couples DB writes with asynchronous Kafka notifications.',
+      explanation: 'The database commits the order and event record together. Publishing can happen twice if an acknowledgement is lost. Deduplicate deliveries and use a separate stable payment key with a provider that supports it.',
     },
     teamHandoff: {
       owner: 'Checkout & Payments Squad',

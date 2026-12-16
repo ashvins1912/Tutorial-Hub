@@ -241,3 +241,15 @@ export function validateCanonicalLearningUnit(
 
   return issues;
 }
+
+/** Inline sources are revision-specific. Missing review dates mean unverified. */
+export interface LearningReference {
+  title: string;
+  url: string;
+  guide: string;
+  verifiedOn?: string;
+}
+export interface ConceptDefinition {
+  term: string;
+  meaning: string;
+}

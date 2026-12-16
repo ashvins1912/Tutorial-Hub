@@ -148,5 +148,7 @@ jobs:
         run: npm run audit:application-content
       - name: Inventory canonical topic and lesson candidates
         run: node --test tests/content-authoring/topic-content-inventory.test.mjs
+      - name: Reconcile learning evidence and check study coverage
+        run: npm run audit:study
       - name: Build frontend
         run: npm run build

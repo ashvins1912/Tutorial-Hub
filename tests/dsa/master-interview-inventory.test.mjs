@@ -69,3 +69,13 @@ test('all 293 records generate a five-stage blueprint without inventing official
     assert.ok(lesson.stages.master.quiz.length >= 4);
   }
 });
+
+test('each topic-scoped question has a distinct first step without promotion', async () => {
+  const { interviewHints } = await import('../../shared/interviewHints.ts');
+  assert.deepEqual(new Set(Object.keys(interviewHints)),new Set(inventory.map(item=>item.slug)));
+  assert.equal(new Set(Object.values(interviewHints)).size, inventory.length);
+  for (const item of inventory) {
+    assert.ok(interviewHints[item.slug].length > 55, item.slug);
+    assert.ok(buildMasterProblemLesson(item).stages.understand.concept.includes(interviewHints[item.slug]), item.slug);
+  }
+});

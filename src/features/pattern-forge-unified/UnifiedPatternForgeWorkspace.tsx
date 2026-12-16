@@ -1,3 +1,4 @@
+import { PatternStudy } from '../start/PatternStudy';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -375,7 +376,8 @@ export const UnifiedPatternForgeWorkspace: React.FC<UnifiedPatternForgeWorkspace
             </div>
 
             {/* Active Stage Content */}
-            <div key={activeStage} className="pf-stage-content">
+            <div key={activeStage} className="pf-stage-content space-y-4">
+            <PatternStudy key={activeTopic.id} id={activeTopic.id} stage={activeStage} />
             {activeStage === 'understand' && (
               <StageUnderstandView
                 topic={activeTopic}

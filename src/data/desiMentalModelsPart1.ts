@@ -24,7 +24,7 @@ export const DESI_MODELS_PART_1: DesiMentalModelTopic[] = [
       },
       {
         indianElement: 'TTE jumping directly to Seat 42',
-        technicalComponent: 'Random Index Access (arr[42])',
+        technicalComponent: 'Random Index Access (arr[41])',
         roleInSystem: 'Constant-time O(1) lookup with CPU L1/L2 cache spatial locality',
       },
       {
@@ -34,20 +34,20 @@ export const DESI_MODELS_PART_1: DesiMentalModelTopic[] = [
       },
       {
         indianElement: 'Shifting coach to a bigger bogie when full',
-        technicalComponent: 'ArrayList / Dynamic Array Resizing (2x Copy)',
-        roleInSystem: 'Allocates larger contiguous block and copies existing items in O(N) amortized O(1)',
+        technicalComponent: 'Dynamic array growth (doubling in this example)',
+        roleInSystem: 'A resize copies N slots. Doubling spreads that work across enough appends for constant amortized append time. Java does not prescribe a fixed ArrayList growth factor.',
       },
     ],
     technicalBreakdownSteps: [
       {
         stepTitle: 'CPU Cache Line Advantage (Why Arrays Win in Practice)',
         detail:
-          'Modern CPUs fetch 64-byte cache lines at once. Reading arr[0] pulls arr[0..15] (for 32-bit ints) into L1 cache (~1ns). Linked List nodes are scattered randomly across the JVM heap, causing repeated L3/RAM cache misses (~80ns each).',
+          'Processors often fetch nearby bytes together. A 64-byte cache line can contain sixteen aligned 4-byte integers. Alignment, hardware and access order affect the benefit. Linked nodes may be farther apart.',
       },
       {
         stepTitle: 'Pointer Memory Overhead',
         detail:
-          'A Java int[] stores 4 bytes per number. A LinkedList<Integer> node allocates an Object header (12–16B) + boxed Integer (16B) + prev pointer (4–8B) + next pointer (4–8B) ≈ 40–48 bytes—over 10x more memory!',
+          'An int array stores primitive values. LinkedList<Integer> uses node objects with links and a reference to a boxed number, which may be shared. Exact memory use depends on the runtime and object layout.',
       },
       {
         stepTitle: 'When Linked Lists Actually Shine',
@@ -67,7 +67,7 @@ export const DESI_MODELS_PART_1: DesiMentalModelTopic[] = [
     codeFileName: 'CoachVsBaraatDemo.java',
     codeSnippet: `// Arrays = Reserved Train Coach (O(1) jump, cache-friendly)
 int[] coachB4 = new int[72];
-coachB4[42] = 9981; // TTE jumps directly to seat 42 -> baseAddr + 42 * 4 bytes
+coachB4[41] = 9981; // Seat 42 is index 41 because the first seat is index 0.
 
 // Doubly Linked List Node = Baraat dancer knowing prev & next hand
 final class BaraatNode {

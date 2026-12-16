@@ -1,3 +1,4 @@
+import { lessons } from '../features/start/lessons';
 import { ALGORITHMS_CATALOG } from './algorithmsCatalog';
 import { CURRICULUM_TOPICS } from '../features/topics/data/curriculumIndex';
 import { DSA28_PATTERNS, type CustomPattern28Problem } from './dsa28Patterns';
@@ -47,7 +48,17 @@ import {
 } from '../utils/globalSearchEngine';
 
 function buildStaticDocuments(): GlobalSearchDocument[] {
-  const docs: GlobalSearchDocument[] = [];
+  const docs: GlobalSearchDocument[] = lessons.map(lesson => ({
+    id: 'start:' + lesson.id,
+    category: 'studios',
+    studioLabel: 'Start here',
+    title: lesson.title,
+    subtitle: lesson.definition.term,
+    summary: lesson.goal,
+    keywords: ['start here', 'beginner', lesson.definition.meaning, lesson.reading.title, lesson.example],
+    action: { type: 'view', view: 'start', subSection: lesson.id },
+    priority: 10,
+  }));
 
   // 1. Top-level Studios & Workspaces
   const studioEntries: Array<Omit<GlobalSearchDocument, 'category' | 'priority'> & { priority?: number }> = [

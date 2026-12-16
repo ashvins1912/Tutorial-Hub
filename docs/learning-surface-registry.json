@@ -6,7 +6,7 @@
     "auditDate": "2026-11-25",
     "trackedFileCount": 517
   },
-  "purpose": "Machine-checkable first-pass map of every TopView value to representative entry components, canonical data sources, API routes and existing test files. This is a discoverability and path-integrity inventory, not a claim that mapped content is complete or verified.",
+  "purpose": "Map each TopView to learning content, components, API routes and tests. Registry membership records scope only. Runtime variants require separate evidence.",
   "qualityStateSemantics": {
     "inventory": "A surface and its representative source paths are catalogued.",
     "notAssessed": "Technical correctness, content completeness, accessibility and runtime behavior have not been certified by this registry."
@@ -74,7 +74,16 @@
         "src/features/ai-academy/services/aiAcademyEndToEndRag.ts",
         "server/models/ProductionRagDocument.ts",
         "server/services/productionRag.ts",
-        "server/services/ragGenerationProvider.ts"
+        "server/services/ragGenerationProvider.ts",
+        "src/features/ai-academy/data/aiEngineeringAcceleratorArchitecture.ts",
+        "src/features/ai-academy/data/aiEngineeringAdvancedProduction.ts",
+        "src/features/ai-academy/data/aiEngineeringDeepLearningTransformers.ts",
+        "src/features/ai-academy/data/aiEngineeringFineTuning.ts",
+        "src/features/ai-academy/data/aiEngineeringOfflineRailway.ts",
+        "src/features/ai-academy/data/aiEngineeringRealTimeRagUpgrades.ts",
+        "src/features/ai-academy/data/aiEngineeringSelfLearningRag.ts",
+        "src/features/ai-academy/data/aiEngineeringSystemsPracticum.ts",
+        "src/features/start/guides.ts"
       ],
       "apiRoutes": [
         "server/routes/aiAcademyProgressRoutes.ts",
@@ -109,7 +118,17 @@
       "dataSources": [
         "src/data/aiEngineeringData.ts",
         "src/data/aiStudioDeepEnrichmentData.ts",
-        "src/data/llmFrontierArchitectureData.ts"
+        "src/data/llmFrontierArchitectureData.ts",
+        "src/data/agenticAiMasterbook200Data.ts",
+        "src/data/agenticAiMasterbookPart1.ts",
+        "src/data/agenticAiMasterbookPart2.ts",
+        "src/data/aiMlHarnessHandbookData.ts",
+        "src/data/aiWeightsAndOpsData.ts",
+        "src/data/springAi2AdvancedDepthData.ts",
+        "src/data/springAi2CurriculumData.ts",
+        "src/data/springAi2ModulesPart1.ts",
+        "src/data/springAi2ModulesPart2.ts",
+        "src/data/springAi2Types.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -132,7 +151,26 @@
         "src/data/algorithmsMasterCorePack.ts",
         "src/data/algorithmsMasterAdvancedPack.ts",
         "src/data/algorithmsMasterSystemsPack.ts",
-        "src/data/algorithmCombinationsAndRoadmap.ts"
+        "src/data/algorithmCombinationsAndRoadmap.ts",
+        "src/data/algorithmLogicBoards.ts",
+        "src/data/algorithmLogicBoardsAdvA.ts",
+        "src/data/algorithmLogicBoardsAdvB.ts",
+        "src/data/algorithmLogicBoardsCoreA.ts",
+        "src/data/algorithmLogicBoardsCoreB.ts",
+        "src/data/algorithmMasterMetadata.ts",
+        "src/data/algorithmTutorGuides.ts",
+        "src/data/algorithmUpgradeLadders.ts",
+        "src/data/algorithmsAdvDp.ts",
+        "src/data/algorithmsAdvGraphs.ts",
+        "src/data/algorithmsAdvMathRand.ts",
+        "src/data/algorithmsAdvStrings.ts",
+        "src/data/algorithmsAdvTrees.ts",
+        "src/data/algorithmsPracticeExtras.ts",
+        "src/data/algorithmsSpecialistPack.ts",
+        "src/data/dbNamedAlgorithmsArchitectureData.ts",
+        "src/data/logicBoardMathTypes.ts",
+        "src/features/visualizer/data/algorithmComplexityProfiles.ts",
+        "src/features/visualizer/data/complexityComparisonData.ts"
       ],
       "apiRoutes": [],
       "testFiles": [
@@ -177,7 +215,11 @@
         "src/data/databaseTaxonomyAndSqlData.ts",
         "src/data/dbQueryDataFlowData.ts",
         "src/data/databaseVisualData.ts",
-        "src/data/mongooseSchemas.ts"
+        "src/data/mongooseSchemas.ts",
+        "src/data/dataEngAndAiDbData.ts",
+        "src/data/dbCompleteObjectsAndSchemaData.ts",
+        "src/data/dbDeepGapVisualTopicsData.ts",
+        "src/data/sqlMasteryIntelligenceData.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -199,7 +241,13 @@
       "dataSources": [
         "src/data/devopsCloudCurriculumData.ts",
         "src/data/devopsCloudDeepGapsData.ts",
-        "src/data/dockerK8sCloudDevTutorialData.ts"
+        "src/data/dockerK8sCloudDevTutorialData.ts",
+        "src/data/backendDevopsHandbooksData.ts",
+        "src/data/cloudDevVisualAnimationsData.ts",
+        "src/data/cloudFintechDeploymentData.ts",
+        "src/data/desiMentalModelsPart4DsaDevops.ts",
+        "src/data/desiMentalModelsPart7CloudAiNet.ts",
+        "src/data/devopsMasterclassBlueprints.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -239,7 +287,11 @@
       "dataSources": [
         "src/data/fullStackArchitectureData.ts",
         "src/data/fullStackDeepEnrichmentData.ts",
-        "src/data/runtimeAndInfraInternalsData.ts"
+        "src/data/runtimeAndInfraInternalsData.ts",
+        "src/data/backendMasterbook30DaysData.ts",
+        "src/data/computerNetworkingMasteryData.ts",
+        "src/data/internetSearchAiWebData.ts",
+        "src/data/networkingAdvancedDepthData.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -280,7 +332,23 @@
         "src/features/intelligent-engine/components/PublishedLessonView.tsx"
       ],
       "dataSources": [
-        "src/data/canonicalDataRegistry.ts"
+        "src/data/canonicalDataRegistry.ts",
+        "src/data/componentCatalog.ts",
+        "src/data/desiMentalModelsData.ts",
+        "src/data/desiMentalModelsPart1.ts",
+        "src/data/desiMentalModelsPart2.ts",
+        "src/data/desiMentalModelsPart3.ts",
+        "src/data/desiMentalModelsPart5OsDb.ts",
+        "src/data/desiMentalModelsPart6OodMicro.ts",
+        "src/data/desiMentalModelsTypes.ts",
+        "src/data/desiPracticalGuides.ts",
+        "src/data/desiPracticalGuidesPart1.ts",
+        "src/data/desiPracticalGuidesPart2.ts",
+        "src/data/globalSearchCatalog.ts",
+        "src/data/knowledgeLinkRegistry.ts",
+        "src/data/sharedTopicAcademy.ts",
+        "src/data/topicDesiEnrichments.ts",
+        "src/data/topicLogicBoards.ts"
       ],
       "apiRoutes": [
         "server/modules/content-authoring/contentAuthoring.routes.ts",
@@ -313,7 +381,11 @@
         "src/data/languagesTutorialData.ts",
         "src/data/javaPythonCodingMasteryData.ts",
         "src/data/langCollectionsConcurrencyData.ts",
-        "src/data/langConcurrencyExceptionsData.ts"
+        "src/data/langConcurrencyExceptionsData.ts",
+        "src/data/javaToPythonThinkingData.ts",
+        "src/data/langOopCustomDsData.ts",
+        "src/data/multithreadingConcurrencyLabData.ts",
+        "src/data/versionEvolutionData.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -349,7 +421,8 @@
       "dataSources": [
         "src/data/ood/oopsAndSolidData.ts",
         "src/data/ood/patternsAndOodData.ts",
-        "src/data/ood/extendedPatternsData.ts"
+        "src/data/ood/extendedPatternsData.ts",
+        "src/data/ood/oodTypes.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -365,7 +438,10 @@
       "componentPaths": [
         "src/components/os/OperatingSystemsStudio.tsx"
       ],
-      "dataSources": [],
+      "dataSources": [
+        "src/data/operatingSystemsData.ts",
+        "src/data/osDesiMentalModelsData.ts"
+      ],
       "apiRoutes": [],
       "testFiles": []
     },
@@ -383,7 +459,8 @@
         "src/features/pattern-forge-unified/components/TraceVisualizationPlayer.tsx",
         "src/features/pattern-forge-unified/components/StageImplementView.tsx",
         "src/features/pattern-forge-unified/components/StagePracticeView.tsx",
-        "src/features/pattern-forge-unified/components/StageMasterView.tsx"
+        "src/features/pattern-forge-unified/components/StageMasterView.tsx",
+        "src/features/start/PatternStudy.tsx"
       ],
       "dataSources": [
         "src/features/pattern-forge-unified/useUnifiedLearningStore.ts",
@@ -392,7 +469,9 @@
         "shared/patternForgeCurriculum.ts",
         "shared/pilotPatternsData.ts",
         "shared/traceEngine.ts",
-        "shared/masteryEngine.ts"
+        "shared/masteryEngine.ts",
+        "src/features/start/patterns.ts",
+        "src/features/start/patternLanguages.ts"
       ],
       "apiRoutes": [
         "server/routes/learningEngineRoutes.ts"
@@ -465,7 +544,19 @@
         "src/data/dsa28Patterns.ts",
         "src/data/productCompanyMasterBank.ts",
         "src/data/highRoi45.ts",
-        "src/data/topInterview100.ts"
+        "src/data/topInterview100.ts",
+        "server/seed/masterInterviewProblemSeed.ts",
+        "server/seed/masterProblemLessonAuthor.ts",
+        "server/db/seedMasterInterviewProblems.ts",
+        "src/data/dsa28PatternTemplates.ts",
+        "src/data/leetcode75.ts",
+        "src/data/topInterviewProblemsA.ts",
+        "src/data/topInterviewProblemsB.ts",
+        "src/data/topInterviewProblemsC.ts",
+        "src/data/topProblemHelpers.ts",
+        "src/features/topics/data/curatedInterviewBank.ts",
+        "shared/masterInterviewInventory.ts",
+        "shared/interviewHints.ts"
       ],
       "apiRoutes": [
         "server/routes/interviewProblemRoutes.ts"
@@ -528,7 +619,9 @@
       "dataSources": [
         "src/features/solver-studio/systemProblemsAdapter.ts",
         "src/data/problems.ts",
-        "src/data/algorithmsCatalog.ts"
+        "src/data/algorithmsCatalog.ts",
+        "src/data/patternDrillScenarios.ts",
+        "src/features/quiz/data/constraintDrills.ts"
       ],
       "apiRoutes": [
         "server/routes/universalSolverRoutes.ts",
@@ -578,7 +671,15 @@
         "src/data/systemDesignMasterRoadmapData.ts",
         "src/data/systemDfdLibraryData.ts",
         "src/data/realWorldSystemBlueprintsData.ts",
-        "src/data/realWorldPlaygroundBlueprints.ts"
+        "src/data/realWorldPlaygroundBlueprints.ts",
+        "src/data/blueprints.ts",
+        "src/data/bookMyShowHandbookData.ts",
+        "src/data/caseStudies30MasterbookData.ts",
+        "src/data/eventDrivenAnd30ConceptsData.ts",
+        "src/data/realWorldBlueprintMermaidDfdData.ts",
+        "src/data/systemDesignHandbookData.ts",
+        "src/data/systemDesignMermaidFlowsData.ts",
+        "src/data/systemDesignMockInterviewData.ts"
       ],
       "apiRoutes": [
         "server/routes/systemDesignAiRoutes.ts"
@@ -599,7 +700,10 @@
         "src/components/CompleteDsaRoadmap.tsx",
         "src/components/MasteryStepper.tsx",
         "src/components/DpLearningLab.tsx",
-        "src/components/MatrixProblemBank.tsx"
+        "src/components/MatrixProblemBank.tsx",
+        "src/features/start/InterviewHints.tsx",
+        "src/features/topics/components/InterviewProblemCatalogPanel.tsx",
+        "src/features/start/InterviewPractice.tsx"
       ],
       "dataSources": [
         "src/features/topics/data/curriculumIndex.ts",
@@ -608,11 +712,32 @@
         "src/data/curriculum.ts",
         "src/data/dpPracticeProblems.ts",
         "src/data/matrixProblems.ts",
-        "src/data/dpGuidedLessons.ts"
+        "src/data/dpGuidedLessons.ts",
+        "src/data/dsaHandwrittenQuickNotesData.ts",
+        "src/data/dsaLineByLineMasteryData.ts",
+        "src/data/dsaLineByLinePatternsPart1.ts",
+        "src/data/dsaLineByLinePatternsPart2.ts",
+        "src/features/recursion-lab/data/recursionLabData.ts",
+        "src/features/topics/data/curriculumDfdBuilder.ts",
+        "src/features/topics/data/deepBlueprintsPart1.ts",
+        "src/features/topics/data/deepBlueprintsPart2.ts",
+        "src/features/topics/data/deepTopicBlueprints.ts",
+        "src/features/topics/data/topicExpertisePlaybooks.ts",
+        "src/features/topics/data/topicsAdvanced.ts",
+        "src/features/topics/data/topicsAppliedFuzzy.ts",
+        "src/features/topics/data/topicsFoundations.ts",
+        "src/features/topics/data/topicsIntermediate.ts",
+        "src/features/topics/data/topicsRecursionBacktrackingSorting.ts",
+        "shared/interviewHints.ts",
+        "shared/masterInterviewInventory.ts",
+        "src/features/start/guides.ts",
+        "src/features/start/interviewPrograms.json",
+        "src/features/start/interviewTraces.json"
       ],
       "apiRoutes": [
         "server/routes/contentBootstrapRoutes.ts",
-        "server/routes/learningProgressRoutes.ts"
+        "server/routes/learningProgressRoutes.ts",
+        "server/routes/interviewProblemRoutes.ts"
       ],
       "testFiles": [
         "tests/dsa/arrays-batch-01.test.mjs",
@@ -626,7 +751,53 @@
         "tests/content-authoring/100-percent-audit-ledger.test.mjs",
         "tests/dsa/topic-completeness-pilot.test.mjs",
         "tests/content-authoring/dp-learning-lab-code-examples.test.mjs",
-        "tests/content-authoring/dsa-roadmap-quality.test.mjs"
+        "tests/content-authoring/dsa-roadmap-quality.test.mjs",
+        "tests/content-authoring/interview-practice.test.mjs",
+        "tests/content-authoring/interview-reference.py"
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start here",
+      "kind": "curriculum",
+      "navigation": "primary",
+      "summary": "First programming steps, prerequisite lessons, worked examples and local practice reminders.",
+      "qualityState": "inventory",
+      "verificationState": "not_assessed",
+      "componentPaths": [
+        "src/features/start/StartHere.tsx",
+        "src/features/start/StudyLabs.tsx",
+        "src/features/start/Primer.tsx",
+        "src/App.tsx",
+        "src/features/start/BookGuide.tsx",
+        "src/features/start/Project.tsx",
+        "src/features/start/QuickChecks.tsx",
+        "src/features/start/InterviewHints.tsx",
+        "src/features/start/InterviewPractice.tsx"
+      ],
+      "dataSources": [
+        "src/features/start/lessons.ts",
+        "src/features/start/guides.ts",
+        "src/features/start/trace.ts",
+        "src/features/start/books.ts",
+        "src/features/start/checkout.ts",
+        "server/data/startChecks.ts",
+        "shared/unifiedLearningContract.ts",
+        "src/features/start/adapter.ts",
+        "shared/learningStageEngine.ts",
+        "src/features/start/version.ts",
+        "src/features/start/interviewPrograms.json",
+        "src/features/start/interviewTraces.json",
+        "shared/interviewHints.ts",
+        "shared/masterInterviewInventory.ts"
+      ],
+      "apiRoutes": [
+        "server/routes/learningEngineRoutes.ts"
+      ],
+      "testFiles": [
+        "tests/content-authoring/beginner-study.test.mjs",
+        "tests/content-authoring/interview-practice.test.mjs",
+        "tests/content-authoring/interview-reference.py"
       ]
     }
   ]

@@ -1,0 +1,140 @@
+.study {
+  --line: #d6e0e5;
+  --ink: #0f6861;
+  --soft: #e7f6f2;
+  --paper: white;
+  max-width: 1110px;
+  margin: auto;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.dark .study {
+  --line: #354559;
+  --ink: #77ddcc;
+  --soft: #113439;
+  --paper: #0f1b30;
+}
+.study section,
+.study aside {
+  background: var(--paper);
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.study aside {
+  padding: 12px;
+}
+@media (min-width: 1024px) {
+  .study aside {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+  }
+}
+.study h2 {
+  font-weight: 740;
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  margin-top: 12px;
+  scroll-margin-top: 12rem;
+}
+.study h3 {
+  font-size: 1.24rem;
+  letter-spacing: -0.015em;
+  font-weight: 680;
+}
+.study .kicker {
+  color: var(--ink);
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 720;
+  letter-spacing: 0.1em;
+}
+.study p,
+.study pre,
+.study details {
+  margin: 0.9rem 0;
+}
+.study .definition {
+  padding: 1rem 1.2rem;
+  background: var(--soft);
+  border-inline-start: 4px solid var(--ink);
+  border-radius: 3px 12px 12px 3px;
+}
+.study summary,
+.study a {
+  color: var(--ink);
+  font-weight: 620;
+  cursor: pointer;
+}
+.study a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.study button,
+.study input,
+.study select {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  background: var(--paper);
+  color: inherit;
+}
+.study label,
+.study input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.study button {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+}
+.study button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.study button.primary {
+  color: white;
+  background: #09685f;
+}
+.study nav button {
+  width: 100%;
+  border-color: transparent;
+  line-height: 1.4;
+  padding: 10px 8px;
+}
+.study button:enabled:hover,
+.study button[aria-current],
+.study button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--ink);
+}
+.study :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.study pre {
+  background: #111e32;
+  color: #eaf2ff;
+  border-radius: 14px;
+  padding: 14px 0;
+  white-space: pre-wrap;
+  font-size: 0.91rem;
+}
+.study pre span {
+  display: block;
+  padding: 2px 16px;
+}
+.study .current-line {
+  background: #185954;
+  border-inline-start: 4px solid #7df2d9;
+  padding-inline-start: 12px;
+}
