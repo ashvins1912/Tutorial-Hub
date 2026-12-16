@@ -31,6 +31,20 @@ The last lesson, bookmarks, goal and review dates are stored in this browser und
 
 For the checkout project, download **checkout.py** under **Build a checkout with Python and SQL**. Open the file in Python 3.12 IDLE and press F5. The output should be `Total 90`, `Total 90`, then `Orders 1`. The database lasts one run. No external payments, concurrent writers or real customer data are involved.
 
+## Pattern workshops
+
+Open **Pattern workshops** and choose a topic. **Understand** introduces the idea and a reading. **Visualize** has three walkthroughs. Pause on each step and predict what will change. You can also read the complete transcript. **Implement** compares time and memory and gives you a small program in Python, Java or JavaScript. **Practice** has two boundary cases, a debugging task, a problem combining techniques and related coding problems. **Master** asks you to adapt the idea. Write your own solution before revealing the explanation.
+
+For example, when changing a minimum-coin problem into a counting problem, try making 4 from coins of values 1 and 2. The minimum is two coins. The three combinations are four ones, two ones and a two, and two twos. A minimum keeps only the cheapest choice and loses the other ways. Explain why reversing the order of the same coins should leave the count unchanged.
+
+The 84 walkthroughs are authored teaching sequences. A replay can illustrate a different input from the example program. The 84 runnable programs have separate output checks. Self-study tasks and their visible answers cannot certify an unseen assessment. Only the three existing Pattern Forge pilots have published grading. Each of the other 25 topics needs an independent review and private assessment evidence before promotion.
+
+## Offline reading and multiple tabs
+
+Run `npm run export:study` in the repository after installing dependencies. Open `build/Tutorial-Hub-workbook.html` in a browser. It includes the paths, lessons, project, reading guides, pattern workshops, interview solutions and PDF page notes. Expand a section to see its examples. Interactive labs, quick-check feedback and saved progress require the application. External references need an internet connection.
+
+In the application, open a second study tab with the same browser and account. Bookmark a lesson, switch to another lesson in the second tab, and record practice there. Both tabs should reflect the saved lessons and practice count while keeping their own reading positions. If browser storage is unavailable, changes can last only in the current tab.
+
 ## Interview practice
 
 Open **Python practice** and choose **Arrays → Two Sum**. Read the question before expanding the hint. For the input [3, 3] and target 6, you need two different positions. At the first 3 the lookup table is empty. Saving position 0 makes it available at the second 3. That lookup returns [0, 1]. With only one 2 and target 4, the table is empty at the only lookup, so the answer is [].
@@ -83,6 +97,7 @@ From the project root with Node 22, JDK 21 and Python 3.12 installed, run the fo
 ```sh
 npm run lint
 npm run audit:study
+npm run export:study
 npm run audit:learning-surfaces
 npm run audit:learning-content
 node --import tsx scripts/study-coverage.mjs --details > /tmp/study-coverage.json

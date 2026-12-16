@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 25,
-    "contentSourcePathCount": 313,
-    "testSourcePathCount": 38,
-    "allRegisteredPathCount": 351
+    "contentSourcePathCount": 316,
+    "testSourcePathCount": 39,
+    "allRegisteredPathCount": 355
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -318,6 +318,20 @@
       ],
       "surfaceIds": [
         "roadmap"
+      ]
+    },
+    {
+      "path": "server/middleware/requireAuth.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "start"
       ]
     },
     {
@@ -2592,7 +2606,8 @@
       ],
       "surfaceIds": [
         "pattern-forge",
-        "roadmap"
+        "roadmap",
+        "start"
       ],
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4211,7 +4226,8 @@
         "component"
       ],
       "surfaceIds": [
-        "pattern-forge"
+        "pattern-forge",
+        "start"
       ]
     },
     {
@@ -4338,6 +4354,7 @@
       ],
       "surfaceIds": [
         "ai-academy",
+        "pattern-forge",
         "start",
         "workspace"
       ]
@@ -4387,6 +4404,20 @@
       ]
     },
     {
+      "path": "src/features/start/notes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
       "path": "src/features/start/patternLanguages.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4397,7 +4428,8 @@
         "data"
       ],
       "surfaceIds": [
-        "pattern-forge"
+        "pattern-forge",
+        "start"
       ]
     },
     {
@@ -4411,7 +4443,8 @@
         "data"
       ],
       "surfaceIds": [
-        "pattern-forge"
+        "pattern-forge",
+        "start"
       ]
     },
     {
@@ -4439,6 +4472,21 @@
         "data"
       ],
       "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/workshops.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "pattern-forge",
         "start"
       ]
     },
@@ -5162,6 +5210,20 @@
       "evidence": []
     },
     {
+      "path": "tests/content-authoring/study-routes.test.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
+    },
+    {
       "path": "tests/content-authoring/visualization-renderer.test.mjs",
       "roles": [
         "global-test"
@@ -5608,9 +5670,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 313,
-    "testPathCount": 38,
-    "allPathCount": 351,
+    "registeredContentPathCount": 316,
+    "testPathCount": 39,
+    "allPathCount": 355,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

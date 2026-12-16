@@ -150,5 +150,7 @@ jobs:
         run: node --test tests/content-authoring/topic-content-inventory.test.mjs
       - name: Reconcile learning evidence and check study coverage
         run: npm run audit:study
+      - name: Generate the offline study workbook
+        run: npm run export:study
       - name: Build frontend
         run: npm run build

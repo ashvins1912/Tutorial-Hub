@@ -84,7 +84,7 @@ export const StageMasterView: React.FC<StageMasterViewProps> = ({ topic }) => {
     <div className="space-y-8">
       {topic.verificationStatus !== 'Published' && (
         <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-          <strong>{topic.title} is inventory-only.</strong> The full five-stage content and transfer assessment are not published for this pattern yet. This panel may show saved evidence, but it does not certify a completed course.
+          <strong>{topic.title} has a self-study workshop.</strong> The graded transfer assessment is awaiting publication. This panel may show saved evidence, but it does not certify a completed course.
         </div>
       )}
       {/* 8-Dimension Evidence-Based Mastery Dashboard */}

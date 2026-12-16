@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { lessons, studyPaths } from '../src/features/start/lessons.ts';
 import { studyUnit } from '../src/features/start/adapter.ts';
 import { books } from '../src/features/start/books.ts';
+import { workshops } from '../src/features/start/workshops.ts';
+import { DSA28_PATTERNS } from '../src/data/dsa28Patterns.ts';
 import { exercises } from '../src/features/start/patterns.ts';
 import { dsaGuides, aiGuides } from '../src/features/start/guides.ts';
 import { evaluateLearningProgress } from '../shared/learningStageEngine.ts';
@@ -47,6 +49,21 @@ for (const slug of allSlugs) {
   const id = aliases[slug] ?? slug;
   assert.ok(programs[id]?.cases.length >= 2 && traces[id]?.length, slug);
 }
+const workshopRows = DSA28_PATTERNS.map(({ id, problems }) => {
+  const w = workshops[id];
+  assert.ok(w && dsaGuides[w.reading] && exercises[id], id);
+  return {
+    id,
+    concepts: w.concepts.length,
+    walkthroughs: [exercises[id].trace, ...w.traces].length,
+    comparisons: w.comparisons.length,
+    linkedProblems: new Set(problems.map((p) => p.url)).size,
+    boundaries: w.edges.length,
+    debugging: Boolean(w.debug[1]),
+    combined: Boolean(w.mixed[1]),
+    transferWithFeedback: Boolean(exercises[id].transfer && w.reflection),
+  };
+});
 const report = {
   inventory: ledger.baseline,
   dataFiles: data.length,
@@ -57,6 +74,8 @@ const report = {
   modulesWithGuidedReading: Object.keys(dsaGuides).length,
   aiPhasesWithGuidedReading: Object.keys(aiGuides).length,
   patternExamples: Object.keys(exercises).length,
+  ungradedWorkshops: workshopRows.length,
+  guidedWalkthroughs: workshopRows.reduce((total, row) => total + row.walkthroughs, 0),
   patternPilots: PATTERN_FORGE_TOPICS.filter((t) => t.isPilotReference).length,
   interviewPracticeEntries: allSlugs.length,
   distinctPythonPrograms: Object.keys(programs).length,
@@ -81,6 +100,7 @@ if (process.argv.includes('--details')) {
     status: quality.surfaces.find((v) => v.surfaceId === s.id)?.contentStatus,
   }));
   report.units = units;
+  report.workshops = workshopRows;
   report.interview = MASTER_INTERVIEW_PROBLEM_ADDITIONS.map((p) => ({
     slug: p.slug,
     topic: p.topicId,

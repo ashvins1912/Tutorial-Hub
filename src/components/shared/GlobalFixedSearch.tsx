@@ -24,6 +24,7 @@ import type {
 } from '../../utils/globalSearchEngine';
 
 interface GlobalFixedSearchProps {
+  inlineLauncher?: boolean;
   customProblems: CustomPattern28Problem[];
   onNavigate: (doc: GlobalSearchDocument) => void;
 }
@@ -114,7 +115,7 @@ function highlightText(text: string, terms: string[]): ReactNode {
   });
 }
 
-export function GlobalFixedSearch({ customProblems, onNavigate }: GlobalFixedSearchProps) {
+export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }: GlobalFixedSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [matchMode, setMatchMode] = useState<SearchMatchMode>('hybrid');
@@ -248,8 +249,10 @@ export function GlobalFixedSearch({ customProblems, onNavigate }: GlobalFixedSea
 
   return (
     <>
-      {/* Fixed-Position Global Search Launcher — always visible regardless of scroll */}
-      <div className="fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5">
+      {/* Leave the lesson controls unobstructed in guided study. */}
+      <div className={inlineLauncher
+        ? 'mx-auto flex w-full max-w-[1920px] justify-end px-3 pt-3 sm:px-6'
+        : 'fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5'}>
         <button
           type="button"
           onClick={() => setOpen(true)}

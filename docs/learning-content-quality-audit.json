@@ -542,7 +542,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 7,
-        "mappedDataSources": 9,
+        "mappedDataSources": 11,
         "mappedApiRoutes": 1,
         "mappedTestFiles": 1
       },
@@ -899,10 +899,10 @@
         "accessibility review where interactive"
       ],
       "knownEvidence": {
-        "mappedComponents": 9,
-        "mappedDataSources": 14,
-        "mappedApiRoutes": 1,
-        "mappedTestFiles": 3
+        "mappedComponents": 10,
+        "mappedDataSources": 19,
+        "mappedApiRoutes": 2,
+        "mappedTestFiles": 4
       }
     }
   ]

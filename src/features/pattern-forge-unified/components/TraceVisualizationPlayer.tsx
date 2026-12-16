@@ -97,7 +97,7 @@ export const TraceVisualizationPlayer: React.FC<TraceVisualizationPlayerProps> =
   if (!trace || !currentStep) {
     return (
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-sm text-slate-600 dark:text-slate-400">
-        Interactive traces are not yet authored for this pattern ({topic.verificationStatus}). Switch to a Published pilot pattern (HashMap &amp; HashSet, Sliding Window, or Dynamic Programming) to run the live visualization engine.
+        The guided walkthroughs above support self-study. Live traces with graded checkpoints are unavailable for this pattern ({topic.verificationStatus}). Switch to a Published pilot pattern (HashMap &amp; HashSet, Sliding Window, or Dynamic Programming) to run the live visualization engine.
       </div>
     );
   }

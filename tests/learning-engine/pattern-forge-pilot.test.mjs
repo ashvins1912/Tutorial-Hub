@@ -109,9 +109,9 @@ test('25 inventory-only Pattern Forge topics remain unpublished and every stage 
   const practice = read('../../src/features/pattern-forge-unified/components/StagePracticeView.tsx');
   const master = read('../../src/features/pattern-forge-unified/components/StageMasterView.tsx');
   assert.match(understand, /intentionally NOT labeled Published/);
-  assert.match(trace, /Interactive traces are not yet authored/);
+  assert.match(trace, /Live traces with graded checkpoints are unavailable/);
   assert.match(implement, /implementations are not yet published/);
-  assert.match(practice, /currently authored for the 3 Published pilot patterns/);
+  assert.match(practice, /Scored practice and pattern recognition are available in the published pilots/);
   assert.match(master, /topic\.verificationStatus !== 'Published'/);
   assert.match(master, /role="status"/);
   assert.match(master, /does not certify a completed course/);

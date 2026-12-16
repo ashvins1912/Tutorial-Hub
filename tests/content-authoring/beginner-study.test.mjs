@@ -243,3 +243,49 @@ test('goal paths include every prerequisite before use and cover the full beginn
   }
   assert.deepEqual(full, ids);
 });
+
+test('every pattern has guided activities, separate answer explanations and topic readings', async () => {
+  const { workshops } = await import('../../src/features/start/workshops.ts');
+  assert.deepEqual(new Set(Object.keys(workshops)), new Set(Object.keys(exercises)));
+  const prompts = new Set();
+  for (const { id, problems } of DSA28_PATTERNS) {
+    const w = workshops[id];
+    checkSource(dsaGuides[w.reading]);
+    for (const list of [w.concepts, w.traces, w.comparisons, w.edges]) assert.equal(list.length, 2, id);
+    for (const text of [...w.concepts, ...w.comparisons, w.reflection]) assert.ok(text.length >= 35, id);
+    for (const trace of w.traces) {
+      assert.ok(trace.length >= 3 && trace.every((frame) => frame.trim().length > 8), id);
+      assert.equal(new Set(trace).size, trace.length);
+    }
+    for (const [prompt, answer] of [...w.edges, w.debug, w.mixed]) {
+      assert.ok(prompt.endsWith('?') && answer.length >= 14, id + ' ' + prompt);
+      assert.ok(!prompts.has(prompt), prompt);
+      prompts.add(prompt);
+    }
+    assert.ok(new Set(problems.map((p) => p.url)).size >= 3, id);
+    for (const p of problems) assert.ok(p.keyIdea && p.url.startsWith('https://'), id);
+  }
+});
+
+test('saves and scheduled reviews preserve other tab changes and reject repeated early reviews', async () => {
+  const { applyStudyAction: change, due } = await import('../../src/features/start/notes.ts');
+  const start = { current: 'loops', reviews: {}, saved: [] };
+  const a = change(start, { type: 'bookmark', id: 'loops', save: true });
+  const b = change(a, { type: 'go', id: 'binary' });
+  const c = change(b, { type: 'bookmark', id: 'binary', save: true });
+  assert.deepEqual(c.saved, ['loops', 'binary']);
+  assert.deepEqual(change(c, { type: 'bookmark', id: 'loops', save: false }).saved, ['binary']);
+  let state = c;
+  const now = 12345;
+  for (const day of [0, 1, 3, 7, 14, 30]) {
+    const at = now + day * 86400000;
+    if (day) assert.equal(due(state.reviews.loops), at);
+    const action = { type: 'practice', id: 'loops', at };
+    state = change(state, action);
+    assert.equal(change(state, action), state);
+    assert.equal(state.current, 'binary');
+  }
+  assert.equal(due(state.reviews.loops), undefined);
+  assert.equal(state.reviews.loops.length, 6);
+  assert.deepEqual(start.saved, []);
+});

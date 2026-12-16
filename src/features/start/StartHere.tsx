@@ -2,37 +2,17 @@ import { InterviewHints } from './InterviewHints';
 import { Project } from './Project';
 import { BookGuide } from './BookGuide';
 import { QuickChecks } from './QuickChecks';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Bookmark, ChevronLeft, ChevronRight, ExternalLink, List, Search } from 'lucide-react';
-import { SPACED_REVISION_INTERVALS } from '../../../shared/masteryEngine';
 import type { TopView } from '../../store/usePatternForgeStore';
 import { lessons, studyPaths, type Lesson } from './lessons';
 import { SearchLab, CartLab, JoinLab, RetryLab, VectorLab } from './StudyLabs';
 import './study.css';
 
-type Notes = { path?: string; current: string; saved: string[]; reviews: Record<string, number[]> };
-const isLesson = (id: string) => lessons.some((l) => l.id === id);
-function read(key: string): Notes {
-  const notes: Notes = { current: lessons[0].id, saved: [], reviews: {} };
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || '{}');
-    if (studyPaths.some((p) => p.id === raw.path)) notes.path = raw.path;
-    if (isLesson(raw.current)) notes.current = raw.current;
-    if (Array.isArray(raw.saved)) notes.saved = raw.saved.filter(isLesson);
-    for (const { id } of lessons) {
-      const history = raw.reviews?.[id];
-      if (Array.isArray(history)) notes.reviews[id] = history.filter(Number.isFinite);
-    }
-  } catch {
-    /* Use in-memory notes when browser storage is unavailable. */
-  }
-  return notes;
-}
+import { due, read, applyStudyAction, type StudyAction } from './notes';
 
-function due(history?: number[]) {
-  if (!history?.length || history.length > SPACED_REVISION_INTERVALS.length) return;
-  return history[0] + SPACED_REVISION_INTERVALS[history.length - 1] * 86400000;
-}
+const PatternLibrary = lazy(() => import('./PatternStudy'));
+const isLesson = (id: string) => lessons.some((l) => l.id === id);
 
 function Walkthrough({ lesson }: { lesson: Lesson }) {
   const [step, setStep] = useState(-1);
@@ -131,6 +111,7 @@ export function StartHere({ userId, initial, navigate }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [open, setOpen] = useState(false);
+  const [showPatterns, setShowPatterns] = useState(false);
   const [temporary, setTemporary] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const [now, setNow] = useState(Date.now);
@@ -146,17 +127,33 @@ export function StartHere({ userId, initial, navigate }: Props) {
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
+  // Each tab keeps its own place. Only saves, reviews and goals propagate.
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(notes));
-    } catch {
-      setTemporary(true);
+    function sync(event: StorageEvent) {
+      if (event.key !== null && event.key !== storageKey) return;
+      const latest = read(storageKey);
+      setNotes((n) => ({ ...latest, current: n.current }));
     }
-  }, [notes, storageKey]);
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [storageKey]);
+
+  function update(action: StudyAction) {
+    const latest = temporary ? notes : read(storageKey, notes);
+    const updated = applyStudyAction(latest, action);
+    if (!temporary) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(updated));
+      } catch {
+        setTemporary(true);
+      }
+    }
+    setNotes({ ...updated, current: action.type === 'go' ? action.id : notes.current });
+  }
 
   function go(id: string, stack: string[] = []) {
     if (!isLesson(id)) return;
-    setNotes((n) => ({ ...n, current: id }));
+    update({ type: 'go', id });
     setOpen(false);
     setTrail(stack);
     requestAnimationFrame(() => heading.current?.focus());
@@ -208,7 +205,7 @@ export function StartHere({ userId, initial, navigate }: Props) {
           aria-label="Learning goal"
           className="max-w-full"
           value={notes.path ?? ''}
-          onChange={(e) => setNotes({ ...notes, path: e.target.value })}
+          onChange={(e) => update({ type: 'goal', path: e.target.value })}
         >
           <option value="">Browse all lessons</option>
           {studyPaths.map((p) => (
@@ -242,6 +239,17 @@ export function StartHere({ userId, initial, navigate }: Props) {
               <p>{path.check}</p>
             </details>
           </div>
+        )}
+      </details>
+      <details
+        className="rounded-xl border border-slate-300 dark:border-slate-700 p-4"
+        onToggle={(e) => setShowPatterns(e.currentTarget.open)}
+      >
+        <summary>Pattern workshops · 28 topics in Python, Java and JavaScript</summary>
+        {showPatterns && (
+          <Suspense fallback={<p role="status">Loading workshops…</p>}>
+            <PatternLibrary />
+          </Suspense>
         )}
       </details>
       <InterviewHints />
@@ -294,12 +302,7 @@ export function StartHere({ userId, initial, navigate }: Props) {
               </span>
               <button
                 aria-pressed={saved}
-                onClick={() =>
-                  setNotes({
-                    ...notes,
-                    saved: saved ? notes.saved.filter((id) => id !== lesson.id) : [...notes.saved, lesson.id],
-                  })
-                }
+                onClick={() => update({ type: 'bookmark', id: lesson.id, save: !saved })}
               >
                 <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} />
                 {saved ? 'Saved' : 'Save'}
@@ -369,9 +372,7 @@ export function StartHere({ userId, initial, navigate }: Props) {
             </p>
             <button
               disabled={history.length > 0 && !ready(lesson.id)}
-              onClick={() =>
-                setNotes({ ...notes, reviews: { ...notes.reviews, [lesson.id]: [...history, Date.now()] } })
-              }
+              onClick={() => update({ type: 'practice', id: lesson.id, at: Date.now() })}
             >
               {history.length ? 'Record review' : 'I practised this'}
             </button>

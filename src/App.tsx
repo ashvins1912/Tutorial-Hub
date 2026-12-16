@@ -707,6 +707,12 @@ export default function App() {
         </div>
       </header>
 
+      <GlobalFixedSearch
+        inlineLauncher={activeView === 'start'}
+        customProblems={customProblems}
+        onNavigate={handleGlobalSearchNavigate}
+      />
+
       <div className={`mx-auto grid w-full max-w-[1920px] flex-1 items-start gap-4 px-3 py-4 sm:px-6 ${
         isPrimaryNavCollapsed
           ? 'lg:grid-cols-[4.25rem_minmax(0,1fr)]'
@@ -1185,12 +1191,6 @@ export default function App() {
             setActiveView('roadmap');
           }
         }}
-      />
-
-      {/* Fixed-Position Global Search (Hybrid Context + N-Gram + Word Matching) */}
-      <GlobalFixedSearch
-        customProblems={customProblems}
-        onNavigate={handleGlobalSearchNavigate}
       />
     </div>
   );

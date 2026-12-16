@@ -471,7 +471,9 @@
         "shared/traceEngine.ts",
         "shared/masteryEngine.ts",
         "src/features/start/patterns.ts",
-        "src/features/start/patternLanguages.ts"
+        "src/features/start/patternLanguages.ts",
+        "src/features/start/workshops.ts",
+        "src/features/start/guides.ts"
       ],
       "apiRoutes": [
         "server/routes/learningEngineRoutes.ts"
@@ -773,7 +775,8 @@
         "src/features/start/Project.tsx",
         "src/features/start/QuickChecks.tsx",
         "src/features/start/InterviewHints.tsx",
-        "src/features/start/InterviewPractice.tsx"
+        "src/features/start/InterviewPractice.tsx",
+        "src/features/start/PatternStudy.tsx"
       ],
       "dataSources": [
         "src/features/start/lessons.ts",
@@ -789,15 +792,22 @@
         "src/features/start/interviewPrograms.json",
         "src/features/start/interviewTraces.json",
         "shared/interviewHints.ts",
-        "shared/masterInterviewInventory.ts"
+        "shared/masterInterviewInventory.ts",
+        "src/features/start/workshops.ts",
+        "src/features/start/patterns.ts",
+        "src/features/start/patternLanguages.ts",
+        "src/features/start/notes.ts",
+        "src/data/dsa28Patterns.ts"
       ],
       "apiRoutes": [
-        "server/routes/learningEngineRoutes.ts"
+        "server/routes/learningEngineRoutes.ts",
+        "server/middleware/requireAuth.ts"
       ],
       "testFiles": [
         "tests/content-authoring/beginner-study.test.mjs",
         "tests/content-authoring/interview-practice.test.mjs",
-        "tests/content-authoring/interview-reference.py"
+        "tests/content-authoring/interview-reference.py",
+        "tests/content-authoring/study-routes.test.mjs"
       ]
     }
   ]

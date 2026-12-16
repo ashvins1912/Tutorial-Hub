@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiFetch } from '../../lib/apiFetch';
+import { apiFetch, apiFetchWithFreshSession } from '../../lib/apiFetch';
 
 type Question = { prompt: string; options: string[] };
 type Feedback = { correct: boolean; explanation: string };
@@ -14,12 +14,12 @@ export function QuickChecks({ id }: { id: string }) {
   useEffect(() => {
     const controller = new AbortController();
     setError(false);
-    apiFetch(url, { signal: controller.signal })
+    apiFetchWithFreshSession(url, { signal: controller.signal })
       .then(async (r) => {
         if (!r.ok) throw Error();
         const { questions } = await r.json();
-        if (!Array.isArray(questions)) throw Error();
-        setItems(questions);
+        if (!Array.isArray(questions) || questions.length !== 2) throw Error();
+        if (!controller.signal.aborted) setItems(questions);
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
@@ -41,6 +41,7 @@ export function QuickChecks({ id }: { id: string }) {
     }
   }
 
+  if (!items.length && !error) return <p role="status">Loading quick checks…</p>;
   if (error)
     return (
       <div role="status">
