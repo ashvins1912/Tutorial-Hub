@@ -1,3 +1,4 @@
+import { matchesOutput, pythonDownload } from './predictions';
 import { useState } from 'react';
 import examples from './interviewPrograms.json';
 import traces from './interviewTraces.json';
@@ -7,6 +8,44 @@ const programs: Record<string, Program> = examples.programs;
 const aliases: Record<string, string> = examples.aliases;
 const snapshots: Record<string, (number | string)[][]> = traces;
 
+function Prediction({ call, answer }: { call: string; answer: string }) {
+  const [value, setValue] = useState('');
+  const [checked, setChecked] = useState(false);
+  return (
+    <form
+      className="my-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setChecked(true);
+      }}
+    >
+      <label>
+        <code>{call}</code>
+        <input
+          className="block w-full border rounded-lg p-2 my-2 bg-transparent"
+          value={value}
+          placeholder="Your predicted output"
+          maxLength={200}
+          required
+          onChange={(e) => {
+            setValue(e.target.value);
+            setChecked(false);
+          }}
+        />
+      </label>
+      <button className="border rounded-lg py-1 px-3" type="submit" disabled={!value.trim()}>
+        Check output
+      </button>
+      <span role="status" className="block mt-1">
+        {checked &&
+          (matchesOutput(value, answer)
+            ? 'Correct. Can you explain the step that gave this result?'
+            : 'Try again. Check the order, brackets and quotes. Open the hint or compare the answer below.')}
+      </span>
+    </form>
+  );
+}
+
 export default function InterviewPractice({ slug, hint }: { slug: string; hint: string }) {
   const id = aliases[slug] ?? slug;
   const example = programs[id];
@@ -14,17 +53,19 @@ export default function InterviewPractice({ slug, hint }: { slug: string; hint: 
   const [step, setStep] = useState(0);
   if (!example || !frames?.length) return <p>{hint}</p>;
   const [line, fn, locals] = frames[step];
-  const script = [...example.lines, '', ...example.cases.map(([call]) => 'print(' + call + ')'), ''].join('\n');
+  const script = pythonDownload(example);
   return (
     <div className="space-y-4 py-4 min-w-0 leading-relaxed" style={{ overflowWrap: 'anywhere' }}>
       <p>{example.prompt}</p>
       <p>
         Predict what each call returns. Values inside the parentheses are the inputs to <code>solve</code>.
+        Use Python notation like <code>[1, 2]</code>, <code>True</code> or <code>'hi'</code>. This checks the
+        displayed output locally without running your input.
       </p>
       <ol className="list-decimal pl-5">
-        {example.cases.map(([call]) => (
+        {example.cases.map(([call, answer]) => (
           <li key={call}>
-            <code>{call}</code>
+            <Prediction call={call} answer={answer} />
           </li>
         ))}
       </ol>
@@ -47,8 +88,8 @@ export default function InterviewPractice({ slug, hint }: { slug: string; hint: 
         <summary className="cursor-pointer font-semibold">Walk through the Python solution</summary>
         <p className="my-3">
           The first example was recorded in Python 3.12. Each step shows selected local values just before the
-          highlighted line runs. A loop may visit the same line many times. Some hints suggest a different way to
-          solve the problem.
+          highlighted line runs. A loop may visit the same line many times. Some hints suggest a different way
+          to solve the problem.
         </p>
         <pre
           tabIndex={0}

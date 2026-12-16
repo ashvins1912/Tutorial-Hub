@@ -111,7 +111,7 @@ test('25 inventory-only Pattern Forge topics remain unpublished and every stage 
   assert.match(understand, /intentionally NOT labeled Published/);
   assert.match(trace, /Live traces with graded checkpoints are unavailable/);
   assert.match(implement, /implementations are not yet published/);
-  assert.match(practice, /Scored practice and pattern recognition are available in the published pilots/);
+  assert.match(practice, /Select Master for scored practice. Pattern recognition exams are available in the published pilots/);
   assert.match(master, /topic\.verificationStatus !== 'Published'/);
   assert.match(master, /role="status"/);
   assert.match(master, /does not certify a completed course/);

@@ -1,3 +1,4 @@
+import { WorkshopCheck } from './WorkshopCheck';
 import { useEffect, useState } from 'react';
 import type { LessonStageId } from '../../../shared/learningContract';
 import { DSA28_PATTERNS } from '../../data/dsa28Patterns';
@@ -26,7 +27,9 @@ export function PatternStudy({ id, stage }: { id: string; stage: LessonStageId }
   };
   return (
     <section className="p-5 rounded-xl border border-slate-300 dark:border-slate-700 space-y-3">
-      <div className="text-xs font-semibold text-teal-700 dark:text-teal-300">Guided example · Ungraded</div>
+      <div className="text-xs font-semibold text-teal-700 dark:text-teal-300">
+        Guided example · Self-study
+      </div>
       <h3 className="text-lg font-semibold">{lesson.prompt}</h3>
       {stage === 'understand' && (
         <>
@@ -80,8 +83,8 @@ export function PatternStudy({ id, stage }: { id: string; stage: LessonStageId }
           <p>{run[language]} Use a terminal in the folder where you saved the file.</p>
           {language === 'javascript' && program.includes('class Heap') && (
             <p>
-              Read the example below the Heap class first. The class keeps the highest priority item at the top.
-              The comparison function chooses which item comes first.
+              Read the example below the Heap class first. The class keeps the highest priority item at the
+              top. The comparison function chooses which item comes first.
             </p>
           )}
           <pre className="overflow-auto bg-slate-950 text-slate-100 p-4 rounded-xl" tabIndex={0}>
@@ -129,9 +132,10 @@ export function PatternStudy({ id, stage }: { id: string; stage: LessonStageId }
           <h4 className="font-semibold">Try a new variation without hints</h4>
           <ChallengeCard item={[lesson.transfer, workshop.reflection]} />
           <p>
-            Explain the rule you used, show one boundary case and repeat tomorrow without hints. This self-check
-            does not award mastery.
+            Explain the rule you used, show one boundary case and repeat tomorrow without hints. This
+            self-check does not award mastery.
           </p>
+          <WorkshopCheck key={id} id={id} />
         </>
       )}
     </section>
@@ -229,8 +233,8 @@ export default function PatternLibrary() {
   return (
     <div className="mt-4 space-y-4">
       <p>
-        Choose a pattern and start with the first stage. You can work through these examples without earning or
-        changing a mastery score.
+        Choose a pattern and start with the first stage. Open Master for a scored practice round and a
+        suggested review date.
       </p>
       <label>
         Pattern

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 25,
-    "contentSourcePathCount": 316,
-    "testSourcePathCount": 39,
-    "allRegisteredPathCount": 355
+    "contentSourcePathCount": 322,
+    "testSourcePathCount": 41,
+    "allRegisteredPathCount": 363
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -307,6 +307,21 @@
       ]
     },
     {
+      "path": "server/data/workshopChecks.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "pattern-forge",
+        "start"
+      ]
+    },
+    {
       "path": "server/db/seedMasterInterviewProblems.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -588,6 +603,21 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "server/routes/workshopRoutes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "pattern-forge",
+        "start"
+      ]
     },
     {
       "path": "server/seed/bigTechTopicSeed.ts",
@@ -4287,6 +4317,44 @@
       ]
     },
     {
+      "path": "src/features/start/StudioActivity.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "ai-academy",
+        "ai-engineering",
+        "algorithms",
+        "community",
+        "db-internals",
+        "devops-cloud",
+        "flight-simulator",
+        "full-stack",
+        "fuzzy-search",
+        "knowledge-engine",
+        "languages",
+        "microservices",
+        "ood",
+        "os-internals",
+        "pattern-forge",
+        "profile",
+        "revision",
+        "roadmap",
+        "schemas",
+        "skill-tree",
+        "solver",
+        "sprint",
+        "start",
+        "system-design",
+        "workspace"
+      ]
+    },
+    {
       "path": "src/features/start/StudyLabs.tsx",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4297,6 +4365,21 @@
         "component"
       ],
       "surfaceIds": [
+        "start"
+      ]
+    },
+    {
+      "path": "src/features/start/WorkshopCheck.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "pattern-forge",
         "start"
       ]
     },
@@ -4445,6 +4528,59 @@
       "surfaceIds": [
         "pattern-forge",
         "start"
+      ]
+    },
+    {
+      "path": "src/features/start/predictions.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "start",
+        "workspace"
+      ]
+    },
+    {
+      "path": "src/features/start/studioActivities.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "ai-academy",
+        "ai-engineering",
+        "algorithms",
+        "community",
+        "db-internals",
+        "devops-cloud",
+        "flight-simulator",
+        "full-stack",
+        "fuzzy-search",
+        "knowledge-engine",
+        "languages",
+        "microservices",
+        "ood",
+        "os-internals",
+        "pattern-forge",
+        "profile",
+        "revision",
+        "roadmap",
+        "schemas",
+        "skill-tree",
+        "solver",
+        "sprint",
+        "start",
+        "system-design",
+        "workspace"
       ]
     },
     {
@@ -5236,6 +5372,21 @@
       "evidence": []
     },
     {
+      "path": "tests/content-authoring/workshop-grading.test.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "pattern-forge",
+        "start"
+      ]
+    },
+    {
       "path": "tests/dsa/arrays-batch-01.test.mjs",
       "roles": [
         "global-test",
@@ -5295,6 +5446,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "tests/study-browser.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "start"
+      ]
     }
   ],
   "reviewedUnits": [
@@ -5670,9 +5835,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 316,
-    "testPathCount": 39,
-    "allPathCount": 355,
+    "registeredContentPathCount": 322,
+    "testPathCount": 41,
+    "allPathCount": 363,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

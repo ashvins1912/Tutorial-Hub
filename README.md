@@ -10,9 +10,11 @@ The repository contains learning experiences for data structures and algorithms,
 
 Select **New version** in the header to open guided study in a fresh tab at `?version=2`. The original tab stays open. **Current app** loads the original home screen. You can also open **Start here** in the sidebar and choose a goal or follow the 24 lessons in order. Each lesson explains its prerequisites and includes a worked example, practice and a reading prompt. Try the five interactive labs and build a small checkout with Python and SQLite.
 
-Open **Pattern workshops** to study 28 patterns. Step through three examples per topic, compare approaches, switch between Python, Java and JavaScript, then test boundary cases and debug a mistake.
+Each of the 24 existing studios has a **First exercise** with an explanation, a worked answer, a variation and a guided source. Open **First exercises** on the study page to try any of them.
 
-Open **Python practice** on the guided study page to select an interview topic, trace a worked solution and download the example. All 293 questions have practice versions across 22 topics.
+Open **Pattern workshops** to study 28 patterns. Step through three examples per topic, compare approaches, switch between Python, Java and JavaScript, then test boundary cases and debug a mistake. In **Master**, choose **Start scored practice** for a result prediction and a reasoning check. Each topic has six input variants. Scores and review dates stay separate from formal exam credit.
+
+Open **Python practice** on the guided study page to select an interview topic, trace a worked solution and download the example. All 293 questions have practice versions across 22 topics. Enter a predicted Python result and press **Check output** to compare locally.
 
 See the [beginner study guide](docs/BEGINNER_STUDY.md) for the six learning paths, project checks, correction log and remaining review work.
 
@@ -121,6 +123,8 @@ Do not paste secrets into issues, PRs, source files or client-side variables. Le
 | `npm run test:dsa:arrays:01` | Run verified DSA arrays batch 01 tests |
 | `npm run test:content-authoring` | Run content-authoring and learning-runtime tests |
 | `npm run export:study` | Generate a script-free offline workbook at `build/Tutorial-Hub-workbook.html` |
+| `npm run audit:study-links` | Check reading URLs and section anchors over HTTPS using curl |
+| `npm run test:study-browser` | Run the Chromium accessibility and workflow checks with the [study test setup](docs/BEGINNER_STUDY.md#repeatable-integration-checks) |
 | `npm run audit:study` | Reconcile the learning ledger and report study coverage without changing files |
 | `npm run audit:learning-surfaces` | Validate all typed TopView IDs and referenced registry paths |
 | `npm run test:dsa:handwritten` | Validate source-aligned handwritten-notes DSA modules |

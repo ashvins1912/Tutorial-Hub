@@ -75,7 +75,7 @@ export const StagePracticeView: React.FC<StagePracticeViewProps> = ({
   if (topic.problems.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-sm text-slate-600 dark:text-slate-400">
-        Try the ungraded questions above. Scored practice and pattern recognition are available in the published pilots.
+        Try the ungraded questions above. Select Master for scored practice. Pattern recognition exams are available in the published pilots.
       </div>
     );
   }

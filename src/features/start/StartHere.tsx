@@ -1,3 +1,4 @@
+import { StudioLibrary } from './StudioActivity';
 import { InterviewHints } from './InterviewHints';
 import { Project } from './Project';
 import { BookGuide } from './BookGuide';
@@ -252,6 +253,7 @@ export function StartHere({ userId, initial, navigate }: Props) {
           </Suspense>
         )}
       </details>
+      <StudioLibrary navigate={navigate} />
       <InterviewHints />
       {temporary && <p role="status">Storage unavailable. Changes will last only while this page is open.</p>}
       <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)] items-start">

@@ -212,10 +212,15 @@ test('all 28 Java and JavaScript programs print the same results as the Python e
   assert.deepEqual(Object.keys(translations).sort(), Object.keys(exercises).sort());
   const dir = mkdtempSync(join(tmpdir(), 'study-examples-'));
   const run = (command, args) =>
-    execFileSync(command, args, { cwd: dir, encoding: 'utf8', timeout: 20000 }).trim().replaceAll('\r\n', '\n');
+    execFileSync(command, args, { cwd: dir, encoding: 'utf8', timeout: 20000 })
+      .trim()
+      .replaceAll('\r\n', '\n');
   try {
     for (const [id, { java, javascript, display }] of Object.entries(translations)) {
-      const expected = exercises[id].output.replace('None', 'null').replace('False', 'false').replaceAll("'", '');
+      const expected = exercises[id].output
+        .replace('None', 'null')
+        .replace('False', 'false')
+        .replaceAll("'", '');
       assert.equal(display ?? exercises[id].output, expected, id);
       assert.equal(run(process.execPath, ['-e', javascript]), expected, id + ' in JavaScript');
       writeFileSync(join(dir, 'Main.java'), java);
@@ -288,4 +293,19 @@ test('saves and scheduled reviews preserve other tab changes and reject repeated
   assert.equal(due(state.reviews.loops), undefined);
   assert.equal(state.reviews.loops.length, 6);
   assert.deepEqual(start.saved, []);
+});
+
+test('each studio includes a distinct exercise, reasoning, variation and guided source', async () => {
+  const { activities } = await import('../../src/features/start/studioActivities.ts');
+  assert.deepEqual(Object.keys(activities).sort(), Object.keys(studioPrimers).sort());
+  const titles = new Set();
+  for (const [id, [title, concept, exercise, answer, change, name, url, guide]] of Object.entries(
+    activities,
+  )) {
+    titles.add(title);
+    checkSource({ title: name, url, guide });
+    for (const part of [concept, exercise, answer, change]) assert.ok(part.length >= 50, id + ' ' + part);
+    assert.notEqual(answer, exercise);
+  }
+  assert.equal(titles.size, 24);
 });

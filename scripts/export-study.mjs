@@ -1,9 +1,11 @@
+import { pythonDownload } from '../src/features/start/predictions.ts';
 // Generate a script-free workbook directly from the checked-in lesson and practice data.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lessons, studyPaths } from '../src/features/start/lessons.ts';
 import { checkout } from '../src/features/start/checkout.ts';
 import { books } from '../src/features/start/books.ts';
-import { dsaGuides, aiGuides } from '../src/features/start/guides.ts';
+import { activities } from '../src/features/start/studioActivities.ts';
+import { dsaGuides, aiGuides, studioPrimers } from '../src/features/start/guides.ts';
 import { workshops } from '../src/features/start/workshops.ts';
 import { exercises } from '../src/features/start/patterns.ts';
 import { translations } from '../src/features/start/patternLanguages.ts';
@@ -19,6 +21,7 @@ const sections = {
   paths: 'Choose a goal',
   course: 'Lessons',
   project: 'Checkout',
+  studios: 'First exercises',
   reading: 'DSA and AI',
   patterns: 'Patterns',
   hints: 'Interview practice',
@@ -26,7 +29,11 @@ const sections = {
 };
 const titles = new Map(lessons.map((l) => [l.id, l.title]));
 const escape = (text) =>
-  String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 const link = (id, title) => '<a href="#' + escape(id) + '">' + escape(title) + '</a>';
 const lessonLink = (id) => link(id, titles.get(id));
 const panel = (title, html) => '<details><summary>' + escape(title) + '</summary>' + html + '</details>';
@@ -74,7 +81,9 @@ for (const path of studyPaths) {
   add(
     panel(
       path.title,
-      p(path.task) + list(path.steps.map((l) => lessonLink(l.id))) + panel('Check your project', p(path.check)),
+      p(path.task) +
+        list(path.steps.map((l) => lessonLink(l.id))) +
+        panel('Check your project', p(path.check)),
     ),
   );
 }
@@ -129,6 +138,24 @@ add(
     ),
 );
 end('project');
+heading('studios');
+for (const [id, [title, concept, exercise, answer, change, name, url, guide]] of Object.entries(activities)) {
+  add(
+    '<article><small>' +
+      escape(id.replaceAll('-', ' ')) +
+      '</small><h3>' +
+      escape(title) +
+      '</h3>' +
+      lessonLink(studioPrimers[id]),
+  );
+  add(
+    p(concept) +
+      p(exercise) +
+      panel('Compare your reasoning', p(answer) + p(change)) +
+      source({ title: name, url, guide }),
+  );
+  end('studios');
+}
 heading('reading');
 for (const [title, guides] of [
   ['Algorithms and data structures', dsaGuides],
@@ -180,7 +207,7 @@ for (const topic of new Set(questions.map((q) => q.topic))) {
   for (const q of questions.filter((q) => q.topic === topic)) {
     const key = aliases[q.slug] ?? q.slug;
     const x = programs[key];
-    const script = [...x.lines, '', ...x.cases.map(([call]) => 'print(' + call + ')')].join('\n');
+    const script = pythonDownload(x);
     const replay = traces[key].map(
       ([line, fn, values]) =>
         'Line ' +
@@ -214,7 +241,9 @@ add(
   ),
 );
 for (const book of books) {
-  add('<article><h3>' + escape(book.title) + '</h3>' + lessonLink(book.primer) + list(book.pages.map(escape)));
+  add(
+    '<article><h3>' + escape(book.title) + '</h3>' + lessonLink(book.primer) + list(book.pages.map(escape)),
+  );
   end('pages');
 }
 add('</main></body></html>');

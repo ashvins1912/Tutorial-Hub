@@ -56,7 +56,8 @@
         "src/features/ai-academy/components/AIAcademyAdvancedRagLab.tsx",
         "src/features/ai-academy/components/AIAcademyProductionRagLab.tsx",
         "src/features/ai-academy/components/AIAcademyEndToEndRagApp.tsx",
-        "src/features/ai-academy/components/AIAcademyPersistentRagWorkspace.tsx"
+        "src/features/ai-academy/components/AIAcademyPersistentRagWorkspace.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/features/ai-academy/data/aiEngineeringCurriculum.ts",
@@ -83,7 +84,8 @@
         "src/features/ai-academy/data/aiEngineeringRealTimeRagUpgrades.ts",
         "src/features/ai-academy/data/aiEngineeringSelfLearningRag.ts",
         "src/features/ai-academy/data/aiEngineeringSystemsPracticum.ts",
-        "src/features/start/guides.ts"
+        "src/features/start/guides.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/routes/aiAcademyProgressRoutes.ts",
@@ -113,7 +115,8 @@
       "verificationState": "not_assessed",
       "componentPaths": [
         "src/components/AiEngineeringStudio.tsx",
-        "src/components/system-design/FrontierLlmArchitectureLab.tsx"
+        "src/components/system-design/FrontierLlmArchitectureLab.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/aiEngineeringData.ts",
@@ -128,7 +131,8 @@
         "src/data/springAi2CurriculumData.ts",
         "src/data/springAi2ModulesPart1.ts",
         "src/data/springAi2ModulesPart2.ts",
-        "src/data/springAi2Types.ts"
+        "src/data/springAi2Types.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -144,7 +148,8 @@
       "componentPaths": [
         "src/components/algorithms/AlgorithmsStudio.tsx",
         "src/components/algorithms/AlgorithmVisualStage.tsx",
-        "src/components/algorithms/SortingAlgorithmLab.tsx"
+        "src/components/algorithms/SortingAlgorithmLab.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/algorithmsCatalog.ts",
@@ -170,7 +175,8 @@
         "src/data/dbNamedAlgorithmsArchitectureData.ts",
         "src/data/logicBoardMathTypes.ts",
         "src/features/visualizer/data/algorithmComplexityProfiles.ts",
-        "src/features/visualizer/data/complexityComparisonData.ts"
+        "src/features/visualizer/data/complexityComparisonData.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": [
@@ -187,9 +193,12 @@
       "verificationState": "not_assessed",
       "componentPaths": [
         "src/components/CommunityHubView.tsx",
-        "src/components/PairProgrammingCanvas.jsx"
+        "src/components/PairProgrammingCanvas.jsx",
+        "src/features/start/StudioActivity.tsx"
       ],
-      "dataSources": [],
+      "dataSources": [
+        "src/features/start/studioActivities.ts"
+      ],
       "apiRoutes": [
         "server/routes/communityRoutes.ts"
       ],
@@ -208,7 +217,8 @@
         "src/components/database/DatabasePracticeWorkbench.tsx",
         "src/components/database/QueryPipelinePlayground.tsx",
         "src/components/database/DeadlockWaitForVisualizer.tsx",
-        "src/components/database/PitrRecoveryPlayground.tsx"
+        "src/components/database/PitrRecoveryPlayground.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/databaseInternalsData.ts",
@@ -219,7 +229,8 @@
         "src/data/dataEngAndAiDbData.ts",
         "src/data/dbCompleteObjectsAndSchemaData.ts",
         "src/data/dbDeepGapVisualTopicsData.ts",
-        "src/data/sqlMasteryIntelligenceData.ts"
+        "src/data/sqlMasteryIntelligenceData.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -236,7 +247,8 @@
         "src/components/devops/DevOpsCloudStudio.tsx",
         "src/components/devops/DevOpsInteractiveSimulators.tsx",
         "src/components/devops/DevOpsVisualPlayground.tsx",
-        "src/components/devops/CloudDevCompleteTutorial.tsx"
+        "src/components/devops/CloudDevCompleteTutorial.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/devopsCloudCurriculumData.ts",
@@ -247,7 +259,8 @@
         "src/data/cloudFintechDeploymentData.ts",
         "src/data/desiMentalModelsPart4DsaDevops.ts",
         "src/data/desiMentalModelsPart7CloudAiNet.ts",
-        "src/data/devopsMasterclassBlueprints.ts"
+        "src/data/devopsMasterclassBlueprints.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -262,10 +275,12 @@
       "verificationState": "not_assessed",
       "componentPaths": [
         "src/components/flight/FlightSimulatorStudio.tsx",
-        "src/components/flight/FlightMermaidViewer.tsx"
+        "src/components/flight/FlightMermaidViewer.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
-        "src/data/flightSimulatorData.ts"
+        "src/data/flightSimulatorData.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -282,7 +297,8 @@
         "src/components/fullstack/FullStackSystemsStudio.tsx",
         "src/components/fullstack/FullStackStoryboardAnimator.tsx",
         "src/components/fullstack/RuntimeAndInfraInternalsLab.tsx",
-        "src/components/fullstack/StorageAndDiagnosticsLab.tsx"
+        "src/components/fullstack/StorageAndDiagnosticsLab.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/fullStackArchitectureData.ts",
@@ -291,7 +307,8 @@
         "src/data/backendMasterbook30DaysData.ts",
         "src/data/computerNetworkingMasteryData.ts",
         "src/data/internetSearchAiWebData.ts",
-        "src/data/networkingAdvancedDepthData.ts"
+        "src/data/networkingAdvancedDepthData.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -307,13 +324,15 @@
       "componentPaths": [
         "src/components/fuzzy/NGramFuzzyStudio.tsx",
         "src/components/fuzzy/NGramVisualStage.tsx",
-        "src/components/fuzzy/PruningLogicSimulator.tsx"
+        "src/components/fuzzy/PruningLogicSimulator.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/ngramTaxonomy.ts",
         "src/data/ngramTaxonomyPart1.ts",
         "src/data/ngramTaxonomyPart2.ts",
-        "src/data/fuzzyCurriculumModules.ts"
+        "src/data/fuzzyCurriculumModules.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -329,7 +348,8 @@
       "componentPaths": [
         "src/features/intelligent-engine/components/IntelligentEngineStudio.tsx",
         "src/features/intelligent-engine/components/CodeExecutionLab.tsx",
-        "src/features/intelligent-engine/components/PublishedLessonView.tsx"
+        "src/features/intelligent-engine/components/PublishedLessonView.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/canonicalDataRegistry.ts",
@@ -348,7 +368,8 @@
         "src/data/knowledgeLinkRegistry.ts",
         "src/data/sharedTopicAcademy.ts",
         "src/data/topicDesiEnrichments.ts",
-        "src/data/topicLogicBoards.ts"
+        "src/data/topicLogicBoards.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/modules/content-authoring/contentAuthoring.routes.ts",
@@ -375,7 +396,8 @@
         "src/components/languages/LanguagePracticeWorkbench.tsx",
         "src/components/languages/LanguageVisualAnimator.tsx",
         "src/components/languages/CollectionsConcurrencyPlayground.tsx",
-        "src/components/languages/MultithreadingTelemetryLab.tsx"
+        "src/components/languages/MultithreadingTelemetryLab.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/languagesTutorialData.ts",
@@ -385,7 +407,8 @@
         "src/data/javaToPythonThinkingData.ts",
         "src/data/langOopCustomDsData.ts",
         "src/data/multithreadingConcurrencyLabData.ts",
-        "src/data/versionEvolutionData.ts"
+        "src/data/versionEvolutionData.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -399,9 +422,12 @@
       "qualityState": "inventory",
       "verificationState": "not_assessed",
       "componentPaths": [
-        "src/components/MicroservicesEngineeringAcademy.tsx"
+        "src/components/MicroservicesEngineeringAcademy.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
-      "dataSources": [],
+      "dataSources": [
+        "src/features/start/studioActivities.ts"
+      ],
       "apiRoutes": [],
       "testFiles": []
     },
@@ -416,13 +442,15 @@
       "componentPaths": [
         "src/components/OodPrinciplesStudio.tsx",
         "src/components/OodAnimationStage.tsx",
-        "src/components/languages/OopCustomDsAcademy.tsx"
+        "src/components/languages/OopCustomDsAcademy.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/ood/oopsAndSolidData.ts",
         "src/data/ood/patternsAndOodData.ts",
         "src/data/ood/extendedPatternsData.ts",
-        "src/data/ood/oodTypes.ts"
+        "src/data/ood/oodTypes.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -436,11 +464,13 @@
       "qualityState": "inventory",
       "verificationState": "not_assessed",
       "componentPaths": [
-        "src/components/os/OperatingSystemsStudio.tsx"
+        "src/components/os/OperatingSystemsStudio.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/operatingSystemsData.ts",
-        "src/data/osDesiMentalModelsData.ts"
+        "src/data/osDesiMentalModelsData.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -460,7 +490,9 @@
         "src/features/pattern-forge-unified/components/StageImplementView.tsx",
         "src/features/pattern-forge-unified/components/StagePracticeView.tsx",
         "src/features/pattern-forge-unified/components/StageMasterView.tsx",
-        "src/features/start/PatternStudy.tsx"
+        "src/features/start/PatternStudy.tsx",
+        "src/features/start/StudioActivity.tsx",
+        "src/features/start/WorkshopCheck.tsx"
       ],
       "dataSources": [
         "src/features/pattern-forge-unified/useUnifiedLearningStore.ts",
@@ -473,13 +505,17 @@
         "src/features/start/patterns.ts",
         "src/features/start/patternLanguages.ts",
         "src/features/start/workshops.ts",
-        "src/features/start/guides.ts"
+        "src/features/start/guides.ts",
+        "src/features/start/studioActivities.ts",
+        "server/data/workshopChecks.ts"
       ],
       "apiRoutes": [
-        "server/routes/learningEngineRoutes.ts"
+        "server/routes/learningEngineRoutes.ts",
+        "server/routes/workshopRoutes.ts"
       ],
       "testFiles": [
-        "tests/learning-engine/pattern-forge-pilot.test.mjs"
+        "tests/learning-engine/pattern-forge-pilot.test.mjs",
+        "tests/content-authoring/workshop-grading.test.mjs"
       ]
     },
     {
@@ -493,11 +529,13 @@
       "componentPaths": [
         "src/components/ProfileStatsView.tsx",
         "src/components/profile/DbSyncInspectorCard.tsx",
-        "src/components/profile/MonthlyLearningResetCard.tsx"
+        "src/components/profile/MonthlyLearningResetCard.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/store/usePatternForgeStore.ts",
-        "src/store/useSprintStore.ts"
+        "src/store/useSprintStore.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/routes/profileRoutes.ts",
@@ -517,10 +555,12 @@
       "verificationState": "not_assessed",
       "componentPaths": [
         "src/components/QuickRevisionHub.tsx",
-        "src/components/shared/MasteryReviewPanel.tsx"
+        "src/components/shared/MasteryReviewPanel.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
-        "src/data/academyResources.ts"
+        "src/data/academyResources.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/routes/cognitiveRoutes.ts"
@@ -540,7 +580,8 @@
         "src/components/interview/ProductCompanyMasterBankView.tsx",
         "src/components/interview/TopicPatternExplorer.tsx",
         "src/components/ProblemBank45View.tsx",
-        "src/components/cognitive/NoobToProSkillTree.tsx"
+        "src/components/cognitive/NoobToProSkillTree.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/dsa28Patterns.ts",
@@ -558,7 +599,8 @@
         "src/data/topProblemHelpers.ts",
         "src/features/topics/data/curatedInterviewBank.ts",
         "shared/masterInterviewInventory.ts",
-        "shared/interviewHints.ts"
+        "shared/interviewHints.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/routes/interviewProblemRoutes.ts"
@@ -576,10 +618,12 @@
       "qualityState": "inventory",
       "verificationState": "not_assessed",
       "componentPaths": [
-        "src/components/SchemasReferenceView.tsx"
+        "src/components/SchemasReferenceView.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
-        "src/data/mongooseSchemas.ts"
+        "src/data/mongooseSchemas.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -594,11 +638,13 @@
       "verificationState": "not_assessed",
       "componentPaths": [
         "src/components/cognitive/NoobToProSkillTree.tsx",
-        "src/components/cognitive/ConceptAcademyDrawer.tsx"
+        "src/components/cognitive/ConceptAcademyDrawer.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/completeDsaRoadmap.ts",
-        "src/data/curriculum.ts"
+        "src/data/curriculum.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
       "testFiles": []
@@ -616,14 +662,16 @@
         "src/features/solver-studio/GuidedLogicBuilderPanel.tsx",
         "src/features/solver-studio/AdaptiveCoachPanel.tsx",
         "src/features/solver-studio/OptimizationCheckerPanel.tsx",
-        "src/features/solver-studio/PulledProblemLibraryPanel.tsx"
+        "src/features/solver-studio/PulledProblemLibraryPanel.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/features/solver-studio/systemProblemsAdapter.ts",
         "src/data/problems.ts",
         "src/data/algorithmsCatalog.ts",
         "src/data/patternDrillScenarios.ts",
-        "src/features/quiz/data/constraintDrills.ts"
+        "src/features/quiz/data/constraintDrills.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/routes/universalSolverRoutes.ts",
@@ -642,11 +690,13 @@
       "componentPaths": [
         "src/components/sprint/SprintWarRoomDashboard.tsx",
         "src/components/sprint/SprintConfiguratorModal.tsx",
-        "src/components/sprint/Mock45SimulatorModal.tsx"
+        "src/components/sprint/Mock45SimulatorModal.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "server/seed/bigTechTopicSeed.ts",
-        "src/data/highRoi45.ts"
+        "src/data/highRoi45.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/routes/sprintRoutes.ts"
@@ -666,7 +716,8 @@
         "src/components/SystemDesignLearningAcademy.tsx",
         "src/components/system-playground/SystemPlayground.tsx",
         "src/components/system-design/SystemDfdSimulator.tsx",
-        "src/components/system-design/RealWorldArchitecturesAndInterviewLab.tsx"
+        "src/components/system-design/RealWorldArchitecturesAndInterviewLab.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/data/systemDesignData.ts",
@@ -681,7 +732,8 @@
         "src/data/realWorldBlueprintMermaidDfdData.ts",
         "src/data/systemDesignHandbookData.ts",
         "src/data/systemDesignMermaidFlowsData.ts",
-        "src/data/systemDesignMockInterviewData.ts"
+        "src/data/systemDesignMockInterviewData.ts",
+        "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [
         "server/routes/systemDesignAiRoutes.ts"
@@ -705,7 +757,8 @@
         "src/components/MatrixProblemBank.tsx",
         "src/features/start/InterviewHints.tsx",
         "src/features/topics/components/InterviewProblemCatalogPanel.tsx",
-        "src/features/start/InterviewPractice.tsx"
+        "src/features/start/InterviewPractice.tsx",
+        "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
         "src/features/topics/data/curriculumIndex.ts",
@@ -734,7 +787,9 @@
         "shared/masterInterviewInventory.ts",
         "src/features/start/guides.ts",
         "src/features/start/interviewPrograms.json",
-        "src/features/start/interviewTraces.json"
+        "src/features/start/interviewTraces.json",
+        "src/features/start/studioActivities.ts",
+        "src/features/start/predictions.ts"
       ],
       "apiRoutes": [
         "server/routes/contentBootstrapRoutes.ts",
@@ -776,7 +831,9 @@
         "src/features/start/QuickChecks.tsx",
         "src/features/start/InterviewHints.tsx",
         "src/features/start/InterviewPractice.tsx",
-        "src/features/start/PatternStudy.tsx"
+        "src/features/start/PatternStudy.tsx",
+        "src/features/start/StudioActivity.tsx",
+        "src/features/start/WorkshopCheck.tsx"
       ],
       "dataSources": [
         "src/features/start/lessons.ts",
@@ -797,17 +854,23 @@
         "src/features/start/patterns.ts",
         "src/features/start/patternLanguages.ts",
         "src/features/start/notes.ts",
-        "src/data/dsa28Patterns.ts"
+        "src/data/dsa28Patterns.ts",
+        "src/features/start/studioActivities.ts",
+        "server/data/workshopChecks.ts",
+        "src/features/start/predictions.ts"
       ],
       "apiRoutes": [
         "server/routes/learningEngineRoutes.ts",
-        "server/middleware/requireAuth.ts"
+        "server/middleware/requireAuth.ts",
+        "server/routes/workshopRoutes.ts"
       ],
       "testFiles": [
         "tests/content-authoring/beginner-study.test.mjs",
         "tests/content-authoring/interview-practice.test.mjs",
         "tests/content-authoring/interview-reference.py",
-        "tests/content-authoring/study-routes.test.mjs"
+        "tests/content-authoring/study-routes.test.mjs",
+        "tests/content-authoring/workshop-grading.test.mjs",
+        "tests/study-browser.mjs"
       ]
     }
   ]

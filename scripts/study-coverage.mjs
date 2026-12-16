@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { lessons, studyPaths } from '../src/features/start/lessons.ts';
 import { studyUnit } from '../src/features/start/adapter.ts';
 import { books } from '../src/features/start/books.ts';
+import { activities } from '../src/features/start/studioActivities.ts';
+import { scenarios } from '../server/data/workshopChecks.ts';
 import { workshops } from '../src/features/start/workshops.ts';
 import { DSA28_PATTERNS } from '../src/data/dsa28Patterns.ts';
 import { exercises } from '../src/features/start/patterns.ts';
@@ -54,6 +56,7 @@ const workshopRows = DSA28_PATTERNS.map(({ id, problems }) => {
   assert.ok(w && dsaGuides[w.reading] && exercises[id], id);
   return {
     id,
+    scoredPractice: Object.hasOwn(scenarios, id),
     concepts: w.concepts.length,
     walkthroughs: [exercises[id].trace, ...w.traces].length,
     comparisons: w.comparisons.length,
@@ -64,6 +67,14 @@ const workshopRows = DSA28_PATTERNS.map(({ id, problems }) => {
     transferWithFeedback: Boolean(exercises[id].transfer && w.reflection),
   };
 });
+assert.deepEqual(
+  Object.keys(activities).sort(),
+  registry.surfaces
+    .map((s) => s.id)
+    .filter((id) => id !== 'start')
+    .sort(),
+);
+assert.deepEqual(Object.keys(scenarios).sort(), workshopRows.map((w) => w.id).sort());
 const report = {
   inventory: ledger.baseline,
   dataFiles: data.length,
@@ -74,7 +85,12 @@ const report = {
   modulesWithGuidedReading: Object.keys(dsaGuides).length,
   aiPhasesWithGuidedReading: Object.keys(aiGuides).length,
   patternExamples: Object.keys(exercises).length,
-  ungradedWorkshops: workshopRows.length,
+  studioExercises: Object.keys(activities).length,
+  guidedWorkshops: workshopRows.length,
+  scoredWorkshops: Object.keys(scenarios).length,
+  scoredInputVariants: new Set(
+    Object.values(scenarios).flatMap((generate) => [4, 5, 6, 7, 8, 9].map((n) => generate(n)[0])),
+  ).size,
   guidedWalkthroughs: workshopRows.reduce((total, row) => total + row.walkthroughs, 0),
   patternPilots: PATTERN_FORGE_TOPICS.filter((t) => t.isPilotReference).length,
   interviewPracticeEntries: allSlugs.length,
@@ -82,7 +98,8 @@ const report = {
   distinctProgramCases: Object.values(programs).reduce((n, p) => n + p.cases.length, 0),
   recordedTraces: Object.keys(traces).length,
   interviewHints: Object.keys(interviewHints).length,
-  interviewSeedDrafts: MASTER_INTERVIEW_PROBLEM_ADDITIONS.filter((p) => p.contentStatus === 'in-progress').length,
+  interviewSeedDrafts: MASTER_INTERVIEW_PROBLEM_ADDITIONS.filter((p) => p.contentStatus === 'in-progress')
+    .length,
   reviewedPaths: ledger.counts.reviewedPaths,
   verifiedUnitsInLedger: ledger.counts.verifiedUnits,
   surfacesWithLearnerValidation: quality.surfaces.filter((s) => s.verificationStatus === 'learning_validated')
@@ -95,6 +112,8 @@ if (process.argv.includes('--details')) {
   report.unclassifiedPaths = reviewCandidates;
   report.surfaces = registry.surfaces.map((s) => ({
     view: s.id,
+    firstExercise: activities[s.id]?.[0],
+    exerciseReference: activities[s.id]?.[6],
     data: s.dataSources.length,
     components: s.componentPaths.length,
     status: quality.surfaces.find((v) => v.surfaceId === s.id)?.contentStatus,

@@ -41,3 +41,23 @@ test('the new version has a dedicated tab and preserves original entry points', 
   const shell = readFileSync('src/App.tsx', 'utf8');
   assert.match(shell, /href=\{studyHref\}\s+target="_blank"\s+rel="noopener noreferrer"/);
 });
+
+test('downloaded scripts match the display and the prediction checker for every Python case', async () => {
+  const { pythonDownload, matchesOutput } = await import('../../src/features/start/predictions.ts');
+  const { programs } = JSON.parse(readFileSync('src/features/start/interviewPrograms.json', 'utf8'));
+  const scripts = Object.values(programs).map(pythonDownload);
+  const lines = execFileSync(
+    'python3',
+    ['-I', '-c', 'import sys,json\nfor src in json.load(sys.stdin): exec(src,{})'],
+    { input: JSON.stringify(scripts), encoding: 'utf8' },
+  )
+    .trimEnd()
+    .split('\n');
+  const expected = Object.values(programs).flatMap((p) => p.cases.map((c) => c[1]));
+  assert.deepEqual(lines, expected);
+  assert.ok(lines.every((s, i) => matchesOutput(s, expected[i])));
+  assert.ok(matchesOutput(' [0,1] ', '[0, 1]'));
+  assert.ok(!matchesOutput('1 2', '12'));
+  assert.ok(!matchesOutput("'a b'", "'ab'"));
+  assert.ok(!matchesOutput('true', 'True'));
+});

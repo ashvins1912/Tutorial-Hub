@@ -31,23 +31,37 @@ The last lesson, bookmarks, goal and review dates are stored in this browser und
 
 For the checkout project, download **checkout.py** under **Build a checkout with Python and SQL**. Open the file in Python 3.12 IDLE and press F5. The output should be `Total 90`, `Total 90`, then `Orders 1`. The database lasts one run. No external payments, concurrent writers or real customer data are involved.
 
+## First exercises
+
+Choose **First exercises** in guided study, or expand **First exercise** in any of the 24 original studios. Start with **Review first** to read the prerequisite without losing the current screen. Read the question, write a prediction, and expand **Compare your reasoning**. Try the changed condition before following the reading prompt. These exercises also appear in the offline workbook.
+
 ## Pattern workshops
 
 Open **Pattern workshops** and choose a topic. **Understand** introduces the idea and a reading. **Visualize** has three walkthroughs. Pause on each step and predict what will change. You can also read the complete transcript. **Implement** compares time and memory and gives you a small program in Python, Java or JavaScript. **Practice** has two boundary cases, a debugging task, a problem combining techniques and related coding problems. **Master** asks you to adapt the idea. Write your own solution before revealing the explanation.
 
 For example, when changing a minimum-coin problem into a counting problem, try making 4 from coins of values 1 and 2. The minimum is two coins. The three combinations are four ones, two ones and a two, and two twos. A minimum keeps only the cheapest choice and loses the other ways. Explain why reversing the order of the same coins should leave the count unchanged.
 
-The 84 walkthroughs are authored teaching sequences. A replay can illustrate a different input from the example program. The 84 runnable programs have separate output checks. Self-study tasks and their visible answers cannot certify an unseen assessment. Only the three existing Pattern Forge pilots have published grading. Each of the other 25 topics needs an independent review and private assessment evidence before promotion.
+The 84 walkthroughs are authored teaching sequences. A replay can illustrate a different input from the example program. The 84 runnable programs have separate output checks. Self-study tasks and their visible answers cannot certify an unseen assessment. All 28 workshops have server-scored practice. Three Pattern Forge pilots also have published exams. Each of the other 25 topics needs independent review and assessment evidence before promotion.
+
+### Scored practice
+
+In **Master**, choose **Start scored practice**. Enter a whole number and select the rule that works for the whole family of problems. Each part is worth one point. Compare your calculation with the returned reasoning. **Try another input** works through all six variants before reuse. The practice score tracks the latest and best result and the number of attempts. It cannot prove that the learner can independently implement the algorithm.
+
+The first check schedules a review in one day. A full score on or after the due date advances to intervals of 3, 7, 14 and 30 days. An early success leaves the date alone. A miss brings the next review within one day. These dates are separate from lesson reminders.
+
+Both workshop routes require authentication. POST to `/api/learning/workshops/:id/open` to receive the current round and POST the returned token, integer value and choice index to `/api/learning/workshops/:id/grade`. The server computes both points. MongoDB stores one current round and a summary per account, topic and bank version. A second tab submitting an already consumed round receives HTTP 409 and can reopen the current round. No browser answer code is executed. Without MongoDB, development scores are temporary and production scoring is unavailable.
 
 ## Offline reading and multiple tabs
 
-Run `npm run export:study` in the repository after installing dependencies. Open `build/Tutorial-Hub-workbook.html` in a browser. It includes the paths, lessons, project, reading guides, pattern workshops, interview solutions and PDF page notes. Expand a section to see its examples. Interactive labs, quick-check feedback and saved progress require the application. External references need an internet connection.
+Run `npm run export:study` in the repository after installing dependencies. Open `build/Tutorial-Hub-workbook.html` in a browser. It includes the paths, lessons, project, studio exercises, reading guides, pattern workshops, interview solutions and PDF page notes. Expand a section to see its examples. Interactive labs, quick-check feedback and saved progress require the application. External references need an internet connection.
 
 In the application, open a second study tab with the same browser and account. Bookmark a lesson, switch to another lesson in the second tab, and record practice there. Both tabs should reflect the saved lessons and practice count while keeping their own reading positions. If browser storage is unavailable, changes can last only in the current tab.
 
 ## Interview practice
 
 Open **Python practice** and choose **Arrays → Two Sum**. Read the question before expanding the hint. For the input [3, 3] and target 6, you need two different positions. At the first 3 the lookup table is empty. Saving position 0 makes it available at the second 3. That lookup returns [0, 1]. With only one 2 and target 4, the table is empty at the only lookup, so the answer is [].
+
+**Check output** compares your typed prediction with the displayed Python representation. You can omit spaces after commas. Capitalization, brackets and quotes matter. For example, `'1'` is a string and `1` is an integer. The downloaded examples print `repr` so you can see the quotes around strings. A different representation may describe the same value and still fail this text comparison.
 
 Use **Next step** to follow the first call. Each highlighted line is about to execute. The display includes up to five selected simple variables and up to 24 recorded lines. Use **Download Python example** and open it in Python 3.12 IDLE to run all included calls. Try changing the second 3 to 4. Why does the first result become empty? Change the target to 7 to recover the pair.
 
@@ -62,8 +76,8 @@ Edit [the program data](../src/features/start/interviewPrograms.json) by slug. U
 | Location | Included | Review still required |
 |---|---|---|
 | Start here | 14 foundation lessons and 10 applied lessons with examples, prerequisite links, practice, target readings and 48 checks | Independent technical and teaching review of each version, followed by beginner trials |
-| Existing studios | Prerequisite help for each of the other 24 views, dedicated examples and readings for 23 DSA modules and 13 AI phases | Review individual legacy lessons and exercises, including runtime variants and linked claims |
-| Pattern Forge | 28 small problems with guided traces, debugging prompts, transfer tasks and programs in Python 3.12, Java 21 and JavaScript on Node 22 | The three existing reference pilots retain their status. Confirm larger problem constraints, boundary tests, trace agreement and grading before promoting another topic. |
+| Existing studios | A first exercise, variation, reference and prerequisite help for each of the other 24 views, dedicated examples and readings for 23 DSA modules and 13 AI phases | Review individual legacy lessons and exercises, including runtime variants and linked claims |
+| Pattern Forge | 28 scored workshops with 168 input variants, guided traces, debugging prompts, transfer tasks and programs in Python 3.12, Java 21 and JavaScript on Node 22 | The three existing reference pilots retain their status. Confirm larger problem constraints, boundary tests, trace agreement and grading before promoting another topic. |
 | Interview catalog | 293 practice entries across 22 topics with hints, Python examples, time costs and trace replays | Each official seed entry remains a draft. Verify source statements, constraints, judge compatibility and rubrics before promotion. Live records require a separate review. |
 | Four masterbooks | Searchable reading notes for 79 physical pages with links into the original files | Compare every diagram and page with the source and supply accessible equivalents. The summaries omit some details. |
 | Inventory | 25 views and all TypeScript curriculum files under source data folders are registered | Inspect the unclassified files in the detailed report for additional learner text. Utilities also appear in that list. |
@@ -106,3 +120,19 @@ npm run build
 ```
 
 The detailed report includes the five stages per lesson, source paths requiring classification and interview draft status. Static inventory and program output checks cannot determine whether a beginner understood the lesson. Record human evidence separately in [the audit ledger](100_PERCENT_AUDIT_LEDGER.json).
+
+## Repeatable integration checks
+
+- Run `npm run --silent audit:study-links > readings.json` with curl and network access. Check any failed URL and confirm that the cited section still supports the explanation. A successful response establishes reachability only.
+- For local database coverage, set `WORKSHOP_TEST_MONGO_PORT` to the port of a disposable MongoDB on 127.0.0.1 and run `node --import tsx --test tests/content-authoring/workshop-grading.test.mjs`. The test creates a fresh randomly named database on that instance. Without a port it exercises development memory storage. CI uses an isolated MongoDB service and repeats the memory test in the main suite.
+- The browser test serves the real application, bypasses the sign-in screen in the test fixture and uses a local identity response for the authenticated grading routes. It tests two tabs, the prerequisite dialog and Escape key, prediction feedback, server scoring, return navigation and four automated WCAG scans. An automated scan cannot assess screen-reader understanding or substitute for trials with learners.
+
+Run the browser test from the project root on Linux with Chromium installed. The workflow uses Google Chrome on the hosted runner.
+
+```sh
+test_tools=$(mktemp -d)
+npm install --prefix "$test_tools" --no-audit --no-fund --ignore-scripts axe-core@4.10.3 playwright-core@1.54.2
+NODE_PATH="$test_tools/node_modules" CHROME_BIN="$(command -v chromium)" npm run test:study-browser
+```
+
+Before recording independent validation, ask a new learner to open the prerequisite, explain the first example, predict a different case, complete a scored practice round and revisit it after the due date. Record the lesson and version, observed error, assistance needed and follow-up outcome without personal information. Separately verify the configured sign-in service and persistence in the intended environment. Keep published exam status unchanged until the required reviews are recorded.

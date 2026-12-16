@@ -1,6 +1,5 @@
 import { studyHref } from './features/start/version';
-import { Primer } from './features/start/Primer';
-import { studioPrimers } from './features/start/guides';
+import { StudioIntroduction } from './features/start/StudioActivity';
 import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import {
   ArrowLeft,
@@ -782,7 +781,7 @@ export default function App() {
 
         <div className="min-w-0">
           {activeView !== 'start' && (
-            <div className="mb-3"><Primer id={studioPrimers[activeView]} /></div>
+            <StudioIntroduction key={activeView} studio={activeView} />
           )}
       {promotionToast && (
         <div className="mb-4">

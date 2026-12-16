@@ -7,6 +7,28 @@ on:
     branches: [main, phase-8-adaptive-learning-engine, phase-9-interactive-ai-labs, phase-9-2-embedding-space-explorer, phase-9-3-transformer-attention-visualizer-v2, phase-9-4-advanced-rag-engineering-lab, phase-9-5-production-rag-architecture-lab-v2, phase-9-6-end-to-end-rag-application, phase-9-6-end-to-end-rag-application-v2, phase-9-7-secure-persistent-rag-generation, phase-7-2-daily-learning-planner, phase-7-3-intelligent-learning-coach, phase-7-3-mainline-resolved, enhancement/dsa-stage-learning-content, feature/intelligent-content-studio, 'feat/**', phase-9-10-mcp-protocol-engineering-resolved, phase-9-15-production-mlops-model-lifecycle-lab, phase-9-16-llm-fine-tuning-alignment-lab, phase-9-17-ai-security-red-teaming-guardrails']
 
 jobs:
+  study-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application and browser test dependencies
+        run: |
+          npm install
+          npm install --prefix "$RUNNER_TEMP/study-tests" --no-audit --no-fund --ignore-scripts axe-core@4.10.3 playwright-core@1.54.2
+      - name: Test workshop grading against local MongoDB
+        run: WORKSHOP_TEST_MONGO_PORT=27017 node --import tsx --test tests/content-authoring/workshop-grading.test.mjs
+      - name: Exercise guided study in Chrome
+        run: NODE_PATH="$RUNNER_TEMP/study-tests/node_modules" CHROME_BIN="$(command -v google-chrome)" npm run test:study-browser
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
