@@ -1,0 +1,19 @@
+{
+  "slug": "arrays-maximum-product-subarray",
+  "title": "Maximum Product Subarray",
+  "output": "int",
+  "inputs": ["int_array"],
+  "statement": "Given nums, return the largest product of a contiguous non-empty subarray. Return 0 for an empty array (this implementation's convention).",
+  "brute": "For each start, extend the end and keep a running product: O(n^2) time, O(1) memory.",
+  "optimal": "Track both the largest and smallest product ending at each index, because a negative times a negative becomes the new largest. O(n) time, O(1) memory.",
+  "pattern": "Running max and min (sign-aware state)",
+  "examples": [
+    {"input": [[2, 3, -2, 4]], "output": 6},
+    {"input": [[-2, 0, -1]], "output": 0},
+    {"input": [[-2, 3, -4]], "output": 24},
+    {"input": [[]], "output": 0}
+  ],
+  "fixed_cases": [[[]], [[0]], [[-3]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 8, "min": -5, "max": 5}],
+  "random_cases": 300
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "arrays-set-matrix-zeroes",
+  "title": "Set Matrix Zeroes",
+  "output": "matrix",
+  "inputs": ["matrix"],
+  "statement": "Given an m x n matrix, set every row and column that contains a 0 to all zeros. Return the resulting matrix. (Returns a new matrix; the input is not changed.)",
+  "brute": "For each zero cell in the original, zero its whole row and column in the copy: O(m*n*(m+n)) time.",
+  "optimal": "Record which rows and columns contain a zero in two boolean arrays, then zero the marked lines in one pass: O(m*n) time, O(m+n) extra memory.",
+  "pattern": "Marker arrays (rows and columns)",
+  "examples": [
+    {"input": [[[1, 1, 1], [1, 0, 1], [1, 1, 1]]], "output": [[1, 0, 1], [0, 0, 0], [1, 0, 1]]},
+    {"input": [[[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]]], "output": [[0, 0, 0, 0], [0, 4, 5, 0], [0, 3, 1, 0]]}
+  ],
+  "fixed_cases": [[[[0]]], [[[5]]]],
+  "gen": [{"kind": "matrix", "max_rows": 4, "max_cols": 4, "min": 0, "max": 2}],
+  "random_cases": 300
+}

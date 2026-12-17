@@ -7,10 +7,70 @@
   "optimal": "Scan once, keeping the lowest price seen so far; at each day the best sale is today's price minus that minimum: O(n) time, O(1) memory.",
   "pattern": "Running minimum (single pass)",
   "examples": [
-    {"input": [7, 1, 5, 3, 6, 4], "output": 5},
-    {"input": [7, 6, 4, 3, 1], "output": 0},
-    {"input": [], "output": 0}
+    {
+      "input": [
+        [
+          7,
+          1,
+          5,
+          3,
+          6,
+          4
+        ]
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        [
+          7,
+          6,
+          4,
+          3,
+          1
+        ]
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
   ],
-  "fixed_cases": [[2], [1, 2], [3, 3, 3]],
-  "gen": {"min_len": 0, "max_len": 8, "min": 0, "max": 9, "random_cases": 300}
+  "fixed_cases": [
+    [
+      [
+        2
+      ]
+    ],
+    [
+      [
+        1,
+        2
+      ]
+    ],
+    [
+      [
+        3,
+        3,
+        3
+      ]
+    ]
+  ],
+  "inputs": [
+    "int_array"
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300,
+  "seed": 12345
 }

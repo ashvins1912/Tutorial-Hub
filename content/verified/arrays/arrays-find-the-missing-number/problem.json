@@ -1,0 +1,19 @@
+{
+  "slug": "arrays-find-the-missing-number",
+  "title": "Find the Missing Number",
+  "output": "int",
+  "inputs": ["int_array"],
+  "statement": "nums holds n distinct numbers taken from 0..n. Return the one number in 0..n that is missing.",
+  "brute": "For each candidate 0..n, scan nums for it: O(n^2) time, O(1) memory.",
+  "optimal": "The sum of 0..n is n(n+1)/2; subtract the sum of nums to get the missing value. O(n) time, O(1) memory.",
+  "pattern": "Math identity (expected sum minus actual sum)",
+  "examples": [
+    {"input": [[3, 0, 1]], "output": 2},
+    {"input": [[0, 1]], "output": 2},
+    {"input": [[9, 6, 4, 2, 3, 5, 7, 0, 1]], "output": 8},
+    {"input": [[0]], "output": 1}
+  ],
+  "fixed_cases": [[[]], [[0]]],
+  "gen": [{"kind": "sample_perm", "max_len": 8}],
+  "random_cases": 300
+}

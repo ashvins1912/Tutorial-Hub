@@ -1,0 +1,18 @@
+{
+  "slug": "arrays-sort-colors",
+  "title": "Sort Colors",
+  "output": "int_array",
+  "inputs": ["int_array"],
+  "statement": "nums contains only 0, 1 and 2. Return it sorted in ascending order (the Dutch national flag problem).",
+  "brute": "Bubble sort: O(n^2) time, O(1) extra memory.",
+  "optimal": "Three pointers partition the array into 0s, 1s and 2s in one pass: O(n) time, O(1) extra memory.",
+  "pattern": "Three-way partition (Dutch national flag)",
+  "examples": [
+    {"input": [[2, 0, 2, 1, 1, 0]], "output": [0, 0, 1, 1, 2, 2]},
+    {"input": [[2, 0, 1]], "output": [0, 1, 2]},
+    {"input": [[]], "output": []}
+  ],
+  "fixed_cases": [[[0]], [[2, 2, 0, 0]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 8, "min": 0, "max": 2}],
+  "random_cases": 300
+}

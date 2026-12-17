@@ -1,0 +1,22 @@
+{
+  "slug": "arrays-merge-sorted-array",
+  "title": "Merge Sorted Array",
+  "output": "int_array",
+  "inputs": ["int_array", "int_array"],
+  "statement": "Given two sorted arrays a and b, return one sorted array containing every element of both. (This version returns a new array; the in-place LeetCode variant uses the same idea.)",
+  "brute": "Concatenate and sort: O(n log n) time.",
+  "optimal": "Two pointers walk both sorted arrays and always take the smaller head: O(n + m) time, O(n + m) for the output.",
+  "pattern": "Two pointers over sorted inputs",
+  "examples": [
+    {"input": [[1, 2, 3], [2, 5, 6]], "output": [1, 2, 2, 3, 5, 6]},
+    {"input": [[], [1]], "output": [1]},
+    {"input": [[1], []], "output": [1]},
+    {"input": [[], []], "output": []}
+  ],
+  "fixed_cases": [[[], []], [[-1, 0], [0, 1]]],
+  "gen": [
+    {"kind": "sorted_uniform", "min_len": 0, "max_len": 6, "min": -5, "max": 5},
+    {"kind": "sorted_uniform", "min_len": 0, "max_len": 6, "min": -5, "max": 5}
+  ],
+  "random_cases": 300
+}

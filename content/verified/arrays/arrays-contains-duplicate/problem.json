@@ -7,10 +7,67 @@
   "optimal": "Remember values in a hash set; stop at the first repeat: O(n) time, O(n) memory.",
   "pattern": "Hash set (seen-before check)",
   "examples": [
-    {"input": [1, 2, 3, 1], "output": true},
-    {"input": [1, 2, 3, 4], "output": false},
-    {"input": [], "output": false}
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          1
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": false
+    }
   ],
-  "fixed_cases": [[0], [5, 5], [-1, -1, 2]],
-  "gen": {"min_len": 0, "max_len": 8, "min": -5, "max": 5, "random_cases": 300}
+  "fixed_cases": [
+    [
+      [
+        0
+      ]
+    ],
+    [
+      [
+        5,
+        5
+      ]
+    ],
+    [
+      [
+        -1,
+        -1,
+        2
+      ]
+    ]
+  ],
+  "inputs": [
+    "int_array"
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "random_cases": 300,
+  "seed": 12345
 }

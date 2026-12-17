@@ -1,0 +1,19 @@
+{
+  "slug": "arrays-majority-element",
+  "title": "Majority Element",
+  "output": "int",
+  "inputs": ["int_array"],
+  "statement": "Return the value that appears more than n/2 times. Return -1 if no value does (this implementation's convention, since LeetCode guarantees one exists).",
+  "brute": "For each value, count its occurrences: O(n^2) time, O(1) memory.",
+  "optimal": "Boyer-Moore voting: a candidate survives while matches outnumber mismatches; then verify the candidate's count. O(n) time, O(1) memory.",
+  "pattern": "Boyer-Moore voting (cancel pairs of different values)",
+  "examples": [
+    {"input": [[3, 2, 3]], "output": 3},
+    {"input": [[2, 2, 1, 1, 1, 2, 2]], "output": 2},
+    {"input": [[1, 2, 3]], "output": -1},
+    {"input": [[]], "output": -1}
+  ],
+  "fixed_cases": [[[]], [[7]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 8, "min": 0, "max": 3}],
+  "random_cases": 300
+}

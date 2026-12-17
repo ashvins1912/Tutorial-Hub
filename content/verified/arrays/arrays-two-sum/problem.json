@@ -1,0 +1,23 @@
+{
+  "slug": "arrays-two-sum",
+  "title": "Two Sum",
+  "output": "pair",
+  "checker": "pair_sum",
+  "inputs": ["int_array", "int"],
+  "statement": "Given nums and target, return indexes i < j with nums[i] + nums[j] == target. Return [] if no pair exists. Several answers may be valid; any valid pair is accepted.",
+  "brute": "Check every pair of indexes: O(n^2) time, O(1) extra memory.",
+  "optimal": "Store each value's index in a hash map; for each x, look up target - x. O(n) time, O(n) memory.",
+  "pattern": "Hash map (complement lookup)",
+  "examples": [
+    {"input": [[2, 7, 11, 15], 9], "output": [0, 1]},
+    {"input": [[3, 2, 4], 6], "output": [1, 2]},
+    {"input": [[3, 3], 6], "output": [0, 1]},
+    {"input": [[1, 2], 7], "output": []}
+  ],
+  "fixed_cases": [[[], 5], [[1], 1]],
+  "gen": [
+    {"kind": "uniform", "min_len": 0, "max_len": 8, "min": -5, "max": 5},
+    {"kind": "int", "min": -10, "max": 10}
+  ],
+  "random_cases": 300
+}
