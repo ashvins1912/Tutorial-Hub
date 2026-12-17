@@ -51,3 +51,4 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 ## Status
 
 - `arrays`: 20 of 20 problems verified, with Python and Java brute force and optimal solutions.
+- `strings`: 18 of 18 problems verified, with Python and Java brute force and optimal solutions.
