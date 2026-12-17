@@ -1,0 +1,21 @@
+{
+  "slug": "strings-valid-parentheses",
+  "title": "Valid Parentheses",
+  "output": "bool",
+  "inputs": ["string"],
+  "statement": "Given a string of ( ) [ ] { }, return true if every bracket is closed by the same type in the correct order. An empty string is valid.",
+  "brute": "Repeatedly delete an adjacent matching pair ((), [], or {}) until nothing changes; valid if the string is empty: O(n^2) time.",
+  "optimal": "Push each opening bracket on a stack; each closing bracket must match the top. O(n) time, O(n) memory.",
+  "pattern": "Stack matching",
+  "examples": [
+    {"input": ["()"], "output": true},
+    {"input": ["()[]{}"], "output": true},
+    {"input": ["(]"], "output": false},
+    {"input": ["([)]"], "output": false},
+    {"input": ["{[]}"], "output": true},
+    {"input": [""], "output": true}
+  ],
+  "fixed_cases": [[""], ["("], [")("]],
+  "gen": [{"kind": "string", "alphabet": "()[]{}", "min_len": 0, "max_len": 8}],
+  "random_cases": 300
+}

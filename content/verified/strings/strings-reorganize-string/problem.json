@@ -1,0 +1,20 @@
+{
+  "slug": "strings-reorganize-string",
+  "title": "Reorganize String",
+  "output": "string",
+  "inputs": ["string"],
+  "checker": "reorganize",
+  "statement": "Rearrange the characters of s so that no two adjacent characters are equal. Return any valid arrangement, or an empty string if none exists. (Several arrangements may be valid, so the checker accepts any of them.)",
+  "brute": "Try arrangements of the characters in order until one has no equal neighbours: exponential, used only as a reference for small inputs.",
+  "optimal": "A valid arrangement exists exactly when the most common letter appears at most (n+1)/2 times. Sort letters by frequency and fill the even positions first, then the odd ones. O(n + alphabet) time.",
+  "pattern": "Greedy placement by frequency (even slots first)",
+  "examples": [
+    {"input": ["aab"], "output": "aba"},
+    {"input": ["aaab"], "output": ""},
+    {"input": [""], "output": ""},
+    {"input": ["a"], "output": "a"}
+  ],
+  "fixed_cases": [["aa"], ["aaa"], ["aabb"]],
+  "gen": [{"kind": "string", "alphabet": "aab", "min_len": 0, "max_len": 6}],
+  "random_cases": 300
+}

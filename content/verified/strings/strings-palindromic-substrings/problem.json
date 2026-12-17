@@ -1,0 +1,18 @@
+{
+  "slug": "strings-palindromic-substrings",
+  "title": "Palindromic Substrings",
+  "output": "int",
+  "inputs": ["string"],
+  "statement": "Count the substrings of s that read the same forwards and backwards. Substrings at different positions count separately, even if they have the same text.",
+  "brute": "Check every substring directly: O(n^3) time.",
+  "optimal": "Expand around each of the 2n-1 centres and count every palindrome found: O(n^2) time, O(1) memory.",
+  "pattern": "Expand around centre (counting)",
+  "examples": [
+    {"input": ["abc"], "output": 3},
+    {"input": ["aaa"], "output": 6},
+    {"input": [""], "output": 0}
+  ],
+  "fixed_cases": [[""], ["a"], ["abba"]],
+  "gen": [{"kind": "string", "alphabet": "ab", "min_len": 0, "max_len": 8}],
+  "random_cases": 300
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "strings-roman-to-integer",
+  "title": "Roman to Integer",
+  "output": "int",
+  "inputs": ["string"],
+  "statement": "Convert a valid Roman numeral (representing 1 to 3999) to an integer. A smaller symbol before a larger one is subtracted (IV = 4, IX = 9, XL = 40, and so on).",
+  "brute": "Exhaustive search: convert every integer 1..3999 to its standard numeral and return the one that matches. O(3999 * 13) time, used only as a reference.",
+  "optimal": "Scan left to right: add each symbol's value, but subtract it when a larger symbol follows. O(n) time, O(1) memory.",
+  "pattern": "Left-to-right scan with lookahead",
+  "examples": [
+    {"input": ["III"], "output": 3},
+    {"input": ["LVIII"], "output": 58},
+    {"input": ["MCMXCIV"], "output": 1994},
+    {"input": ["IX"], "output": 9}
+  ],
+  "fixed_cases": [["I"], ["MMMCMXCIX"]],
+  "gen": [{"kind": "roman_int"}],
+  "random_cases": 300
+}

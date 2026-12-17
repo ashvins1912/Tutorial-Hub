@@ -1,0 +1,18 @@
+{
+  "slug": "strings-group-anagrams",
+  "title": "Group Anagrams",
+  "output": "string_groups",
+  "inputs": ["string_array"],
+  "statement": "Group the strings so that each group holds words that are anagrams of each other. Output is normalized: items inside a group are sorted, and groups are sorted by their first item.",
+  "brute": "Compare each word with the first word of every existing group by letter counts: O(n^2 * k) time.",
+  "optimal": "Use the word's letters in sorted order as a key in a hash map; words with the same key are anagrams. O(n * k log k) time.",
+  "pattern": "Hash map with canonical key",
+  "examples": [
+    {"input": [["eat", "tea", "tan", "ate", "nat", "bat"]], "output": [["ate", "eat", "tea"], ["bat"], ["nat", "tan"]]},
+    {"input": [["a"]], "output": [["a"]]}
+  ],
+  "fixed_cases": [[["ab", "ba", "ab"]], [["abc", "cba", "bca", "x"]]],
+  "gen": [{"kind": "string_array", "min_count": 1, "max_count": 5,
+           "element": {"kind": "string", "alphabet": "abc", "min_len": 1, "max_len": 3}}],
+  "random_cases": 300
+}

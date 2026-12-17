@@ -1,0 +1,19 @@
+{
+  "slug": "strings-longest-substring-without-repeating-characters",
+  "title": "Longest Substring Without Repeating Characters",
+  "output": "int",
+  "inputs": ["string"],
+  "statement": "Return the length of the longest substring that contains no repeated character. Return 0 for an empty string.",
+  "brute": "Check every substring for repeated characters with a set: O(n^3) time in this form.",
+  "optimal": "Sliding window: remember the last index of each character and jump the window's left edge past any repeat. O(n) time, O(alphabet) memory.",
+  "pattern": "Sliding window with last-seen index",
+  "examples": [
+    {"input": ["abcabcbb"], "output": 3},
+    {"input": ["bbbbb"], "output": 1},
+    {"input": ["pwwkew"], "output": 3},
+    {"input": [""], "output": 0}
+  ],
+  "fixed_cases": [[""], ["a"], ["abba"]],
+  "gen": [{"kind": "string", "alphabet": "abc", "min_len": 0, "max_len": 8}],
+  "random_cases": 300
+}

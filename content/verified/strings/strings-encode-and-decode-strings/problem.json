@@ -1,0 +1,19 @@
+{
+  "slug": "strings-encode-and-decode-strings",
+  "title": "Encode and Decode Strings",
+  "output": "string_array",
+  "inputs": ["string_array"],
+  "statement": "Design a reversible encoding of a list of strings that works for any characters (including the delimiter you choose). This verified version checks the round trip: encode, then decode, must return the original list.",
+  "brute": "Encode each string as its length, '#', then the string; decode by repeatedly splitting off one '#' and slicing the next length characters.",
+  "optimal": "Same length-prefix format, decoded by one index scan that reads each length digit by digit and jumps over the string. O(total length) time.",
+  "pattern": "Length prefix (self-delimiting format)",
+  "examples": [
+    {"input": [["neet", "code", "love", "you"]], "output": ["neet", "code", "love", "you"]},
+    {"input": [["we", "say", ":", "yes"]], "output": ["we", "say", ":", "yes"]},
+    {"input": [["a#2"]], "output": ["a#2"]}
+  ],
+  "fixed_cases": [[["#"]], [["10#a", "1"]]],
+  "gen": [{"kind": "string_array", "min_count": 1, "max_count": 4,
+           "element": {"kind": "string", "alphabet": "ab#", "min_len": 1, "max_len": 5}}],
+  "random_cases": 300
+}

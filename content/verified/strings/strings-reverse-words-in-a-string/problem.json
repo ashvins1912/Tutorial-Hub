@@ -1,0 +1,19 @@
+{
+  "slug": "strings-reverse-words-in-a-string",
+  "title": "Reverse Words in a String",
+  "output": "string",
+  "inputs": ["string"],
+  "statement": "A word is a maximal run of non-space characters. Return the words in reverse order, joined by single spaces, with no leading or trailing spaces.",
+  "brute": "Split on single spaces, drop the empty pieces, reverse the list, and join: O(n) time, O(n) memory.",
+  "optimal": "Scan from the end, copying one word at a time into the output, so no split list is built. O(n) time, O(n) memory for the output.",
+  "pattern": "Two-pointer scan over words",
+  "examples": [
+    {"input": ["the sky is blue"], "output": "blue is sky the"},
+    {"input": ["  hello   world  "], "output": "world hello"},
+    {"input": ["a good   example"], "output": "example good a"},
+    {"input": [""], "output": ""}
+  ],
+  "fixed_cases": [[" "], ["a"], ["ab  ba"]],
+  "gen": [{"kind": "string", "alphabet": "ab ", "min_len": 0, "max_len": 10}],
+  "random_cases": 300
+}

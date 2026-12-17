@@ -6,13 +6,18 @@ java/{Brute,Optimal}.java. Each Python module exposes solve(*args), and each
 Java class reads one case per stdin line and prints one answer per line.
 
 Input lines: fields separated by ';' in the order of problem.json "inputs".
-  int_array -> comma-separated integers (empty field = empty array)
-  int       -> integer
-  matrix    -> rows separated by '|', values by ','
+  int_array     comma-separated integers (empty field = empty array)
+  int           an integer
+  matrix        rows separated by '|', values by ','
+  string        the raw text (must not contain ';' or '|')
+  string_array  strings separated by '|' (no empty strings)
 
-Output kinds: bool | int | int_array | matrix | pair
-  pair is an index pair checked by a validity rule ("checker": "pair_sum")
-  instead of exact comparison, because several answers may be correct.
+Output kinds: bool | int | int_array | matrix | pair | string |
+              string_array | string_groups
+  string_groups: groups separated by '|', items within a group by ','.
+
+Checkers (problem.json "checker") accept any valid answer instead of one
+exact answer: pair_sum (Two Sum) and reorganize (Reorganize String).
 
 Checks, in order, for each problem:
 1. The Python brute force agrees with the hand-computed examples.
@@ -33,6 +38,19 @@ import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'content', 'verified'))
 
+ROMAN_TABLE = [(1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'), (100, 'C'), (90, 'XC'),
+               (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')]
+
+
+def to_roman(n):
+    """Reference used only by the roman_int generator to make valid inputs."""
+    out = ''
+    for value, symbol in ROMAN_TABLE:
+        while n >= value:
+            out += symbol
+            n -= value
+    return out
+
 
 def load_module(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -50,6 +68,12 @@ def fmt(value, kind):
         return ','.join(str(v) for v in value)
     if kind == 'matrix':
         return '|'.join(','.join(str(v) for v in row) for row in value)
+    if kind == 'string':
+        return value
+    if kind == 'string_array':
+        return '|'.join(value)
+    if kind == 'string_groups':
+        return '|'.join(','.join(group) for group in value)
     raise ValueError('unknown output kind: ' + kind)
 
 
@@ -62,6 +86,10 @@ def encode_args(args, types):
             fields.append(','.join(str(v) for v in value))
         elif kind == 'matrix':
             fields.append('|'.join(','.join(str(v) for v in row) for row in value))
+        elif kind == 'string':
+            fields.append(value)
+        elif kind == 'string_array':
+            fields.append('|'.join(value))
         else:
             raise ValueError('unknown input kind: ' + kind)
     return ';'.join(fields)
@@ -80,10 +108,10 @@ def gen_arg(spec, rng):
         return sorted(arr) if kind == 'sorted_uniform' else arr
     if kind == 'int':
         return rng.randint(spec['min'], spec['max'])
-    if kind == 'sample_perm':  # n distinct values from 0..n (one is missing)
+    if kind == 'sample_perm':
         n = rng.randint(0, spec['max_len'])
         return rng.sample(range(0, n + 1), n)
-    if kind == 'dup_once_or_twice':  # values 1..n, each appearing at most twice
+    if kind == 'dup_once_or_twice':
         n = rng.randint(spec.get('min_len', 1), spec['max_len'])
         while True:
             arr = [rng.randint(1, n) for _ in range(n)]
@@ -93,11 +121,23 @@ def gen_arg(spec, rng):
         rows = rng.randint(1, spec['max_rows'])
         cols = rng.randint(1, spec['max_cols'])
         return [[rng.randint(spec['min'], spec['max']) for _ in range(cols)] for _ in range(rows)]
+    if kind == 'string':
+        n = rng.randint(spec.get('min_len', 0), spec['max_len'])
+        return ''.join(rng.choice(spec['alphabet']) for _ in range(n))
+    if kind == 'string_array':
+        count = rng.randint(spec.get('min_count', 1), spec['max_count'])
+        return [gen_arg(spec['element'], rng) for _ in range(count)]
+    if kind == 'roman_int':
+        return to_roman(rng.randint(1, 3999))
+    if kind == 'digits_no_leading_zero':
+        n = rng.randint(1, spec['max_len'])
+        first = rng.choice('0123456789') if n == 1 else rng.choice('123456789')
+        return first + ''.join(rng.choice('0123456789') for _ in range(n - 1))
     raise ValueError('unknown generator: ' + kind)
 
 
 def pair_ok(args, got, exists):
-    """Checker for two-sum style answers: a valid index pair, or [] when none exists."""
+    """Two Sum: any valid index pair, or [] when no pair exists."""
     nums, target = args[0], args[1]
     if not exists:
         return got == []
@@ -106,6 +146,25 @@ def pair_ok(args, got, exists):
     i, j = got
     return (0 <= i < len(nums) and 0 <= j < len(nums) and i != j
             and nums[i] + nums[j] == target)
+
+
+def reorganize_ok(args, got, exists):
+    """Reorganize String: a rearrangement with no equal neighbours, or '' when impossible."""
+    s = args[0]
+    if not exists:
+        return got == ''
+    if got == '' or sorted(got) != sorted(s):
+        return False
+    return all(got[i] != got[i + 1] for i in range(len(got) - 1))
+
+
+def ok(spec, args, got_text, want_text, exists):
+    checker = spec.get('checker')
+    if checker == 'pair_sum':
+        return pair_ok(args, parse_ints(got_text), exists)
+    if checker == 'reorganize':
+        return reorganize_ok(args, got_text, exists)
+    return got_text == want_text
 
 
 def run_java(problem_dir, tmp, class_name, lines):
@@ -127,13 +186,7 @@ def verify_problem(problem_dir, module_prefix):
         spec = json.load(fh)
     kind = spec['output']
     types = spec['inputs']
-    checker = spec.get('checker')
     failures = []
-
-    def same(args, got_text, want_text, exists):
-        if checker == 'pair_sum':
-            return pair_ok(args, parse_ints(got_text), exists)
-        return got_text == want_text
 
     brute = load_module(os.path.join(problem_dir, 'python', 'brute.py'), module_prefix + '_brute')
     optimal = load_module(os.path.join(problem_dir, 'python', 'optimal.py'), module_prefix + '_optimal')
@@ -141,33 +194,23 @@ def verify_problem(problem_dir, module_prefix):
     # 1. Hand-computed examples check the brute force independently.
     for ex in spec['examples']:
         args = ex['input']
-        want = ex['output']
-        got_value = brute.solve(*copy.deepcopy(args))
-        got_text = fmt(got_value, kind)
-        if checker == 'pair_sum':
-            ok = pair_ok(args, parse_ints(got_text), bool(want))
-        else:
-            ok = got_text == fmt(want, kind)
-        if not ok:
-            failures.append('example %r: brute gave %r, expected %r' % (args, got_text, fmt(want, kind)))
+        want_text = fmt(ex['output'], kind)
+        got_text = fmt(brute.solve(*copy.deepcopy(args)), kind)
+        if not ok(spec, args, got_text, want_text, want_text != ''):
+            failures.append('example %r: brute gave %r, expected %r' % (args, got_text, want_text))
 
-    # Cases: fixed first, then seeded random cases.
     rng = random.Random(spec.get('seed', 12345))
     cases = [list(c) for c in spec.get('fixed_cases', [])]
     for _ in range(spec['random_cases']):
         cases.append([gen_arg(g, rng) for g in spec['gen']])
 
-    expected = []
-    exists = []
-    for args in cases:
-        text = fmt(brute.solve(*copy.deepcopy(args)), kind)
-        expected.append(text)
-        exists.append(text != '')
+    expected = [fmt(brute.solve(*copy.deepcopy(args)), kind) for args in cases]
+    exists = [text != '' for text in expected]
 
     # 2. Python optimal against brute force.
     for args, want, has in zip(cases, expected, exists):
         got_text = fmt(optimal.solve(*copy.deepcopy(args)), kind)
-        if not same(args, got_text, want, has):
+        if not ok(spec, args, got_text, want, has):
             failures.append('python optimal on %r: got %r, want %r' % (args, got_text, want))
             break
 
@@ -181,7 +224,7 @@ def verify_problem(problem_dir, module_prefix):
                 failures.append('java %s: %d output lines, expected %d' % (class_name, len(got_lines), len(cases)))
                 continue
             for args, got_text, want, has in zip(cases, got_lines, expected, exists):
-                if not same(args, got_text, want, has):
+                if not ok(spec, args, got_text, want, has):
                     failures.append('java %s on %r: got %r, want %r' % (class_name, args, got_text, want))
                     break
     finally:

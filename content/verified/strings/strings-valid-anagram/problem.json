@@ -1,0 +1,22 @@
+{
+  "slug": "strings-valid-anagram",
+  "title": "Valid Anagram",
+  "output": "bool",
+  "inputs": ["string", "string"],
+  "statement": "Given lowercase strings s and t, return true if t is an anagram of s (same letters with the same counts), otherwise false.",
+  "brute": "Compare the count of every letter in both strings directly: O(n^2) time, O(1) extra memory for a fixed alphabet.",
+  "optimal": "Count letters with one array of 26 slots: add for s, subtract for t, then check every slot is zero. O(n) time, O(1) memory.",
+  "pattern": "Frequency counting",
+  "examples": [
+    {"input": ["anagram", "nagaram"], "output": true},
+    {"input": ["rat", "car"], "output": false},
+    {"input": ["a", "ab"], "output": false},
+    {"input": ["aab", "aba"], "output": true}
+  ],
+  "fixed_cases": [["", ""], ["a", "a"], ["ab", "ba"]],
+  "gen": [
+    {"kind": "string", "alphabet": "abc", "min_len": 0, "max_len": 6},
+    {"kind": "string", "alphabet": "abc", "min_len": 0, "max_len": 6}
+  ],
+  "random_cases": 300
+}

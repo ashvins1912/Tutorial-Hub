@@ -1,0 +1,19 @@
+{
+  "slug": "strings-longest-common-prefix",
+  "title": "Longest Common Prefix",
+  "output": "string",
+  "inputs": ["string_array"],
+  "statement": "Given a non-empty list of strings, return the longest prefix shared by all of them, or an empty string if there is none.",
+  "brute": "Try prefixes from longest to shortest of the first string and check each against all strings: O(S*m^2) time.",
+  "optimal": "Scan column by column: stop at the first index where a string ends or a character differs. O(S*m) time, O(1) extra memory.",
+  "pattern": "Vertical scan (column by column)",
+  "examples": [
+    {"input": [["flower", "flow", "flight"]], "output": "fl"},
+    {"input": [["dog", "racecar", "car"]], "output": ""},
+    {"input": [["a"]], "output": "a"}
+  ],
+  "fixed_cases": [[["ab", "ab"]], [["ab", "b"]]],
+  "gen": [{"kind": "string_array", "min_count": 1, "max_count": 4,
+           "element": {"kind": "string", "alphabet": "ab", "min_len": 1, "max_len": 4}}],
+  "random_cases": 300
+}

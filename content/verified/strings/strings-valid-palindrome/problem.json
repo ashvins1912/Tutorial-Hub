@@ -1,0 +1,19 @@
+{
+  "slug": "strings-valid-palindrome",
+  "title": "Valid Palindrome",
+  "output": "bool",
+  "inputs": ["string"],
+  "statement": "Ignore case and every character that is not a letter or digit. Return true if what remains reads the same forwards and backwards.",
+  "brute": "Build the cleaned string, then compare it with its reverse: O(n) time and O(n) extra memory.",
+  "optimal": "Two pointers move inward from both ends, skipping characters that do not count. O(n) time, O(1) extra memory.",
+  "pattern": "Two pointers with skipping",
+  "examples": [
+    {"input": ["A man, a plan, a canal: Panama"], "output": true},
+    {"input": ["race a car"], "output": false},
+    {"input": [" "], "output": true},
+    {"input": ["0P"], "output": false}
+  ],
+  "fixed_cases": [[""], ["a"], ["ab"]],
+  "gen": [{"kind": "string", "alphabet": "aA1 ,!b", "min_len": 0, "max_len": 10}],
+  "random_cases": 300
+}
