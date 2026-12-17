@@ -1,0 +1,20 @@
+{
+  "slug": "two-pointers-3sum",
+  "title": "3Sum",
+  "output": "matrix",
+  "checker": "unordered_rows",
+  "inputs": ["int_array"],
+  "statement": "Given an integer array nums, return all unique triplets [a, b, c] of values taken from different positions whose sum is 0. Rows may come in any order, and values inside a row may be in any order. Return [] if there are none.",
+  "brute": "Try every triple of positions i < j < k, keep the sorted triplet when the sum is 0, and remove duplicates with a set: O(n^3) time.",
+  "optimal": "Sort the array. Fix each value nums[i] (skipping repeats of it), then run two pointers over the rest for sum -nums[i]. Skip duplicate values at both pointers after a match: O(n^2) time, O(1) extra memory apart from the output.",
+  "pattern": "Sort + fix one + two pointers (with duplicate skipping)",
+  "examples": [
+    {"input": [[-1, 0, 1, 2, -1, -4]], "output": [[-1, -1, 2], [-1, 0, 1]]},
+    {"input": [[]], "output": []},
+    {"input": [[0, 1, 1]], "output": []},
+    {"input": [[0, 0, 0]], "output": [[0, 0, 0]]}
+  ],
+  "fixed_cases": [[[]], [[0]], [[0, 0, 0, 0]], [[-2, 0, 0, 2, 2]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 10, "min": -6, "max": 6}],
+  "random_cases": 300
+}

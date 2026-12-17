@@ -17,7 +17,8 @@ Output kinds: bool | int | int_array | matrix | pair | string |
   string_groups: groups separated by '|', items within a group by ','.
 
 Checkers (problem.json "checker") accept any valid answer instead of one
-exact answer: pair_sum (Two Sum) and reorganize (Reorganize String).
+exact answer: pair_sum (Two Sum), reorganize (Reorganize String) and
+unordered_rows (3Sum: rows in any order, values in any order within a row).
 
 Checks, in order, for each problem:
 1. The Python brute force agrees with the hand-computed examples.
@@ -158,12 +159,21 @@ def reorganize_ok(args, got, exists):
     return all(got[i] != got[i + 1] for i in range(len(got) - 1))
 
 
+def canonical_rows(text):
+    """Rows in any order, values in any order inside each row (3Sum triplets)."""
+    if text == '':
+        return []
+    return sorted(sorted(parse_ints(row)) for row in text.split('|'))
+
+
 def ok(spec, args, got_text, want_text, exists):
     checker = spec.get('checker')
     if checker == 'pair_sum':
         return pair_ok(args, parse_ints(got_text), exists)
     if checker == 'reorganize':
         return reorganize_ok(args, got_text, exists)
+    if checker == 'unordered_rows':
+        return canonical_rows(got_text) == canonical_rows(want_text)
     return got_text == want_text
 
 

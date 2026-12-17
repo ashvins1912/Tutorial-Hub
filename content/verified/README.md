@@ -17,7 +17,7 @@ content/verified/<topic>/<slug>/
 
 - `inputs`: one entry per argument of `solve`, each `int_array`, `int` or `matrix`.
 - `output`: `bool`, `int`, `int_array`, `matrix` or `pair`.
-- `checker` (optional): `pair_sum` accepts any valid index pair, for problems with several correct answers (Two Sum).
+- `checker` (optional): for problems with several correct answers. `pair_sum` accepts any valid index pair (Two Sum). `reorganize` accepts any rearrangement with no equal neighbours (Reorganize String). `unordered_rows` accepts the same set of rows in any order, with values in any order inside each row (3Sum).
 - `examples`: hand-computed cases. The Python brute force must match them, so a wrong brute force cannot validate a wrong fast solution.
 - `fixed_cases`: always-run edge cases, as argument lists.
 - `gen`: one generator per input. Kinds: `uniform` and `sorted_uniform` (arrays), `sample_perm` (distinct values 0..n), `dup_once_or_twice` (values 1..n, each at most twice), `matrix`, and `int`.
@@ -52,3 +52,6 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 
 - `arrays`: 20 of 20 problems verified, with Python and Java brute force and optimal solutions.
 - `strings`: 18 of 18 problems verified, with Python and Java brute force and optimal solutions.
+- `two-pointers`: 1 problem verified so far (3Sum). Container With Most Water, Trapping Rain Water, Sort Colors and Valid Palindrome are verified under `arrays` and `strings`.
+
+Total: 39 verified problems, out of 293 in the master inventory.

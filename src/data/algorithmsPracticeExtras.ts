@@ -1598,7 +1598,7 @@ export const PRACTICE_CHALLENGES: Record<string, AlgorithmPracticeSpec> = {
     platformDrills: [
       { platform: 'Grind 75', number: '#322', title: 'Coin Change', difficulty: 'Medium', focus: 'Unbounded min-cost DP', trainerSlug: 'coin-change' },
       { platform: 'NeetCode', number: '#300', title: 'Longest Increasing Subsequence', difficulty: 'Medium', focus: '1D DP / Patience BS', trainerSlug: 'longest-increasing-subsequence' },
-      { platform: 'LeetCode', number: '#72', title: 'Edit Distance', difficulty: 'Hard', focus: '2D string alignment DP', trainerSlug: 'edit-distance' },
+      { platform: 'LeetCode', number: '#72', title: 'Edit Distance', difficulty: 'Medium', focus: '2D string alignment DP', trainerSlug: 'edit-distance' },
     ],
   },
 
