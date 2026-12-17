@@ -1,0 +1,16 @@
+{
+  "slug": "arrays-contains-duplicate",
+  "title": "Contains Duplicate",
+  "output": "bool",
+  "statement": "Given an integer array nums, return true if any value appears at least twice, otherwise false.",
+  "brute": "Compare every pair of indexes: O(n^2) time, O(1) extra memory.",
+  "optimal": "Remember values in a hash set; stop at the first repeat: O(n) time, O(n) memory.",
+  "pattern": "Hash set (seen-before check)",
+  "examples": [
+    {"input": [1, 2, 3, 1], "output": true},
+    {"input": [1, 2, 3, 4], "output": false},
+    {"input": [], "output": false}
+  ],
+  "fixed_cases": [[0], [5, 5], [-1, -1, 2]],
+  "gen": {"min_len": 0, "max_len": 8, "min": -5, "max": 5, "random_cases": 300}
+}
