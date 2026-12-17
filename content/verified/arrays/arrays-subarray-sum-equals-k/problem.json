@@ -1,0 +1,22 @@
+{
+  "slug": "arrays-subarray-sum-equals-k",
+  "title": "Subarray Sum Equals K",
+  "output": "int",
+  "inputs": ["int_array", "int"],
+  "statement": "Count the contiguous non-empty subarrays whose sum equals k. Values may be negative.",
+  "brute": "Sum every subarray starting at each index: O(n^2) time, O(1) memory.",
+  "optimal": "Prefix sums: a subarray (i, j] sums to k exactly when an earlier prefix equals prefix - k. Count earlier prefixes with a hash map. O(n) time, O(n) memory.",
+  "pattern": "Prefix sum + hash map counting",
+  "examples": [
+    {"input": [[1, 1, 1], 2], "output": 2},
+    {"input": [[1, 2, 3], 3], "output": 2},
+    {"input": [[1, -1, 0], 0], "output": 3},
+    {"input": [[], 0], "output": 0}
+  ],
+  "fixed_cases": [[[], 0], [[0, 0, 0], 0]],
+  "gen": [
+    {"kind": "uniform", "min_len": 0, "max_len": 8, "min": -5, "max": 5},
+    {"kind": "int", "min": -3, "max": 3}
+  ],
+  "random_cases": 300
+}

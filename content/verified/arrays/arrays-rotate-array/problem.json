@@ -1,0 +1,22 @@
+{
+  "slug": "arrays-rotate-array",
+  "title": "Rotate Array",
+  "output": "int_array",
+  "inputs": ["int_array", "int"],
+  "statement": "Rotate nums to the right by k steps and return the result. k may be larger than the array length.",
+  "brute": "Move the last element to the front, k mod n times: O(n * k) time.",
+  "optimal": "Reverse the whole array, then reverse the first k mod n and the rest separately: O(n) time, O(1) extra memory.",
+  "pattern": "Reversal trick",
+  "examples": [
+    {"input": [[1, 2, 3, 4, 5, 6, 7], 3], "output": [5, 6, 7, 1, 2, 3, 4]},
+    {"input": [[-1, -100, 3, 99], 2], "output": [3, 99, -1, -100]},
+    {"input": [[1, 2], 0], "output": [1, 2]},
+    {"input": [[], 5], "output": []}
+  ],
+  "fixed_cases": [[[1, 2, 3], 0], [[1, 2, 3], 3]],
+  "gen": [
+    {"kind": "uniform", "min_len": 0, "max_len": 8, "min": -5, "max": 5},
+    {"kind": "int", "min": 0, "max": 10}
+  ],
+  "random_cases": 300
+}

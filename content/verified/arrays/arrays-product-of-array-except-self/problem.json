@@ -1,0 +1,86 @@
+{
+  "slug": "arrays-product-of-array-except-self",
+  "title": "Product of Array Except Self",
+  "output": "int_array",
+  "statement": "Given an integer array nums, return an array answer where answer[i] is the product of every element except nums[i]. Solve without division.",
+  "brute": "For each i, multiply all other elements: O(n^2) time, O(1) extra memory (excluding the output).",
+  "optimal": "Two passes: prefix products left to right, then multiply by suffix products right to left. O(n) time, O(1) extra memory (excluding the output).",
+  "pattern": "Prefix and suffix accumulation",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "output": [
+        24,
+        12,
+        8,
+        6
+      ]
+    },
+    {
+      "input": [
+        [
+          -1,
+          1,
+          0,
+          -3,
+          3
+        ]
+      ],
+      "output": [
+        0,
+        0,
+        9,
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        2,
+        3
+      ]
+    ],
+    [
+      [
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        4,
+        0,
+        2
+      ]
+    ]
+  ],
+  "inputs": [
+    "int_array"
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "random_cases": 300,
+  "seed": 12345
+}

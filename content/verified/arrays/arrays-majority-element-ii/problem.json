@@ -1,0 +1,19 @@
+{
+  "slug": "arrays-majority-element-ii",
+  "title": "Majority Element II",
+  "output": "int_array",
+  "inputs": ["int_array"],
+  "statement": "Return every value that appears more than n/3 times, in ascending order (possibly none).",
+  "brute": "Count each distinct value: O(n^2) time, O(1) extra memory.",
+  "optimal": "Boyer-Moore with two candidates (at most two values can exceed n/3), then verify both counts. O(n) time, O(1) extra memory.",
+  "pattern": "Boyer-Moore voting with two candidates",
+  "examples": [
+    {"input": [[3, 2, 3]], "output": [3]},
+    {"input": [[1]], "output": [1]},
+    {"input": [[1, 2]], "output": [1, 2]},
+    {"input": [[]], "output": []}
+  ],
+  "fixed_cases": [[[]], [[1, 1, 1, 2]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 8, "min": 0, "max": 3}],
+  "random_cases": 300
+}

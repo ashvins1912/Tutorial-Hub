@@ -1,0 +1,76 @@
+{
+  "slug": "arrays-best-time-to-buy-and-sell-stock",
+  "title": "Best Time to Buy and Sell Stock",
+  "output": "int",
+  "statement": "Given prices[i] (the price on day i), pick one day to buy and a later day to sell. Return the maximum profit, or 0 if no profit is possible.",
+  "brute": "Try every buy day i and sell day j > i: O(n^2) time, O(1) memory.",
+  "optimal": "Scan once, keeping the lowest price seen so far; at each day the best sale is today's price minus that minimum: O(n) time, O(1) memory.",
+  "pattern": "Running minimum (single pass)",
+  "examples": [
+    {
+      "input": [
+        [
+          7,
+          1,
+          5,
+          3,
+          6,
+          4
+        ]
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        [
+          7,
+          6,
+          4,
+          3,
+          1
+        ]
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        2
+      ]
+    ],
+    [
+      [
+        1,
+        2
+      ]
+    ],
+    [
+      [
+        3,
+        3,
+        3
+      ]
+    ]
+  ],
+  "inputs": [
+    "int_array"
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300,
+  "seed": 12345
+}

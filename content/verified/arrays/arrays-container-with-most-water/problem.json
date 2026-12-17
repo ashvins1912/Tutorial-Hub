@@ -1,0 +1,18 @@
+{
+  "slug": "arrays-container-with-most-water",
+  "title": "Container With Most Water",
+  "output": "int",
+  "inputs": ["int_array"],
+  "statement": "Heights h[i] are vertical lines at positions i. Pick two lines to form a container with the x-axis; return the largest area (width times the shorter height). Return 0 for fewer than two lines (this implementation's convention).",
+  "brute": "Try every pair of lines: O(n^2) time, O(1) memory.",
+  "optimal": "Start with the widest pair and move the pointer at the shorter line inward, because the shorter line limits the area. O(n) time, O(1) memory.",
+  "pattern": "Two pointers from both ends (greedy elimination)",
+  "examples": [
+    {"input": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "output": 49},
+    {"input": [[1, 1]], "output": 1},
+    {"input": [[1]], "output": 0}
+  ],
+  "fixed_cases": [[[]], [[4, 4, 4]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 8, "min": 0, "max": 9}],
+  "random_cases": 300
+}

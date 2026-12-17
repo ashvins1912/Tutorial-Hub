@@ -1,0 +1,57 @@
+# Verified problem content
+
+Each problem is authored in four implementations and checked by a script before it counts as verified.
+
+## Layout
+
+```
+content/verified/<topic>/<slug>/
+  problem.json          statement, inputs, examples, fixed and random case rules
+  python/brute.py       solve(...): the reference, written first
+  python/optimal.py     solve(...): the fast version
+  java/Brute.java       the brute force as a stdin/stdout program
+  java/Optimal.java     the optimal solution as a stdin/stdout program
+```
+
+## problem.json
+
+- `inputs`: one entry per argument of `solve`, each `int_array`, `int` or `matrix`.
+- `output`: `bool`, `int`, `int_array`, `matrix` or `pair`.
+- `checker` (optional): for problems with several correct answers. `pair_sum` accepts any valid index pair (Two Sum). `reorganize` accepts any rearrangement with no equal neighbours (Reorganize String). `unordered_rows` accepts the same set of rows in any order, with values in any order inside each row (3Sum).
+- `examples`: hand-computed cases. The Python brute force must match them, so a wrong brute force cannot validate a wrong fast solution.
+- `fixed_cases`: always-run edge cases, as argument lists.
+- `gen`: one generator per input. Kinds: `uniform` and `sorted_uniform` (arrays), `sample_perm` (distinct values 0..n), `dup_once_or_twice` (values 1..n, each at most twice), `matrix`, and `int`.
+- `random_cases`: how many seeded random cases to add (`seed` defaults to 12345).
+
+## Input and output format
+
+The Java programs read one case per line. Fields are separated by `;`, in the order of `inputs`:
+
+- `int_array`: comma-separated integers, empty field = empty array
+- `int`: an integer
+- `matrix`: rows separated by `|`, values by `,`
+
+Answers are one line each: `true`/`false`, an integer, comma-separated integers, or rows separated by `|`. An empty array or no pair prints an empty line.
+
+## Adding a problem
+
+1. Write `problem.json`, with at least three hand-computed `examples`, including an empty input where the problem allows one.
+2. Write `python/brute.py` first, then `python/optimal.py`.
+3. Translate both into Java using the same I/O format.
+4. Run `npm run audit:verified` and fix anything it reports. A problem is verified only when every check passes.
+
+## Running the checks
+
+```bash
+npm run audit:verified
+```
+
+The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` and `java`.
+
+## Status
+
+- `arrays`: 20 of 20 problems verified, with Python and Java brute force and optimal solutions.
+- `strings`: 18 of 18 problems verified, with Python and Java brute force and optimal solutions.
+- `two-pointers`: 1 problem verified so far (3Sum). Container With Most Water, Trapping Rain Water, Sort Colors and Valid Palindrome are verified under `arrays` and `strings`.
+
+Total: 39 verified problems, out of 293 in the master inventory.

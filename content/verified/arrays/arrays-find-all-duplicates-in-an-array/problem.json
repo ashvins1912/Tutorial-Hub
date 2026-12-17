@@ -1,0 +1,18 @@
+{
+  "slug": "arrays-find-all-duplicates-in-an-array",
+  "title": "Find All Duplicates in an Array",
+  "output": "int_array",
+  "inputs": ["int_array"],
+  "statement": "nums has length n, each value is in 1..n, and each value appears once or twice. Return every value that appears twice, in ascending order. (The O(1)-extra-space trick below may modify a copy, never the input.)",
+  "brute": "Compare every pair of positions and record matching values: O(n^2) time.",
+  "optimal": "Use the array itself as a sign-based marker: the first time value v is seen, negate nums[v-1]; seeing v again finds it already negative. O(n) time, O(1) extra memory beyond the output.",
+  "pattern": "Index as a hash (sign marking)",
+  "examples": [
+    {"input": [[4, 3, 2, 7, 8, 2, 3, 1]], "output": [2, 3]},
+    {"input": [[1, 1, 2]], "output": [1]},
+    {"input": [[1]], "output": []}
+  ],
+  "fixed_cases": [[[1]], [[2, 2]]],
+  "gen": [{"kind": "dup_once_or_twice", "min_len": 1, "max_len": 8}],
+  "random_cases": 300
+}

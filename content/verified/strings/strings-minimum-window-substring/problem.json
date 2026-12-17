@@ -1,0 +1,22 @@
+{
+  "slug": "strings-minimum-window-substring",
+  "title": "Minimum Window Substring",
+  "output": "string",
+  "inputs": ["string", "string"],
+  "statement": "Return the shortest substring of s that contains every character of t, counting repeats. If several windows have the shortest length, return the one that starts earliest. Return an empty string if no window exists.",
+  "brute": "Check every substring for containing enough of each character of t, keeping the first shortest: O(n^3) time.",
+  "optimal": "Sliding window with a counter of still-needed characters: expand right until every need is met, then shrink left while it stays valid. O(n + m) time, O(alphabet) memory.",
+  "pattern": "Sliding window with needed-count tracking",
+  "examples": [
+    {"input": ["adobecodebanc", "abc"], "output": "banc"},
+    {"input": ["a", "a"], "output": "a"},
+    {"input": ["a", "aa"], "output": ""},
+    {"input": ["ab", "b"], "output": "b"}
+  ],
+  "fixed_cases": [["", "a"], ["aa", "aa"]],
+  "gen": [
+    {"kind": "string", "alphabet": "abc", "min_len": 0, "max_len": 8},
+    {"kind": "string", "alphabet": "ab", "min_len": 1, "max_len": 3}
+  ],
+  "random_cases": 300
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "strings-longest-palindromic-substring",
+  "title": "Longest Palindromic Substring",
+  "output": "string",
+  "inputs": ["string"],
+  "statement": "Return the longest palindromic substring. If several have the same length, return the one that starts earliest. Return an empty string for an empty input.",
+  "brute": "Check every substring for being a palindrome, keeping the first longest one found: O(n^3) time.",
+  "optimal": "Expand around each of the 2n-1 centres (odd and even lengths), keeping the longest and earliest. O(n^2) time, O(1) extra memory.",
+  "pattern": "Expand around centre",
+  "examples": [
+    {"input": ["babad"], "output": "bab"},
+    {"input": ["cbbd"], "output": "bb"},
+    {"input": ["a"], "output": "a"},
+    {"input": [""], "output": ""}
+  ],
+  "fixed_cases": [[""], ["aa"], ["abba"]],
+  "gen": [{"kind": "string", "alphabet": "ab", "min_len": 0, "max_len": 8}],
+  "random_cases": 300
+}

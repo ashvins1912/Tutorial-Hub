@@ -744,7 +744,7 @@ export const FUZZY_CURRICULUM_MODULES: FuzzyCurriculumModule[] = [
       {
         slug: 'edit-distance',
         number: 72,
-        title: 'Edit Distance (Levenshtein)',
+        title: 'Edit Distance',
         difficulty: 'Medium',
         whyLinked: 'Exact 2D DP foundation extended by Damerau transpositions and Ukkonen cutoffs.',
       },

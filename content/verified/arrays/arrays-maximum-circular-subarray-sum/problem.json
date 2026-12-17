@@ -1,0 +1,19 @@
+{
+  "slug": "arrays-maximum-circular-subarray-sum",
+  "title": "Maximum Circular Subarray Sum",
+  "output": "int",
+  "inputs": ["int_array"],
+  "statement": "nums is circular: the last element is adjacent to the first. Return the largest sum of a non-empty contiguous subarray, which may wrap around. Return 0 for an empty array (this implementation's convention).",
+  "brute": "Start at each index and sum up to n consecutive (wrapping) elements: O(n^2) time.",
+  "optimal": "A circular subarray either does not wrap (Kadane maximum) or wraps, which means the total minus the minimum non-wrapping subarray. If every value is negative, the answer is the Kadane maximum. O(n) time, O(1) memory.",
+  "pattern": "Kadane twice (max and min) plus total",
+  "examples": [
+    {"input": [[1, -2, 3, -2]], "output": 3},
+    {"input": [[5, -3, 5]], "output": 10},
+    {"input": [[-3, -2, -3]], "output": -2},
+    {"input": [[]], "output": 0}
+  ],
+  "fixed_cases": [[[]], [[4]], [[-7]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 8, "min": -5, "max": 5}],
+  "random_cases": 300
+}

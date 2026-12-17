@@ -1,0 +1,22 @@
+{
+  "slug": "strings-find-the-first-occurrence-in-a-string",
+  "title": "Find the First Occurrence in a String",
+  "output": "int",
+  "inputs": ["string", "string"],
+  "statement": "Given haystack and a non-empty needle, return the index of the first occurrence of needle in haystack, or -1 if it does not occur.",
+  "brute": "Compare the needle with every window of the haystack: O(n*m) time.",
+  "optimal": "KMP: precompute the longest proper prefix that is also a suffix for each prefix of the needle, so a mismatch never re-reads haystack characters. O(n + m) time, O(m) memory.",
+  "pattern": "String matching with failure function (KMP)",
+  "examples": [
+    {"input": ["sadbutsad", "sad"], "output": 0},
+    {"input": ["leetcode", "leeto"], "output": -1},
+    {"input": ["hello", "ll"], "output": 2},
+    {"input": ["a", "a"], "output": 0}
+  ],
+  "fixed_cases": [["", "a"], ["a", "aa"], ["aaaaa", "aaa"]],
+  "gen": [
+    {"kind": "string", "alphabet": "ab", "min_len": 0, "max_len": 8},
+    {"kind": "string", "alphabet": "ab", "min_len": 1, "max_len": 3}
+  ],
+  "random_cases": 300
+}

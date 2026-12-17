@@ -1,0 +1,19 @@
+{
+  "slug": "arrays-first-missing-positive",
+  "title": "First Missing Positive",
+  "output": "int",
+  "inputs": ["int_array"],
+  "statement": "Return the smallest positive integer (1, 2, 3, ...) that does not appear in nums. Values may be negative, zero or larger than n. Return 1 for an empty array.",
+  "brute": "Try 1, 2, ... n+1 and scan nums for each: O(n^2) time.",
+  "optimal": "Cyclic placement: put each value v in 1..n at index v-1 by swapping, then the first index whose value is wrong gives the answer. O(n) time, O(1) extra memory (on a copy).",
+  "pattern": "Cyclic sort (values as indexes)",
+  "examples": [
+    {"input": [[1, 2, 0]], "output": 3},
+    {"input": [[3, 4, -1, 1]], "output": 2},
+    {"input": [[7, 8, 9, 11, 12]], "output": 1},
+    {"input": [[]], "output": 1}
+  ],
+  "fixed_cases": [[[]], [[1]], [[2]]],
+  "gen": [{"kind": "uniform", "min_len": 0, "max_len": 8, "min": -3, "max": 10}],
+  "random_cases": 300
+}
