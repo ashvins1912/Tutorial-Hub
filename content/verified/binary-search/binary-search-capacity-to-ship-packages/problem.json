@@ -1,0 +1,90 @@
+{
+  "slug": "binary-search-capacity-to-ship-packages",
+  "title": "Capacity to Ship Packages Within D Days",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Packages must ship in their given order. Each day the ship loads packages in order without exceeding its capacity. Return the smallest capacity that ships everything within the given number of days. If there are no packages, return 0. If days is below 1, return -1.",
+  "brute": "Try every capacity from the heaviest package up to the total weight, and return the first that fits in the days allowed: O(total * n) time.",
+  "optimal": "Capacity is monotone: a larger ship never needs more days. Binary search the smallest capacity that works, checking each with a greedy pass. O(n * log(total)) time.",
+  "pattern": "Binary search on the answer (monotone feasibility)",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        5
+      ],
+      "output": 15
+    },
+    {
+      "input": [
+        [
+          3,
+          2,
+          2,
+          4,
+          1,
+          4
+        ],
+        3
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          1,
+          1
+        ],
+        4
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1
+      ],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 7,
+      "min": 1,
+      "max": 9
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "random_cases": 300
+}

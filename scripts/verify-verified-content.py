@@ -19,7 +19,8 @@ Output kinds: bool | int | int_array | matrix | pair | string |
 Checkers (problem.json "checker") accept any valid answer instead of one
 exact answer: pair_sum (Two Sum), reorganize (Reorganize String) and
 unordered_rows (3Sum: rows in any order, values in any order within a row),
-parity_partition (Sort Array By Parity: a permutation with evens first).
+parity_partition (Sort Array By Parity: a permutation with evens first),
+peak_or_none (Find Peak Element: any strict peak index, or -1 when none exists).
 
 Checks, in order, for each problem:
 1. The Python brute force agrees with the hand-computed examples.
@@ -140,6 +141,29 @@ def gen_arg(spec, rng):
             if rng.random() < 0.4:
                 out.append('*')
         return ''.join(out)
+    if kind == 'sorted_distinct':
+        n = rng.randint(spec.get('min_len', 0), spec['max_len'])
+        return sorted(rng.sample(range(spec['min'], spec['max'] + 1), n))
+    if kind == 'rotated_distinct':
+        n = rng.randint(spec.get('min_len', 1), spec['max_len'])
+        arr = sorted(rng.sample(range(spec['min'], spec['max'] + 1), n))
+        k = rng.randrange(n)
+        return arr[k:] + arr[:k]
+    if kind == 'adjacent_distinct':
+        while True:
+            n = rng.randint(spec.get('min_len', 0), spec['max_len'])
+            arr = [rng.randint(spec['min'], spec['max']) for _ in range(n)]
+            if all(arr[i] != arr[i + 1] for i in range(n - 1)):
+                return arr
+    if kind == 'single_plus_pairs':
+        m = rng.randint(0, spec['max_pairs'])
+        vals = rng.sample(range(spec['min'], spec['max'] + 1), m + 1)
+        return sorted(vals[1:] * 2 + [vals[0]])
+    if kind == 'sorted_matrix':
+        rows = rng.randint(1, spec['max_rows'])
+        cols = rng.randint(1, spec['max_cols'])
+        vals = sorted(rng.sample(range(spec['min'], spec['max'] + 1), rows * cols))
+        return [vals[r * cols:(r + 1) * cols] for r in range(rows)]
     if kind == 'digits_no_leading_zero':
         n = rng.randint(1, spec['max_len'])
         first = rng.choice('0123456789') if n == 1 else rng.choice('123456789')
@@ -185,8 +209,26 @@ def parity_ok(args, got_text):
     return flags == sorted(flags, reverse=True)
 
 
+def peak_ok(args, got_text):
+    """Find Peak Element: an index of a strict peak, or -1 only when no strict peak exists."""
+    nums = args[0]
+    n = len(nums)
+
+    def is_peak(i):
+        left = nums[i - 1] if i > 0 else float('-inf')
+        right = nums[i + 1] if i < n - 1 else float('-inf')
+        return nums[i] > left and nums[i] > right
+
+    got = int(got_text)
+    if got == -1:
+        return not any(is_peak(i) for i in range(n))
+    return 0 <= got < n and is_peak(got)
+
+
 def ok(spec, args, got_text, want_text, exists):
     checker = spec.get('checker')
+    if checker == 'peak_or_none':
+        return peak_ok(args, got_text)
     if checker == 'parity_partition':
         return parity_ok(args, got_text)
     if checker == 'pair_sum':

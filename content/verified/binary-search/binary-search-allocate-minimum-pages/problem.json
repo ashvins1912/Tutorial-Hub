@@ -1,0 +1,80 @@
+{
+  "slug": "binary-search-allocate-minimum-pages",
+  "title": "Allocate Minimum Number of Pages",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Books with the given page counts must be given to m students in order, so each student gets a contiguous block of at least one book. Return the smallest possible maximum number of pages given to one student. Return -1 if m is less than 1 or larger than the number of books. (This is the same pattern as Split Array Largest Sum.)",
+  "brute": "Try every way to place m - 1 cuts between books and keep the best worst share: O(C(n-1, m-1) * n) time.",
+  "optimal": "Binary search the answer between the largest book and the total pages, checking each with a greedy allocation. O(n * log(total)) time.",
+  "pattern": "Binary search on the answer with a greedy check",
+  "examples": [
+    {
+      "input": [
+        [
+          12,
+          34,
+          67,
+          90
+        ],
+        2
+      ],
+      "output": 113
+    },
+    {
+      "input": [
+        [
+          10,
+          20,
+          30
+        ],
+        2
+      ],
+      "output": 30
+    },
+    {
+      "input": [
+        [
+          5
+        ],
+        1
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        4,
+        4
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 7
+    }
+  ],
+  "random_cases": 300
+}
