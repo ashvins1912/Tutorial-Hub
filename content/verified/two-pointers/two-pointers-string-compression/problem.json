@@ -1,0 +1,55 @@
+{
+  "slug": "two-pointers-string-compression",
+  "title": "String Compression",
+  "output": "string",
+  "inputs": [
+    "string"
+  ],
+  "statement": "Compress a string by replacing each run of equal characters with the character followed by its count when the count is greater than 1. Return the compressed string. (LeetCode asks for the new length and an in-place edit of a character array; this version returns the compressed string.)",
+  "brute": "Group the runs with a library grouping step, then encode them: O(n) time, O(n) extra memory.",
+  "optimal": "Read one run at a time with a read pointer, and write the character and its count with a write pointer. The write pointer never passes the read pointer. O(n) time, O(1) extra memory beyond the output.",
+  "pattern": "Two pointers, same direction (read run, write compressed)",
+  "examples": [
+    {
+      "input": [
+        "aabbccc"
+      ],
+      "output": "a2b2c3"
+    },
+    {
+      "input": [
+        "abbbbbbbbbbbb"
+      ],
+      "output": "ab12"
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "output": "a"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": ""
+    }
+  ],
+  "fixed_cases": [
+    [
+      ""
+    ],
+    [
+      "aaaaaaaaaaaa"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "aaaaaaaaaaaaaaaaabbc",
+      "min_len": 0,
+      "max_len": 25
+    }
+  ],
+  "random_cases": 300
+}

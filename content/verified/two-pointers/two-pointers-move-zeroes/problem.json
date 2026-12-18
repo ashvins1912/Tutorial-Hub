@@ -1,0 +1,83 @@
+{
+  "slug": "two-pointers-move-zeroes",
+  "title": "Move Zeroes",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Return the array with all zeros moved to the end, keeping the order of the non-zero values. (LeetCode changes the array in place; this version returns it.)",
+  "brute": "Copy the non-zero values into a new list, then pad with zeros: O(n) time, O(n) extra memory.",
+  "optimal": "Use a write pointer for the next non-zero slot, copy non-zero values forward, then fill the rest with zeros. O(n) time, O(1) extra memory beyond the output.",
+  "pattern": "Two pointers, same direction (read and write)",
+  "examples": [
+    {
+      "input": [
+        [
+          0,
+          1,
+          0,
+          3,
+          12
+        ]
+      ],
+      "output": [
+        1,
+        3,
+        12,
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": [
+        0
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "output": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        0,
+        0
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

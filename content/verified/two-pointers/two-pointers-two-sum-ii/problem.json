@@ -1,0 +1,105 @@
+{
+  "slug": "two-pointers-two-sum-ii",
+  "title": "Two Sum II - Input Array Is Sorted",
+  "output": "pair",
+  "checker": "pair_sum",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Given a sorted (non-decreasing) array nums and a target, return indexes i < j of two values whose sum is target. Indexes are 0-based in this version (LeetCode uses 1-based). Return [] if no pair exists. Any valid pair is accepted.",
+  "brute": "Try every pair of indexes: O(n^2) time, O(1) extra memory.",
+  "optimal": "Put one pointer at each end. If the sum is too small, move the left pointer right; if too big, move the right pointer left. O(n) time, O(1) extra memory.",
+  "pattern": "Two pointers from opposite ends (sorted input)",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          7,
+          11,
+          15
+        ],
+        9
+      ],
+      "output": [
+        0,
+        1
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          4,
+          9
+        ],
+        8
+      ],
+      "output": [
+        3,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        7
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          -1,
+          0
+        ],
+        -1
+      ],
+      "output": [
+        0,
+        1
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      5
+    ],
+    [
+      [
+        1
+      ],
+      2
+    ],
+    [
+      [
+        3,
+        3
+      ],
+      6
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "sorted_uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": -5,
+      "max": 5
+    },
+    {
+      "kind": "int",
+      "min": -8,
+      "max": 10
+    }
+  ],
+  "random_cases": 300
+}

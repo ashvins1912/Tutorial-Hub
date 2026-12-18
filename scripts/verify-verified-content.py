@@ -18,7 +18,8 @@ Output kinds: bool | int | int_array | matrix | pair | string |
 
 Checkers (problem.json "checker") accept any valid answer instead of one
 exact answer: pair_sum (Two Sum), reorganize (Reorganize String) and
-unordered_rows (3Sum: rows in any order, values in any order within a row).
+unordered_rows (3Sum: rows in any order, values in any order within a row),
+parity_partition (Sort Array By Parity: a permutation with evens first).
 
 Checks, in order, for each problem:
 1. The Python brute force agrees with the hand-computed examples.
@@ -166,8 +167,19 @@ def canonical_rows(text):
     return sorted(sorted(parse_ints(row)) for row in text.split('|'))
 
 
+def parity_ok(args, got_text):
+    """Sort Array By Parity: a permutation of the input with all evens before all odds."""
+    got = parse_ints(got_text)
+    if sorted(got) != sorted(args[0]):
+        return False
+    flags = [v % 2 == 0 for v in got]
+    return flags == sorted(flags, reverse=True)
+
+
 def ok(spec, args, got_text, want_text, exists):
     checker = spec.get('checker')
+    if checker == 'parity_partition':
+        return parity_ok(args, got_text)
     if checker == 'pair_sum':
         return pair_ok(args, parse_ints(got_text), exists)
     if checker == 'reorganize':

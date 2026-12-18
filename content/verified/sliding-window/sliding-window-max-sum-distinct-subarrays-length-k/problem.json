@@ -1,0 +1,81 @@
+{
+  "slug": "sliding-window-max-sum-distinct-subarrays-length-k",
+  "title": "Maximum Sum of Distinct Subarrays With Length K",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Given nums and k, return the largest sum of a subarray of length k whose elements are all distinct. Return 0 if there is no such subarray.",
+  "brute": "For each window of length k, check that its values are distinct and compute its sum: O(n * k) time.",
+  "optimal": "Slide a window of length k, keeping a sum and a count per value. A window is valid when it has k distinct values. O(n) time, O(k) extra memory.",
+  "pattern": "Fixed sliding window with a frequency map",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          5,
+          4,
+          2,
+          9,
+          9,
+          9
+        ],
+        3
+      ],
+      "output": 15
+    },
+    {
+      "input": [
+        [
+          4,
+          4,
+          4
+        ],
+        3
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        3
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        7
+      ],
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 10,
+      "min": 1,
+      "max": 4
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "random_cases": 300
+}

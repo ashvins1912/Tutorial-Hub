@@ -52,6 +52,8 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 
 - `arrays`: 20 of 20 problems verified, with Python and Java brute force and optimal solutions.
 - `strings`: 18 of 18 problems verified, with Python and Java brute force and optimal solutions.
-- `two-pointers`: 1 problem verified so far (3Sum). Container With Most Water, Trapping Rain Water, Sort Colors and Valid Palindrome are verified under `arrays` and `strings`.
+- `two-pointers`: 8 problems verified here (3Sum, Two Sum II, Squares of a Sorted Array, Move Zeroes, Remove Duplicates, Remove Duplicates II, String Compression, Sort Array By Parity). The inventory's 12 two-pointer problems are all verified once Container With Most Water, Trapping Rain Water, Sort Colors and Valid Palindrome (in `arrays` and `strings`) are counted.
+- `sliding-window`: 9 problems verified here. The inventory's 12 sliding-window problems are all verified once Minimum Window Substring, Longest Substring Without Repeating Characters and Longest Repeating Character Replacement (in `strings`) are counted.
+- `dynamic-programming`: 1 problem verified so far (Edit Distance).
 
-Total: 39 verified problems, out of 293 in the master inventory.
+Total: 56 verified problems in this folder, out of 293 in the master inventory.
