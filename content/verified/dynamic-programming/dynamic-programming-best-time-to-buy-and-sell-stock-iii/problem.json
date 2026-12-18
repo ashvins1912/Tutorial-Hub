@@ -1,0 +1,76 @@
+{
+  "slug": "dynamic-programming-best-time-to-buy-and-sell-stock-iii",
+  "title": "Best Time to Buy and Sell Stock III",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "You may complete at most two buy-then-sell transactions, and you must sell before buying again. Return the largest total profit. With fewer than two prices, the profit is 0.",
+  "brute": "Try every pair of non-overlapping transactions (buy day, later sell day) and keep the best total: O(n^4) time.",
+  "optimal": "Track four states as prices stream in: the best cost after the first buy, the best profit after the first sell, the best value after the second buy, and the best profit after the second sell. O(n) time, O(1) memory.",
+  "pattern": "State machine DP (four states over one pass)",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          3,
+          5,
+          0,
+          0,
+          3,
+          1,
+          4
+        ]
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          7,
+          6,
+          4,
+          3,
+          1
+        ]
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

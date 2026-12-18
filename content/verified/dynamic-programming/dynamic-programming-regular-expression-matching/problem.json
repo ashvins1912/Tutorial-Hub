@@ -1,0 +1,75 @@
+{
+  "slug": "dynamic-programming-regular-expression-matching",
+  "title": "Regular Expression Matching",
+  "output": "bool",
+  "inputs": [
+    "string",
+    "string"
+  ],
+  "statement": "Return true if the whole string s matches pattern p. In p, \".\" matches any single character and \"x*\" matches zero or more copies of x. Every \"*\" follows a character in valid inputs.",
+  "brute": "Recurse on the pattern: at each step, either skip \"x*\" or consume one matching character. Repeats subproblems: exponential time.",
+  "optimal": "match[i][j] says whether s[i:] matches p[j:]. Fill from the end of both strings, so each entry uses entries already computed. O(m * n) time and memory.",
+  "pattern": "2D DP over suffixes (match or skip star)",
+  "examples": [
+    {
+      "input": [
+        "aa",
+        "a"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "aa",
+        "a*"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "ab",
+        ".*"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "aab",
+        "c*a*b"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "mississippi",
+        "mis*is*p*."
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      "",
+      "a*"
+    ],
+    [
+      "",
+      ""
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 0,
+      "max_len": 5
+    },
+    {
+      "kind": "regex_pattern",
+      "alphabet": "ab.",
+      "min_len": 0,
+      "max_len": 4
+    }
+  ],
+  "random_cases": 300
+}

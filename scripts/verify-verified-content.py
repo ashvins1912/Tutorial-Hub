@@ -131,6 +131,15 @@ def gen_arg(spec, rng):
         return [gen_arg(spec['element'], rng) for _ in range(count)]
     if kind == 'roman_int':
         return to_roman(rng.randint(1, 3999))
+    if kind == 'regex_pattern':
+        # Each item is a character from the alphabet, optionally followed by '*', so every '*' has a preceding character.
+        n = rng.randint(spec.get('min_len', 0), spec['max_len'])
+        out = []
+        for _ in range(n):
+            out.append(rng.choice(spec['alphabet']))
+            if rng.random() < 0.4:
+                out.append('*')
+        return ''.join(out)
     if kind == 'digits_no_leading_zero':
         n = rng.randint(1, spec['max_len'])
         first = rng.choice('0123456789') if n == 1 else rng.choice('123456789')
@@ -271,7 +280,10 @@ def main():
 
     all_ok = True
     for path, slug in problem_dirs:
-        cases, failures = verify_problem(path, slug.replace('-', '_'))
+        try:
+            cases, failures = verify_problem(path, slug.replace('-', '_'))
+        except Exception as exc:  # a crash in one solution is a failure for that problem only
+            cases, failures = 0, ['raised %s: %s' % (type(exc).__name__, exc)]
         print('%s %s (%d cases)' % ('PASS' if not failures else 'FAIL', slug, cases))
         for f in failures[:5]:
             print('    ' + f)

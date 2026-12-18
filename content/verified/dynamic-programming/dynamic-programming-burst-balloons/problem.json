@@ -1,0 +1,66 @@
+{
+  "slug": "dynamic-programming-burst-balloons",
+  "title": "Burst Balloons",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Balloon i has value nums[i]. Bursting it earns left * nums[i] * right, where left and right are its neighbours at that moment (a missing neighbour counts as 1). Return the most coins you can collect by bursting every balloon.",
+  "brute": "Try every burst order (n! permutations) and simulate each one. Feasible only for small n.",
+  "optimal": "Think of the last balloon burst in an interval: its neighbours are the fixed boundaries. Solve each interval from its last burst inward, with 1s padded at both ends. O(n^3) time, O(n^2) memory.",
+  "pattern": "Interval DP (choose the last one to burst)",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          5,
+          8
+        ]
+      ],
+      "output": 167
+    },
+    {
+      "input": [
+        [
+          1,
+          5
+        ]
+      ],
+      "output": 10
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "output": 7
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0,
+        0
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 5,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

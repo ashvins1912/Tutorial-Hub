@@ -1,0 +1,83 @@
+{
+  "slug": "dynamic-programming-rod-cutting",
+  "title": "Rod Cutting",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "prices[i] is the price of a piece of length i + 1. Cut a rod of length n into pieces to maximise revenue. Lengths beyond the price list are worth 0. Return the best revenue (0 for n = 0).",
+  "brute": "Recurse: the first piece has some length l, then solve the remaining length. Exponential time.",
+  "optimal": "best[k] is the best revenue for length k. best[k] = max over the first piece length l of price(l) + best[k - l]. O(n^2) time, O(n) memory.",
+  "pattern": "Unbounded knapsack over lengths",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          5,
+          8,
+          9,
+          10,
+          17,
+          17,
+          20
+        ],
+        8
+      ],
+      "output": 22
+    },
+    {
+      "input": [
+        [
+          1,
+          5,
+          8,
+          9
+        ],
+        4
+      ],
+      "output": 10
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          2
+        ],
+        0
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        3,
+        1
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 8
+    }
+  ],
+  "random_cases": 300
+}
