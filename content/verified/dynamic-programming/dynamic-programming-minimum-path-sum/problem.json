@@ -1,0 +1,97 @@
+{
+  "slug": "dynamic-programming-minimum-path-sum",
+  "title": "Minimum Path Sum",
+  "output": "int",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Given a grid of non-negative numbers, return the minimum sum of a path from the top-left to the bottom-right corner that moves only down or right.",
+  "brute": "From each cell, recurse down and right and take the cheaper path: exponential time.",
+  "optimal": "Keep one row of best sums. A cell takes the cheaper of the value above and the value to the left, then adds its own cost. O(m * n) time, O(n) memory.",
+  "pattern": "2D grid DP (cheapest predecessor)",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            1,
+            5,
+            1
+          ],
+          [
+            4,
+            2,
+            1
+          ]
+        ]
+      ],
+      "output": 7
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ]
+      ],
+      "output": 12
+    },
+    {
+      "input": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          5
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "max_rows": 4,
+      "max_cols": 4,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}
