@@ -1,0 +1,62 @@
+{
+  "slug": "mathematics-power-x-n",
+  "title": "Power(x, n) for Integer Base",
+  "output": "int",
+  "inputs": [
+    "int",
+    "int"
+  ],
+  "statement": "Return x raised to the power n for an integer base x and a non-negative integer n. This is the integer version of Pow(x, n); the results stay small enough for 32-bit integers.",
+  "brute": "Multiply x by itself n times: O(n) time.",
+  "optimal": "Fast exponentiation (binary exponentiation): square the base and multiply in the bits of n. O(log n) time.",
+  "pattern": "Binary exponentiation",
+  "examples": [
+    {
+      "input": [
+        2,
+        10
+      ],
+      "output": 1024
+    },
+    {
+      "input": [
+        2,
+        0
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        -2,
+        3
+      ],
+      "output": -8
+    },
+    {
+      "input": [
+        3,
+        4
+      ],
+      "output": 81
+    }
+  ],
+  "fixed_cases": [
+    [
+      0,
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": -4,
+      "max": 4
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "random_cases": 300
+}

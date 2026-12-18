@@ -155,6 +155,12 @@ def gen_arg(spec, rng):
             arr = [rng.randint(spec['min'], spec['max']) for _ in range(n)]
             if all(arr[i] != arr[i + 1] for i in range(n - 1)):
                 return arr
+    if kind == 'missing_one':
+        n = rng.randint(spec.get('min_len', 0), spec['max_len'])
+        vals = list(range(n + 1))
+        vals.pop(rng.randrange(n + 1))
+        rng.shuffle(vals)
+        return vals
     if kind == 'single_plus_pairs':
         m = rng.randint(0, spec['max_pairs'])
         vals = rng.sample(range(spec['min'], spec['max'] + 1), m + 1)

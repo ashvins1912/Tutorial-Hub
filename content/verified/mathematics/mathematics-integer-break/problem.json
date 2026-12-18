@@ -1,0 +1,51 @@
+{
+  "slug": "mathematics-integer-break",
+  "title": "Integer Break",
+  "output": "int",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Split the integer n (n >= 2) into a sum of at least two positive integers. Return the largest possible product of those parts.",
+  "brute": "Enumerate every partition of n into at least two parts and keep the largest product: exponential in the number of partitions, fine for small n.",
+  "optimal": "Parts of size 3 give the best product. Take 3s while n > 4, then multiply by the rest (a 2 or a 4 when n is 2, 3 or 4 is handled explicitly). O(n) time, O(1) memory.",
+  "pattern": "Greedy product of 3s",
+  "examples": [
+    {
+      "input": [
+        2
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        3
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        4
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        10
+      ],
+      "output": 36
+    }
+  ],
+  "fixed_cases": [
+    [
+      5
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 2,
+      "max": 30
+    }
+  ],
+  "random_cases": 300
+}

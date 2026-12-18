@@ -1,0 +1,88 @@
+{
+  "slug": "prefix-sum-count-nice-subarrays",
+  "title": "Count Number of Nice Subarrays",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "A subarray is nice when it contains exactly k odd numbers. Return how many nice subarrays there are. Values are non-negative and k is non-negative.",
+  "brute": "Check every subarray and count its odd values: O(n^2) time.",
+  "optimal": "Track the running count of odd values. The subarrays ending here with exactly k odds start after the positions where the running count was (current - k). O(n) time, O(n) memory.",
+  "pattern": "Prefix counts of odd values",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          1,
+          1
+        ],
+        3
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          2,
+          4,
+          6
+        ],
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        2
+      ],
+      "output": 16
+    },
+    {
+      "input": [
+        [
+          2,
+          2
+        ],
+        0
+      ],
+      "output": 3
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": 0,
+      "max": 6
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

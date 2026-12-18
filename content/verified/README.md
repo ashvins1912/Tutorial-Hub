@@ -58,4 +58,8 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 
 - `binary-search`: 14 problems verified: Binary Search, Search Insert Position, First and Last Position, Search in Rotated Sorted Array, Find Minimum in Rotated Sorted Array, Find Peak Element, Single Element in a Sorted Array, Search a 2D Matrix, Koko Eating Bananas, Capacity to Ship Packages Within D Days, Median of Two Sorted Arrays, Split Array Largest Sum, Allocate Minimum Number of Pages, and Aggressive Cows.
 
-Total: 92 verified problems in this folder, out of 293 in the master inventory.
+- `prefix-sum`: 5 problems verified: Continuous Subarray Sum, Find Pivot Index, Maximum Size Subarray Sum Equals k, Count Number of Nice Subarrays, Minimum Operations to Reduce X to Zero.
+- `bit-manipulation`: 6 problems verified: Single Number, Number of 1 Bits, Counting Bits, Missing Number, Power of Two, Bitwise AND of Numbers Range.
+- `mathematics`: 9 problems verified: Count Primes, Sieve of Eratosthenes, GCD and LCM, Factorial Trailing Zeroes, Excel Sheet Column Number, Happy Number, Integer Break, Reverse Integer, Power(x, n) for an integer base.
+
+Total: 112 verified problems in this folder, out of 293 in the master inventory.

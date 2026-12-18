@@ -1,0 +1,62 @@
+{
+  "slug": "bit-manipulation-bitwise-and-of-range",
+  "title": "Bitwise AND of Numbers Range",
+  "output": "int",
+  "inputs": [
+    "int",
+    "int"
+  ],
+  "statement": "Return the bitwise AND of every integer from left to right, inclusive. Return 0 if left is greater than right.",
+  "brute": "AND every number in the range one at a time: O(right - left) time.",
+  "optimal": "The AND keeps only the bits that every number shares. Those are the common prefix of left and right, so shift both until they match and shift back. O(log n) time.",
+  "pattern": "Common binary prefix",
+  "examples": [
+    {
+      "input": [
+        5,
+        7
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        0,
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        12,
+        15
+      ],
+      "output": 12
+    },
+    {
+      "input": [
+        3,
+        3
+      ],
+      "output": 3
+    }
+  ],
+  "fixed_cases": [
+    [
+      5,
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "random_cases": 300
+}

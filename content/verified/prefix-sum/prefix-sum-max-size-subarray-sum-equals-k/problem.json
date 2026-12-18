@@ -1,0 +1,82 @@
+{
+  "slug": "prefix-sum-max-size-subarray-sum-equals-k",
+  "title": "Maximum Size Subarray Sum Equals k",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Return the length of the longest contiguous subarray whose sum is exactly k. Return 0 if there is none.",
+  "brute": "Check every subarray and keep the longest one with sum k: O(n^2) time.",
+  "optimal": "Record the first index at which each prefix sum appears. A subarray sums to k when the current prefix minus k was seen earlier. O(n) time, O(n) memory.",
+  "pattern": "Prefix sum with a first-occurrence map",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          -1,
+          5,
+          -2,
+          3
+        ],
+        3
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          -2,
+          -1,
+          2,
+          1
+        ],
+        1
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        7
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      "output": 3
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -3,
+      "max": 3
+    },
+    {
+      "kind": "int",
+      "min": -3,
+      "max": 6
+    }
+  ],
+  "random_cases": 300
+}

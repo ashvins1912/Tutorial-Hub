@@ -1,0 +1,51 @@
+{
+  "slug": "mathematics-count-primes",
+  "title": "Count Primes",
+  "output": "int",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Return how many prime numbers are strictly less than n.",
+  "brute": "Test each number from 2 to n - 1 by trial division: O(n * sqrt(n)) time.",
+  "optimal": "Sieve of Eratosthenes: mark multiples of each prime starting from its square, then count the unmarked numbers. O(n log log n) time.",
+  "pattern": "Sieve of Eratosthenes",
+  "examples": [
+    {
+      "input": [
+        10
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        30
+      ],
+      "output": 10
+    }
+  ],
+  "fixed_cases": [
+    [
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 60
+    }
+  ],
+  "random_cases": 300
+}

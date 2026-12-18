@@ -1,0 +1,70 @@
+{
+  "slug": "bit-manipulation-missing-number",
+  "title": "Missing Number",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "An array holds n distinct values taken from 0 to n, with exactly one value missing. Return the missing value.",
+  "brute": "For each candidate from 0 to n, check whether it appears in the array: O(n^2) time.",
+  "optimal": "XOR the indexes 0..n together with the values. Every value that is present cancels with its index, so only the missing value remains. O(n) time, O(1) memory.",
+  "pattern": "XOR cancels matched index and value",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          0,
+          1
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          0,
+          1
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          9,
+          6,
+          4,
+          2,
+          3,
+          5,
+          7,
+          0,
+          1
+        ]
+      ],
+      "output": 8
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": 1
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "missing_one",
+      "min_len": 0,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 300
+}
