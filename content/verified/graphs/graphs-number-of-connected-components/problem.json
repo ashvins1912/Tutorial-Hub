@@ -1,0 +1,98 @@
+{
+  "slug": "graphs-number-of-connected-components",
+  "title": "Number of Connected Components in an Undirected Graph",
+  "output": "int",
+  "inputs": [
+    "int",
+    "matrix"
+  ],
+  "statement": "Vertices are 0 to n - 1. The matrix lists undirected edges as [a, b] rows. Return the number of connected components.",
+  "brute": "Depth-first search from each unvisited vertex over an adjacency list: O(n + e) time.",
+  "optimal": "Union-find: merge the two ends of each edge; every successful merge removes one component. O(e * alpha(n)) time.",
+  "pattern": "Connected components with union-find",
+  "examples": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "output": 2
+    }
+  ],
+  "fixed_cases": [
+    [
+      1,
+      [
+        [
+          0,
+          0
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 5,
+      "max": 5
+    },
+    {
+      "kind": "matrix",
+      "max_rows": 4,
+      "max_cols": 2,
+      "cols": 2,
+      "min": 0,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}

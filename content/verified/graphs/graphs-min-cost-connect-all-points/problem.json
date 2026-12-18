@@ -1,0 +1,96 @@
+{
+  "slug": "graphs-min-cost-connect-all-points",
+  "title": "Min Cost to Connect All Points",
+  "output": "int",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Each row [x, y] is a point. Connecting two points costs their Manhattan distance |x1 - x2| + |y1 - y2|. Return the minimum total cost to connect all points (a spanning tree).",
+  "brute": "Prim's algorithm with a simple linear scan for the closest unconnected point: O(n^2) time.",
+  "optimal": "Kruskal's algorithm: sort all pairs by distance and add a pair when it joins two components (union-find). O(n^2 log n) time.",
+  "pattern": "Minimum spanning tree",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      ],
+      "output": 20
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            12
+          ],
+          [
+            -2,
+            5
+          ],
+          [
+            -4,
+            1
+          ]
+        ]
+      ],
+      "output": 18
+    },
+    {
+      "input": [
+        [
+          [
+            4,
+            4
+          ]
+        ]
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "max_rows": 5,
+      "max_cols": 2,
+      "cols": 2,
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

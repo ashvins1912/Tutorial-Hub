@@ -122,7 +122,7 @@ def gen_arg(spec, rng):
                 return arr
     if kind == 'matrix':
         rows = rng.randint(1, spec['max_rows'])
-        cols = rng.randint(1, spec['max_cols'])
+        cols = spec['cols'] if 'cols' in spec else rng.randint(1, spec['max_cols'])
         return [[rng.randint(spec['min'], spec['max']) for _ in range(cols)] for _ in range(rows)]
     if kind == 'string':
         n = rng.randint(spec.get('min_len', 0), spec['max_len'])

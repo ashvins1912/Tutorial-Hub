@@ -1,0 +1,110 @@
+{
+  "slug": "graphs-graph-valid-tree",
+  "title": "Graph Valid Tree",
+  "output": "bool",
+  "inputs": [
+    "int",
+    "matrix"
+  ],
+  "statement": "Vertices are 0 to n - 1 and the matrix lists undirected edges. Return true if the edges form a valid tree: connected, with no cycles and no repeated or self-loop edges.",
+  "brute": "Check that there are exactly n - 1 edges, no self-loops, and that a search from vertex 0 reaches every vertex: O(n + e) time.",
+  "optimal": "Union-find: any edge whose ends are already joined creates a cycle. A tree has exactly n - 1 edges with no cycle. O(e * alpha(n)) time.",
+  "pattern": "Tree check with union-find",
+  "examples": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      5,
+      [
+        [
+          0,
+          0
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 5,
+      "max": 5
+    },
+    {
+      "kind": "matrix",
+      "max_rows": 5,
+      "max_cols": 2,
+      "cols": 2,
+      "min": 0,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}

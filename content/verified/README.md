@@ -71,4 +71,6 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 - `hashing`: 4 problems verified: Longest Consecutive Sequence, Isomorphic Strings, Word Pattern, Intersection of Two Arrays.
 - `sorting`: 8 problems verified: Bubble Sort, Selection Sort, Insertion Sort, Quick Sort, Heap Sort, Counting Sort, Radix Sort, Sort an Array (merge sort). Kth Largest Element is in `heaps`.
 
-Total: 146 verified problems in this folder, out of 293 in the master inventory.
+- `graphs`: 11 problems verified: Number of Islands, Number of Connected Components, Graph Valid Tree, Redundant Connection, Rotting Oranges, Network Delay Time, Course Schedule, Word Ladder, Path With Minimum Effort, Cheapest Flights Within K Stops, Min Cost to Connect All Points.
+
+Total: 157 verified problems in this folder, out of 293 in the master inventory.
