@@ -1,0 +1,91 @@
+{
+  "slug": "heaps-kth-smallest-sorted-matrix",
+  "title": "Kth Smallest Element in a Sorted Matrix",
+  "output": "int",
+  "inputs": [
+    "matrix",
+    "int"
+  ],
+  "statement": "Each row and each column of the matrix is sorted in ascending order. Return the kth smallest value (counting duplicates). Return -1 if k is less than 1 or larger than the number of cells.",
+  "brute": "Flatten the matrix, sort the values, and read position k: O(m n log(m n)) time.",
+  "optimal": "Start a min-heap with the first value of each row. Pop the smallest k - 1 times, pushing the next value from the same row each time. O(k log m) time.",
+  "pattern": "Multi-way merge with a heap",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            5,
+            9
+          ],
+          [
+            10,
+            11,
+            13
+          ],
+          [
+            12,
+            13,
+            15
+          ]
+        ],
+        8
+      ],
+      "output": 13
+    },
+    {
+      "input": [
+        [
+          [
+            -5
+          ]
+        ],
+        1
+      ],
+      "output": -5
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        5
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          2,
+          2
+        ]
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "sorted_matrix",
+      "max_rows": 4,
+      "max_cols": 4,
+      "min": -5,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 17
+    }
+  ],
+  "random_cases": 300
+}

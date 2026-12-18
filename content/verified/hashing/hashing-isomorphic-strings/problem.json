@@ -1,0 +1,64 @@
+{
+  "slug": "hashing-isomorphic-strings",
+  "title": "Isomorphic Strings",
+  "output": "bool",
+  "inputs": [
+    "string",
+    "string"
+  ],
+  "statement": "Return true if the characters of s can be replaced one-to-one (each letter always maps to the same letter, and no two letters map to the same one) to get t.",
+  "brute": "Compare every pair of positions: the pair must be equal in s exactly when it is equal in t: O(n^2) time.",
+  "optimal": "Keep two maps, one from s-letters to t-letters and one back. Reject on any conflict. O(n) time.",
+  "pattern": "Two hash maps for a bijection",
+  "examples": [
+    {
+      "input": [
+        "egg",
+        "add"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "foo",
+        "bar"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "paper",
+        "title"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "ab",
+        "aa"
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      "",
+      ""
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 6
+    },
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 6
+    }
+  ],
+  "random_cases": 300
+}

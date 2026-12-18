@@ -1,0 +1,88 @@
+{
+  "slug": "hashing-intersection-of-two-arrays",
+  "title": "Intersection of Two Arrays",
+  "output": "int_array",
+  "inputs": [
+    "int_array",
+    "int_array"
+  ],
+  "statement": "Return the distinct values that appear in both arrays, sorted in ascending order.",
+  "brute": "For each value of the first array, scan the second array for it, and keep unique results: O(n * m) time.",
+  "optimal": "Put both arrays into hash sets and keep the common values. O(n + m) time plus the sort.",
+  "pattern": "Hash set membership",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "output": [
+        2
+      ]
+    },
+    {
+      "input": [
+        [
+          4,
+          9,
+          5
+        ],
+        [
+          9,
+          4,
+          9,
+          8,
+          4
+        ]
+      ],
+      "output": [
+        4,
+        9
+      ]
+    },
+    {
+      "input": [
+        [],
+        [
+          1
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        3
+      ],
+      [
+        3
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 7,
+      "min": 0,
+      "max": 6
+    },
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 7,
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "random_cases": 300
+}

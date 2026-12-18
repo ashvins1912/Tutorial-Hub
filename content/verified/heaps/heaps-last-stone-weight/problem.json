@@ -1,0 +1,59 @@
+{
+  "slug": "heaps-last-stone-weight",
+  "title": "Last Stone Weight",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Repeatedly smash the two heaviest stones. If they are equal both are removed; otherwise the lighter one is removed and the heavier one is reduced by its weight. Return the weight of the last stone, or 0 if none remain.",
+  "brute": "Re-sort the list after each smash to find the two heaviest stones: O(n^2 log n) time.",
+  "optimal": "Keep the stones in a max-heap so each smash takes O(log n). O(n log n) time.",
+  "pattern": "Max-heap simulation",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          7,
+          4,
+          1,
+          8,
+          1
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          1
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        5,
+        5
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 1,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

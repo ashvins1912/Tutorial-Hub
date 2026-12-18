@@ -67,4 +67,8 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 - `sliding-window` (additional): Sliding Window Maximum, Maximum Sum Subarray of Size K, Subarrays with K Different Integers, Longest Subarray of 1s After Deleting One Element.
 - `two-pointers` (additional): Remove Element, Backspace String Compare.
 
-Total: 130 verified problems in this folder, out of 293 in the master inventory.
+- `heaps`: 4 problems verified: Kth Largest Element in an Array, Last Stone Weight, Kth Smallest Element in a Sorted Matrix, Top K Frequent Elements (sorted output).
+- `hashing`: 4 problems verified: Longest Consecutive Sequence, Isomorphic Strings, Word Pattern, Intersection of Two Arrays.
+- `sorting`: 8 problems verified: Bubble Sort, Selection Sort, Insertion Sort, Quick Sort, Heap Sort, Counting Sort, Radix Sort, Sort an Array (merge sort). Kth Largest Element is in `heaps`.
+
+Total: 146 verified problems in this folder, out of 293 in the master inventory.

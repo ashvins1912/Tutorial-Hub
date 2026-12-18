@@ -1,0 +1,76 @@
+{
+  "slug": "sorting-radix-sort",
+  "title": "Radix Sort",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Sort non-negative integers in ascending order with least-significant-digit radix sort (base 10): stable bucket passes for each decimal digit.",
+  "brute": "Insertion sort: O(n^2) time.",
+  "optimal": "LSD radix sort: one stable bucket pass per decimal digit. O(d * (n + 10)) time where d is the number of digits.",
+  "pattern": "Stable digit buckets",
+  "examples": [
+    {
+      "input": [
+        [
+          170,
+          45,
+          75,
+          90,
+          802,
+          24,
+          2,
+          66
+        ]
+      ],
+      "output": [
+        2,
+        24,
+        45,
+        66,
+        75,
+        90,
+        170,
+        802
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          5
+        ]
+      ],
+      "output": [
+        0,
+        0,
+        5
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1000,
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "random_cases": 300
+}

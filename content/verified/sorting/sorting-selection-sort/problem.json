@@ -1,0 +1,83 @@
+{
+  "slug": "sorting-selection-sort",
+  "title": "Selection Sort",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Sort the array in ascending order: repeatedly find the smallest remaining value and move it to the front of the unsorted part.",
+  "brute": "Bubble sort: repeated adjacent swaps: O(n^2) time.",
+  "optimal": "Selection sort: one swap per pass places the minimum of the rest. O(n^2) comparisons, but at most n - 1 swaps.",
+  "pattern": "Select minimum and swap into place",
+  "examples": [
+    {
+      "input": [
+        [
+          5,
+          2,
+          9,
+          1,
+          5,
+          6
+        ]
+      ],
+      "output": [
+        1,
+        2,
+        5,
+        5,
+        6,
+        9
+      ]
+    },
+    {
+      "input": [
+        [
+          3,
+          -1,
+          0
+        ]
+      ],
+      "output": [
+        -1,
+        0,
+        3
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "output": [
+        7
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        2,
+        2,
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

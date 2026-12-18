@@ -1,0 +1,91 @@
+{
+  "slug": "hashing-word-pattern",
+  "title": "Word Pattern",
+  "output": "bool",
+  "inputs": [
+    "string",
+    "string_array"
+  ],
+  "statement": "Return true if the letters of the pattern map one-to-one onto the words: the same letter always gives the same word, and different letters give different words. The number of words must equal the pattern length.",
+  "brute": "Compare every pair of positions in the pattern and the words: O(n^2) time.",
+  "optimal": "Keep two maps (letter to word and word to letter) and reject any conflict. O(n) time.",
+  "pattern": "Two hash maps for a bijection",
+  "examples": [
+    {
+      "input": [
+        "abba",
+        [
+          "dog",
+          "cat",
+          "cat",
+          "dog"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "abba",
+        [
+          "dog",
+          "cat",
+          "cat",
+          "fish"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "aaaa",
+        [
+          "dog",
+          "cat",
+          "cat",
+          "dog"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "abba",
+        [
+          "dog",
+          "dog",
+          "dog",
+          "dog"
+        ]
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      "a",
+      [
+        "x"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 1,
+      "max_len": 5
+    },
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 5,
+      "element": {
+        "kind": "string",
+        "alphabet": "xy",
+        "min_len": 1,
+        "max_len": 1
+      }
+    }
+  ],
+  "random_cases": 300
+}
