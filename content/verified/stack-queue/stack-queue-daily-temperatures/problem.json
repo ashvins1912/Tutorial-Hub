@@ -1,0 +1,77 @@
+{
+  "slug": "stack-queue-daily-temperatures",
+  "title": "Daily Temperatures",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "For each day, return how many days later a warmer temperature occurs. Use 0 when no warmer day follows.",
+  "brute": "For each day, scan forward to the first warmer day: O(n^2) time.",
+  "optimal": "Keep a stack of days still waiting for a warmer day, with decreasing temperatures. A warmer day resolves every waiting day it beats. O(n) time.",
+  "pattern": "Monotonic stack (next greater element)",
+  "examples": [
+    {
+      "input": [
+        [
+          73,
+          74,
+          75,
+          71,
+          69,
+          72,
+          76,
+          73
+        ]
+      ],
+      "output": [
+        1,
+        1,
+        4,
+        2,
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          30,
+          60,
+          90
+        ]
+      ],
+      "output": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        5,
+        5,
+        5
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

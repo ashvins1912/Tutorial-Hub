@@ -1,0 +1,64 @@
+{
+  "slug": "two-pointers-backspace-string-compare",
+  "title": "Backspace String Compare",
+  "output": "bool",
+  "inputs": [
+    "string",
+    "string"
+  ],
+  "statement": "In each string, a # removes the character before it (a # with nothing before it does nothing). Return true if the two strings are equal after applying the backspaces.",
+  "brute": "Repeatedly delete the first # together with the character before it until no # remains, for each string: O(n^2) time.",
+  "optimal": "Compare from the end of both strings, skipping characters removed by backspaces, with two pointers. O(n + m) time, O(1) memory. (The stack version below is equivalent and shorter.)",
+  "pattern": "Two pointers from the end, skipping backspaced characters",
+  "examples": [
+    {
+      "input": [
+        "ab#c",
+        "ad#c"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "ab##",
+        "c#d#"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a#c",
+        "b"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "a##c",
+        "#a#c"
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      "",
+      ""
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab#",
+      "min_len": 0,
+      "max_len": 7
+    },
+    {
+      "kind": "string",
+      "alphabet": "ab#",
+      "min_len": 0,
+      "max_len": 7
+    }
+  ],
+  "random_cases": 300
+}

@@ -62,4 +62,9 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 - `bit-manipulation`: 6 problems verified: Single Number, Number of 1 Bits, Counting Bits, Missing Number, Power of Two, Bitwise AND of Numbers Range.
 - `mathematics`: 9 problems verified: Count Primes, Sieve of Eratosthenes, GCD and LCM, Factorial Trailing Zeroes, Excel Sheet Column Number, Happy Number, Integer Break, Reverse Integer, Power(x, n) for an integer base.
 
-Total: 112 verified problems in this folder, out of 293 in the master inventory.
+- `stack-queue`: 4 problems verified: Daily Temperatures, Next Greater Element II, Largest Rectangle in Histogram, Asteroid Collision.
+- `greedy`: 8 problems verified: Jump Game, Jump Game II, Gas Station (net gain form), Candy, Assign Cookies, Partition Labels, Hand of Straights, Task Scheduler.
+- `sliding-window` (additional): Sliding Window Maximum, Maximum Sum Subarray of Size K, Subarrays with K Different Integers, Longest Subarray of 1s After Deleting One Element.
+- `two-pointers` (additional): Remove Element, Backspace String Compare.
+
+Total: 130 verified problems in this folder, out of 293 in the master inventory.

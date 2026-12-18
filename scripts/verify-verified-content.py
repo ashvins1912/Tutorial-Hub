@@ -155,6 +155,14 @@ def gen_arg(spec, rng):
             arr = [rng.randint(spec['min'], spec['max']) for _ in range(n)]
             if all(arr[i] != arr[i + 1] for i in range(n - 1)):
                 return arr
+    if kind == 'nonzero_uniform':
+        n = rng.randint(spec.get('min_len', 0), spec['max_len'])
+        out = []
+        while len(out) < n:
+            v = rng.randint(spec['min'], spec['max'])
+            if v != 0:
+                out.append(v)
+        return out
     if kind == 'missing_one':
         n = rng.randint(spec.get('min_len', 0), spec['max_len'])
         vals = list(range(n + 1))

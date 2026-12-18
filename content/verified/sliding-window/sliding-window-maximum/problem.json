@@ -1,0 +1,93 @@
+{
+  "slug": "sliding-window-maximum",
+  "title": "Sliding Window Maximum",
+  "output": "int_array",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Return the maximum of every window of size k as it slides from left to right. Return an empty array if k is larger than the array.",
+  "brute": "Scan each window and take its maximum: O(n * k) time.",
+  "optimal": "Keep a deque of indexes whose values decrease. The front is always the current window maximum. O(n) time.",
+  "pattern": "Monotonic deque",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          3,
+          -1,
+          -3,
+          5,
+          3,
+          6,
+          7
+        ],
+        3
+      ],
+      "output": [
+        3,
+        3,
+        5,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1
+      ],
+      "output": [
+        1
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          -1
+        ],
+        1
+      ],
+      "output": [
+        1,
+        -1
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        3
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": -5,
+      "max": 5
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}

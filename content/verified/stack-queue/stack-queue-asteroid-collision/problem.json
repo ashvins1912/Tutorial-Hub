@@ -1,0 +1,83 @@
+{
+  "slug": "stack-queue-asteroid-collision",
+  "title": "Asteroid Collision",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Asteroids move in a line. A positive value moves right, a negative value moves left, and all values are non-zero. When two meet, the smaller one explodes (both explode if equal). Asteroids moving the same way never meet. Return the asteroids left after all collisions, in order.",
+  "brute": "Repeatedly find the first adjacent pair (right-moving, then left-moving), resolve it, and rescan until nothing collides: O(n^2) time.",
+  "optimal": "Scan once with a stack. A left-moving asteroid collides only with right-moving ones on the stack top. O(n) time.",
+  "pattern": "Stack resolving collisions",
+  "examples": [
+    {
+      "input": [
+        [
+          5,
+          10,
+          -5
+        ]
+      ],
+      "output": [
+        5,
+        10
+      ]
+    },
+    {
+      "input": [
+        [
+          8,
+          -8
+        ]
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          10,
+          2,
+          -5
+        ]
+      ],
+      "output": [
+        10
+      ]
+    },
+    {
+      "input": [
+        [
+          -2,
+          -1,
+          1,
+          2
+        ]
+      ],
+      "output": [
+        -2,
+        -1,
+        1,
+        2
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        -1,
+        -1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "nonzero_uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "random_cases": 300
+}

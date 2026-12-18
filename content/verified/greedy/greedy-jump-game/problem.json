@@ -1,0 +1,71 @@
+{
+  "slug": "greedy-jump-game",
+  "title": "Jump Game",
+  "output": "bool",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Each value is the maximum jump length from that index. Start at index 0. Return true if the last index can be reached.",
+  "brute": "Search every reachable index with a queue (breadth-first): O(n^2) time in the worst case.",
+  "optimal": "Track the farthest index reachable so far. If the scan ever reaches an index beyond that, the end cannot be reached. O(n) time, O(1) memory.",
+  "pattern": "Greedy farthest reach",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          1,
+          1,
+          4
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          3,
+          2,
+          1,
+          0,
+          4
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

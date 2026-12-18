@@ -1,0 +1,85 @@
+{
+  "slug": "sliding-window-max-sum-subarray-of-size-k",
+  "title": "Maximum Sum Subarray of Size K",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Return the largest sum of any contiguous subarray of exactly k values. Return -1 if k is less than 1 or larger than the array.",
+  "brute": "Sum every window of size k separately: O(n * k) time.",
+  "optimal": "Slide the window: add the entering value and remove the leaving value. O(n) time, O(1) memory.",
+  "pattern": "Fixed-size sliding window",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          1,
+          5,
+          1,
+          3,
+          2
+        ],
+        3
+      ],
+      "output": 9
+    },
+    {
+      "input": [
+        [
+          2,
+          3,
+          4,
+          1,
+          5
+        ],
+        2
+      ],
+      "output": 7
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "output": -1
+    },
+    {
+      "input": [
+        [
+          -1,
+          -2,
+          -3
+        ],
+        1
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        5
+      ],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -5,
+      "max": 5
+    },
+    {
+      "kind": "int",
+      "min": -1,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}
