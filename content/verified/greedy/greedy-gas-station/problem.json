@@ -1,0 +1,69 @@
+{
+  "slug": "greedy-gas-station",
+  "title": "Gas Station (net gain form)",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Each value is the fuel gained at a station minus the fuel needed to reach the next one (so it can be negative). Starting from some station with an empty tank, you must complete the full circle, never with negative fuel. Return the smallest valid starting station, or -1 if none exists.",
+  "brute": "Try each starting station and simulate the full circle: O(n^2) time.",
+  "optimal": "If a prefix from start s goes negative at index i, no start between s and i can work, so restart at i + 1. If the total is non-negative, the last restart works. O(n) time, O(1) memory.",
+  "pattern": "Greedy restart on negative running sum",
+  "examples": [
+    {
+      "input": [
+        [
+          -2,
+          -2,
+          -2,
+          3,
+          3
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          -2,
+          -1,
+          3
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          -1,
+          -2
+        ]
+      ],
+      "output": -1
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0,
+        0
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

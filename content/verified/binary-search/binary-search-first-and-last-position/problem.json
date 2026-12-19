@@ -1,0 +1,96 @@
+{
+  "slug": "binary-search-first-and-last-position",
+  "title": "First and Last Position of Element in Sorted Array",
+  "output": "int_array",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Given a sorted array that may contain duplicates and a target, return [first, last], the first and last indexes of the target. Return [-1, -1] if it is absent.",
+  "brute": "Collect every index of the target and keep the first and last: O(n) time.",
+  "optimal": "Two binary searches: one for the first position not below the target, one for the first position above it. O(log n) time.",
+  "pattern": "Two bounds with binary search (lower and upper)",
+  "examples": [
+    {
+      "input": [
+        [
+          5,
+          7,
+          7,
+          8,
+          8,
+          10
+        ],
+        8
+      ],
+      "output": [
+        3,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          5,
+          7,
+          7,
+          8,
+          8,
+          10
+        ],
+        6
+      ],
+      "output": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "output": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1
+      ],
+      "output": [
+        0,
+        0
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        2,
+        2,
+        2
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "sorted_uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -3,
+      "max": 3
+    },
+    {
+      "kind": "int",
+      "min": -4,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}

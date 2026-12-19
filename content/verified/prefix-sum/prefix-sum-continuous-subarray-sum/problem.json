@@ -1,0 +1,94 @@
+{
+  "slug": "prefix-sum-continuous-subarray-sum",
+  "title": "Continuous Subarray Sum",
+  "output": "bool",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Given non-negative numbers and k >= 1, return true if some subarray of length at least 2 has a sum that is a multiple of k. Return false when k is less than 1.",
+  "brute": "Check every subarray of length at least 2 and test its sum modulo k: O(n^2) time.",
+  "optimal": "Store the first prefix index for each remainder modulo k. If a remainder repeats at least two positions later, the stretch between them has a sum divisible by k. O(n) time, O(k) memory.",
+  "pattern": "Prefix sums with modular remainders",
+  "examples": [
+    {
+      "input": [
+        [
+          23,
+          2,
+          4,
+          6,
+          7
+        ],
+        6
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          23,
+          2,
+          6,
+          4,
+          7
+        ],
+        6
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          23,
+          2,
+          6,
+          4,
+          7
+        ],
+        13
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        2
+      ],
+      0
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "random_cases": 300
+}

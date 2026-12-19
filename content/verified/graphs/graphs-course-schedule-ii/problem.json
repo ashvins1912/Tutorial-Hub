@@ -1,0 +1,135 @@
+{
+  "slug": "graphs-course-schedule-ii",
+  "title": "Course Schedule II",
+  "output": "int_array",
+  "inputs": [
+    "int",
+    "matrix"
+  ],
+  "checker": "topo_order",
+  "statement": "There are n courses labelled 0 to n - 1. Each row [a, b] in prerequisites means course b must be taken before course a. Return an order in which all courses can be taken, or an empty list if no such order exists (the prerequisites contain a cycle). When several orders are valid, any one is accepted.",
+  "brute": "Try every ordering of the courses in turn and return the first one that respects every prerequisite: O(n! * e) time.",
+  "optimal": "Kahn's algorithm: repeatedly take a course whose prerequisites are all taken. If every course is taken, that order is the answer; otherwise a cycle blocks some courses. O(n + e) time.",
+  "pattern": "Topological sort (Kahn's algorithm)",
+  "examples": [
+    {
+      "input": [
+        2,
+        [
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "output": [
+        0,
+        1
+      ]
+    },
+    {
+      "input": [
+        4,
+        [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      ],
+      "output": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      4,
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 3,
+      "max": 4
+    },
+    {
+      "kind": "matrix",
+      "max_rows": 5,
+      "max_cols": 2,
+      "cols": 2,
+      "min": 0,
+      "max": 2
+    }
+  ],
+  "random_cases": 300
+}

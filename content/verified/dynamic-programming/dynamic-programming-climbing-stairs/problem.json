@@ -1,0 +1,60 @@
+{
+  "slug": "dynamic-programming-climbing-stairs",
+  "title": "Climbing Stairs",
+  "output": "int",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Count the distinct ways to climb n steps when each move takes 1 or 2 steps. For n = 0 the answer is 1 (the empty climb). (LeetCode guarantees n >= 1; this version defines n = 0.)",
+  "brute": "Recurse: ways(n) = ways(n - 1) + ways(n - 2). Recomputes the same values again and again: O(2^n) time.",
+  "optimal": "The same recurrence, but keep only the last two values and iterate upward. O(n) time, O(1) extra memory.",
+  "pattern": "1D DP with a rolling pair (Fibonacci-style recurrence)",
+  "examples": [
+    {
+      "input": [
+        2
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        3
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        5
+      ],
+      "output": 8
+    },
+    {
+      "input": [
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": 1
+    }
+  ],
+  "fixed_cases": [
+    [
+      0
+    ],
+    [
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 300
+}

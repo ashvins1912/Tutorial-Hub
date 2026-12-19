@@ -1,0 +1,98 @@
+{
+  "slug": "graphs-reconstruct-itinerary",
+  "title": "Reconstruct Itinerary",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "statement": "Each ticket is a two-letter string: the first letter is the departure airport and the second is the arrival airport (airports are single capital letters). Start at airport A and use every ticket exactly once. Return the airport sequence (starting with A) that is smallest in alphabetical order. Return an empty list if no route uses every ticket.",
+  "brute": "Try every possible sequence of tickets by depth-first search, keep each complete route that uses all tickets, and return the smallest one.",
+  "optimal": "Hierholzer's algorithm on a graph whose outgoing edges are visited smallest first: walk until stuck, record the airport, then reverse the recorded order. Check the result uses every ticket once, since a route may be impossible.",
+  "pattern": "Eulerian path (Hierholzer) with lexical order",
+  "examples": [
+    {
+      "input": [
+        [
+          "AB",
+          "BC",
+          "CA",
+          "AD"
+        ]
+      ],
+      "output": [
+        "A",
+        "B",
+        "C",
+        "A",
+        "D"
+      ]
+    },
+    {
+      "input": [
+        [
+          "AB",
+          "AC",
+          "CA"
+        ]
+      ],
+      "output": [
+        "A",
+        "C",
+        "A",
+        "B"
+      ]
+    },
+    {
+      "input": [
+        [
+          "AB",
+          "BC",
+          "CB"
+        ]
+      ],
+      "output": [
+        "A",
+        "B",
+        "C",
+        "B"
+      ]
+    },
+    {
+      "input": [
+        [
+          "AB",
+          "CA"
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "AA"
+      ]
+    ],
+    [
+      [
+        "AB",
+        "BA",
+        "BC"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 5,
+      "element": {
+        "kind": "string",
+        "alphabet": "ABC",
+        "min_len": 2,
+        "max_len": 2
+      }
+    }
+  ],
+  "random_cases": 300
+}

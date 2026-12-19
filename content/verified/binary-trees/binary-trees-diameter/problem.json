@@ -1,0 +1,64 @@
+{
+  "slug": "binary-trees-diameter",
+  "title": "Diameter of Binary Tree",
+  "output": "int",
+  "inputs": [
+    "tree"
+  ],
+  "statement": "Return the length of the diameter: the number of edges on the longest path between any two nodes (the path may skip the root). An empty tree has diameter 0.",
+  "brute": "For every node, add the heights of its two subtrees (heights recomputed each time), and take the maximum.",
+  "optimal": "One post-order DFS returns heights and records the best left+right sum at each node.",
+  "pattern": "Post-order DFS with a global best",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    [
+      []
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "tree_random",
+      "max_len": 9,
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "random_cases": 250
+}

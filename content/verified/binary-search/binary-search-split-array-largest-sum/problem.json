@@ -1,0 +1,84 @@
+{
+  "slug": "binary-search-split-array-largest-sum",
+  "title": "Split Array Largest Sum",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Split a non-negative array into m non-empty contiguous parts so that the largest part sum is as small as possible. Return that smallest largest sum. Return -1 if m is less than 1 or larger than the array length.",
+  "brute": "Try every way to place m - 1 cuts between elements and keep the best worst part: O(C(n-1, m-1) * n) time.",
+  "optimal": "Binary search the answer between the largest single value and the total. A cap is feasible if a greedy split into at most m parts fits it. O(n * log(total)) time.",
+  "pattern": "Binary search on the answer with a greedy check",
+  "examples": [
+    {
+      "input": [
+        [
+          7,
+          2,
+          5,
+          10,
+          8
+        ],
+        2
+      ],
+      "output": 18
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "output": 9
+    },
+    {
+      "input": [
+        [
+          1,
+          4,
+          4
+        ],
+        3
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0
+      ],
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 7
+    }
+  ],
+  "random_cases": 300
+}

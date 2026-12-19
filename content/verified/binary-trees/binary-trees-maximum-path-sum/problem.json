@@ -1,0 +1,71 @@
+{
+  "slug": "binary-trees-maximum-path-sum",
+  "title": "Binary Tree Maximum Path Sum",
+  "output": "int",
+  "inputs": [
+    "tree"
+  ],
+  "statement": "Return the largest possible sum of values along a path between any two nodes (a path may skip the root and must contain at least one node). For an empty tree return 0.",
+  "brute": "For every node, take its value plus the best downward chain from each child, recomputing those chains each time.",
+  "optimal": "One post-order DFS: each node returns its best downward chain and updates the global best with value + left gain + right gain.",
+  "pattern": "Post-order DFS with clamped child gains",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        [
+          -10,
+          9,
+          20,
+          null,
+          null,
+          15,
+          7
+        ]
+      ],
+      "output": 42
+    },
+    {
+      "input": [
+        [
+          -3
+        ]
+      ],
+      "output": -3
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        -3
+      ]
+    ],
+    [
+      []
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "tree_random",
+      "max_len": 9,
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "random_cases": 250
+}

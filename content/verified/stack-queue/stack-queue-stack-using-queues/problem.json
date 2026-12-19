@@ -1,0 +1,125 @@
+{
+  "slug": "stack-queue-stack-using-queues",
+  "title": "Implement Stack Using Queues",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "MyStack",
+  "statement": "Implement a last-in-first-out stack using only first-in-first-out queue operations (one queue is enough). push(x) adds x on top. pop() removes and returns the top element. top() returns the top element without removing it. empty() returns true when the stack has no elements. pop and top on an empty stack return -1.",
+  "brute": "Keep the elements in a list in arrival order; pop and top read the last item: O(1) per call (a list is not a queue, so this is only the reference answer).",
+  "optimal": "After each push, rotate the queue so the newest element sits at the front. Then pop and top are single queue operations. push costs O(n), pop and top O(1).",
+  "pattern": "Single queue with rotation",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "push 1",
+          "push 2",
+          "top",
+          "pop",
+          "empty",
+          "pop",
+          "pop",
+          "empty"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "2",
+        "2",
+        "false",
+        "1",
+        "-1",
+        "true"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "empty",
+          "push 5",
+          "top",
+          "push 7",
+          "top",
+          "pop",
+          "top"
+        ]
+      ],
+      "output": [
+        "true",
+        "null",
+        "5",
+        "null",
+        "7",
+        "7",
+        "5"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "pop",
+          "top",
+          "push 4",
+          "top"
+        ]
+      ],
+      "output": [
+        "-1",
+        "-1",
+        "null",
+        "4"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "pop",
+        "top",
+        "empty"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 16,
+      "ops": [
+        {
+          "name": "push",
+          "args": [
+            {
+              "min": 1,
+              "max": 9
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "pop",
+          "args": [],
+          "weight": 2
+        },
+        {
+          "name": "top",
+          "args": [],
+          "weight": 1
+        },
+        {
+          "name": "empty",
+          "args": [],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

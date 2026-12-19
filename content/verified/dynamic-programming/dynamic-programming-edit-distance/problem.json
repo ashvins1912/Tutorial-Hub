@@ -1,0 +1,75 @@
+{
+  "slug": "dynamic-programming-edit-distance",
+  "title": "Edit Distance",
+  "output": "int",
+  "inputs": [
+    "string",
+    "string"
+  ],
+  "statement": "Given strings word1 and word2, return the minimum number of single-character inserts, deletes, or replacements needed to turn word1 into word2.",
+  "brute": "Recurse on the first characters: match them if equal, otherwise take 1 plus the best of insert, delete, or replace. No memory, so the cost is exponential in the worst case.",
+  "optimal": "Fill a table dp[i][j] = distance between the first i characters of word1 and the first j of word2, using one previous row. O(m * n) time, O(min(m, n)) extra memory in a better variant; this version uses O(n) memory.",
+  "pattern": "Two-dimensional DP over prefixes",
+  "examples": [
+    {
+      "input": [
+        "horse",
+        "ros"
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "intention",
+        "execution"
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        "",
+        "abc"
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "abc",
+        ""
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "a",
+        "a"
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      "",
+      ""
+    ],
+    [
+      "abc",
+      "cba"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 5
+    },
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 5
+    }
+  ],
+  "random_cases": 300
+}

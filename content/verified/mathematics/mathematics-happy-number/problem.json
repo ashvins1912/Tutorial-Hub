@@ -1,0 +1,51 @@
+{
+  "slug": "mathematics-happy-number",
+  "title": "Happy Number",
+  "output": "bool",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Repeatedly replace a number by the sum of the squares of its digits. The number is happy if this process reaches 1. Return true if n is happy.",
+  "brute": "Keep a set of numbers already seen. If 1 is reached, return true; if a number repeats, the process loops forever, so return false: O(log n) steps with a set.",
+  "optimal": "Floyd's cycle detection: one pointer moves one step and the other two steps. If they meet, the sequence has a cycle; return whether they met at 1. O(log n) time, O(1) memory.",
+  "pattern": "Cycle detection (Floyd's tortoise and hare)",
+  "examples": [
+    {
+      "input": [
+        19
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        2
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        1
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        7
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "random_cases": 300
+}

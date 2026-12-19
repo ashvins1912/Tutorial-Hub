@@ -1,0 +1,58 @@
+{
+  "slug": "bit-manipulation-counting-bits",
+  "title": "Counting Bits",
+  "output": "int_array",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Given n, return an array ans of length n + 1 where ans[i] is the number of 1 bits in i.",
+  "brute": "Count the 1 bits of each number separately: O(n log n) time.",
+  "optimal": "Dropping the lowest bit of i gives i >> 1, and the lowest bit is i & 1. So ans[i] = ans[i >> 1] + (i & 1). O(n) time.",
+  "pattern": "DP on the shifted number",
+  "examples": [
+    {
+      "input": [
+        2
+      ],
+      "output": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "input": [
+        5
+      ],
+      "output": [
+        0,
+        1,
+        1,
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": [
+        0
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "random_cases": 300
+}

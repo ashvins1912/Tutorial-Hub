@@ -1,0 +1,70 @@
+{
+  "slug": "intervals-my-calendar-ii",
+  "title": "My Calendar II",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "MyCalendarTwo",
+  "statement": "Design a calendar that allows double bookings but never a triple booking. book(start, end) covers [start, end) and returns true if no point would then be covered by three events, otherwise it returns false and stores nothing. An empty event (start >= end) is always accepted and never stored.",
+  "brute": "For each point in the new range, count the stored events that cover it; reject if any point already has two.",
+  "optimal": "Keep the double-booked ranges separately; a new event is rejected if it touches any of them, otherwise add its overlaps with the stored events to that list.",
+  "pattern": "Overlap bookkeeping",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "book 10 20",
+          "book 50 60",
+          "book 10 40",
+          "book 5 15",
+          "book 5 10",
+          "book 25 55"
+        ]
+      ],
+      "output": [
+        "true",
+        "true",
+        "true",
+        "false",
+        "true",
+        "true"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "book 1 5",
+        "book 2 6",
+        "book 3 4"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 14,
+      "ops": [
+        {
+          "name": "book",
+          "args": [
+            {
+              "min": 0,
+              "max": 20
+            },
+            {
+              "min": 0,
+              "max": 20
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

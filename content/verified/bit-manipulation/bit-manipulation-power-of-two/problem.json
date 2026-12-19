@@ -1,0 +1,54 @@
+{
+  "slug": "bit-manipulation-power-of-two",
+  "title": "Power of Two",
+  "output": "bool",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Return true if n is a power of two (1, 2, 4, 8, ...). Values of n that are zero or negative return false.",
+  "brute": "Divide by 2 while the number is even, then check whether 1 is left: O(log n) time.",
+  "optimal": "A power of two has exactly one set bit, so n > 0 and n & (n - 1) == 0. O(1) time.",
+  "pattern": "Single set bit",
+  "examples": [
+    {
+      "input": [
+        1
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        16
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        3
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      -4
+    ],
+    [
+      64
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": -4,
+      "max": 70
+    }
+  ],
+  "random_cases": 300
+}

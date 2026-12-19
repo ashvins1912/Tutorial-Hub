@@ -1,0 +1,67 @@
+{
+  "slug": "sliding-window-max-vowels-substring",
+  "title": "Maximum Number of Vowels in a Substring of Given Length",
+  "output": "int",
+  "inputs": [
+    "string",
+    "int"
+  ],
+  "statement": "Given a string s and an integer k, return the maximum number of vowels (a, e, i, o, u) in any substring of length k. Return 0 if k is longer than s.",
+  "brute": "Count the vowels in every window of length k: O(n * k) time.",
+  "optimal": "Count the vowels in the first window, then slide: add the entering character and remove the leaving one. O(n) time, O(1) extra memory.",
+  "pattern": "Fixed sliding window with a running count",
+  "examples": [
+    {
+      "input": [
+        "abciiidef",
+        3
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "aeiou",
+        2
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        "leetcode",
+        3
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        "ab",
+        3
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      "",
+      1
+    ],
+    [
+      "aeiou",
+      5
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "abcdeiouxyz",
+      "min_len": 0,
+      "max_len": 12
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "random_cases": 300
+}

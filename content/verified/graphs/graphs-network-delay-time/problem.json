@@ -1,0 +1,102 @@
+{
+  "slug": "graphs-network-delay-time",
+  "title": "Network Delay Time",
+  "output": "int",
+  "inputs": [
+    "matrix",
+    "int",
+    "int"
+  ],
+  "statement": "Vertices are 1 to n. Each row [u, v, w] is a directed edge taking w time. A signal starts at vertex k. Return the time until every vertex has the signal, or -1 if some vertex never gets it.",
+  "brute": "Bellman-Ford: relax every edge n - 1 times: O(n * e) time.",
+  "optimal": "Dijkstra with a min-heap of tentative distances: O(e log e) time.",
+  "pattern": "Single-source shortest paths",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            1
+          ]
+        ],
+        4,
+        2
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        2,
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        2,
+        2
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      1,
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "max_rows": 6,
+      "max_cols": 3,
+      "cols": 3,
+      "min": 1,
+      "max": 4
+    },
+    {
+      "kind": "int",
+      "min": 4,
+      "max": 4
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}

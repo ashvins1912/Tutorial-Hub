@@ -1,0 +1,46 @@
+{
+  "slug": "mathematics-excel-sheet-column-number",
+  "title": "Excel Sheet Column Number",
+  "output": "int",
+  "inputs": [
+    "string"
+  ],
+  "statement": "Given a column title made of uppercase letters (A = 1, B = 2, ..., Z = 26, AA = 27, ...), return its column number.",
+  "brute": "Weight each letter by its position power of 26 and add the terms: O(n^2) time when powers are recomputed.",
+  "optimal": "Read left to right: result = result * 26 + value of the letter. This is base-26 with digits 1..26. O(n) time, O(1) memory.",
+  "pattern": "Base-26 conversion",
+  "examples": [
+    {
+      "input": [
+        "A"
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        "AB"
+      ],
+      "output": 28
+    },
+    {
+      "input": [
+        "ZY"
+      ],
+      "output": 701
+    }
+  ],
+  "fixed_cases": [
+    [
+      "ZZZZZ"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "min_len": 1,
+      "max_len": 5
+    }
+  ],
+  "random_cases": 300
+}

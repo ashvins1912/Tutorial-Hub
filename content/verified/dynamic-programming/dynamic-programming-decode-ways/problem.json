@@ -1,0 +1,61 @@
+{
+  "slug": "dynamic-programming-decode-ways",
+  "title": "Decode Ways",
+  "output": "int",
+  "inputs": [
+    "string"
+  ],
+  "statement": "A message of digits maps to letters 1 to 26 (A to Z). Return how many ways it can be decoded. A leading zero or a two-digit group outside 10 to 26 is invalid. The empty string has 1 way (LeetCode guarantees a non-empty input).",
+  "brute": "Recurse: decode one digit or two digits at each position. Repeats the same suffixes many times: exponential time.",
+  "optimal": "dp[i] counts the ways to decode the first i digits. Each digit adds dp[i-1] if it is not 0, and each valid two-digit group adds dp[i-2]. O(n) time, O(n) memory.",
+  "pattern": "1D DP over prefixes (one or two digit groups)",
+  "examples": [
+    {
+      "input": [
+        "12"
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        "226"
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "06"
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        "10"
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": 1
+    }
+  ],
+  "fixed_cases": [
+    [
+      "0"
+    ],
+    [
+      "100"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "0123",
+      "min_len": 0,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 300
+}

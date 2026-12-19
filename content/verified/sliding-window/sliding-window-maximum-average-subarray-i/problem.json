@@ -1,0 +1,79 @@
+{
+  "slug": "sliding-window-maximum-average-subarray-i",
+  "title": "Maximum Average Subarray I (maximum sum)",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Given nums and k, return the largest sum of any contiguous subarray of length k. (LeetCode asks for the average, which is this sum divided by k; this version returns the sum so the answer stays an integer.) If k is larger than the array, return 0.",
+  "brute": "Sum every window of length k and keep the largest: O(n * k) time.",
+  "optimal": "Compute the first window sum, then slide: add the entering value and subtract the leaving value. O(n) time, O(1) extra memory.",
+  "pattern": "Fixed sliding window with a running sum",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          12,
+          -5,
+          -6,
+          50,
+          3
+        ],
+        4
+      ],
+      "output": 51
+    },
+    {
+      "input": [
+        [
+          5
+        ],
+        1
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        3
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        -1,
+        -2
+      ],
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 10,
+      "min": -5,
+      "max": 9
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "random_cases": 300
+}

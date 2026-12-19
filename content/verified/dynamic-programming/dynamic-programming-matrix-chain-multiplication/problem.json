@@ -1,0 +1,68 @@
+{
+  "slug": "dynamic-programming-matrix-chain-multiplication",
+  "title": "Matrix Chain Multiplication",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "dims lists n + 1 numbers: matrix i has size dims[i] x dims[i + 1]. Return the fewest scalar multiplications needed to multiply the whole chain, choosing the parenthesisation. Fewer than two dimensions returns 0.",
+  "brute": "Try every split point recursively for every sub-chain. Exponential time.",
+  "optimal": "cost[i][j] is the cheapest way to multiply matrices i..j. Try each split k and add the cost of the two halves plus dims[i] * dims[k + 1] * dims[j + 1]. O(n^3) time, O(n^2) memory.",
+  "pattern": "Interval DP with a split point",
+  "examples": [
+    {
+      "input": [
+        [
+          10,
+          30,
+          5,
+          60
+        ]
+      ],
+      "output": 4500
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "output": 18
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        2,
+        2
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 1,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

@@ -1,0 +1,74 @@
+{
+  "slug": "sliding-window-longest-ones-after-deleting",
+  "title": "Longest Subarray of 1s After Deleting One Element",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "The array holds only 0 and 1. Delete exactly one element, then return the length of the longest run of 1s that remains. If the array is all 1s, the answer is its length minus 1.",
+  "brute": "Delete each element in turn and measure the longest run of 1s: O(n^2) time.",
+  "optimal": "Keep a window with at most one 0. Its length minus one (the deleted element) is a candidate. O(n) time, O(1) memory.",
+  "pattern": "Sliding window with at most one zero",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "random_cases": 300
+}

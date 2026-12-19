@@ -1,0 +1,109 @@
+{
+  "slug": "intervals-merge-intervals",
+  "title": "Merge Intervals",
+  "output": "matrix",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Given intervals [start, end], merge all overlapping intervals (touching intervals such as [1,4] and [4,5] also merge). Return the merged intervals sorted by start.",
+  "brute": "Repeatedly find any two intervals that overlap and replace them with their union until no pair overlaps; then sort.",
+  "optimal": "Sort by start, then sweep once, extending the last merged interval when the next one starts at or before its end.",
+  "pattern": "Sort and sweep",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            15,
+            18
+          ]
+        ]
+      ],
+      "output": [
+        [
+          1,
+          6
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          15,
+          18
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      "output": [
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      ],
+      "output": [
+        [
+          0,
+          4
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          5,
+          5
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "intervals",
+      "max_rows": 6,
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 250
+}

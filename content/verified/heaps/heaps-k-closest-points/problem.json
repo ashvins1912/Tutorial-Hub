@@ -1,0 +1,123 @@
+{
+  "slug": "heaps-k-closest-points",
+  "title": "K Closest Points to Origin",
+  "output": "matrix",
+  "inputs": [
+    "matrix",
+    "int"
+  ],
+  "checker": "k_closest",
+  "statement": "Given a list of points (each row is x,y) and an integer k, return the k points closest to the origin (0,0) by Euclidean distance. Points may be returned in any order, and points at the same distance may be chosen in either way. If k is larger than the number of points, return all of them.",
+  "brute": "Sort all points by squared distance from the origin and keep the first k: O(n log n) time.",
+  "optimal": "Keep a max-heap of at most k points keyed by squared distance; each new point replaces the farthest kept point when it is closer. O(n log k) time.",
+  "pattern": "Bounded max-heap of size k",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            -2,
+            2
+          ]
+        ],
+        1
+      ],
+      "output": [
+        [
+          -2,
+          2
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            -1
+          ],
+          [
+            -2,
+            4
+          ]
+        ],
+        2
+      ],
+      "output": [
+        [
+          3,
+          3
+        ],
+        [
+          -2,
+          4
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            1
+          ]
+        ],
+        3
+      ],
+      "output": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      1
+    ],
+    [
+      [
+        [
+          2,
+          2
+        ]
+      ],
+      5
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "min": -5,
+      "max": 5,
+      "min_rows": 1,
+      "max_rows": 6,
+      "cols": 2
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "random_cases": 250
+}

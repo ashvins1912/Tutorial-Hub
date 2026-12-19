@@ -1,0 +1,76 @@
+{
+  "slug": "linked-lists-sort-list",
+  "title": "Sort List",
+  "output": "list",
+  "inputs": [
+    "list"
+  ],
+  "statement": "Sort the linked list in ascending order and return the new head. Use the existing nodes.",
+  "brute": "Copy the values, sort the array, and rebuild the list.",
+  "optimal": "Merge sort on the list: split at the middle with slow and fast pointers, sort each half, then merge.",
+  "pattern": "Merge sort on linked list",
+  "examples": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          1,
+          3
+        ]
+      ],
+      "output": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          -1,
+          5,
+          3,
+          4,
+          0
+        ]
+      ],
+      "output": [
+        -1,
+        0,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        2,
+        2,
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "list_random",
+      "min": -9,
+      "max": 9,
+      "min_len": 0,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 250
+}

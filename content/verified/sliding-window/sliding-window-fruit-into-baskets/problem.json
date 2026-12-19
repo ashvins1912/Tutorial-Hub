@@ -1,0 +1,77 @@
+{
+  "slug": "sliding-window-fruit-into-baskets",
+  "title": "Fruit Into Baskets",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Given an array fruits (each value is a fruit type), return the length of the longest contiguous subarray that contains at most two distinct types.",
+  "brute": "Check every subarray and count its distinct values: O(n^3) time, O(n) extra memory.",
+  "optimal": "Keep a count of each type in the window. Extend on the right; while more than two types are present, shrink from the left. O(n) time, O(k) extra memory where k <= 3 here.",
+  "pattern": "Dynamic sliding window with a frequency map",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          1
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          2,
+          2
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          2,
+          2
+        ]
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        5
+      ]
+    ],
+    [
+      [
+        1,
+        1,
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 10,
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

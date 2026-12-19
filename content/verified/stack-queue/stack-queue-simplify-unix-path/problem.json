@@ -1,0 +1,49 @@
+{
+  "slug": "stack-queue-simplify-unix-path",
+  "title": "Simplify Path",
+  "output": "string",
+  "inputs": [
+    "string"
+  ],
+  "statement": "Given a Unix-style path, return its simplified canonical form. Split the path on \"/\". Empty parts and \".\" are ignored. \"..\" removes the last kept name, or does nothing at the root. Any other part is a name (a name made only of dots, such as \"...\", is an ordinary name). Return \"/\" followed by the kept names joined with \"/\", with no trailing slash. A path that does not start with \"/\" is handled the same way, so the result always starts with \"/\".",
+  "brute": "Filter out empty and \".\" parts, then repeatedly find the first \"..\" and delete it together with the name before it (or alone at the root): O(n^2) time.",
+  "optimal": "Process the parts left to right with a stack: push names, pop on \"..\", skip \"\" and \".\". O(n) time.",
+  "pattern": "Stack of directory names",
+  "examples": [
+    {
+      "input": [
+        "/home/"
+      ],
+      "output": "/home"
+    },
+    {
+      "input": [
+        "/../"
+      ],
+      "output": "/"
+    },
+    {
+      "input": [
+        "/a/./b/../../c/"
+      ],
+      "output": "/c"
+    }
+  ],
+  "fixed_cases": [
+    [
+      "/"
+    ],
+    [
+      "/../a/"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "/.ab",
+      "min_len": 1,
+      "max_len": 12
+    }
+  ],
+  "random_cases": 250
+}

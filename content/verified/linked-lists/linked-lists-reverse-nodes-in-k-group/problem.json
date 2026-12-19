@@ -1,0 +1,87 @@
+{
+  "slug": "linked-lists-reverse-nodes-in-k-group",
+  "title": "Reverse Nodes in k-Group",
+  "output": "list",
+  "inputs": [
+    "list",
+    "int"
+  ],
+  "statement": "Reverse the nodes in groups of k from the start of the list and return the head. A final group with fewer than k nodes is left as it is. k is at least 1.",
+  "brute": "Copy the values, reverse each full group of k in an array, and rebuild.",
+  "optimal": "Count k nodes ahead; if they exist, reverse that group by re-pointing its nodes, then join it to the previous group.",
+  "pattern": "Group-wise pointer reversal",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "output": [
+        2,
+        1,
+        4,
+        3,
+        5
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        3
+      ],
+      "output": [
+        3,
+        2,
+        1,
+        4,
+        5
+      ]
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1
+      ],
+      "output": [
+        1
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1
+      ],
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "list_random",
+      "min": 0,
+      "max": 9,
+      "min_len": 0,
+      "max_len": 8
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "random_cases": 250
+}

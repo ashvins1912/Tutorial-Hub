@@ -1,0 +1,103 @@
+{
+  "slug": "backtracking-permutations",
+  "title": "Permutations",
+  "output": "matrix",
+  "inputs": [
+    "int_array"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Given an array of distinct integers, return all of its permutations, in any order.",
+  "brute": "Use the library permutation generator and convert each tuple to a list.",
+  "optimal": "Backtracking that swaps each candidate into the current position, recurses, and swaps back.",
+  "pattern": "Swap-based backtracking",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "output": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          2,
+          1,
+          3
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          1,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          1
+        ]
+      ],
+      "output": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "output": [
+        [
+          5
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        4
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "distinct",
+      "min": -5,
+      "max": 5,
+      "min_len": 1,
+      "max_len": 5
+    }
+  ],
+  "random_cases": 250
+}

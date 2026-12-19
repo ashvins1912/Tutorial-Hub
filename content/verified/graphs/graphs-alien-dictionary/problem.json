@@ -1,0 +1,78 @@
+{
+  "slug": "graphs-alien-dictionary",
+  "title": "Alien Dictionary",
+  "output": "string",
+  "inputs": [
+    "string_array"
+  ],
+  "checker": "alien_order",
+  "statement": "An alien language uses lowercase letters in an unknown order. You are given a list of words already sorted by that alien order. Return a string of every letter that appears in the words, in an order consistent with the list. If several orders are valid, any one is accepted. Return an empty string if no order is consistent (the words contradict each other, or a word is a proper prefix of an earlier word).",
+  "brute": "Try every ordering of the letters and return the first one under which the words are sorted; O(L! * total length) for L letters.",
+  "optimal": "Compare each adjacent pair of words to find the first differing letters; that gives an edge \"earlier letter before later letter\". Topologically sort the letters (Kahn's algorithm). A cycle, or a word that is a prefix of the word before it, gives an empty answer.",
+  "pattern": "Topological sort from adjacent words",
+  "examples": [
+    {
+      "input": [
+        [
+          "wrt",
+          "wrf",
+          "er",
+          "ett",
+          "rftt"
+        ]
+      ],
+      "output": "wertf"
+    },
+    {
+      "input": [
+        [
+          "z",
+          "x"
+        ]
+      ],
+      "output": "zx"
+    },
+    {
+      "input": [
+        [
+          "z",
+          "x",
+          "z"
+        ]
+      ],
+      "output": ""
+    },
+    {
+      "input": [
+        [
+          "abc",
+          "ab"
+        ]
+      ],
+      "output": ""
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "ab",
+        "ac",
+        "b"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 4,
+      "element": {
+        "kind": "string",
+        "alphabet": "abcd",
+        "min_len": 1,
+        "max_len": 3
+      }
+    }
+  ],
+  "random_cases": 300
+}

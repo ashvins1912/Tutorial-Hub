@@ -1,0 +1,73 @@
+{
+  "slug": "dynamic-programming-partition-equal-subset-sum",
+  "title": "Partition Equal Subset Sum",
+  "output": "bool",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Return true if the array can be split into two groups with equal sums. An empty array can be split into two empty groups, so it returns true.",
+  "brute": "Try every subset (2^n). A split exists if some subset sums to half the total: O(2^n * n).",
+  "optimal": "If the total is odd, no split exists. Otherwise ask whether some subset reaches total / 2, using a boolean table over sums (0/1 knapsack). O(n * total) time.",
+  "pattern": "0/1 subset-sum DP (reachable sums)",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          5,
+          11,
+          5
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          1
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        2,
+        2
+      ]
+    ],
+    [
+      [
+        3
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "random_cases": 300
+}

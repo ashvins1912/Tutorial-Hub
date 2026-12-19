@@ -1,0 +1,104 @@
+{
+  "slug": "linked-lists-add-two-numbers",
+  "title": "Add Two Numbers",
+  "output": "list",
+  "inputs": [
+    "list",
+    "list"
+  ],
+  "statement": "Two non-empty lists hold the digits of two non-negative integers in reverse order (least significant digit first). Return the sum as a list in the same reversed format. The result has max(len) digits, plus one more if a carry remains.",
+  "brute": "Turn each list into an integer, add the integers, then write the digits back out with the required length.",
+  "optimal": "Add digit by digit with a carry, building the result as you go.",
+  "pattern": "Digit-by-digit addition with carry",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          3
+        ],
+        [
+          5,
+          6,
+          4
+        ]
+      ],
+      "output": [
+        7,
+        0,
+        8
+      ]
+    },
+    {
+      "input": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "output": [
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        [
+          9,
+          9,
+          9,
+          9
+        ]
+      ],
+      "output": [
+        8,
+        9,
+        9,
+        9,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "list_random",
+      "min": 0,
+      "max": 9,
+      "min_len": 1,
+      "max_len": 5
+    },
+    {
+      "kind": "list_random",
+      "min": 0,
+      "max": 9,
+      "min_len": 1,
+      "max_len": 5
+    }
+  ],
+  "random_cases": 250
+}

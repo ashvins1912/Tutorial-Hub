@@ -1,0 +1,80 @@
+{
+  "slug": "two-pointers-sort-array-by-parity",
+  "title": "Sort Array By Parity",
+  "output": "int_array",
+  "checker": "parity_partition",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Return a permutation of nums with all even values before all odd values. Any order inside each group is accepted, so the checker compares groups, not exact output.",
+  "brute": "Collect the evens and the odds into two lists and join them: O(n) time, O(n) extra memory.",
+  "optimal": "Move a left pointer past evens and a right pointer past odds; swap when a left odd meets a right even. O(n) time, O(1) extra memory beyond the output.",
+  "pattern": "Two pointers from opposite ends (partition)",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          2,
+          4
+        ]
+      ],
+      "output": [
+        2,
+        4,
+        3,
+        1
+      ]
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": [
+        0
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          1,
+          3
+        ]
+      ],
+      "output": [
+        1,
+        3
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        -3,
+        -2
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": -4,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}

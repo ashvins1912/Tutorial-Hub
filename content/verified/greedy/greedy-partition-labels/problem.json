@@ -1,0 +1,60 @@
+{
+  "slug": "greedy-partition-labels",
+  "title": "Partition Labels",
+  "output": "int_array",
+  "inputs": [
+    "string"
+  ],
+  "statement": "Split the string into as many parts as possible so that each letter appears in at most one part. Return the sizes of the parts in order.",
+  "brute": "Try every set of cut positions, keep the valid ones (no letter in two parts), and take the set with the most parts: exponential, fine for short strings.",
+  "optimal": "Record the last position of each letter. Extend the current part to the furthest last position seen; cut when the scan reaches that end. O(n) time.",
+  "pattern": "Greedy interval extension using last occurrence",
+  "examples": [
+    {
+      "input": [
+        "aab"
+      ],
+      "output": [
+        2,
+        1
+      ]
+    },
+    {
+      "input": [
+        "abac"
+      ],
+      "output": [
+        3,
+        1
+      ]
+    },
+    {
+      "input": [
+        "abcabc"
+      ],
+      "output": [
+        6
+      ]
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      "c"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 300
+}

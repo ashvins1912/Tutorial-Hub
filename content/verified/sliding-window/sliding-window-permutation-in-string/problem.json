@@ -1,0 +1,64 @@
+{
+  "slug": "sliding-window-permutation-in-string",
+  "title": "Permutation in String",
+  "output": "bool",
+  "inputs": [
+    "string",
+    "string"
+  ],
+  "statement": "Given strings s1 and s2, return true if some substring of s2 is a permutation of s1 (same letters, same counts), otherwise false.",
+  "brute": "For each window of length |s1| in s2, sort it and compare with sorted(s1): O(n * m log m) time.",
+  "optimal": "Keep letter counts for a window of length |s1| in s2 and compare them as the window slides. O(n) time for a fixed alphabet.",
+  "pattern": "Fixed sliding window with a frequency map",
+  "examples": [
+    {
+      "input": [
+        "ab",
+        "eidbaooo"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "ab",
+        "eidboaoo"
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "adc",
+        "dcda"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a",
+        ""
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      "a",
+      "a"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 1,
+      "max_len": 3
+    },
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 0,
+      "max_len": 10
+    }
+  ],
+  "random_cases": 300
+}

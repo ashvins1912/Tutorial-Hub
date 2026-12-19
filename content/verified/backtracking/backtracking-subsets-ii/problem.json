@@ -1,0 +1,77 @@
+{
+  "slug": "backtracking-subsets-ii",
+  "title": "Subsets II",
+  "output": "matrix",
+  "inputs": [
+    "int_array"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Given a sorted array that may contain duplicates, return every distinct subset, in any order. Each subset keeps the sorted order of the input.",
+  "brute": "Enumerate every bitmask, store each subset as a tuple in a set to remove duplicates.",
+  "optimal": "Backtracking that skips an element equal to the previous one at the same depth, so duplicate subsets are never built.",
+  "pattern": "Backtracking with duplicate skipping",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "output": [
+        [],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": [
+        [],
+        [
+          0
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "sorted_uniform",
+      "min": -3,
+      "max": 3,
+      "min_len": 1,
+      "max_len": 6
+    }
+  ],
+  "random_cases": 250
+}

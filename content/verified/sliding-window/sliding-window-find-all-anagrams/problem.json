@@ -1,0 +1,71 @@
+{
+  "slug": "sliding-window-find-all-anagrams",
+  "title": "Find All Anagrams in a String",
+  "output": "int_array",
+  "inputs": [
+    "string",
+    "string"
+  ],
+  "statement": "Given strings s and p, return the start indexes (0-based, in order) of every substring of s that is an anagram of p. Return [] if there are none.",
+  "brute": "For each start index, sort the window and compare it with sorted(p): O(n * m log m) time.",
+  "optimal": "Keep letter counts for a window of length m. Slide one character at a time, updating two counts, and compare the counts. O(n) time for a fixed alphabet.",
+  "pattern": "Fixed sliding window with a frequency map",
+  "examples": [
+    {
+      "input": [
+        "cbaebabacd",
+        "abc"
+      ],
+      "output": [
+        0,
+        6
+      ]
+    },
+    {
+      "input": [
+        "abab",
+        "ab"
+      ],
+      "output": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "input": [
+        "a",
+        "aa"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "",
+        "a"
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      "ab",
+      "ab"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 0,
+      "max_len": 12
+    },
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 1,
+      "max_len": 4
+    }
+  ],
+  "random_cases": 300
+}

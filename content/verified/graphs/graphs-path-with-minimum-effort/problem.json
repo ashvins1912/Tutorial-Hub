@@ -1,0 +1,88 @@
+{
+  "slug": "graphs-path-with-minimum-effort",
+  "title": "Path With Minimum Effort",
+  "output": "int",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Move from the top-left cell to the bottom-right cell, up, down, left or right. The effort of a path is the largest height difference between two neighbouring cells on it. Return the minimum effort.",
+  "brute": "Try each candidate effort value in increasing order and check with a search whether the bottom-right cell is reachable using only steps within that effort: O(D * m n) time, where D is the number of distinct differences.",
+  "optimal": "Dijkstra-style search on the effort, where each cell keeps the least effort needed to reach it. O(m n log(m n)) time.",
+  "pattern": "Minimax path (Dijkstra with max instead of sum)",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            3,
+            8,
+            2
+          ],
+          [
+            5,
+            3,
+            5
+          ]
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            8,
+            4
+          ],
+          [
+            5,
+            3,
+            5
+          ]
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          4,
+          4
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "max_rows": 4,
+      "max_cols": 4,
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "random_cases": 300
+}

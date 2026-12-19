@@ -1,0 +1,76 @@
+{
+  "slug": "backtracking-word-search",
+  "title": "Word Search",
+  "output": "bool",
+  "inputs": [
+    "string_array",
+    "string"
+  ],
+  "statement": "Given a board of letters (rows may differ in length) and a word, return true if the word can be read by moving between adjacent cells (up, down, left, right), without reusing a cell.",
+  "brute": "Enumerate every path of the word's length from every start cell, and compare the letters of each path with the word.",
+  "optimal": "Depth-first search that stops a branch at the first mismatching letter and marks visited cells in place.",
+  "pattern": "DFS backtracking on a grid",
+  "examples": [
+    {
+      "input": [
+        [
+          "ABCE",
+          "SFCS",
+          "ADEE"
+        ],
+        "ABCCED"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          "ABCE",
+          "SFCS",
+          "ADEE"
+        ],
+        "SEE"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          "ABCE",
+          "SFCS",
+          "ADEE"
+        ],
+        "ABCB"
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "a"
+      ],
+      "b"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 3,
+      "element": {
+        "kind": "string",
+        "alphabet": "ab",
+        "min_len": 1,
+        "max_len": 3
+      }
+    },
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 1,
+      "max_len": 4
+    }
+  ],
+  "random_cases": 250
+}

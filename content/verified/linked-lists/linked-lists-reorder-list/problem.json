@@ -1,0 +1,74 @@
+{
+  "slug": "linked-lists-reorder-list",
+  "title": "Reorder List",
+  "output": "list",
+  "inputs": [
+    "list"
+  ],
+  "statement": "Reorder the list from L0 -> L1 -> ... -> Ln to L0 -> Ln -> L1 -> Ln-1 -> L2 -> Ln-2 -> ..., and return the head. Only the existing nodes are rearranged.",
+  "brute": "Copy the values, interleave taking from the front and the back, and rebuild.",
+  "optimal": "Find the middle, reverse the second half in place, then interleave the two halves.",
+  "pattern": "Split, reverse, merge",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "output": [
+        1,
+        4,
+        2,
+        3
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "output": [
+        1,
+        5,
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        5
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "list_random",
+      "min": 0,
+      "max": 9,
+      "min_len": 0,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 250
+}

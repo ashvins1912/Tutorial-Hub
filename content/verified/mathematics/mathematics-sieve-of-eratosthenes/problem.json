@@ -1,0 +1,58 @@
+{
+  "slug": "mathematics-sieve-of-eratosthenes",
+  "title": "Sieve of Eratosthenes",
+  "output": "int_array",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Return all prime numbers from 2 up to and including n, in increasing order. Return an empty array when n is less than 2.",
+  "brute": "Test each number from 2 to n by trial division: O(n * sqrt(n)) time.",
+  "optimal": "Start with every number marked prime. For each prime p, mark p*p, p*p+p, ... as composite. The unmarked numbers are the primes. O(n log log n) time.",
+  "pattern": "Sieve of Eratosthenes",
+  "examples": [
+    {
+      "input": [
+        10
+      ],
+      "output": [
+        2,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "input": [
+        1
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        2
+      ],
+      "output": [
+        2
+      ]
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      20
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 60
+    }
+  ],
+  "random_cases": 300
+}

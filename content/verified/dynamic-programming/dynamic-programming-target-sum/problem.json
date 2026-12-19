@@ -1,0 +1,83 @@
+{
+  "slug": "dynamic-programming-target-sum",
+  "title": "Target Sum",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Each number can be given a + or - sign. Return how many sign assignments make the sum equal target. Zero values count as two distinct choices (+0 and -0).",
+  "brute": "Try all 2^n sign patterns and count the ones that hit the target: O(2^n * n).",
+  "optimal": "Track how many ways reach each running sum. Each number splits every count into a + branch and a - branch. The number of distinct sums is bounded by the total, so this is a sum-indexed DP. O(n * distinct sums).",
+  "pattern": "Sum-indexed DP (each value adds or subtracts)",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        3
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0
+      ],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 0,
+      "max": 4
+    },
+    {
+      "kind": "int",
+      "min": -5,
+      "max": 10
+    }
+  ],
+  "random_cases": 300
+}

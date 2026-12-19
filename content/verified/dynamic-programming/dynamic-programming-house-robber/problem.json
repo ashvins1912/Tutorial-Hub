@@ -1,0 +1,72 @@
+{
+  "slug": "dynamic-programming-house-robber",
+  "title": "House Robber",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Given the money in each house in a row, return the most you can rob without robbing two adjacent houses. An empty row returns 0.",
+  "brute": "At each house, choose the better of skipping it or robbing it and skipping the next: O(2^n) time.",
+  "optimal": "Keep the best total up to the previous two houses and update them as you go. O(n) time, O(1) extra memory.",
+  "pattern": "1D DP with a rolling pair (take or skip)",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          1
+        ]
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          2,
+          7,
+          9,
+          3,
+          1
+        ]
+      ],
+      "output": 12
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "output": 5
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        0,
+        0
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

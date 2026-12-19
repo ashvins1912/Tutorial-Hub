@@ -1,0 +1,68 @@
+{
+  "slug": "dynamic-programming-longest-common-subsequence",
+  "title": "Longest Common Subsequence",
+  "output": "int",
+  "inputs": [
+    "string",
+    "string"
+  ],
+  "statement": "Return the length of the longest subsequence common to both strings (characters in order, not necessarily adjacent).",
+  "brute": "Recurse on the two indexes: equal characters add 1 and move both; otherwise skip one character from either string. Exponential time.",
+  "optimal": "Fill a table where dp[i][j] is the LCS of the first i and j characters. Keep only the previous row. O(m * n) time, O(n) memory.",
+  "pattern": "2D DP over two prefixes (match or skip)",
+  "examples": [
+    {
+      "input": [
+        "abcde",
+        "ace"
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "abc",
+        "abc"
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "abc",
+        "def"
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        "",
+        ""
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      "",
+      "a"
+    ],
+    [
+      "aaa",
+      "aa"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 6
+    },
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 6
+    }
+  ],
+  "random_cases": 300
+}

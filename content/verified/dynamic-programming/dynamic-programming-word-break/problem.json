@@ -1,0 +1,85 @@
+{
+  "slug": "dynamic-programming-word-break",
+  "title": "Word Break",
+  "output": "bool",
+  "inputs": [
+    "string",
+    "string_array"
+  ],
+  "statement": "Return true if the string can be split into a sequence of one or more words from the dictionary. Words may be reused.",
+  "brute": "From each position, try every dictionary word that starts there and recurse on the rest. Repeats work across branches: exponential time in the worst case.",
+  "optimal": "dp[i] is true when the prefix of length i can be split. For each i, check whether some word ends at i with dp true before it. O(n * number of words * word length).",
+  "pattern": "1D prefix DP over a dictionary",
+  "examples": [
+    {
+      "input": [
+        "leetcode",
+        [
+          "leet",
+          "code"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "applepenapple",
+        [
+          "apple",
+          "pen"
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "catsandog",
+        [
+          "cats",
+          "dog",
+          "sand",
+          "and",
+          "cat"
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        "",
+        [
+          "a"
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      "aa",
+      [
+        "a"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 0,
+      "max_len": 8
+    },
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 3,
+      "element": {
+        "kind": "string",
+        "alphabet": "ab",
+        "min_len": 1,
+        "max_len": 3
+      }
+    }
+  ],
+  "random_cases": 300
+}

@@ -1,0 +1,108 @@
+{
+  "slug": "trie-search-suggestions-system",
+  "title": "Search Suggestions System",
+  "output": "string_groups",
+  "inputs": [
+    "string_array",
+    "string"
+  ],
+  "statement": "Given a list of products and a search word, after each typed prefix of the word, suggest up to three products that start with that prefix, in lexicographic order. Duplicate products count once. Return one group per prefix (an empty group when nothing matches).",
+  "brute": "For each prefix, filter every sorted product by startswith and keep the first three.",
+  "optimal": "Sort the products once; binary-search the first product with each prefix and read at most three neighbours.",
+  "pattern": "Sorted list with prefix search",
+  "examples": [
+    {
+      "input": [
+        [
+          "mobile",
+          "mouse",
+          "moneypot",
+          "monitor",
+          "mousepad"
+        ],
+        "mouse"
+      ],
+      "output": [
+        [
+          "mobile",
+          "moneypot",
+          "monitor"
+        ],
+        [
+          "mobile",
+          "moneypot",
+          "monitor"
+        ],
+        [
+          "mouse",
+          "mousepad"
+        ],
+        [
+          "mouse",
+          "mousepad"
+        ],
+        [
+          "mouse",
+          "mousepad"
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          "havana"
+        ],
+        "havana"
+      ],
+      "output": [
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "ab",
+        "aa"
+      ],
+      "a"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 5,
+      "element": {
+        "kind": "string",
+        "alphabet": "ab",
+        "min_len": 1,
+        "max_len": 3
+      }
+    },
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 1,
+      "max_len": 4
+    }
+  ],
+  "random_cases": 250
+}

@@ -1,0 +1,86 @@
+{
+  "slug": "two-pointers-squares-of-sorted-array",
+  "title": "Squares of a Sorted Array",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Given a sorted (non-decreasing) array nums, return the squares of its values, sorted in non-decreasing order.",
+  "brute": "Square every value, then sort: O(n log n) time, O(n) extra memory.",
+  "optimal": "The largest square is at one of the two ends. Compare the two ends and fill the output from the back. O(n) time, O(n) extra memory for the output.",
+  "pattern": "Two pointers from opposite ends, filling from the back",
+  "examples": [
+    {
+      "input": [
+        [
+          -4,
+          -1,
+          0,
+          3,
+          10
+        ]
+      ],
+      "output": [
+        0,
+        1,
+        9,
+        16,
+        100
+      ]
+    },
+    {
+      "input": [
+        [
+          -7,
+          -3,
+          2,
+          3,
+          11
+        ]
+      ],
+      "output": [
+        4,
+        9,
+        9,
+        49,
+        121
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": [
+        0
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        -1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "sorted_uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "random_cases": 300
+}

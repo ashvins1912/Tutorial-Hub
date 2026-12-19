@@ -1,0 +1,71 @@
+{
+  "slug": "sorting-counting-sort",
+  "title": "Counting Sort",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Sort non-negative integers in ascending order by counting how often each value appears.",
+  "brute": "Insertion sort: O(n^2) time.",
+  "optimal": "Counting sort: count each value, then write the values out in order. O(n + k) time where k is the largest value.",
+  "pattern": "Frequency counting",
+  "examples": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          2,
+          8,
+          3,
+          3,
+          1
+        ]
+      ],
+      "output": [
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        8
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ]
+      ],
+      "output": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        9
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "random_cases": 300
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "dynamic-programming-longest-palindromic-subsequence",
+  "title": "Longest Palindromic Subsequence",
+  "output": "int",
+  "inputs": [
+    "string"
+  ],
+  "statement": "Return the length of the longest subsequence of s that reads the same forwards and backwards. Characters need not be adjacent.",
+  "brute": "Recurse on the outer characters: if they match, add 2 and shrink both ends; otherwise drop one end. Exponential time.",
+  "optimal": "Interval DP: dp[i][j] is the answer for s[i..j]. Fill by increasing length. O(n^2) time and memory.",
+  "pattern": "Interval DP (outside-in)",
+  "examples": [
+    {
+      "input": [
+        "bbbab"
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        "cbbd"
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      "aa"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "abc",
+      "min_len": 0,
+      "max_len": 7
+    }
+  ],
+  "random_cases": 300
+}

@@ -1,0 +1,80 @@
+{
+  "slug": "graphs-word-ladder",
+  "title": "Word Ladder",
+  "output": "int",
+  "inputs": [
+    "string",
+    "string",
+    "string_array"
+  ],
+  "statement": "Change beginWord into endWord one letter at a time, where every intermediate word must be in wordList (beginWord need not be). Return the number of words in the shortest such sequence, including both ends, or 0 if there is none. If endWord is not in the list, return 0.",
+  "brute": "Breadth-first search where neighbours are found by comparing every pair of words: O(W^2 L) time.",
+  "optimal": "Breadth-first search where neighbours are found through wildcard buckets (e.g. \"h*t\"): O(W L^2) time.",
+  "pattern": "Shortest path on implicit graph (BFS with wildcard buckets)",
+  "examples": [
+    {
+      "input": [
+        "hit",
+        "cog",
+        [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log",
+          "cog"
+        ]
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        "hit",
+        "cog",
+        [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log"
+        ]
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      "aaa",
+      "aab",
+      [
+        "aab"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 3,
+      "max_len": 3
+    },
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 3,
+      "max_len": 3
+    },
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 6,
+      "element": {
+        "kind": "string",
+        "alphabet": "ab",
+        "min_len": 3,
+        "max_len": 3
+      }
+    }
+  ],
+  "random_cases": 300
+}

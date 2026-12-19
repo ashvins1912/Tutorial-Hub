@@ -1,0 +1,87 @@
+{
+  "slug": "greedy-hand-of-straights",
+  "title": "Hand of Straights",
+  "output": "bool",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Split the cards into groups of size groupSize where each group holds consecutive values. Return true if this is possible.",
+  "brute": "Repeatedly take the smallest remaining card and remove the next groupSize consecutive values from the sorted list: O(n^2) time.",
+  "optimal": "Count the cards per value. Walking values in increasing order, each value that still has cards must start the same number of groups; subtract those cards from the next groupSize values. O(n log n) time.",
+  "pattern": "Greedy smallest-first with counts",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          6,
+          2,
+          3,
+          4,
+          7,
+          8
+        ],
+        3
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        4
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 9,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "random_cases": 300
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "trie-maximum-xor-of-two-numbers",
+  "title": "Maximum XOR of Two Numbers in an Array",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Given a non-empty array of non-negative integers, return the largest value of nums[i] XOR nums[j] over all pairs (a number may be paired with itself, which gives 0).",
+  "brute": "Check every pair (i, j) with i <= j and keep the largest XOR.",
+  "optimal": "Build the answer one bit at a time from the top: keep the prefixes seen so far and test whether the next bit can be set using a stored prefix (the same idea as a binary trie).",
+  "pattern": "Greedy bit prefix with lookup set",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          10,
+          5,
+          25,
+          2,
+          8
+        ]
+      ],
+      "output": 28
+    },
+    {
+      "input": [
+        [
+          8,
+          10
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        7
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min": 0,
+      "max": 15,
+      "min_len": 1,
+      "max_len": 6
+    }
+  ],
+  "random_cases": 250
+}

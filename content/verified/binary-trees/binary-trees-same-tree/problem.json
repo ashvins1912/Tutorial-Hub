@@ -1,0 +1,96 @@
+{
+  "slug": "binary-trees-same-tree",
+  "title": "Same Tree",
+  "output": "bool",
+  "inputs": [
+    "tree",
+    "tree"
+  ],
+  "statement": "Given the roots of two binary trees, return true if they have the same structure and node values.",
+  "brute": "Recurse on both trees in parallel, comparing values and the two child pairs.",
+  "optimal": "Compare the two trees level by level with a queue of node pairs; stop at the first mismatch.",
+  "pattern": "Parallel traversal of two trees",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          null,
+          2
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    [
+      [],
+      []
+    ],
+    [
+      [
+        1,
+        null,
+        2
+      ],
+      [
+        1,
+        null,
+        2
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "tree_random",
+      "max_len": 9,
+      "min": -5,
+      "max": 5
+    },
+    {
+      "kind": "tree_random",
+      "max_len": 9,
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "random_cases": 250
+}

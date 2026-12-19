@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Python bytecode from the verifier scripts
+__pycache__/
+*.pyc

@@ -1,0 +1,60 @@
+{
+  "slug": "linked-lists-palindrome",
+  "title": "Palindrome Linked List",
+  "output": "bool",
+  "inputs": [
+    "list"
+  ],
+  "statement": "Return true if the values of the list read the same forwards and backwards. An empty list counts as a palindrome.",
+  "brute": "Copy the values into an array and compare the array with its reverse.",
+  "optimal": "Find the middle, reverse the second half in place, and compare the two halves node by node.",
+  "pattern": "Middle, reverse half, compare",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          1
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "list_random",
+      "min": 0,
+      "max": 2,
+      "min_len": 0,
+      "max_len": 7
+    }
+  ],
+  "random_cases": 250
+}

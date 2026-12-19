@@ -1,0 +1,96 @@
+{
+  "slug": "two-pointers-remove-duplicates-ii",
+  "title": "Remove Duplicates from Sorted Array II",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Given a sorted array nums, return the array with each value kept at most twice, in the same order. (LeetCode asks for the count and an in-place edit; this version returns the kept prefix.)",
+  "brute": "For each distinct value, count its occurrences and keep min(count, 2) copies: O(n^2) time, O(n) extra memory.",
+  "optimal": "Keep a write index. Copy a value only when fewer than two values are kept, or when it differs from the value two places back. O(n) time, O(1) extra memory beyond the output.",
+  "pattern": "Two pointers, same direction (compare with the value k - 2)",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          1,
+          2,
+          2,
+          3
+        ]
+      ],
+      "output": [
+        1,
+        1,
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3
+        ]
+      ],
+      "output": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          1
+        ]
+      ],
+      "output": [
+        1
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        4,
+        4,
+        4,
+        4
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "sorted_uniform",
+      "min_len": 0,
+      "max_len": 10,
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

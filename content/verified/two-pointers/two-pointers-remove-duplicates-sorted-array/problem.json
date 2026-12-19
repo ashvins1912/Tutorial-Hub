@@ -1,0 +1,88 @@
+{
+  "slug": "two-pointers-remove-duplicates-sorted-array",
+  "title": "Remove Duplicates from Sorted Array",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Given a sorted array nums, return the array of its distinct values in the same order. (LeetCode asks for the count and an in-place edit; this version returns the first k values, which is the same information.)",
+  "brute": "Collect the distinct values into a set and sort them: O(n log n) time, O(n) extra memory.",
+  "optimal": "Keep a write index. Copy a value forward only when it differs from the last value kept. O(n) time, O(1) extra memory beyond the output.",
+  "pattern": "Two pointers, same direction (sorted input)",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2
+        ]
+      ],
+      "output": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4
+        ]
+      ],
+      "output": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "output": [
+        5
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        7,
+        7,
+        7
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "sorted_uniform",
+      "min_len": 0,
+      "max_len": 10,
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

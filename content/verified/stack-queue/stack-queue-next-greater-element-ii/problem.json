@@ -1,0 +1,81 @@
+{
+  "slug": "stack-queue-next-greater-element-ii",
+  "title": "Next Greater Element II (circular)",
+  "output": "int_array",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "The array is circular: after the last element comes the first. For each element, return the next greater value going around the circle, or -1 if none exists.",
+  "brute": "For each position, walk around the circle until a greater value is found: O(n^2) time.",
+  "optimal": "Walk the array twice with a monotonic stack of positions still waiting for a greater value. O(n) time.",
+  "pattern": "Monotonic stack on a doubled circular walk",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          1
+        ]
+      ],
+      "output": [
+        2,
+        -1,
+        2
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          3
+        ]
+      ],
+      "output": [
+        2,
+        3,
+        4,
+        -1,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "output": [
+        -1
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        3,
+        3,
+        3
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "random_cases": 300
+}

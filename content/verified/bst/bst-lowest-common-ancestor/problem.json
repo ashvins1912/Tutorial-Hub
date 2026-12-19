@@ -1,0 +1,114 @@
+{
+  "slug": "bst-lowest-common-ancestor",
+  "title": "Lowest Common Ancestor of a BST",
+  "output": "int",
+  "inputs": [
+    "tree",
+    "int",
+    "int"
+  ],
+  "statement": "Given a binary search tree and two values p and q, return the value of their lowest common ancestor (a node may be its own ancestor). Return -1 if p or q is not in the tree.",
+  "brute": "Check that both values exist by scanning every node, then run the generic LCA search that ignores the BST order.",
+  "optimal": "Check both values by BST descent, then walk from the root while both targets lie on the same side; the first node that splits them is the LCA.",
+  "pattern": "BST split point",
+  "examples": [
+    {
+      "input": [
+        [
+          6,
+          2,
+          8,
+          0,
+          4,
+          7,
+          9,
+          null,
+          null,
+          3,
+          5
+        ],
+        2,
+        8
+      ],
+      "output": 6
+    },
+    {
+      "input": [
+        [
+          6,
+          2,
+          8,
+          0,
+          4,
+          7,
+          9,
+          null,
+          null,
+          3,
+          5
+        ],
+        2,
+        4
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          6,
+          2,
+          8,
+          0,
+          4,
+          7,
+          9,
+          null,
+          null,
+          3,
+          5
+        ],
+        2,
+        99
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        6,
+        2,
+        8,
+        0,
+        4,
+        7,
+        9,
+        null,
+        null,
+        3,
+        5
+      ],
+      2,
+      4
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "bst_tree",
+      "max_len": 9,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 250
+}

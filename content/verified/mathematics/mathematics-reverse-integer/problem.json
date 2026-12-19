@@ -1,0 +1,54 @@
+{
+  "slug": "mathematics-reverse-integer",
+  "title": "Reverse Integer",
+  "output": "int",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Reverse the digits of a signed 32-bit integer, keeping the sign. Return 0 if the reversed value does not fit in a signed 32-bit integer.",
+  "brute": "Reverse the decimal string of the absolute value, convert back, apply the sign, and range-check: O(digits) time.",
+  "optimal": "Build the reversed number one digit at a time in a wide type, and range-check once at the end. O(digits) time, O(1) memory.",
+  "pattern": "Digit manipulation with overflow check",
+  "examples": [
+    {
+      "input": [
+        123
+      ],
+      "output": 321
+    },
+    {
+      "input": [
+        -123
+      ],
+      "output": -321
+    },
+    {
+      "input": [
+        120
+      ],
+      "output": 21
+    },
+    {
+      "input": [
+        1534236469
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      0
+    ],
+    [
+      -2000000000
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": -2000000000,
+      "max": 2000000000
+    }
+  ],
+  "random_cases": 300
+}

@@ -52,6 +52,33 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 
 - `arrays`: 20 of 20 problems verified, with Python and Java brute force and optimal solutions.
 - `strings`: 18 of 18 problems verified, with Python and Java brute force and optimal solutions.
-- `two-pointers`: 1 problem verified so far (3Sum). Container With Most Water, Trapping Rain Water, Sort Colors and Valid Palindrome are verified under `arrays` and `strings`.
+- `two-pointers`: 8 problems verified here (3Sum, Two Sum II, Squares of a Sorted Array, Move Zeroes, Remove Duplicates, Remove Duplicates II, String Compression, Sort Array By Parity). The inventory's 12 two-pointer problems are all verified once Container With Most Water, Trapping Rain Water, Sort Colors and Valid Palindrome (in `arrays` and `strings`) are counted.
+- `sliding-window`: 9 problems verified here. The inventory's 12 sliding-window problems are all verified once Minimum Window Substring, Longest Substring Without Repeating Characters and Longest Repeating Character Replacement (in `strings`) are counted.
+- `dynamic-programming`: 23 problems verified in this folder: Climbing Stairs, Fibonacci Number, Min Cost Climbing Stairs, House Robber, House Robber II, Coin Change, Coin Change II, Unique Paths, Minimum Path Sum, Edit Distance, Longest Increasing Subsequence, Longest Common Subsequence, Partition Equal Subset Sum, Target Sum, Word Break, Decode Ways, Longest Palindromic Subsequence, 0/1 Knapsack, Rod Cutting, Matrix Chain Multiplication, Burst Balloons, Regular Expression Matching, and Best Time to Buy and Sell Stock III. Two more inventory DP problems are verified in other folders: Maximum Product Subarray (`arrays`) and Palindromic Substrings (`strings`). All 25 inventory DP problems are now covered.
 
-Total: 39 verified problems, out of 293 in the master inventory.
+- `binary-search`: 14 problems verified: Binary Search, Search Insert Position, First and Last Position, Search in Rotated Sorted Array, Find Minimum in Rotated Sorted Array, Find Peak Element, Single Element in a Sorted Array, Search a 2D Matrix, Koko Eating Bananas, Capacity to Ship Packages Within D Days, Median of Two Sorted Arrays, Split Array Largest Sum, Allocate Minimum Number of Pages, and Aggressive Cows.
+
+- `prefix-sum`: 5 problems verified: Continuous Subarray Sum, Find Pivot Index, Maximum Size Subarray Sum Equals k, Count Number of Nice Subarrays, Minimum Operations to Reduce X to Zero.
+- `bit-manipulation`: 6 problems verified: Single Number, Number of 1 Bits, Counting Bits, Missing Number, Power of Two, Bitwise AND of Numbers Range.
+- `mathematics`: 9 problems verified: Count Primes, Sieve of Eratosthenes, GCD and LCM, Factorial Trailing Zeroes, Excel Sheet Column Number, Happy Number, Integer Break, Reverse Integer, Power(x, n) for an integer base.
+
+- `stack-queue`: 4 problems verified: Daily Temperatures, Next Greater Element II, Largest Rectangle in Histogram, Asteroid Collision.
+- `greedy`: 8 problems verified: Jump Game, Jump Game II, Gas Station (net gain form), Candy, Assign Cookies, Partition Labels, Hand of Straights, Task Scheduler.
+- `sliding-window` (additional): Sliding Window Maximum, Maximum Sum Subarray of Size K, Subarrays with K Different Integers, Longest Subarray of 1s After Deleting One Element.
+- `two-pointers` (additional): Remove Element, Backspace String Compare.
+
+- `heaps`: 4 problems verified: Kth Largest Element in an Array, Last Stone Weight, Kth Smallest Element in a Sorted Matrix, Top K Frequent Elements (sorted output).
+- `hashing`: 4 problems verified: Longest Consecutive Sequence, Isomorphic Strings, Word Pattern, Intersection of Two Arrays.
+- `sorting`: 8 problems verified: Bubble Sort, Selection Sort, Insertion Sort, Quick Sort, Heap Sort, Counting Sort, Radix Sort, Sort an Array (merge sort). Kth Largest Element is in `heaps`.
+
+- `graphs`: 11 problems verified: Number of Islands, Number of Connected Components, Graph Valid Tree, Redundant Connection, Rotting Oranges, Network Delay Time, Course Schedule, Word Ladder, Path With Minimum Effort, Cheapest Flights Within K Stops, Min Cost to Connect All Points.
+
+Total: 157 verified problems in this folder, out of 293 in the master inventory.
+- `binary-trees`: 17 problems verified: Maximum Depth, Same Tree, Symmetric Tree, Diameter, Balanced Tree, Level Order, Zigzag Level Order, Right Side View, Lowest Common Ancestor, Maximum Path Sum, Construct from Preorder and Inorder, Serialize and Deserialize, Vertical Order, Boundary Traversal, Path Sum II, Flatten to Linked List, Invert Binary Tree.
+- `bst`: 9 problems verified: Search, Insert, Delete, Validate, Kth Smallest, Lowest Common Ancestor, Sorted Array to BST, BST Iterator (design), Recover BST.
+- `linked-lists`: 15 problems verified: Reverse, Middle, Cycle, Cycle II, Merge Two Sorted, Remove Nth From End, Add Two Numbers, Reorder, Reverse Nodes in K Group, Copy Random Pointer, Intersection of Two Lists, Palindrome, Sort List, Rotate List, LRU Cache (design).
+- `backtracking`: 14 problems verified: Subsets, Subsets II, Permutations, Permutations II, Combination Sum, Combination Sum II, Letter Combinations, Generate Parentheses, Word Search, N-Queens (count), Sudoku Solver, Palindrome Partitioning, Rat in a Maze (count), M-Coloring.
+- `intervals`: 9 problems verified: Merge, Insert, Non-overlapping Removals, Meeting Rooms, Meeting Rooms II, Minimum Arrows, Minimum Interval to Include Each Query, My Calendar I, My Calendar II. Employee Free Time is not yet written: the verifier has no nested-list input kind.
+- `trie`: 7 problems verified: Implement Trie, Add and Search Word, Word Search II, Replace Words, Longest Word in Dictionary, Maximum XOR, Search Suggestions System.
+- `stack-queue`: MinStack is verified in `stack-queue-min-stack`.
+- Not yet written: graph leftovers (Clone Graph, Course Schedule II, Alien Dictionary, Reconstruct Itinerary, Accounts Merge, Pacific Atlantic, Flood Fill), heap leftovers (K Closest Points, Find K Pairs, Merge K Sorted Lists, Find Median from Data Stream), stack leftovers (Next Greater Element I, Evaluate RPN, Simplify Path, Basic Calculator, Queue Using Stacks, Stack Using Queues), bit leftovers (Single Number II and III, Subsets via bitmask, Reverse Bits, Sum of Two Integers, XOR Queries of a Subarray), and advanced design problems. Insert Delete GetRandom O(1) is non-deterministic and is skipped.

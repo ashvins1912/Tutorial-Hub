@@ -1,0 +1,79 @@
+{
+  "slug": "dynamic-programming-house-robber-ii",
+  "title": "House Robber II",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "The houses form a circle, so the first and last houses are adjacent. Return the most you can rob without robbing two adjacent houses. An empty row returns 0; one house returns its value.",
+  "brute": "Try every set of houses; keep the sets with no two circular neighbours; return the best total: O(2^n * n) time.",
+  "optimal": "The first and last houses cannot both be robbed. Solve the linear problem twice: without the last house, and without the first house. O(n) time, O(1) extra memory.",
+  "pattern": "Two linear DP passes (break the cycle)",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          2
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          1
+        ]
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "output": 5
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        7
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

@@ -1,0 +1,114 @@
+{
+  "slug": "binary-trees-lowest-common-ancestor",
+  "title": "Lowest Common Ancestor of a Binary Tree",
+  "output": "int",
+  "inputs": [
+    "tree",
+    "int",
+    "int"
+  ],
+  "statement": "Given a binary tree with distinct values and two values p and q, return the value of their lowest common ancestor (a node is allowed to be its own ancestor). Return -1 if p or q is not in the tree.",
+  "brute": "Check that both values exist, then find the LCA with the classic recursive search that returns the first node that splits p and q.",
+  "optimal": "One post-order DFS that visits every node, records which targets were found, and returns the split point.",
+  "pattern": "Post-order DFS returning the deepest split node",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        5,
+        1
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        5,
+        4
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        5,
+        99
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        3,
+        5,
+        1,
+        6,
+        2,
+        0,
+        8,
+        null,
+        null,
+        7,
+        4
+      ],
+      5,
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "tree_distinct",
+      "max_len": 10,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 250
+}

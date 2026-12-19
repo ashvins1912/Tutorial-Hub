@@ -1,0 +1,56 @@
+{
+  "slug": "stack-queue-basic-calculator",
+  "title": "Basic Calculator",
+  "output": "int",
+  "inputs": [
+    "string"
+  ],
+  "statement": "Evaluate a valid expression given as a string of non-negative integers, \"+\", \"-\", \"(\", \")\" and spaces. Spaces may appear anywhere and are ignored. A \"-\" that starts the expression or directly follows \"(\" is a unary minus and negates the group that follows it. Return the value.",
+  "brute": "Remove spaces. While a bracket remains, take the first \")\" and its matching \"(\", evaluate the flat text between them (applying a unary minus if present), and substitute the value. Finish by evaluating the flat text: O(n^2) time.",
+  "optimal": "Scan once, keeping a running result, the current number and sign. On \"(\" push the result and sign, and on \")\" merge the group into the outer result. O(n) time.",
+  "pattern": "Stack of signs and partial results",
+  "examples": [
+    {
+      "input": [
+        "1 + 1"
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        " 2-1 + 2 "
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        "(1+(4+5+2)-3)+(6+8)"
+      ],
+      "output": 23
+    },
+    {
+      "input": [
+        "-(3+(4+5))"
+      ],
+      "output": -12
+    }
+  ],
+  "fixed_cases": [
+    [
+      "1-(2)"
+    ],
+    [
+      "(((7)))"
+    ],
+    [
+      "-(0)"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "calc",
+      "max_depth": 2
+    }
+  ],
+  "random_cases": 250
+}

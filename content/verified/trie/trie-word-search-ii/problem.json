@@ -1,0 +1,84 @@
+{
+  "slug": "trie-word-search-ii",
+  "title": "Word Search II",
+  "output": "string_array",
+  "inputs": [
+    "string_array",
+    "string_array"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Given a board of letters and a list of words, return every word that can be built from adjacent cells (up, down, left, right), without reusing a cell within one word. Return each word once, in any order.",
+  "brute": "For each word, search the board for it separately (depth-first from every start cell).",
+  "optimal": "Build a trie of all words and run one depth-first search over the board, following only trie branches that exist.",
+  "pattern": "Trie-guided grid DFS",
+  "examples": [
+    {
+      "input": [
+        [
+          "oaan",
+          "etae",
+          "ihkr",
+          "iflv"
+        ],
+        [
+          "oath",
+          "pea",
+          "eat",
+          "rain"
+        ]
+      ],
+      "output": [
+        "eat",
+        "oath"
+      ]
+    },
+    {
+      "input": [
+        [
+          "ab",
+          "cd"
+        ],
+        [
+          "abcb"
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "aa"
+      ],
+      [
+        "a",
+        "aa"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 3,
+      "element": {
+        "kind": "string",
+        "alphabet": "ab",
+        "min_len": 1,
+        "max_len": 3
+      }
+    },
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 4,
+      "element": {
+        "kind": "string",
+        "alphabet": "ab",
+        "min_len": 1,
+        "max_len": 3
+      }
+    }
+  ],
+  "random_cases": 200
+}

@@ -1,0 +1,109 @@
+{
+  "slug": "bst-delete",
+  "title": "Delete Node in a BST",
+  "output": "tree",
+  "inputs": [
+    "tree",
+    "int"
+  ],
+  "statement": "Delete the node holding the key and return the root. If the key is absent, return the tree unchanged. When the node has two children, replace it with its in-order successor (the smallest value in its right subtree) and delete that successor.",
+  "brute": "Recursive delete; to find the successor, collect every value in the right subtree and take the minimum.",
+  "optimal": "Recursive delete; find the successor by walking left down the right subtree.",
+  "pattern": "BST delete with successor",
+  "examples": [
+    {
+      "input": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          7
+        ],
+        3
+      ],
+      "output": [
+        5,
+        4,
+        6,
+        2,
+        null,
+        null,
+        7
+      ]
+    },
+    {
+      "input": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          7
+        ],
+        0
+      ],
+      "output": [
+        5,
+        3,
+        6,
+        2,
+        4,
+        null,
+        7
+      ]
+    },
+    {
+      "input": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          7
+        ],
+        5
+      ],
+      "output": [
+        6,
+        3,
+        7,
+        2,
+        4
+      ]
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "bst_tree",
+      "max_len": 9,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 250
+}

@@ -1,0 +1,82 @@
+{
+  "slug": "intervals-meeting-rooms",
+  "title": "Meeting Rooms",
+  "output": "bool",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Given meeting intervals [start, end], return true if one person can attend all of them. Meetings may touch (one ending when another starts) but must not overlap.",
+  "brute": "Compare every pair of meetings and check whether they overlap.",
+  "optimal": "Sort by start; the list is attendable if each meeting starts at or after the previous one ends.",
+  "pattern": "Sort and check neighbours",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            0,
+            30
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            15,
+            20
+          ]
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          [
+            7,
+            10
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          3,
+          3
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "intervals",
+      "max_rows": 6,
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 250
+}

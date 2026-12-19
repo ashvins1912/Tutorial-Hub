@@ -1,0 +1,75 @@
+{
+  "slug": "binary-search-single-element-in-sorted-array",
+  "title": "Single Element in a Sorted Array",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "A sorted array has every value appearing exactly twice except one value that appears once. Return that single value.",
+  "brute": "Count each value and return the one that appears once: O(n^2) time, or O(n) with a counter.",
+  "optimal": "Pairs start at even indexes before the single value and at odd indexes after it. Binary search on the parity of the index. O(log n) time.",
+  "pattern": "Binary search on index parity",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          8,
+          8
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          3,
+          3,
+          7,
+          7,
+          10,
+          11,
+          11
+        ]
+      ],
+      "output": 10
+    },
+    {
+      "input": [
+        [
+          1
+        ]
+      ],
+      "output": 1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        5
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        4
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "single_plus_pairs",
+      "max_pairs": 4,
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "random_cases": 300
+}

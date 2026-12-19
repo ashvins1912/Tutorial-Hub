@@ -1,0 +1,83 @@
+{
+  "slug": "binary-search-aggressive-cows",
+  "title": "Aggressive Cows",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Stalls are at the given positions (in any order). Place the given number of cows in distinct stalls so that the smallest distance between any two cows is as large as possible. Return that largest minimum distance. Return -1 if there are fewer than 2 cows or more cows than stalls.",
+  "brute": "Try every set of stalls for the cows and keep the best minimum gap: O(C(n, cows) * cows) time.",
+  "optimal": "Binary search the distance. A distance is feasible if a greedy placement (take the first stall, then the first stall at least that far on) fits all cows. O(n log n + n * log(range)) time.",
+  "pattern": "Binary search on the answer with a greedy check",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          4,
+          8,
+          9
+        ],
+        3
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        2
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        4
+      ],
+      "output": -1
+    },
+    {
+      "input": [
+        [
+          5,
+          5
+        ],
+        2
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        10
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 7,
+      "min": 0,
+      "max": 20
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "random_cases": 300
+}

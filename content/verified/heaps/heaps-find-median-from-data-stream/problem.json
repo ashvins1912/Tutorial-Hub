@@ -1,0 +1,105 @@
+{
+  "slug": "heaps-find-median-from-data-stream",
+  "title": "Find Median from Data Stream",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "MedianFinder",
+  "statement": "Design a structure that receives a stream of integers. addNum(num) adds a number. findMedian() returns the median of all numbers added so far, doubled so that the answer is an integer (median 2.5 is returned as 5, median 4 as 8). When no number has been added, findMedian returns -1000.",
+  "brute": "Keep every number in a list; findMedian sorts a copy and reads the middle value(s): O(n log n) per call.",
+  "optimal": "Keep the smaller half in a max-heap and the larger half in a min-heap, balanced in size. The median sits at the two heap tops: O(log n) per addNum and O(1) per findMedian.",
+  "pattern": "Two heaps (low and high halves)",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "addNum 1",
+          "addNum 2",
+          "findMedian",
+          "addNum 3",
+          "findMedian",
+          "addNum -5",
+          "findMedian"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "3",
+        "null",
+        "4",
+        "null",
+        "3"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "findMedian",
+          "addNum 7",
+          "findMedian"
+        ]
+      ],
+      "output": [
+        "-1000",
+        "null",
+        "14"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "addNum 4",
+          "addNum 4",
+          "addNum -2",
+          "findMedian"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "null",
+        "8"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "findMedian",
+        "addNum 0",
+        "findMedian"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 16,
+      "ops": [
+        {
+          "name": "addNum",
+          "args": [
+            {
+              "min": -10,
+              "max": 10
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "findMedian",
+          "args": [],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

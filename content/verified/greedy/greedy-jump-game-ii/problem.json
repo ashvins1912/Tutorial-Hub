@@ -1,0 +1,74 @@
+{
+  "slug": "greedy-jump-game-ii",
+  "title": "Jump Game II",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Each value is the maximum jump length from that index. Start at index 0. Return the fewest jumps needed to reach the last index, or -1 if it cannot be reached.",
+  "brute": "Breadth-first search over indexes: the first level that reaches the last index gives the answer: O(n^2) time.",
+  "optimal": "Scan in windows: each jump covers the window of indexes reached by the previous jump. Count a jump when the window ends. O(n) time, O(1) memory.",
+  "pattern": "Greedy BFS levels as windows",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          1,
+          1,
+          4
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          2,
+          3,
+          0,
+          1,
+          4
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0,
+        1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "random_cases": 300
+}

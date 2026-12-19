@@ -1,0 +1,70 @@
+{
+  "slug": "linked-lists-cycle",
+  "title": "Linked List Cycle",
+  "output": "bool",
+  "inputs": [
+    "cyclelist"
+  ],
+  "statement": "The input is [values, pos]: the list has these values, and its last node links back to the node at index pos (pos = -1 means no cycle). Return true if the list contains a cycle.",
+  "brute": "Walk the list and remember every node seen; a repeat means a cycle.",
+  "optimal": "Floyd's algorithm: a fast pointer moving two steps meets a slow pointer moving one step only inside a cycle.",
+  "pattern": "Fast and slow pointers",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            3,
+            2,
+            0,
+            -4
+          ],
+          1
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          -1
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          [
+            1
+          ],
+          0
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1
+        ],
+        -1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "cyclelist_random",
+      "min": -9,
+      "max": 9,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 250
+}

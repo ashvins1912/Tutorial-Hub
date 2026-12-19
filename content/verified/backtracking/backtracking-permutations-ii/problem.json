@@ -1,0 +1,100 @@
+{
+  "slug": "backtracking-permutations-ii",
+  "title": "Permutations II",
+  "output": "matrix",
+  "inputs": [
+    "int_array"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Given an array that may contain duplicates, return all distinct permutations, in any order.",
+  "brute": "Generate all permutations of the indices and keep the distinct value sequences in a set.",
+  "optimal": "Sort first, then backtrack with a used-flag array; skip a value when an identical value before it is still unused.",
+  "pattern": "Backtracking with duplicate pruning",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2
+        ]
+      ],
+      "output": [
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "output": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          2,
+          1,
+          3
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          1,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        2,
+        2
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min": -2,
+      "max": 2,
+      "min_len": 1,
+      "max_len": 5
+    }
+  ],
+  "random_cases": 250
+}

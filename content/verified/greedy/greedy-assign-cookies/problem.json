@@ -1,0 +1,94 @@
+{
+  "slug": "greedy-assign-cookies",
+  "title": "Assign Cookies",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int_array"
+  ],
+  "statement": "Child i is content with a cookie of size at least greed[i]. Each child gets at most one cookie and each cookie goes to at most one child. Return the maximum number of content children.",
+  "brute": "Try every choice of cookie for every child (recursive search over subsets of cookies): exponential, fine for small inputs.",
+  "optimal": "Sort both lists. Walk through the cookies in order, giving each one to the least greedy child it can satisfy. O(n log n) time.",
+  "pattern": "Sort and match smallest sufficient",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          10,
+          9,
+          8,
+          7
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [],
+        [
+          1
+        ]
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0
+      ],
+      []
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 6,
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "random_cases": 300
+}

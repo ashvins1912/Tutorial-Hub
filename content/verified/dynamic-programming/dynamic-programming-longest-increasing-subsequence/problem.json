@@ -1,0 +1,80 @@
+{
+  "slug": "dynamic-programming-longest-increasing-subsequence",
+  "title": "Longest Increasing Subsequence",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Return the length of the longest strictly increasing subsequence (values need not be adjacent). An empty array returns 0.",
+  "brute": "Try every subset of positions (2^n), keep those whose values strictly increase: O(2^n * n).",
+  "optimal": "Patience sorting: tails[k] is the smallest possible last value of an increasing run of length k+1. For each value, binary-search its place in tails. O(n log n) time, O(n) memory.",
+  "pattern": "Patience sorting with binary search (tails array)",
+  "examples": [
+    {
+      "input": [
+        [
+          10,
+          9,
+          2,
+          5,
+          3,
+          7,
+          101,
+          18
+        ]
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          0,
+          3,
+          2,
+          3
+        ]
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          7,
+          7,
+          7
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        1,
+        2,
+        3
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 8,
+      "min": -5,
+      "max": 9
+    }
+  ],
+  "random_cases": 300
+}

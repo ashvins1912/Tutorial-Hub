@@ -1,0 +1,83 @@
+{
+  "slug": "binary-search-koko-eating-bananas",
+  "title": "Koko Eating Bananas",
+  "output": "int",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "piles[i] is the number of bananas in pile i. Koko eats at speed k bananas per hour from one pile at a time, and a pile smaller than k still takes one hour. Return the smallest integer speed k that finishes within h hours. If there are no piles, return 1. If h is smaller than the number of piles, return -1.",
+  "brute": "Try every speed from 1 up to the largest pile and return the first that finishes in time: O(max(piles) * piles) time.",
+  "optimal": "The hours needed fall as the speed rises, so binary search the smallest speed that works. O(piles * log(max pile)) time.",
+  "pattern": "Binary search on the answer (monotone feasibility)",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          6,
+          7,
+          11
+        ],
+        8
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        [
+          30,
+          11,
+          23,
+          4,
+          20
+        ],
+        5
+      ],
+      "output": 30
+    },
+    {
+      "input": [
+        [
+          30,
+          11,
+          23,
+          4,
+          20
+        ],
+        6
+      ],
+      "output": 23
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "output": 1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1
+      ],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 5,
+      "min": 1,
+      "max": 9
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 300
+}

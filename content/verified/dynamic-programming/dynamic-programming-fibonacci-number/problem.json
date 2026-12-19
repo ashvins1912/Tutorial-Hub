@@ -1,0 +1,60 @@
+{
+  "slug": "dynamic-programming-fibonacci-number",
+  "title": "Fibonacci Number",
+  "output": "int",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Return F(n), where F(0) = 0, F(1) = 1, and F(k) = F(k - 1) + F(k - 2).",
+  "brute": "Recurse directly on the definition: O(2^n) time.",
+  "optimal": "Iterate and keep the last two values. O(n) time, O(1) extra memory.",
+  "pattern": "1D DP with a rolling pair",
+  "examples": [
+    {
+      "input": [
+        0
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        2
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        4
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        10
+      ],
+      "output": 55
+    }
+  ],
+  "fixed_cases": [
+    [
+      0
+    ],
+    [
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "random_cases": 300
+}

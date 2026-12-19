@@ -1,0 +1,106 @@
+{
+  "slug": "trie-implement-trie",
+  "title": "Implement Trie (Prefix Tree)",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "Trie",
+  "statement": "Design a prefix tree. insert(word) stores a word. search(word) returns true only if that exact word was inserted. startsWith(prefix) returns true if some inserted word begins with the prefix.",
+  "brute": "Keep the words in a list; search checks equality and startsWith scans every word.",
+  "optimal": "Store characters in a tree of nodes with a flag marking the end of each word; both operations walk one path.",
+  "pattern": "Trie of characters",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "insert apple",
+          "search apple",
+          "search app",
+          "startsWith app",
+          "insert app",
+          "search app"
+        ]
+      ],
+      "output": [
+        "null",
+        "true",
+        "false",
+        "true",
+        "null",
+        "true"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "search a",
+        "startsWith a",
+        "insert a",
+        "search a"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 16,
+      "ops": [
+        {
+          "name": "insert",
+          "args": [
+            {
+              "choice": [
+                "apple",
+                "app",
+                "ap",
+                "bat",
+                "bath",
+                "ba",
+                "cat"
+              ]
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "search",
+          "args": [
+            {
+              "choice": [
+                "apple",
+                "app",
+                "ap",
+                "bat",
+                "bath",
+                "ba",
+                "cat"
+              ]
+            }
+          ],
+          "weight": 1
+        },
+        {
+          "name": "startsWith",
+          "args": [
+            {
+              "choice": [
+                "ap",
+                "ba",
+                "c",
+                "x",
+                "bath"
+              ]
+            }
+          ],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

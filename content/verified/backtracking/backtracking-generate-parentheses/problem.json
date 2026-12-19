@@ -1,0 +1,48 @@
+{
+  "slug": "backtracking-generate-parentheses",
+  "title": "Generate Parentheses",
+  "output": "string_array",
+  "inputs": [
+    "int"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Given n pairs of parentheses, return every well-formed combination, in any order.",
+  "brute": "Build every string of length 2n over \"(\" and \")\", and keep the ones that never close more than they open and end balanced.",
+  "optimal": "Backtracking that adds \"(\" while fewer than n are used and \")\" while it does not outnumber \"(\".",
+  "pattern": "Constrained backtracking",
+  "examples": [
+    {
+      "input": [
+        3
+      ],
+      "output": [
+        "((()))",
+        "(()())",
+        "(())()",
+        "()(())",
+        "()()()"
+      ]
+    },
+    {
+      "input": [
+        1
+      ],
+      "output": [
+        "()"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "random_cases": 250
+}
