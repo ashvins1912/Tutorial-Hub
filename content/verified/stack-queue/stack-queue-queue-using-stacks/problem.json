@@ -1,0 +1,123 @@
+{
+  "slug": "stack-queue-queue-using-stacks",
+  "title": "Implement Queue Using Stacks",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "MyQueue",
+  "statement": "Implement a first-in-first-out queue using only two last-in-first-out stacks. push(x) adds x to the back. pop() removes and returns the front element. peek() returns the front element without removing it. empty() returns true when the queue has no elements. pop and peek on an empty queue return -1.",
+  "brute": "Keep the elements in a list in arrival order; pop and peek use the first item: O(n) per pop.",
+  "optimal": "Push onto an input stack. When the output stack is empty, move everything across once; each element is moved at most once, so operations are amortized O(1).",
+  "pattern": "Two stacks, lazy transfer",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "push 1",
+          "push 2",
+          "peek",
+          "pop",
+          "empty",
+          "pop",
+          "pop",
+          "empty"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "1",
+        "1",
+        "false",
+        "2",
+        "-1",
+        "true"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "empty",
+          "push 5",
+          "push 6",
+          "peek",
+          "empty"
+        ]
+      ],
+      "output": [
+        "true",
+        "null",
+        "null",
+        "5",
+        "false"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "push 3",
+          "pop",
+          "pop",
+          "push 4",
+          "peek"
+        ]
+      ],
+      "output": [
+        "null",
+        "3",
+        "-1",
+        "null",
+        "4"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "pop",
+        "peek",
+        "empty"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 16,
+      "ops": [
+        {
+          "name": "push",
+          "args": [
+            {
+              "min": 1,
+              "max": 9
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "pop",
+          "args": [],
+          "weight": 2
+        },
+        {
+          "name": "peek",
+          "args": [],
+          "weight": 1
+        },
+        {
+          "name": "empty",
+          "args": [],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

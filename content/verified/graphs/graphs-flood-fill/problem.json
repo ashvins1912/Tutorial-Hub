@@ -1,0 +1,170 @@
+{
+  "slug": "graphs-flood-fill",
+  "title": "Flood Fill",
+  "output": "matrix",
+  "inputs": [
+    "matrix",
+    "int",
+    "int",
+    "int"
+  ],
+  "statement": "Given an image as a grid of colours, a starting cell (sr, sc) and a new colour, recolour the starting cell and every cell that can be reached from it through up, down, left and right steps across cells of the same original colour. Return the new image. If the new colour equals the original colour, the image is unchanged.",
+  "brute": "Repeat sweeps over the whole grid: any cell of the original colour that touches an already-reached cell joins the reached set; stop when a sweep adds nothing. Then recolour the reached set.",
+  "optimal": "Breadth-first search from the starting cell, recolouring each cell as it is first reached. Each cell is visited at most once.",
+  "pattern": "Grid flood fill (BFS)",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        1,
+        1,
+        2
+      ],
+      "output": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        0,
+        0,
+        0
+      ],
+      "output": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        1,
+        1,
+        2
+      ],
+      "output": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          2
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          1,
+          1
+        ]
+      ],
+      0,
+      1,
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "min_rows": 3,
+      "max_rows": 3,
+      "cols": 3,
+      "min": 0,
+      "max": 2
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "random_cases": 250
+}

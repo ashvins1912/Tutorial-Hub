@@ -1,0 +1,109 @@
+{
+  "slug": "graphs-accounts-merge",
+  "title": "Accounts Merge",
+  "output": "string_groups",
+  "inputs": [
+    "string_array"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Each account is written as one string of single letters: the first letter is the owner's name and every later letter is one email address. Two accounts that share any email belong to the same person, and so do accounts linked through a chain of shared emails. Return one group per merged person: the name followed by that person's distinct emails in sorted order. The name comes from the earliest account of the group in the input. Groups may be returned in any order.",
+  "brute": "Repeatedly find two groups of accounts that share an email and merge them, until no pair shares one; then build each output group.",
+  "optimal": "Union-find over accounts: the first account that owns an email is joined with every later account that has it. Then collect the emails of each set of accounts, sorted.",
+  "pattern": "Union-find on shared emails",
+  "examples": [
+    {
+      "input": [
+        [
+          "Jab",
+          "Kc",
+          "Jbd"
+        ]
+      ],
+      "output": [
+        [
+          "J",
+          "a",
+          "b",
+          "d"
+        ],
+        [
+          "K",
+          "c"
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          "Jaa"
+        ]
+      ],
+      "output": [
+        [
+          "J",
+          "a"
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          "Ka",
+          "Jab"
+        ]
+      ],
+      "output": [
+        [
+          "K",
+          "a",
+          "b"
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          "Jab",
+          "Jcd",
+          "Kb"
+        ]
+      ],
+      "output": [
+        [
+          "J",
+          "a",
+          "b"
+        ],
+        [
+          "J",
+          "c",
+          "d"
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "Jab",
+        "Kcd",
+        "Kbc",
+        "Jdd"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 4,
+      "element": {
+        "kind": "string",
+        "alphabet": "JKabcd",
+        "min_len": 2,
+        "max_len": 4
+      }
+    }
+  ],
+  "random_cases": 300
+}
