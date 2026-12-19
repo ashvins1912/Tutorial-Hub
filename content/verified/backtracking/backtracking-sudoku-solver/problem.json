@@ -1,0 +1,57 @@
+{
+  "slug": "backtracking-sudoku-solver",
+  "title": "Sudoku Solver",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "statement": "Given a 9 x 9 Sudoku board as 9 strings (digits 1-9, and \".\" for empty cells), fill the empty cells so that every row, column and 3 x 3 box contains 1-9 exactly once. The test puzzles have exactly one solution.",
+  "brute": "Fill empty cells in reading order, trying 1-9; each placement is checked by scanning its row, column and box.",
+  "optimal": "Precompute the used digits for each row, column and box in sets, and choose each candidate in O(1).",
+  "pattern": "Constraint backtracking",
+  "examples": [
+    {
+      "input": [
+        [
+          "53..7....",
+          "6..195...",
+          ".98....6.",
+          "8...6...3",
+          "4..8.3..1",
+          "7...2...6",
+          ".6....28.",
+          "...419..5",
+          "....8..79"
+        ]
+      ],
+      "output": [
+        "534678912",
+        "672195348",
+        "198342567",
+        "859761423",
+        "426853791",
+        "713924856",
+        "961537284",
+        "287419635",
+        "345286179"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "53..7....",
+        "6..195...",
+        ".98....6.",
+        "8...6...3",
+        "4..8.3..1",
+        "7...2...6",
+        ".6....28.",
+        "...419..5",
+        "....8..79"
+      ]
+    ]
+  ],
+  "gen": [],
+  "random_cases": 0
+}

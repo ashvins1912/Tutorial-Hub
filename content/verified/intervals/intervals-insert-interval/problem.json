@@ -1,0 +1,145 @@
+{
+  "slug": "intervals-insert-interval",
+  "title": "Insert Interval",
+  "output": "matrix",
+  "inputs": [
+    "matrix",
+    "matrix"
+  ],
+  "statement": "You are given non-overlapping intervals sorted by start, and one new interval (given as a one-row matrix). Insert it and merge any overlaps (touching intervals merge). Return the result sorted by start.",
+  "brute": "Add the new interval to the list, then merge pairwise until nothing overlaps, and sort.",
+  "optimal": "Three passes: copy intervals that end before the new one starts, merge every interval that overlaps it, then copy the rest.",
+  "pattern": "Three-phase linear scan",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            6,
+            9
+          ]
+        ],
+        [
+          [
+            2,
+            5
+          ]
+        ]
+      ],
+      "output": [
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          9
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            12,
+            16
+          ]
+        ],
+        [
+          [
+            4,
+            8
+          ]
+        ]
+      ],
+      "output": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          12,
+          16
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            5
+          ]
+        ],
+        [
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "output": [
+        [
+          1,
+          5
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          4
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "disjoint_intervals",
+      "min_rows": 1,
+      "max_rows": 5,
+      "min": 0,
+      "max": 20
+    },
+    {
+      "kind": "intervals",
+      "max_rows": 1,
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "random_cases": 250
+}

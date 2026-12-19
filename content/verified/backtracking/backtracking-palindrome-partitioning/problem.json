@@ -1,0 +1,55 @@
+{
+  "slug": "backtracking-palindrome-partitioning",
+  "title": "Palindrome Partitioning",
+  "output": "string_groups",
+  "inputs": [
+    "string"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Split the string into pieces so that every piece is a palindrome. Return every such partition; each partition lists its pieces from left to right. Return the partitions in any order.",
+  "brute": "Try every set of cut positions (2^(n-1) choices) and keep the partitions where all pieces are palindromes.",
+  "optimal": "Backtracking from the left: at each start, try every end that gives a palindrome and recurse on the rest.",
+  "pattern": "Backtracking with palindrome check",
+  "examples": [
+    {
+      "input": [
+        "aab"
+      ],
+      "output": [
+        [
+          "a",
+          "a",
+          "b"
+        ],
+        [
+          "aa",
+          "b"
+        ]
+      ]
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "output": [
+        [
+          "a"
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "abba"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "ab",
+      "min_len": 1,
+      "max_len": 6
+    }
+  ],
+  "random_cases": 250
+}

@@ -1,0 +1,90 @@
+{
+  "slug": "bst-insert",
+  "title": "Insert into a Binary Search Tree",
+  "output": "tree",
+  "inputs": [
+    "tree",
+    "int"
+  ],
+  "statement": "Insert a value into a binary search tree and return the root. If the value is already present, return the tree unchanged.",
+  "brute": "Recursive insert: go left or right and attach the new node where the recursion reaches an empty spot.",
+  "optimal": "Iterative walk down, attaching the new node at the first empty child.",
+  "pattern": "BST descent with attach",
+  "examples": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          7,
+          1,
+          3
+        ],
+        5
+      ],
+      "output": [
+        4,
+        2,
+        7,
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "input": [
+        [
+          40,
+          20,
+          60,
+          10,
+          30,
+          50,
+          70
+        ],
+        25
+      ],
+      "output": [
+        40,
+        20,
+        60,
+        10,
+        30,
+        50,
+        70,
+        null,
+        null,
+        25
+      ]
+    },
+    {
+      "input": [
+        [],
+        7
+      ],
+      "output": [
+        7
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      7
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "bst_tree",
+      "max_len": 9,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 250
+}

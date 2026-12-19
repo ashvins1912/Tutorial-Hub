@@ -1,0 +1,83 @@
+{
+  "slug": "stack-queue-min-stack",
+  "title": "Min Stack",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "MinStack",
+  "statement": "Design a stack that supports push, pop, top and getMin in constant time. Empty-stack behaviour: pop does nothing, top and getMin return -1.",
+  "brute": "Store values only; getMin scans the whole stack: O(n) per call.",
+  "optimal": "Keep a second stack of running minimums: O(1) per call.",
+  "pattern": "Auxiliary stack of minimums",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "push -2",
+          "push 0",
+          "push -3",
+          "getMin",
+          "pop",
+          "top",
+          "getMin"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "null",
+        "-3",
+        "null",
+        "0",
+        "-2"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "top",
+        "getMin",
+        "pop"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 14,
+      "ops": [
+        {
+          "name": "push",
+          "args": [
+            {
+              "min": -5,
+              "max": 5
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "pop",
+          "args": [],
+          "weight": 1
+        },
+        {
+          "name": "top",
+          "args": [],
+          "weight": 1
+        },
+        {
+          "name": "getMin",
+          "args": [],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

@@ -1,0 +1,12 @@
+def solve(head):
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            ptr = head
+            while ptr is not slow:
+                ptr = ptr.next
+                slow = slow.next
+            return ptr
+    return None

@@ -1,0 +1,78 @@
+{
+  "slug": "linked-lists-remove-nth-from-end",
+  "title": "Remove Nth Node From End of List",
+  "output": "list",
+  "inputs": [
+    "list",
+    "int"
+  ],
+  "statement": "Remove the n-th node counted from the end of the list and return the head. If n is larger than the list length, return the list unchanged.",
+  "brute": "Copy the values, delete the element at index len - n, and rebuild the list.",
+  "optimal": "Move a fast pointer n steps ahead first, then move both pointers until fast reaches the end; slow stands just before the target.",
+  "pattern": "Two pointers with fixed gap",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "output": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        3
+      ],
+      "output": [
+        1,
+        2
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1
+      ],
+      1
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "list_random",
+      "min": 0,
+      "max": 9,
+      "min_len": 1,
+      "max_len": 8
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 9
+    }
+  ],
+  "random_cases": 250
+}

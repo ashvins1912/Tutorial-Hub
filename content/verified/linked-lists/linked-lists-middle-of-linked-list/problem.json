@@ -1,0 +1,65 @@
+{
+  "slug": "linked-lists-middle-of-linked-list",
+  "title": "Middle of the Linked List",
+  "output": "node_val",
+  "inputs": [
+    "list"
+  ],
+  "statement": "Return the value of the middle node. If the list has two middle nodes, return the second one. Return -1 for an empty list.",
+  "brute": "Copy every node into an array and take the element at index len // 2.",
+  "optimal": "Slow and fast pointers: fast moves two steps for every one step of slow.",
+  "pattern": "Slow and fast pointers",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "output": 4
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      []
+    ],
+    [
+      [
+        4
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "list_random",
+      "min": -9,
+      "max": 9,
+      "min_len": 0,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 250
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "binary-trees-symmetric",
+  "title": "Symmetric Tree",
+  "output": "bool",
+  "inputs": [
+    "tree"
+  ],
+  "statement": "Given the root of a binary tree, return true if it is a mirror of itself around its centre.",
+  "brute": "Recursively check that the left subtree mirrors the right subtree.",
+  "optimal": "Breadth-first search that pushes mirrored child pairs into a queue.",
+  "pattern": "Mirror comparison of two subtrees",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          3,
+          4,
+          4,
+          3
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          null,
+          3,
+          null,
+          3
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        3
+      ]
+    ],
+    [
+      []
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "tree_random",
+      "max_len": 9,
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "random_cases": 250
+}

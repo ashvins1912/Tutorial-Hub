@@ -1,0 +1,96 @@
+{
+  "slug": "backtracking-combination-sum",
+  "title": "Combination Sum",
+  "output": "matrix",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Given distinct positive candidates and a target, return every combination whose numbers add up to the target. A number may be used any number of times. Each combination lists its numbers in ascending order; return them in any order. If there are none, return an empty list.",
+  "brute": "Enumerate every non-decreasing sequence of candidates up to the longest useful length, and keep those whose sum is the target.",
+  "optimal": "Sort the candidates, then backtrack from a start index; stop the loop as soon as a candidate exceeds the remaining sum.",
+  "pattern": "Backtracking with sorted pruning",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          6,
+          7
+        ],
+        7
+      ],
+      "output": [
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          2,
+          3,
+          5
+        ],
+        8
+      ],
+      "output": [
+        [
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          2
+        ],
+        1
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        5
+      ],
+      3
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "distinct",
+      "min": 2,
+      "max": 9,
+      "min_len": 1,
+      "max_len": 5
+    },
+    {
+      "kind": "int",
+      "min": 1,
+      "max": 15
+    }
+  ],
+  "random_cases": 250
+}

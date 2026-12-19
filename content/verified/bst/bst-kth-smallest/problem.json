@@ -1,0 +1,75 @@
+{
+  "slug": "bst-kth-smallest",
+  "title": "Kth Smallest Element in a BST",
+  "output": "int",
+  "inputs": [
+    "tree",
+    "int"
+  ],
+  "statement": "Return the k-th smallest value in the binary search tree (k is 1-based). If k is less than 1 or larger than the number of nodes, return -1.",
+  "brute": "Collect every value, sort them, and index at k - 1.",
+  "optimal": "Iterative in-order traversal that stops as soon as the k-th node is visited.",
+  "pattern": "In-order traversal with early stop",
+  "examples": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          4,
+          null,
+          2
+        ],
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          null,
+          1
+        ],
+        3
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        1
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "bst_tree",
+      "max_len": 9,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "random_cases": 250
+}

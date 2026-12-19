@@ -1,0 +1,70 @@
+{
+  "slug": "linked-lists-cycle-ii",
+  "title": "Linked List Cycle II",
+  "output": "node_val",
+  "inputs": [
+    "cyclelist"
+  ],
+  "statement": "The input is [values, pos] as in the cycle problem (pos = -1 means no cycle). Return the value of the node where the cycle begins, or -1 if there is no cycle. Values are distinct, so the value identifies the node.",
+  "brute": "Walk the list remembering every node; the first node seen twice is where the cycle begins.",
+  "optimal": "Floyd's algorithm: after the pointers meet, restart one pointer at the head and advance both one step at a time; they meet at the cycle start.",
+  "pattern": "Floyd cycle start",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            3,
+            2,
+            0,
+            -4
+          ],
+          1
+        ]
+      ],
+      "output": 2
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          0
+        ]
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          [
+            1
+          ],
+          -1
+        ]
+      ],
+      "output": -1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1
+        ],
+        -1
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "cyclelist_random",
+      "min": -9,
+      "max": 9,
+      "max_len": 8
+    }
+  ],
+  "random_cases": 250
+}

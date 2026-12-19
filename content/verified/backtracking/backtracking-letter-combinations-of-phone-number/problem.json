@@ -1,0 +1,61 @@
+{
+  "slug": "backtracking-letter-combinations-of-phone-number",
+  "title": "Letter Combinations of a Phone Number",
+  "output": "string_array",
+  "inputs": [
+    "string"
+  ],
+  "checker": "rows_any_order",
+  "statement": "Given a string of digits from 2 to 9, return every letter string the digits could stand for, using the phone keypad (2: abc, 3: def, 4: ghi, 5: jkl, 6: mno, 7: pqrs, 8: tuv, 9: wxyz). Return them in any order; an empty input gives an empty list.",
+  "brute": "Take the Cartesian product of the letter groups with the library product function.",
+  "optimal": "Start from [\"\"] and, for each digit, extend every partial string with every letter of that digit.",
+  "pattern": "Cartesian product by expansion",
+  "examples": [
+    {
+      "input": [
+        "23"
+      ],
+      "output": [
+        "ad",
+        "ae",
+        "af",
+        "bd",
+        "be",
+        "bf",
+        "cd",
+        "ce",
+        "cf"
+      ]
+    },
+    {
+      "input": [
+        "2"
+      ],
+      "output": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      "79"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "alphabet": "23456789",
+      "min_len": 0,
+      "max_len": 3
+    }
+  ],
+  "random_cases": 250
+}

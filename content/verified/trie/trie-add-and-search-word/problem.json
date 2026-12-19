@@ -1,0 +1,92 @@
+{
+  "slug": "trie-add-and-search-word",
+  "title": "Add and Search Word (Wildcard Dictionary)",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "WordDictionary",
+  "statement": "Design a dictionary that stores words. addWord(word) stores a word. search(word) returns true if some stored word matches it, where \".\" matches any single letter.",
+  "brute": "Store the words in a list; for each search compare with every stored word of the same length.",
+  "optimal": "Store words in a trie; for a \".\" try every child of the current node, otherwise follow the single matching child.",
+  "pattern": "Trie with wildcard DFS",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "addWord bad",
+          "addWord dad",
+          "addWord mad",
+          "search pad",
+          "search bad",
+          "search .ad",
+          "search b.."
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "null",
+        "false",
+        "true",
+        "true",
+        "true"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "search .",
+        "addWord a",
+        "search .",
+        "search .."
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 16,
+      "ops": [
+        {
+          "name": "addWord",
+          "args": [
+            {
+              "choice": [
+                "bad",
+                "dad",
+                "mad",
+                "pad",
+                "b",
+                "ba"
+              ]
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "search",
+          "args": [
+            {
+              "choice": [
+                "pad",
+                ".ad",
+                "b.d",
+                "..",
+                ".",
+                "ba.",
+                "mad"
+              ]
+            }
+          ],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

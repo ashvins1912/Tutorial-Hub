@@ -1,0 +1,71 @@
+{
+  "slug": "bst-search",
+  "title": "Search in a Binary Search Tree",
+  "output": "tree",
+  "inputs": [
+    "tree",
+    "int"
+  ],
+  "statement": "Given the root of a binary search tree and a value, return the subtree rooted at the node holding that value. Return an empty tree if the value is not present.",
+  "brute": "Visit every node with a stack until the value is found.",
+  "optimal": "Walk down from the root, going left when the value is smaller and right when it is larger.",
+  "pattern": "BST descent",
+  "examples": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          7,
+          1,
+          3
+        ],
+        2
+      ],
+      "output": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "input": [
+        [
+          4,
+          2,
+          7,
+          1,
+          3
+        ],
+        5
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        4,
+        2,
+        7,
+        1,
+        3
+      ],
+      2
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "bst_tree",
+      "max_len": 9,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "random_cases": 250
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "intervals-my-calendar-i",
+  "title": "My Calendar I",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "MyCalendar",
+  "statement": "Design a calendar that books events [start, end). book(start, end) returns true and stores the event if it does not conflict with stored events; otherwise it returns false and stores nothing. An event conflicts with [s, e) when start < e and s < end. An empty event (start >= end) is always accepted and never stored.",
+  "brute": "Keep a list of events and compare each new booking with every stored event.",
+  "optimal": "Keep events sorted by start and stop scanning once a stored start reaches the new end, because later events cannot conflict.",
+  "pattern": "Interval conflict check",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "book 10 20",
+          "book 15 25",
+          "book 20 30"
+        ]
+      ],
+      "output": [
+        "true",
+        "false",
+        "true"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "_",
+        "book 1 3",
+        "book 3 4",
+        "book 2 2"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 14,
+      "ops": [
+        {
+          "name": "book",
+          "args": [
+            {
+              "min": 0,
+              "max": 20
+            },
+            {
+              "min": 0,
+              "max": 20
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

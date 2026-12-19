@@ -1,0 +1,86 @@
+{
+  "slug": "binary-trees-path-sum-ii",
+  "title": "Path Sum II",
+  "output": "matrix",
+  "inputs": [
+    "tree",
+    "int"
+  ],
+  "statement": "Return every root-to-leaf path whose values add up to the target. List the paths in left-to-right order of their leaves. If there are none, return an empty list.",
+  "brute": "Generate every root-to-leaf path, then keep the paths whose sum equals the target.",
+  "optimal": "Backtracking DFS that carries the remaining sum down the tree and records a path only at a matching leaf.",
+  "pattern": "DFS with backtracking",
+  "examples": [
+    {
+      "input": [
+        [
+          5,
+          4,
+          8,
+          11,
+          null,
+          13,
+          4,
+          7,
+          2,
+          null,
+          null,
+          5,
+          1
+        ],
+        22
+      ],
+      "output": [
+        [
+          5,
+          4,
+          11,
+          2
+        ],
+        [
+          5,
+          8,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        0
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "tree_random",
+      "max_len": 9,
+      "min": -5,
+      "max": 5
+    },
+    {
+      "kind": "int",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "random_cases": 250
+}
