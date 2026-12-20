@@ -134,7 +134,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
     });
   }
 
-  // 1b. Forward Deployed Engineer (FDE) practical Quiz Blitz deck (24 questions)
+  // 1b. Forward Deployed Engineer (FDE) practical Quiz Blitz deck (36 questions)
   questions.push(...FDE_QUIZ_QUESTIONS);
 
   // 2. ALL 28 DSA Patterns (trigger signals -> exact pattern match)
@@ -704,8 +704,8 @@ export function buildMasteryTrackSummaries(): MasteryTrackSummary[] {
     },
     {
       domain: 'FDE',
-      label: 'Forward Deployed Engineer (8 Phases · 24 Lessons)',
-      description: 'Discovery, messy data ontology, SSO/RBAC, ACL-aware RAG, air-gapped VPC/K8s, SLOs & ROI.',
+      label: `Forward Deployed Engineer (${FDE_PHASES.length} Phases · ${FDE_PHASES.reduce((s, p) => s + p.lessons.length, 0)} Lessons)`,
+      description: 'Discovery, ontology, backfills, SSO/RBAC, ACL-RAG, webhooks/HMAC, Terraform, MCP, shadow parity & anti-forks.',
       primaryView: 'fde-academy',
       switchMode: 'system-design',
       switchScenarioId: 'fde-rag-acl-leak',

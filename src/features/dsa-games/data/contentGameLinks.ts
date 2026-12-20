@@ -270,6 +270,12 @@ export const SD_SCENARIO_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
     summary: 'Ship signed OCI images via PrivateLink, zero-egress endpoints, and canary blue-green rollouts.',
     subSection: 'fde-airgapped-compliance',
   },
+  'fde-webhook-replay-storm': {
+    view: 'fde-academy',
+    label: 'FDE Phase 9: Webhooks, HMAC & DLQ Replay',
+    summary: 'Verify raw-byte HMAC signatures, dedupe `(provider, event_id)`, and queue async DLQ retries.',
+    subSection: 'fde-api-resilience-webhooks',
+  },
 };
 
 export const SQL_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
@@ -460,10 +466,10 @@ export const VIEW_TO_GAME_LINKS: Record<Exclude<TopView, 'dsa-games'>, ViewToGam
   },
   'fde-academy': {
     headline: 'Defend live enterprise customer deployments under P0 pressure',
-    description: 'Stop an Enterprise RAG ACL leak, stabilize a legacy ERP CDC storm, or drill 24 FDE Quiz Blitz questions.',
+    description: 'Stop an Enterprise RAG ACL leak, stabilize legacy ERP CDC or webhook replay storms, or drill 36 FDE Quiz Blitz questions.',
     primaryCta: 'Launch FDE RAG Crisis',
     target: { mode: 'system-design', scenarioId: 'fde-rag-acl-leak' },
-    secondaryCta: 'FDE Quiz Blitz (24)',
+    secondaryCta: 'FDE Quiz Blitz (36)',
     secondaryTarget: { mode: 'quiz', quizDomain: 'FDE' },
   },
   'db-internals': {
@@ -564,7 +570,7 @@ export const VIEW_TO_GAME_LINKS: Record<Exclude<TopView, 'dsa-games'>, ViewToGam
   },
   'skill-tree': {
     headline: 'Unlock Arcade badges as you climb the skill tree',
-    description: 'Earn 24 badges across DSA missions, 15 Crisis Sims, SQL mastery, Quiz Blitz (11 domains), and Full App Mastery.',
+    description: 'Earn 24 badges across DSA missions, 16 Crisis Sims, SQL mastery, Quiz Blitz (11 domains), and Full App Mastery.',
     primaryCta: 'Open Games Arcade',
     target: { mode: 'arcade', challengeId: 'two-sum', stage: 'foundation' },
     secondaryCta: 'SQL Arena',

@@ -308,7 +308,7 @@ test('2D/3D visualizer generates step frames for every built-in challenge and fa
 });
 
 test('System Design crisis simulator passes optimal architectures and rejects trap mitigations', () => {
-  assert.equal(SYSTEM_CRISIS_SCENARIOS.length, 15);
+  assert.equal(SYSTEM_CRISIS_SCENARIOS.length, 16);
 
   for (const sc of SYSTEM_CRISIS_SCENARIOS) {
     const nonTraps = sc.mitigations.filter((m) => !m.isTrap).map((m) => m.id);

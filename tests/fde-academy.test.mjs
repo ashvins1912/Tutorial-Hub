@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ALL_FDE_LESSONS,
+  FDE_CODE_BLUEPRINTS,
+  FDE_FIELD_CHECKLISTS,
   FDE_FIELD_SIMULATOR_SCENARIOS,
   FDE_FINAL_ASSESSMENT,
   FDE_PHASES,
@@ -25,12 +27,12 @@ import {
 } from '../src/features/dsa-games/data/contentGameLinks.ts';
 import { getGlobalSearchIndex } from '../src/data/globalSearchCatalog.ts';
 
-test('FDE Academy curriculum spans 8 phases and 24 unique practical lessons', () => {
-  assert.equal(FDE_PHASES.length, 8);
-  assert.equal(ALL_FDE_LESSONS.length, 24);
+test('FDE Academy curriculum spans 10 phases and 36 unique practical lessons', () => {
+  assert.equal(FDE_PHASES.length, 10);
+  assert.equal(ALL_FDE_LESSONS.length, 36);
 
   const ids = new Set(ALL_FDE_LESSONS.map((l) => l.id));
-  assert.equal(ids.size, 24, 'All FDE lesson IDs must be unique');
+  assert.equal(ids.size, 36, 'All FDE lesson IDs must be unique');
 
   const levels = new Set(ALL_FDE_LESSONS.map((l) => l.level));
   for (const expected of ['Beginner', 'Intermediate', 'Advanced', 'Staff/Lead']) {
@@ -48,24 +50,43 @@ test('FDE Academy curriculum spans 8 phases and 24 unique practical lessons', ()
   }
 });
 
-test('FDE Field Simulator scenarios and Certification Exam are valid', () => {
-  assert.equal(FDE_FIELD_SIMULATOR_SCENARIOS.length, 4);
+test('FDE Code-Ready Kit (10 blueprints) and Field Checklists (6 runbooks) are complete and linked', () => {
+  const lessonIds = new Set(ALL_FDE_LESSONS.map((l) => l.id));
+  assert.equal(FDE_CODE_BLUEPRINTS.length, 10);
+  const bpIds = new Set(FDE_CODE_BLUEPRINTS.map((b) => b.id));
+  assert.equal(bpIds.size, 10);
+
+  for (const bp of FDE_CODE_BLUEPRINTS) {
+    assert.ok(bp.code.length > 120, `${bp.id}: blueprint should contain substantial production code`);
+    assert.ok(bp.invariants.length >= 2, `${bp.id}: needs >= 2 production invariants`);
+    assert.ok(lessonIds.has(bp.linkedLessonId), `${bp.id}: invalid linkedLessonId ${bp.linkedLessonId}`);
+  }
+
+  assert.equal(FDE_FIELD_CHECKLISTS.length, 6);
+  for (const chk of FDE_FIELD_CHECKLISTS) {
+    assert.ok(chk.items.length >= 4, `${chk.id}: needs >= 4 actionable items`);
+  }
+});
+
+test('FDE Field Simulator (8 scenarios) and Certification Exam (12 questions) are valid', () => {
+  assert.equal(FDE_FIELD_SIMULATOR_SCENARIOS.length, 8);
   for (const sc of FDE_FIELD_SIMULATOR_SCENARIOS) {
-    assert.ok(sc.options.length >= 3, `${sc.id}: needs >= 3 decision options`);
+    assert.ok(sc.options.length === 3, `${sc.id}: expected 3 nuanced decision options`);
     const optimalCount = sc.options.filter((o) => o.isOptimal).length;
     assert.equal(optimalCount, 1, `${sc.id}: must have exactly 1 optimal choice`);
   }
 
-  assert.equal(FDE_FINAL_ASSESSMENT.length, 8);
+  assert.equal(FDE_FINAL_ASSESSMENT.length, 12);
   for (const q of FDE_FINAL_ASSESSMENT) {
     assert.ok(q.options.length >= 3);
     assert.ok(q.answer >= 0 && q.answer < q.options.length);
   }
 });
 
-test('FDE Game Zone integration: 24 Quiz Blitz Qs, 3 Crisis Sims, 2 Badges, links, and Mastery Hub', () => {
-  assert.equal(FDE_QUIZ_QUESTIONS.length, 24);
+test('FDE Game Zone integration: 36 Quiz Blitz Qs (1:1), 4 Crisis Sims, 2 Badges, links, and Mastery Hub', () => {
+  assert.equal(FDE_QUIZ_QUESTIONS.length, 36);
   const lessonIds = new Set(ALL_FDE_LESSONS.map((l) => l.id));
+  const coveredLessons = new Set();
 
   for (const q of FDE_QUIZ_QUESTIONS) {
     assert.equal(q.domain, 'FDE');
@@ -73,10 +94,13 @@ test('FDE Game Zone integration: 24 Quiz Blitz Qs, 3 Crisis Sims, 2 Badges, link
     assert.ok(q.correctIndex >= 0 && q.correctIndex < q.options.length);
     const refLesson = q.sourceRefId?.replace(/^fde:/, '');
     assert.ok(refLesson && lessonIds.has(refLesson), `${q.id}: invalid lesson ref ${q.sourceRefId}`);
+    coveredLessons.add(refLesson);
   }
+  assert.equal(coveredLessons.size, 36, 'Every single FDE lesson must map 1:1 to a Quiz Blitz question');
 
-  // Crisis simulator integration
-  assert.equal(FDE_CRISIS_SCENARIOS.length, 3);
+  // Crisis simulator integration (4 FDE scenarios, 16 total)
+  assert.equal(FDE_CRISIS_SCENARIOS.length, 4);
+  assert.equal(ALL_SYSTEM_CRISIS_SCENARIOS.length, 16);
   for (const sc of FDE_CRISIS_SCENARIOS) {
     assert.ok(
       ALL_SYSTEM_CRISIS_SCENARIOS.some((item) => item.id === sc.id),
@@ -93,16 +117,16 @@ test('FDE Game Zone integration: 24 Quiz Blitz Qs, 3 Crisis Sims, 2 Badges, link
   // Quiz deck, Mastery Hub, and links
   const fullDeck = buildFullAppQuizDeck();
   const fdeDeck = fullDeck.filter((q) => q.domain === 'FDE');
-  assert.equal(fdeDeck.length, 24);
+  assert.equal(fdeDeck.length, 36);
 
   const catalog = buildMasteryCatalog();
-  assert.equal(catalog.filter((i) => i.track === 'FDE').length, 24);
+  assert.equal(catalog.filter((i) => i.track === 'FDE').length, 36);
 
   const tracks = buildMasteryTrackSummaries();
   const fdeTrack = tracks.find((t) => t.domain === 'FDE');
   assert.ok(fdeTrack);
-  assert.equal(fdeTrack.itemCount, 24);
-  assert.equal(fdeTrack.quizCount, 24);
+  assert.equal(fdeTrack.itemCount, 36);
+  assert.equal(fdeTrack.quizCount, 36);
 
   assert.equal(QUIZ_DOMAIN_CONTENT_LINKS.FDE.view, 'fde-academy');
   assert.equal(VIEW_TO_GAME_LINKS['fde-academy'].target.mode, 'system-design');
@@ -119,16 +143,27 @@ test('FDE Game Zone integration: 24 Quiz Blitz Qs, 3 Crisis Sims, 2 Badges, link
 
   state.sdClearedIds = ['fde-rag-acl-leak', 'fde-legacy-erp-sync', 'fde-airgap-vpc-cutover'];
   state.quizDomainsCleared = ['FDE'];
+  const afterThree = evaluateUnlockedBadges(state, DSA_GAME_CHALLENGES);
+  assert.ok(!afterThree.includes('fde-master-operator'), 'Should require all 4 FDE scenarios');
+
+  state.sdClearedIds = [
+    'fde-rag-acl-leak',
+    'fde-legacy-erp-sync',
+    'fde-airgap-vpc-cutover',
+    'fde-webhook-replay-storm',
+  ];
   const afterAll = evaluateUnlockedBadges(state, DSA_GAME_CHALLENGES);
   assert.ok(afterAll.includes('fde-master-operator'));
 });
 
-test('Global Search index surfaces FDE Academy and FDE lessons', () => {
+test('Global Search index surfaces FDE Academy and new FDE lessons (webhooks, terraform, mcp)', () => {
   const index = getGlobalSearchIndex();
   const results = index.search('FDE', { limit: 15 });
-  assert.ok(results.length >= 5, 'Expected FDE search results');
+  assert.ok(results.some((r) => r.doc.id === 'studio:fde-academy'));
+
+  const whResults = index.search('webhook hmac', { limit: 10 });
   assert.ok(
-    results.some((r) => r.doc.id === 'studio:fde-academy'),
-    'Expected studio:fde-academy in search results for "FDE"',
+    whResults.some((r) => r.doc.id === 'fde:fde-api-resilience-webhooks' || r.doc.id === 'game-sd:fde-webhook-replay-storm'),
+    'Expected webhook HMAC search hits in FDE Academy / Crisis Sim',
   );
 });

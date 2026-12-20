@@ -7,11 +7,14 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
+  ClipboardCheck,
+  Code2,
   Copy,
   Gamepad2,
   Layers3,
   Play,
   RotateCcw,
+  Search,
   ShieldCheck,
   Terminal,
   Wrench,
@@ -20,9 +23,12 @@ import { useAccountState } from '../../hooks/useAccountState';
 import { usePatternForgeStore } from '../../store/usePatternForgeStore';
 import {
   ALL_FDE_LESSONS,
+  FDE_CODE_BLUEPRINTS,
+  FDE_FIELD_CHECKLISTS,
   FDE_FIELD_SIMULATOR_SCENARIOS,
   FDE_FINAL_ASSESSMENT,
   FDE_PHASES,
+  type CodeBlueprintLanguage,
   type FdeLevel,
   type FdePhase,
 } from './fdeCurriculum';
@@ -30,6 +36,7 @@ import {
 type FdeProgress = {
   completedLessons: string[];
   checkedSteps: Record<string, boolean>;
+  checkedRunbooks?: Record<string, boolean>;
   checksPassed: string[];
   quizPassed: boolean;
   simClearedIds: string[];
@@ -38,6 +45,7 @@ type FdeProgress = {
 const EMPTY_PROGRESS: FdeProgress = {
   completedLessons: [],
   checkedSteps: {},
+  checkedRunbooks: {},
   checksPassed: [],
   quizPassed: false,
   simClearedIds: [],
@@ -51,12 +59,23 @@ const LEVEL_FILTERS: Array<'All' | FdeLevel> = [
   'Staff/Lead',
 ];
 
+const BLUEPRINT_LANGS: Array<'All' | CodeBlueprintLanguage> = [
+  'All',
+  'TypeScript',
+  'Python',
+  'SQL',
+  'YAML/HCL',
+  'Runbook',
+];
+
 const LEVEL_BADGE_CLASS: Record<FdeLevel, string> = {
   Beginner: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300',
   Intermediate: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-300',
   Advanced: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300',
   'Staff/Lead': 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-300',
 };
+
+const EXAM_PASS_SCORE = Math.ceil(FDE_FINAL_ASSESSMENT.length * 0.75);
 
 export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: string } = {}) {
   const launchGameTarget = usePatternForgeStore((s) => s.openGame);
@@ -71,8 +90,15 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
   const [phaseId, setPhaseId] = useState(initialPhase.id);
   const [lessonId, setLessonId] = useState(initialLesson ?? initialPhase.lessons[0].id);
   const [levelFilter, setLevelFilter] = useState<'All' | FdeLevel>('All');
-  const [activeTab, setActiveTab] = useState<'course' | 'simulator' | 'assessment'>('course');
-  const [copiedKey, setCopiedKey] = useState(false);
+  const [lessonQuery, setLessonQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<
+    'course' | 'blueprints' | 'checklists' | 'simulator' | 'assessment'
+  >('course');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Code-Ready Kit filters
+  const [bpLang, setBpLang] = useState<'All' | CodeBlueprintLanguage>('All');
+  const [bpQuery, setBpQuery] = useState('');
 
   // Per-lesson quick check state
   const [lessonChoice, setLessonChoice] = useState<number | null>(null);
@@ -90,12 +116,25 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
   const lesson = phase.lessons.find((l) => l.id === lessonId) ?? phase.lessons[0];
 
   const filteredPhases = useMemo(() => {
-    if (levelFilter === 'All') return FDE_PHASES;
+    const q = lessonQuery.trim().toLowerCase();
     return FDE_PHASES.map((p) => ({
       ...p,
-      lessons: p.lessons.filter((l) => l.level === levelFilter),
+      lessons: p.lessons.filter((l) => {
+        if (levelFilter !== 'All' && l.level !== levelFilter) return false;
+        if (!q) return true;
+        return `${l.title} ${l.summary} ${l.tags.join(' ')} ${p.title}`.toLowerCase().includes(q);
+      }),
     })).filter((p) => p.lessons.length > 0);
-  }, [levelFilter]);
+  }, [levelFilter, lessonQuery]);
+
+  const filteredBlueprints = useMemo(() => {
+    const q = bpQuery.trim().toLowerCase();
+    return FDE_CODE_BLUEPRINTS.filter((bp) => {
+      if (bpLang !== 'All' && bp.language !== bpLang) return false;
+      if (!q) return true;
+      return `${bp.title} ${bp.category} ${bp.whenToUse} ${bp.code}`.toLowerCase().includes(q);
+    });
+  }, [bpLang, bpQuery]);
 
   const completedPct = Math.round((progress.completedLessons.length / ALL_FDE_LESSONS.length) * 100);
   const simScenario = FDE_FIELD_SIMULATOR_SCENARIOS[simIndex] ?? FDE_FIELD_SIMULATOR_SCENARIOS[0];
@@ -105,12 +144,33 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
     (q, idx) => answers[idx] === q.answer
   ).length;
 
+  const runbookChecks = progress.checkedRunbooks ?? {};
+
+  const totalRunbookItems = useMemo(
+    () => FDE_FIELD_CHECKLISTS.reduce((sum, c) => sum + c.items.length, 0),
+    []
+  );
+  const totalRunbookDone = useMemo(
+    () =>
+      FDE_FIELD_CHECKLISTS.reduce(
+        (sum, c) => sum + c.items.filter((_, idx) => !!runbookChecks[`${c.id}:${idx}`]).length,
+        0
+      ),
+    [runbookChecks]
+  );
+
   const selectLesson = (nextPhase: FdePhase, nextLessonId: string) => {
     setPhaseId(nextPhase.id);
     setLessonId(nextLessonId);
     setLessonChoice(null);
     setLessonSubmitted(false);
-    setCopiedKey(false);
+    setCopiedKey(null);
+    setActiveTab('course');
+  };
+
+  const openLessonById = (targetId: string) => {
+    const nextPhase = FDE_PHASES.find((p) => p.lessons.some((l) => l.id === targetId));
+    if (nextPhase) selectLesson(nextPhase, targetId);
   };
 
   const toggleLessonComplete = () => {
@@ -130,6 +190,26 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
     }));
   };
 
+  const toggleRunbookItem = (checklistId: string, itemIdx: number) => {
+    const key = `${checklistId}:${itemIdx}`;
+    const existing = progress.checkedRunbooks ?? {};
+    setProgress((curr) => ({
+      ...curr,
+      checkedRunbooks: {
+        ...existing,
+        [key]: !existing[key],
+      },
+    }));
+  };
+
+  const resetChecklist = (checklistId: string, count: number) => {
+    setProgress((curr) => {
+      const next = { ...(curr.checkedRunbooks ?? {}) };
+      for (let i = 0; i < count; i++) delete next[`${checklistId}:${i}`];
+      return { ...curr, checkedRunbooks: next };
+    });
+  };
+
   const submitLessonCheck = () => {
     if (lessonChoice === null) return;
     setLessonSubmitted(true);
@@ -143,11 +223,11 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
     }
   };
 
-  const copySnippet = () => {
+  const copyText = (key: string, text: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      void navigator.clipboard.writeText(lesson.codeSnippet.code);
-      setCopiedKey(true);
-      setTimeout(() => setCopiedKey(false), 1800);
+      void navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1800);
     }
   };
 
@@ -165,7 +245,7 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
 
   const submitAssessment = () => {
     setAssessmentSubmitted(true);
-    if (assessmentScore >= 6) {
+    if (assessmentScore >= EXAM_PASS_SCORE) {
       setProgress((curr) => ({ ...curr, quizPassed: true }));
     }
   };
@@ -173,9 +253,7 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
   const openNextLesson = () => {
     const idx = ALL_FDE_LESSONS.findIndex((l) => l.id === lesson.id);
     if (idx < 0 || idx >= ALL_FDE_LESSONS.length - 1) return;
-    const next = ALL_FDE_LESSONS[idx + 1];
-    const nextPhase = FDE_PHASES.find((p) => p.lessons.some((l) => l.id === next.id));
-    if (nextPhase) selectLesson(nextPhase, next.id);
+    openLessonById(ALL_FDE_LESSONS[idx + 1].id);
   };
 
   const isCompleted = progress.completedLessons.includes(lesson.id);
@@ -196,9 +274,9 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
                   Forward Deployed Engineer (FDE) Mastery
                 </h1>
                 <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">
-                  Complete practical course from Beginner discovery to Staff/Lead enterprise delivery:
-                  messy ERP ingestion, ontology modeling, SSO/RLS security, ACL-safe RAG &amp; evals,
-                  private VPC / air-gapped deploys, SRE incident command, and live customer crisis games.
+                  Complete practical field manual from Beginner discovery to Staff/Lead fleet ops:
+                  operator shadowing, resumable backfills, ontology, SSO/RLS, ACL-safe RAG, HMAC webhooks,
+                  entity resolution, shadow parity, Terraform/MCP, air-gapped K8s, DR drills, and copy-paste production blueprints.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2.5">
                   <button
@@ -212,7 +290,7 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
                     className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
                   >
                     <Gamepad2 className="h-4 w-4" aria-hidden="true" />
-                    Play FDE Crisis Sims (3)
+                    Play FDE Crisis Sims (4)
                   </button>
                   <button
                     type="button"
@@ -225,7 +303,15 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
                     className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
                   >
                     <Play className="h-4 w-4" aria-hidden="true" />
-                    FDE Quiz Blitz (24)
+                    FDE Quiz Blitz (36)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('blueprints')}
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-cyan-300/40 bg-cyan-500/15 px-4 py-2 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-500/25"
+                  >
+                    <Code2 className="h-4 w-4" aria-hidden="true" />
+                    Code-Ready Kit ({FDE_CODE_BLUEPRINTS.length})
                   </button>
                 </div>
               </div>
@@ -246,7 +332,11 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-sky-100">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    {progress.checksPassed.length}/{ALL_FDE_LESSONS.length} checks passed
+                    {progress.checksPassed.length}/{ALL_FDE_LESSONS.length} checks
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    {totalRunbookDone}/{totalRunbookItems} runbook
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Award className="h-3.5 w-3.5" aria-hidden="true" />
@@ -261,14 +351,27 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-6">
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'course' as const, label: '8-Phase Course (24 Lessons)' },
+                {
+                  id: 'course' as const,
+                  label: `${FDE_PHASES.length}-Phase Course (${ALL_FDE_LESSONS.length})`,
+                },
+                {
+                  id: 'blueprints' as const,
+                  label: `Code-Ready Kit (${FDE_CODE_BLUEPRINTS.length})`,
+                },
+                {
+                  id: 'checklists' as const,
+                  label: `Field Checklists (${FDE_FIELD_CHECKLISTS.length})`,
+                },
                 {
                   id: 'simulator' as const,
-                  label: `Field Decision Sim (${progress.simClearedIds.length}/${FDE_FIELD_SIMULATOR_SCENARIOS.length})`,
+                  label: `Field Sim (${progress.simClearedIds.length}/${FDE_FIELD_SIMULATOR_SCENARIOS.length})`,
                 },
                 {
                   id: 'assessment' as const,
-                  label: progress.quizPassed ? 'Certification Exam (Passed)' : 'Certification Exam (8 Qs)',
+                  label: progress.quizPassed
+                    ? 'Exam (Passed)'
+                    : `Exam (${FDE_FINAL_ASSESSMENT.length} Qs)`,
                 },
               ].map((tab) => (
                 <button
@@ -308,13 +411,27 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
 
         {/* Course View */}
         {activeTab === 'course' && (
-          <div className="grid gap-5 xl:grid-cols-[310px_minmax(0,1fr)]">
+          <div className="grid gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
             <aside className="space-y-3">
-              <div className="max-h-[76vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
-                <div className="mb-3 flex items-center gap-2 text-sm font-bold">
+              <div className="max-h-[78vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-2.5 flex items-center gap-2 text-sm font-bold">
                   <Layers3 className="h-4 w-4 text-sky-500" aria-hidden="true" />
-                  <span>A-to-Z Roadmap</span>
+                  <span>A-to-Z Roadmap ({FDE_PHASES.length} Phases)</span>
                 </div>
+                <label className="relative mb-3 block">
+                  <span className="sr-only">Filter FDE lessons</span>
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={lessonQuery}
+                    onChange={(e) => setLessonQuery(e.target.value)}
+                    placeholder="Filter lessons (e.g. webhook, mcp, sql)..."
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  />
+                </label>
                 <div className="space-y-2">
                   {filteredPhases.map((p) => {
                     const done = p.lessons.filter((l) =>
@@ -374,6 +491,11 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
                       </div>
                     );
                   })}
+                  {filteredPhases.length === 0 && (
+                    <p className="py-4 text-center text-xs text-slate-500">
+                      No lessons match “{lessonQuery}”.
+                    </p>
+                  )}
                 </div>
               </div>
             </aside>
@@ -502,10 +624,10 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
                     </span>
                     <button
                       type="button"
-                      onClick={copySnippet}
+                      onClick={() => copyText(`lesson:${lesson.id}`, lesson.codeSnippet.code)}
                       className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2 py-1 text-[11px] hover:bg-slate-800"
                     >
-                      {copiedKey ? (
+                      {copiedKey === `lesson:${lesson.id}` ? (
                         <>
                           <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                           Copied
@@ -629,6 +751,181 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
           </div>
         )}
 
+        {/* Code-Ready Production Blueprints Tab */}
+        {activeTab === 'blueprints' && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-wrap gap-1.5">
+                {BLUEPRINT_LANGS.map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setBpLang(lang)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      bpLang === lang
+                        ? 'bg-sky-600 text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+              <label className="relative w-full sm:w-72">
+                <span className="sr-only">Search code blueprints</span>
+                <Search
+                  className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={bpQuery}
+                  onChange={(e) => setBpQuery(e.target.value)}
+                  placeholder="Search blueprints (hmac, rls, helm, eval)..."
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                />
+              </label>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              {filteredBlueprints.map((bp) => (
+                <article
+                  key={bp.id}
+                  className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                        <span className="rounded bg-sky-50 px-2 py-0.5 font-mono text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                          {bp.language}
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400">{bp.category}</span>
+                      </div>
+                      <h3 className="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
+                        {bp.title}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openLessonById(bp.linkedLessonId)}
+                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-sky-700 hover:border-sky-400 dark:border-slate-700 dark:text-sky-300"
+                    >
+                      Open Lesson
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {bp.whenToUse}
+                  </p>
+                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-slate-700 dark:text-slate-300">
+                    {bp.invariants.map((inv) => (
+                      <li key={inv}>{inv}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-4 overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                    <div className="flex items-center justify-between border-b border-slate-800 px-3 py-1.5 text-[11px] text-slate-300">
+                      <span className="font-mono">{bp.id}</span>
+                      <button
+                        type="button"
+                        onClick={() => copyText(bp.id, bp.code)}
+                        className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-0.5 hover:bg-slate-800"
+                      >
+                        {copiedKey === bp.id ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" aria-hidden="true" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="max-h-80 overflow-auto p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
+                      <code>{bp.code}</code>
+                    </pre>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {filteredBlueprints.length === 0 && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+                No code blueprints match your filter.
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Interactive Field Runbooks & Checklists Tab */}
+        {activeTab === 'checklists' && (
+          <section className="grid gap-4 md:grid-cols-2">
+            {FDE_FIELD_CHECKLISTS.map((chk) => {
+              const doneCount = chk.items.filter((_, i) => !!runbookChecks[`${chk.id}:${i}`]).length;
+              const pct = Math.round((doneCount / chk.items.length) * 100);
+              return (
+                <article
+                  key={chk.id}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-mono text-[11px] font-bold uppercase text-sky-600 dark:text-sky-400">
+                        {chk.phaseLabel} · {doneCount}/{chk.items.length} done ({pct}%)
+                      </div>
+                      <h3 className="mt-1 text-base font-bold">{chk.title}</h3>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{chk.purpose}</p>
+                    </div>
+                    {doneCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => resetChecklist(chk.id, chk.items.length)}
+                        className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] text-slate-500 hover:border-slate-400 dark:border-slate-700"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div className="mt-3.5 space-y-2">
+                    {chk.items.map((item, idx) => {
+                      const checked = !!runbookChecks[`${chk.id}:${idx}`];
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => toggleRunbookItem(chk.id, idx)}
+                          className={`flex w-full items-start gap-2.5 rounded-xl border p-2.5 text-left text-xs leading-relaxed transition ${
+                            checked
+                              ? 'border-emerald-300 bg-emerald-50/60 dark:border-emerald-800 dark:bg-emerald-950/20'
+                              : 'border-slate-200 hover:border-sky-300 dark:border-slate-800'
+                          }`}
+                        >
+                          <span
+                            className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border ${
+                              checked
+                                ? 'border-emerald-600 bg-emerald-600 text-white'
+                                : 'border-slate-300 dark:border-slate-600'
+                            }`}
+                          >
+                            {checked && <Check className="h-3 w-3" aria-hidden="true" />}
+                          </span>
+                          <span className={checked ? 'line-through opacity-75' : ''}>{item}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        )}
+
         {/* Interactive Field Decision Simulator */}
         {activeTab === 'simulator' && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-7">
@@ -636,7 +933,7 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
               <div>
                 <h2 className="text-xl font-bold">Live Field Deployment Simulator</h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  Make high-stakes customer calls and inspect their impact on Trust, Velocity, Security, and Productization.
+                  Make high-stakes customer calls across {FDE_FIELD_SIMULATOR_SCENARIOS.length} real escalations and inspect their impact on Trust, Velocity, Security, and Platform.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -672,7 +969,7 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
               </p>
             </div>
 
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
               {simScenario.options.map((opt) => (
                 <button
                   key={opt.id}
@@ -726,7 +1023,7 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
               <div>
                 <h2 className="text-xl font-bold">FDE Certification Readiness Exam</h2>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  Score 6/8 or higher to earn your Forward Deployed Engineering completion mark.
+                  Score {EXAM_PASS_SCORE}/{FDE_FINAL_ASSESSMENT.length} or higher to earn your Forward Deployed Engineering completion mark.
                 </p>
               </div>
               {assessmentSubmitted && (
@@ -799,8 +1096,10 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
               {assessmentSubmitted && (
                 <div className="text-sm font-bold">
                   Score: {assessmentScore}/{FDE_FINAL_ASSESSMENT.length} —{' '}
-                  <span className={assessmentScore >= 6 ? 'text-emerald-600' : 'text-rose-600'}>
-                    {assessmentScore >= 6 ? 'Passed!' : 'Review the missed lessons and retry.'}
+                  <span className={assessmentScore >= EXAM_PASS_SCORE ? 'text-emerald-600' : 'text-rose-600'}>
+                    {assessmentScore >= EXAM_PASS_SCORE
+                      ? 'Passed!'
+                      : 'Review the missed lessons and retry.'}
                   </span>
                 </div>
               )}

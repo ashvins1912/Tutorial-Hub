@@ -188,10 +188,10 @@ export const BADGES_CATALOG: BadgeDefinition[] = [
   {
     id: 'fde-master-operator',
     title: 'FDE Master Operator',
-    description: 'Cleared all 3 enterprise FDE crisis scenarios and completed the FDE Quiz Blitz domain.',
+    description: 'Cleared all 4 enterprise FDE crisis scenarios and completed the FDE Quiz Blitz domain.',
     rarity: 'legendary',
     iconKey: 'award',
-    ruleText: 'Clear all 3 FDE Crisis Sims and the FDE Quiz Blitz domain.',
+    ruleText: 'Clear all 4 FDE Crisis Sims and the FDE Quiz Blitz domain.',
   },
 ];
 
@@ -310,6 +310,7 @@ export function evaluateUnlockedBadges(
     fdeCleared.includes('fde-rag-acl-leak') &&
     fdeCleared.includes('fde-legacy-erp-sync') &&
     fdeCleared.includes('fde-airgap-vpc-cutover') &&
+    fdeCleared.includes('fde-webhook-replay-storm') &&
     (state.quizDomainsCleared ?? []).includes('FDE')
   ) {
     unlocked.add('fde-master-operator');

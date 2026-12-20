@@ -4,7 +4,7 @@ import { FDE_CRISIS_SCENARIOS } from './fdeCrisisScenarios';
 import type { SystemCrisisScenario } from '../types';
 
 /**
- * Combined deck of 15 real-time System Design & FDE live-ops incident scenarios
+ * Combined deck of 16 real-time System Design & FDE live-ops incident scenarios
  * covering ticket drops, payments, GPS ingestion, chat WebSockets, video CDNs,
  * rate limiting, LLM GPU serving, Postgres pooling, cache penetration, and
  * Forward Deployed Engineering customer escalations.

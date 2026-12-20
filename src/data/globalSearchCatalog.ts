@@ -189,10 +189,10 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     {
       id: 'studio:fde-academy',
       title: 'Forward Deployed Engineer (FDE) Academy',
-      subtitle: '8 Phases · 24 Practical Lessons · Field Simulator & Certification Exam',
-      summary: 'Complete A-to-Z Forward Deployed Engineering course from beginner discovery and 48h prototyping through messy data ontology, SSO/RBAC, ACL-aware RAG, air-gapped VPC/K8s deploys, OTel SLOs, live incident triage, and Staff ROI leadership.',
+      subtitle: '10 Phases · 36 Practical Lessons · 10 Code Blueprints · 6 Checklists · Field Sim & Exam',
+      summary: 'Complete A-to-Z Forward Deployed Engineering mastery: discovery, shadowing, ontology, resumable backfills, SSO/RLS, ACL-aware RAG, webhooks/HMAC, entity resolution, shadow parity, Terraform, MCP connectors, air-gapped K8s, DR drills, and anti-fork fleet ops.',
       studioLabel: 'FDE Academy',
-      keywords: ['fde', 'forward deployed engineer', 'customer engineering', 'solutions engineer', 'enterprise deployment', 'rag acl', 'air-gapped', 'privatelink', 'ontology', 'cdc', 'field simulator', 'palantir', 'anthropic fde'],
+      keywords: ['fde', 'forward deployed engineer', 'customer engineering', 'solutions engineer', 'enterprise deployment', 'rag acl', 'air-gapped', 'privatelink', 'ontology', 'cdc', 'field simulator', 'webhooks', 'hmac', 'terraform', 'mcp', 'entity resolution', 'shadow mode', 'backfill', 'code ready'],
       action: { type: 'view', view: 'fde-academy' },
       priority: 12,
     },
