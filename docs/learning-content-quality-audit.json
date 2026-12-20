@@ -395,8 +395,12 @@
       "verificationStatus": "not_assessed",
       "reviewedSourcePaths": [
         "src/features/intelligent-engine/components/IntelligentEngineStudio.tsx",
+        "src/features/intelligent-engine/components/MultiPassIntelligencePanel.tsx",
+        "src/features/intelligent-engine/components/KnowledgeGraphSvg.tsx",
         "src/features/intelligent-engine/components/CodeExecutionLab.tsx",
         "src/features/intelligent-engine/components/PublishedLessonView.tsx",
+        "src/core/intelligence-engine/GenericIntelligenceEngine.ts",
+        "src/core/intelligence-engine/appCorpusAdapter.ts",
         "src/data/canonicalDataRegistry.ts"
       ],
       "reviewFocus": [
@@ -406,10 +410,10 @@
         "Explanation/code/visual consistency"
       ],
       "knownEvidence": {
-        "mappedComponents": 4,
-        "mappedDataSources": 18,
+        "mappedComponents": 6,
+        "mappedDataSources": 25,
         "mappedApiRoutes": 3,
-        "mappedTestFiles": 4
+        "mappedTestFiles": 5
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",

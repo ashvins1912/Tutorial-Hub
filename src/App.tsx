@@ -1080,7 +1080,21 @@ export default function App() {
             />
           )}
 
-          {activeView === 'knowledge-engine' && <IntelligentEngineStudio />}
+          {activeView === 'knowledge-engine' && (
+            <IntelligentEngineStudio
+              onNavigateAction={(action, title, nodeId) => {
+                handleGlobalSearchNavigate({
+                  id: nodeId,
+                  title,
+                  summary: '',
+                  studioLabel: 'Concept Engine',
+                  category: 'studios',
+                  keywords: [],
+                  action,
+                });
+              }}
+            />
+          )}
           {activeView === 'ai-academy' && <AIEngineeringAcademy initialLesson={destination.item} />}
           {activeView === 'microservices' && <MicroservicesEngineeringAcademy initialLesson={destination.item} />}
 

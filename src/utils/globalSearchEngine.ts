@@ -2,7 +2,7 @@ import type { TopView } from '../store/usePatternForgeStore';
 import type { GameLaunchTarget } from '../features/dsa-games/data/contentGameLinks';
 import { levenshteinDistance } from './ngramEngine';
 
-export type SearchMatchMode = 'hybrid' | 'context' | 'ngram' | 'word';
+export type SearchMatchMode = 'engine' | 'hybrid' | 'context' | 'ngram' | 'word';
 
 export type GlobalSearchCategory =
   | 'all'
@@ -42,7 +42,7 @@ export interface GlobalSearchDocument {
   priority?: number;
 }
 
-export type MatchReasonLabel = 'Exact' | 'Word' | 'N-Gram' | 'Context';
+export type MatchReasonLabel = 'Exact' | 'Word' | 'N-Gram' | 'Context' | 'Multi-Pass' | 'Graph' | 'KAG';
 
 export interface GlobalSearchResult {
   doc: GlobalSearchDocument;
@@ -52,6 +52,10 @@ export interface GlobalSearchResult {
   matchedTerms: string[];
   ngramOverlapPct: number;
   contextMatches: string[];
+  agreementCount?: number;
+  agreementTotal?: number;
+  hopDistance?: number;
+  cacheStatus?: string;
 }
 
 interface IndexedDocument {

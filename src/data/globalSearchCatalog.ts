@@ -87,13 +87,13 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     },
     {
       id: 'studio:knowledge-engine',
-      title: 'Concept Knowledge Engine',
-      subtitle: 'Interactive Diagram & Concept Studio',
-      summary: 'Visual concept graph, architectural diagrams, and custom lesson authoring workspace.',
+      title: 'Concept Knowledge & Multi-Pass Intelligence Engine',
+      subtitle: 'Zero-LLM NLP · CAG · KAG · Knowledge Graph',
+      summary: 'Multi-pass deterministic intelligence engine combining NLP transforms, CAG cache, BM25/TF-IDF + N-Gram fuzzy matching, PageRank/PPR knowledge graph weights, KAG grounding, and diagram synthesis.',
       studioLabel: 'Concept Engine',
-      keywords: ['concept engine', 'knowledge graph', 'diagram', 'authoring', 'visual notes'],
+      keywords: ['concept engine', 'intelligence engine', 'knowledge graph', 'kag', 'cag', 'pagerank', 'bm25', 'tfidf', 'nlp', 'multi-pass', 'rrf', 'mmr', 'no llm', 'diagram'],
       action: { type: 'view', view: 'knowledge-engine' },
-      priority: 10,
+      priority: 12,
     },
     {
       id: 'studio:ai-academy',

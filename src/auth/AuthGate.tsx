@@ -7,6 +7,7 @@ import App from '../App';
 import { usePatternForgeStore } from '../store/usePatternForgeStore';
 import { useSprintStore } from '../store/useSprintStore';
 import { DsaGamesStudio } from '../features/dsa-games/components/DsaGamesStudio';
+import { IntelligentEngineStudio } from '../features/intelligent-engine/components/IntelligentEngineStudio';
 
 const PENDING_INVITE_STORAGE_KEY = 'pf_pending_invite_code';
 
@@ -38,6 +39,10 @@ export function AuthGate() {
   const [localArcadeOpen, setLocalArcadeOpen] = useState(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('view') === 'dsa-games';
+  });
+  const [localEngineOpen, setLocalEngineOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('view') === 'knowledge-engine';
   });
 
   // Capture any ?invite=CODE query param before login/signup redirects
@@ -153,6 +158,37 @@ export function AuthGate() {
               </div>
             </div>
             <DsaGamesStudio standaloneMode />
+          </div>
+        </div>
+      );
+    }
+    if (localEngineOpen) {
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+          <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setLocalEngineOpen(false)}
+                className="text-xs font-semibold text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+              >
+                ← Back to sign in
+              </button>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Local zero-LLM engine mode · runs in browser
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+            </div>
+            <IntelligentEngineStudio standaloneMode />
           </div>
         </div>
       );

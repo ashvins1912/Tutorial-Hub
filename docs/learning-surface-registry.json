@@ -389,11 +389,20 @@
       "verificationState": "not_assessed",
       "componentPaths": [
         "src/features/intelligent-engine/components/IntelligentEngineStudio.tsx",
+        "src/features/intelligent-engine/components/MultiPassIntelligencePanel.tsx",
+        "src/features/intelligent-engine/components/KnowledgeGraphSvg.tsx",
         "src/features/intelligent-engine/components/CodeExecutionLab.tsx",
         "src/features/intelligent-engine/components/PublishedLessonView.tsx",
         "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
+        "src/core/intelligence-engine/types.ts",
+        "src/core/intelligence-engine/nlpTransforms.ts",
+        "src/core/intelligence-engine/knowledgeGraph.ts",
+        "src/core/intelligence-engine/cagCache.ts",
+        "src/core/intelligence-engine/GenericIntelligenceEngine.ts",
+        "src/core/intelligence-engine/appCorpusAdapter.ts",
+        "src/core/intelligence-engine/index.ts",
         "src/data/canonicalDataRegistry.ts",
         "src/data/componentCatalog.ts",
         "src/data/desiMentalModelsData.ts",
@@ -419,6 +428,7 @@
         "server/routes/codeExecutionRoutes.ts"
       ],
       "testFiles": [
+        "src/core/intelligence-engine/intelligenceEngine.test.ts",
         "tests/content-authoring/generation.test.mjs",
         "tests/content-authoring/published-lesson-security.test.mjs",
         "tests/content-authoring/code-execution.test.mjs",

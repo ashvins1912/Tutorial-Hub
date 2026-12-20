@@ -31,6 +31,8 @@ import { DiagramCanvas } from './DiagramCanvas';
 import { CreateTopicModal } from './CreateTopicModal';
 import { ContentAuthoringPanel } from './ContentAuthoringPanel';
 import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
+import { MultiPassIntelligencePanel } from './MultiPassIntelligencePanel';
+import type { GlobalSearchAction } from '../../../utils/globalSearchEngine';
 
 const DIAGRAM_TABS: { type: DiagramType; label: string }[] = [
   { type: 'FLOWCHART', label: 'Logic Flowchart' },
@@ -47,7 +49,15 @@ const DIFFICULTIES: ('AUTO' | DifficultyTier)[] = [
   'SYSTEM_SCALE',
 ];
 
-export function IntelligentEngineStudio() {
+interface IntelligentEngineStudioProps {
+  onNavigateAction?: (action: GlobalSearchAction, title: string, nodeId: string) => void;
+  standaloneMode?: boolean;
+}
+
+export function IntelligentEngineStudio({
+  onNavigateAction,
+  standaloneMode = false,
+}: IntelligentEngineStudioProps = {}) {
   const [engine] = useState(() => createSeededLearningEngine());
   const [customSpecs, setCustomSpecs] = useAccountState<CustomConceptInput[]>(
     'engine-custom-concepts',
@@ -60,6 +70,8 @@ export function IntelligentEngineStudio() {
     LEGACY_ENGINE_MASTERY_KEY,
   );
   const [registryVersion, setRegistryVersion] = useState(0);
+  const [workspaceMode, setWorkspaceMode] = useState<'intelligence' | 'concepts'>('intelligence');
+  const [standaloneNotice, setStandaloneNotice] = useState<string | null>(null);
 
   useEffect(() => {
     for (const spec of customSpecs) {
@@ -74,6 +86,14 @@ export function IntelligentEngineStudio() {
   const [activeDiagramType, setActiveDiagramType] = useState<DiagramType>('FLOWCHART');
   const [difficultyMode, setDifficultyMode] = useState<'AUTO' | DifficultyTier>('AUTO');
   const [builderOpen, setBuilderOpen] = useState(false);
+
+  const handleOpenAction = (action: GlobalSearchAction, title: string, nodeId: string) => {
+    if (standaloneMode || !onNavigateAction) {
+      setStandaloneNotice(`Sign in to open "${title}" in the full study workspace.`);
+      return;
+    }
+    onNavigateAction(action, title, nodeId);
+  };
 
   // Practice problem state
   const [problem, setProblem] = useState<GeneratedPracticeProblem>(() =>
@@ -160,38 +180,88 @@ export function IntelligentEngineStudio() {
   return (
     <div className="space-y-5">
       {/* Top Studio Header */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-sky-600 dark:text-sky-400">
-            <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>INTELLIGENT KNOWLEDGE ENGINE</span>
-            <span className="text-slate-400">·</span>
-            <span className="text-slate-600 dark:text-slate-400 tabular-nums">
-              {engine.listAllConcepts().length} Indexed Concept Blueprints
-            </span>
-            <span className="text-slate-400">·</span>
-            <span className="text-slate-600 dark:text-slate-400">
-              Padded Trigram Search + Live Diagram Synthesizer
-            </span>
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-sky-600 dark:text-sky-400">
+              <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Concept Knowledge Engine</span>
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-600 dark:text-slate-400 tabular-nums">
+                {engine.listAllConcepts().length} Concept Blueprints
+              </span>
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-600 dark:text-slate-400">
+                Zero-LLM Algorithmic Stack
+              </span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Multi-Pass Intelligence Engine &amp; Concept Studio
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Run NLP transforms, CAG context caching, BM25/TF-IDF + N-Gram fuzzy search, Knowledge Graph PageRank/PPR, and KAG grounding across all workspace content — or synthesize live diagrams and practice drills.
+            </p>
           </div>
-          <h1 className="text-xl sm:text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Visual Diagram Synthesizer & Parametric Problem Generator
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            Select any of the 15 pre-built DSA & System concepts—or hot-plug a new algorithm via Form/JSON—to synthesize live Flowcharts, Level-1 DFDs, State Graphs, and infinite auto-verified practice drills.
-          </p>
+
+          <button
+            type="button"
+            onClick={() => setBuilderOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-sky-400 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            Hot-Plug / Import Concept
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setBuilderOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-sky-400 transition-colors whitespace-nowrap shrink-0"
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          Hot-Plug / Import New Concept
-        </button>
+        {/* Workspace Mode Switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950">
+            <button
+              type="button"
+              onClick={() => setWorkspaceMode('intelligence')}
+              className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                workspaceMode === 'intelligence'
+                  ? 'bg-white text-slate-950 shadow-xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              Multi-Pass Intelligence Engine
+            </button>
+            <button
+              type="button"
+              onClick={() => setWorkspaceMode('concepts')}
+              className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                workspaceMode === 'concepts'
+                  ? 'bg-white text-slate-950 shadow-xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              Visual Diagrams &amp; Drills ({engine.listAllConcepts().length})
+            </button>
+          </div>
+          {standaloneNotice && (
+            <div role="status" className="flex items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+              <span>{standaloneNotice}</span>
+              <button
+                type="button"
+                onClick={() => setStandaloneNotice(null)}
+                className="text-[11px] underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+        </div>
       </section>
 
+      {workspaceMode === 'intelligence' ? (
+        <MultiPassIntelligencePanel
+          customConcepts={customSpecs}
+          masterySnapshot={masterySnapshot}
+          onOpenAction={handleOpenAction}
+        />
+      ) : (
+      <>
       <InlineDesiMentalModelBanner
         subjectLabel={activeConcept.title}
         contextHint={`${activeConcept.title} ${activeConcept.category} ${activeConcept.coreMentalModel ?? ''} ${(activeConcept.tags ?? []).join(' ')} ${studioTab}`}
@@ -646,6 +716,8 @@ export function IntelligentEngineStudio() {
           )}
         </div>
       </div>
+      </>
+      )}
 
       <CreateTopicModal
         open={builderOpen}

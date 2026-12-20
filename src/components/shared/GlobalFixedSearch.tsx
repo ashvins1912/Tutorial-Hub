@@ -20,8 +20,11 @@ import type {
   GlobalSearchDocument,
   GlobalSearchResult,
   HybridGlobalSearchIndex,
+  MatchReasonLabel,
   SearchMatchMode,
 } from '../../utils/globalSearchEngine';
+import type { GenericIntelligenceEngine } from '../../core/intelligence-engine';
+import type { GlobalSearchAction } from '../../utils/globalSearchEngine';
 
 interface GlobalFixedSearchProps {
   inlineLauncher?: boolean;
@@ -30,6 +33,7 @@ interface GlobalFixedSearchProps {
 }
 
 const MATCH_MODES: Array<{ id: SearchMatchMode; label: string; hint: string }> = [
+  { id: 'engine', label: 'Multi-Pass KAG', hint: 'NLP + CAG cache + BM25/N-Gram + Knowledge Graph PageRank + KAG' },
   { id: 'hybrid', label: 'Smart Hybrid', hint: 'Blends exact, word, n-gram typo, and semantic context' },
   { id: 'context', label: 'Context', hint: 'Finds related concepts by intent and domain meaning' },
   { id: 'ngram', label: 'N-Gram Fuzzy', hint: 'Matches typos and partial spellings via 2/3-grams' },
@@ -118,28 +122,38 @@ function highlightText(text: string, terms: string[]): ReactNode {
 export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }: GlobalFixedSearchProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [matchMode, setMatchMode] = useState<SearchMatchMode>('hybrid');
+  const [matchMode, setMatchMode] = useState<SearchMatchMode>('engine');
   const [category, setCategory] = useState<GlobalSearchCategory>('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [recentQueries, setRecentQueries] = useState<string[]>(() =>
     typeof window !== 'undefined' ? loadRecentQueries() : []
   );
   const [searchIndex, setSearchIndex] = useState<HybridGlobalSearchIndex | null>(null);
+  const [intelligenceEngine, setIntelligenceEngine] =
+    useState<GenericIntelligenceEngine<GlobalSearchAction> | null>(null);
   const [isLoadingIndex, setIsLoadingIndex] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const resultsContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Lazily build the unified app-wide search index on first open (or when customProblems change)
+  // Lazily build both the unified search index and the zero-LLM multi-pass intelligence engine on first open
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     setIsLoadingIndex(true);
-    void import('../../data/globalSearchCatalog')
-      .then((mod) => {
+    void Promise.all([
+      import('../../data/globalSearchCatalog'),
+      import('../../core/intelligence-engine/appCorpusAdapter'),
+    ])
+      .then(([catalogMod, engineMod]) => {
         if (cancelled) return;
-        const idx = mod.getGlobalSearchIndex(customProblems);
+        const idx = catalogMod.getGlobalSearchIndex(customProblems);
         setSearchIndex(idx);
+        const eng =
+          customProblems.length === 0
+            ? engineMod.getAppIntelligenceEngine()
+            : engineMod.buildAppIntelligenceEngine({ customProblems });
+        setIntelligenceEngine(eng);
         setIsLoadingIndex(false);
       })
       .catch(() => {
@@ -188,13 +202,52 @@ export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }
   }, [open]);
 
   const results: GlobalSearchResult[] = useMemo(() => {
+    if (matchMode === 'engine' && intelligenceEngine) {
+      const out = intelligenceEngine.query(query, {
+        domain: category,
+        limit: 36,
+      });
+      const reasonMap: Record<string, MatchReasonLabel> = {
+        Exact: 'Exact',
+        Lexical: 'Word',
+        'N-Gram': 'N-Gram',
+        Graph: 'Graph',
+        KAG: 'KAG',
+        CAG: 'Context',
+        'Multi-Pass': 'Multi-Pass',
+      };
+      return out.results
+        .filter((r) => Boolean(r.node.action))
+        .map((r) => ({
+          doc: {
+            id: r.node.id,
+            title: r.node.title,
+            subtitle: r.node.subtitle,
+            summary: r.node.summary,
+            studioLabel: r.node.sourceLabel,
+            category: (r.node.domain as Exclude<GlobalSearchCategory, 'all'>) || 'studios',
+            keywords: r.node.tags,
+            action: r.node.action!,
+          },
+          score: r.breakdown.finalScore,
+          confidencePct: r.breakdown.confidencePct,
+          primaryReason: reasonMap[r.breakdown.primarySignal] ?? 'Multi-Pass',
+          matchedTerms: r.breakdown.matchedTerms,
+          ngramOverlapPct: Math.round(r.breakdown.ngramFuzzyScore),
+          contextMatches: r.breakdown.explanationPath.slice(0, 1),
+          agreementCount: r.breakdown.agreementCount,
+          agreementTotal: r.breakdown.agreementTotal,
+          hopDistance: r.breakdown.hopDistance,
+          cacheStatus: out.cag.status,
+        }));
+    }
     if (!searchIndex) return [];
     return searchIndex.search(query, {
       mode: matchMode,
       category,
       limit: 36,
     });
-  }, [searchIndex, query, matchMode, category]);
+  }, [searchIndex, intelligenceEngine, query, matchMode, category]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -499,6 +552,22 @@ export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }
                               </span>
                             </>
                           )}
+                          {query.trim() && item.agreementCount !== undefined && item.agreementTotal !== undefined && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">
+                                {item.agreementCount}/{item.agreementTotal} passes · hop {item.hopDistance ?? 0}
+                              </span>
+                            </>
+                          )}
+                          {query.trim() && (item.cacheStatus === 'EXACT_HIT' || item.cacheStatus === 'NEAR_HIT') && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                                CAG {item.cacheStatus === 'EXACT_HIT' ? 'hit' : 'near'}
+                              </span>
+                            </>
+                          )}
                           {query.trim() && item.ngramOverlapPct >= 28 && (
                             <>
                               <span aria-hidden="true">·</span>
@@ -510,7 +579,9 @@ export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }
                           {item.contextMatches.length > 0 && query.trim() && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span>Context: {item.contextMatches[0]}</span>
+                              <span className="truncate max-w-[320px]">
+                                {item.agreementTotal !== undefined ? item.contextMatches[0] : `Context: ${item.contextMatches[0]}`}
+                              </span>
                             </>
                           )}
                         </div>
