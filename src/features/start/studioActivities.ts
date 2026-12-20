@@ -257,4 +257,14 @@ export const activities: Record<Studio, Activity> = {
     py + 'tutorial/datastructures.html#sets',
     'Find why duplicates disappear when computing the size of a set.',
   ],
+  'dsa-games': [
+    'Pick the constraint budget before writing code',
+    'A problem statement gives you the input limit N. That limit immediately rules out slow algorithms before you touch the keyboard.',
+    'Suppose N <= 10^5 and you need to find two numbers that add to a target. Between O(N^2) nested loops and an O(N) hash map, which fits safely inside a 1-second budget?',
+    'O(N^2) performs roughly 10^10 checks and times out, while an O(N) hash map finishes in about 10^5 operations. Always check time budget first, pick the data structure second, and lock the invariant third.',
+    'Drop the limit to N <= 100 and require zero extra memory. Now a nested double loop fits easily without allocating a hash map.',
+    'Princeton · Analysis of algorithms',
+    'https://algs4.cs.princeton.edu/14analysis/',
+    'Compare how doubling N affects linear versus quadratic operation counts.',
+  ],
 };

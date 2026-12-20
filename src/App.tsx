@@ -18,6 +18,7 @@ import {
   Compass,
   Database,
   FileCode2,
+  Gamepad2,
   GitBranch,
   GraduationCap,
   HardDrive,
@@ -77,6 +78,8 @@ import {
   setPendingGlobalSearchTarget,
   type GlobalSearchDocument,
 } from './utils/globalSearchEngine';
+import { PracticeInGameBar } from './features/dsa-games/components/PracticeInGameBar';
+import type { ContentLinkTarget } from './features/dsa-games/data/contentGameLinks';
 
 // Code-split heavy studios isolated in resilient withLazyStudio HOC (retry + stale-deploy chunk recovery + scoped ErrorBoundary + Suspense)
 const UnifiedPatternForgeWorkspace = withLazyStudio(
@@ -183,6 +186,10 @@ const FullStackSystemsStudio = withLazyStudio(
   () => import('./components/fullstack/FullStackSystemsStudio').then((m) => ({ default: m.FullStackSystemsStudio })),
   { studioName: 'Full-Stack Systems & AI Architecture Lab' }
 );
+const DsaGamesStudio = withLazyStudio(
+  () => import('./features/dsa-games/components/DsaGamesStudio').then((m) => ({ default: m.DsaGamesStudio })),
+  { studioName: 'AlgoForge Games Arcade' }
+);
 const DevOpsCloudStudio = withLazyStudio(
   () => import('./components/devops/DevOpsCloudStudio').then((m) => ({ default: m.DevOpsCloudStudio })),
   { studioName: 'DevOps & Cloud Engineering Studio' }
@@ -221,6 +228,9 @@ export default function App() {
   const clearPromotionToast = usePatternForgeStore((s) => s.clearPromotionToast);
   const openAlgorithm = usePatternForgeStore((s) => s.openAlgorithm);
   const openNGramAlgorithm = usePatternForgeStore((s) => s.openNGramAlgorithm);
+  const pendingGameLaunch = usePatternForgeStore((s) => s.pendingGameLaunch);
+  const openGame = usePatternForgeStore((s) => s.openGame);
+  const clearPendingGameLaunch = usePatternForgeStore((s) => s.clearPendingGameLaunch);
   const bootstrapOnStartup = useContentBootstrapStore((s) => s.bootstrapOnStartup);
 
   const fetchActiveSprint = useSprintStore((s) => s.fetchActiveSprint);
@@ -490,6 +500,7 @@ export default function App() {
     { id: 'ai-academy', label: 'AI Academy', isActive: activeView === 'ai-academy', icon: GraduationCap },
     { id: 'workspace', label: 'Curriculum', isActive: activeView === 'workspace', icon: Layers },
     { id: 'algorithms', label: 'Algorithms', isActive: activeView === 'algorithms', icon: GitBranch },
+    { id: 'dsa-games', label: 'Games Arcade', isActive: activeView === 'dsa-games', icon: Gamepad2 },
     { id: 'fuzzy-search', label: 'N-Gram Lab', isActive: activeView === 'fuzzy-search', icon: Search },
     { id: 'ood', label: 'OOPs & OOD', isActive: activeView === 'ood', icon: Box },
     { id: 'ai-engineering', label: 'AI Engineer', isActive: activeView === 'ai-engineering', icon: Bot },
@@ -584,6 +595,9 @@ export default function App() {
           });
           setActiveView('solver');
           break;
+        case 'game':
+          openGame(action.target);
+          break;
         case 'view':
           if (action.view === 'start') {
             if (library.enabled) library.visit({view:'start',item:action.subSection});
@@ -615,7 +629,55 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [openAlgorithm, openNGramAlgorithm, selectProblem, setActiveView, library.enabled, library.visit]
+    [openAlgorithm, openNGramAlgorithm, openGame, selectProblem, setActiveView, library.enabled, library.visit]
+  );
+
+  const handleGameNavigateContent = useCallback(
+    (target: ContentLinkTarget) => {
+      if (target.view === 'algorithms' && target.algorithmId) {
+        openAlgorithm(target.algorithmId, 'mental');
+      } else if (target.view === 'workspace' && target.topicId) {
+        setJumpTopicId(target.topicId);
+        setWorkspaceMode('curriculum');
+        setActiveView('workspace');
+      } else if (
+        target.view === 'system-design' ||
+        target.view === 'revision' ||
+        target.view === 'skill-tree' ||
+        target.view === 'schemas'
+      ) {
+        if (target.subSection) {
+          setPendingGlobalSearchTarget({
+            view: target.view,
+            subSection: target.subSection,
+            docId: `game-link:${target.view}:${target.subSection}`,
+            title: target.label,
+          });
+        }
+        const tabMap: Record<'system-design' | 'revision' | 'skill-tree' | 'schemas', HubSubTab> = {
+          'system-design': 'system-design',
+          revision: 'notes',
+          'skill-tree': 'skill-tree',
+          schemas: 'schemas',
+        };
+        setHubSubTab(tabMap[target.view]);
+        setActiveView(target.view);
+      } else {
+        if (target.subSection) {
+          setPendingGlobalSearchTarget({
+            view: target.view,
+            subSection: target.subSection,
+            docId: `game-link:${target.view}:${target.subSection}`,
+            title: target.label,
+          });
+        }
+        setActiveView(target.view);
+      }
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [openAlgorithm, setActiveView]
   );
 
   const isCurriculumFullBleed = activeView === 'workspace' && workspaceMode === 'curriculum';
@@ -830,6 +892,18 @@ export default function App() {
           {activeView !== 'start' && (
             <StudioIntroduction key={activeView} studio={activeView} />
           )}
+          {activeView !== 'dsa-games' && !library.home && (
+            <PracticeInGameBar
+              view={activeView}
+              onLaunchGame={(target) => {
+                openGame(target);
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              className="mb-4"
+            />
+          )}
       {promotionToast && (
         <div className="mb-4">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
@@ -995,6 +1069,14 @@ export default function App() {
                 setWorkspaceMode('curriculum');
                 setActiveView('workspace');
               }}
+            />
+          )}
+
+          {activeView === 'dsa-games' && (
+            <DsaGamesStudio
+              launchTarget={pendingGameLaunch}
+              onConsumeLaunchTarget={clearPendingGameLaunch}
+              onNavigateContent={handleGameNavigateContent}
             />
           )}
 

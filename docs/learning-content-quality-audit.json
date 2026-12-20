@@ -241,6 +241,45 @@
       ]
     },
     {
+      "surfaceId": "dsa-games",
+      "title": "DSA games arcade",
+      "priority": "P1",
+      "inventoryStatus": "mapped",
+      "contentStatus": "not_assessed",
+      "verificationStatus": "not_assessed",
+      "reviewedSourcePaths": [
+        "src/features/dsa-games/components/DsaGamesStudio.tsx",
+        "src/features/dsa-games/components/FoundationPuzzleStage.tsx",
+        "src/features/dsa-games/components/PatternPipelineStage.tsx",
+        "src/features/dsa-games/components/CodeJudgeStage.tsx",
+        "src/features/dsa-games/components/SystemDesignCrisisGame.tsx",
+        "src/features/dsa-games/components/SqlArenaGame.tsx",
+        "src/features/dsa-games/components/QuizBlitzMode.tsx",
+        "src/features/dsa-games/components/PracticeInGameBar.tsx",
+        "src/features/dsa-games/data/contentGameLinks.ts"
+      ],
+      "reviewFocus": [
+        "Complexity grading accuracy",
+        "Web problem import validation and SSRF safety",
+        "System design crisis orchestrator scoring",
+        "Bi-directional content and game deep-links"
+      ],
+      "knownEvidence": {
+        "mappedComponents": 11,
+        "mappedDataSources": 12,
+        "mappedApiRoutes": 1,
+        "mappedTestFiles": 1
+      },
+      "requiredEvidence": [
+        "topic-and-subtopic inventory",
+        "lesson-level quality scorecard",
+        "technical accuracy review",
+        "example or simulator fixture validation",
+        "objective-linked assessment",
+        "accessibility review where interactive"
+      ]
+    },
+    {
       "surfaceId": "flight-simulator",
       "title": "SDLC and architecture flight simulator",
       "priority": "P1",

@@ -30,6 +30,7 @@ import codeExecutionRoutes from './server/routes/codeExecutionRoutes';
 import contentBootstrapRoutes from './server/routes/contentBootstrapRoutes';
 import universalSolverRoutes from './server/routes/universalSolverRoutes';
 import systemDesignAiRoutes from './server/routes/systemDesignAiRoutes';
+import dsaGamesAiRoutes from './server/routes/dsaGamesAiRoutes';
 import { seedPlatformContentOnStartup } from './server/db/seedPlatformContent';
 import { attachPairWebSocketServer } from './server/ws/pairRoomServer';
 
@@ -81,6 +82,9 @@ async function startServer() {
 
   // System Design Studio — Server-Side Gemini Architecture Walkthrough SSE API
   app.use('/api/system-design', systemDesignAiRoutes);
+
+  // AlgoForge DSA Games — Web Problem Converter & Solution Research (Google Search Grounding)
+  app.use('/api/dsa-games', dsaGamesAiRoutes);
 
   // 14-Day Company-Specific Sprint Generator & War-Room API
   app.use('/api/sprints', sprintRoutes);

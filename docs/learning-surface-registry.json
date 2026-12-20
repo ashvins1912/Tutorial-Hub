@@ -266,6 +266,48 @@
       "testFiles": []
     },
     {
+      "id": "dsa-games",
+      "title": "DSA games arcade",
+      "kind": "interactive-game",
+      "navigation": "primary",
+      "summary": "Multi-mode learning game engine: drag-and-drop DSA reasoning puzzles, 2D/3D visualizer, web problem converter, sandboxed JS code judge, System Design 1M RPS crisis simulator, SQL Arena, Quiz Blitz, scores, and 18 badges.",
+      "qualityState": "inventory",
+      "verificationState": "not_assessed",
+      "componentPaths": [
+        "src/features/dsa-games/components/DsaGamesStudio.tsx",
+        "src/features/dsa-games/components/FoundationPuzzleStage.tsx",
+        "src/features/dsa-games/components/PatternPipelineStage.tsx",
+        "src/features/dsa-games/components/CodeJudgeStage.tsx",
+        "src/features/dsa-games/components/BadgesGalleryView.tsx",
+        "src/features/dsa-games/components/AlgoVisualizer2D3D.tsx",
+        "src/features/dsa-games/components/ImportProblemModal.tsx",
+        "src/features/dsa-games/components/SystemDesignCrisisGame.tsx",
+        "src/features/dsa-games/components/SqlArenaGame.tsx",
+        "src/features/dsa-games/components/QuizBlitzMode.tsx",
+        "src/features/dsa-games/components/PracticeInGameBar.tsx"
+      ],
+      "dataSources": [
+        "src/features/dsa-games/data/challenges.ts",
+        "src/features/dsa-games/data/badges.ts",
+        "src/features/dsa-games/data/systemDesignScenarios.ts",
+        "src/features/dsa-games/data/sqlChallenges.ts",
+        "src/features/dsa-games/data/quizQuestions.ts",
+        "src/features/dsa-games/data/contentGameLinks.ts",
+        "src/features/dsa-games/engine/complexityJudge.ts",
+        "src/features/dsa-games/engine/scoring.ts",
+        "src/features/dsa-games/engine/codeSandboxRunner.ts",
+        "src/features/dsa-games/engine/visualizerSteps.ts",
+        "src/features/dsa-games/engine/systemDesignSim.ts",
+        "src/features/dsa-games/engine/sqlJudge.ts"
+      ],
+      "apiRoutes": [
+        "server/routes/dsaGamesAiRoutes.ts"
+      ],
+      "testFiles": [
+        "src/features/dsa-games/engine/dsaGames.test.ts"
+      ]
+    },
+    {
       "id": "flight-simulator",
       "title": "SDLC and architecture flight simulator",
       "kind": "simulator",

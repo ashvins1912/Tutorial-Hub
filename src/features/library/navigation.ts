@@ -31,6 +31,7 @@ export type Studio = Exclude<TopView, 'start'>;
 export const studios = {
   workspace: ['dsa', 'DSA curriculum'],
   algorithms: ['dsa', 'Algorithm lab'],
+  'dsa-games': ['dsa', 'Games arcade'],
   'pattern-forge': ['dsa', 'Pattern Forge'],
   roadmap: ['dsa', 'Problem banks'],
   solver: ['dsa', 'Logic solver'],

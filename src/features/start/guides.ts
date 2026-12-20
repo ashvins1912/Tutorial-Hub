@@ -278,6 +278,7 @@ export const studioPrimers: Record<Exclude<TopView, 'start'>, string> = {
   'ai-academy': 'rag',
   workspace: 'collections',
   algorithms: 'binary',
+  'dsa-games': 'hash',
   'fuzzy-search': 'search',
   sprint: 'debug',
   roadmap: 'loops',

@@ -42,6 +42,9 @@ import {
 import { LANGUAGE_CONCEPTS } from './languagesTutorialData';
 import { DESI_MENTAL_MODEL_TOPICS } from './desiMentalModelsData';
 import { STUDIO_KNOWLEDGE_PROFILES } from './knowledgeLinkRegistry';
+import { DSA_GAME_CHALLENGES } from '../features/dsa-games/data/challenges';
+import { SYSTEM_CRISIS_SCENARIOS } from '../features/dsa-games/data/systemDesignScenarios';
+import { SQL_GAME_CHALLENGES } from '../features/dsa-games/data/sqlChallenges';
 import {
   HybridGlobalSearchIndex,
   type GlobalSearchDocument,
@@ -120,6 +123,16 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       studioLabel: 'Algorithms',
       keywords: ['algorithms', 'sorting', 'recursion', 'backtracking', 'graphs', 'dp', 'trees', 'big o'],
       action: { type: 'view', view: 'algorithms' },
+      priority: 12,
+    },
+    {
+      id: 'studio:dsa-games',
+      title: 'AlgoForge Games Arcade (DSA · System Design · SQL · Quiz)',
+      subtitle: 'Drag-and-Drop Puzzles · 1M RPS Crisis Sim · SQL Arena · 18 Badges',
+      summary: 'Multi-mode learning game engine with 10 DSA missions, 2D/3D visualizer, web problem import, sandboxed JS Big-O judge, 4 System Design Crisis sims, 6 SQL Arena challenges, Quiz Blitz, scores, and 18 unlockable badges.',
+      studioLabel: 'Games Arcade',
+      keywords: ['dsa games', 'arcade', 'puzzle', 'drag and drop', 'game', 'badge', 'score', 'code judge', 'time complexity', 'space complexity', '1m rps', 'system design crisis', 'sql arena', 'quiz blitz', 'ddl', 'dml', 'window function'],
+      action: { type: 'view', view: 'dsa-games' },
       priority: 12,
     },
     {
@@ -912,6 +925,61 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       keywords: analogyKeywords,
       desiHook: desi.analogyTagline,
       action: { type: 'hub-tab', view: 'revision', subSection: desi.id },
+      priority: 7,
+    });
+  }
+
+  // 17. AlgoForge Games Arcade items (10 DSA Missions, 4 System Design Crisis Sims, 6 SQL Missions, 3 Quiz Blitz Domains)
+  for (const ch of DSA_GAME_CHALLENGES) {
+    docs.push({
+      id: `game-dsa:${ch.id}`,
+      title: `Play DSA Game: ${ch.title}`,
+      subtitle: `Mission #${ch.number} · ${ch.difficulty} · ${ch.pattern} · ${ch.targetTime}/${ch.targetSpace}`,
+      summary: ch.summary,
+      studioLabel: 'Games Arcade · DSA',
+      category: 'dsa',
+      keywords: ['game', 'play', 'puzzle', 'dsa arcade', ch.pattern, ch.difficulty, ch.title, ch.targetTime, ch.targetSpace],
+      desiHook: ch.desiAnalogy.hook,
+      action: { type: 'game', target: { mode: 'arcade', challengeId: ch.id, stage: 'foundation' } },
+      priority: 8,
+    });
+  }
+  for (const sc of SYSTEM_CRISIS_SCENARIOS) {
+    docs.push({
+      id: `game-sd:${sc.id}`,
+      title: `Play Crisis Sim: ${sc.title}`,
+      subtitle: `${sc.severity} · ${sc.incomingRps.toLocaleString()} RPS · System Design Simulator`,
+      summary: sc.incidentStory,
+      studioLabel: 'Games Arcade · System Design',
+      category: 'system-design',
+      keywords: ['game', 'crisis', 'simulator', 'outage', 'system design', sc.severity, sc.title, '1m rps'],
+      action: { type: 'game', target: { mode: 'system-design', scenarioId: sc.id } },
+      priority: 8,
+    });
+  }
+  for (const sql of SQL_GAME_CHALLENGES) {
+    docs.push({
+      id: `game-sql:${sql.id}`,
+      title: `Play SQL Arena: ${sql.title}`,
+      subtitle: `${sql.category} · ${sql.difficulty} · Interactive SQL Judge`,
+      summary: sql.goalSummary,
+      studioLabel: 'Games Arcade · SQL',
+      category: 'os-db',
+      keywords: ['game', 'sql', 'sql arena', sql.category, sql.difficulty, sql.title, 'ddl', 'dml', 'query'],
+      action: { type: 'game', target: { mode: 'sql', sqlId: sql.id } },
+      priority: 8,
+    });
+  }
+  for (const domain of ['DSA', 'System Design', 'SQL & DB'] as const) {
+    docs.push({
+      id: `game-quiz:${domain.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      title: `Play Quiz Blitz: ${domain}`,
+      subtitle: 'Streak Multiplier Interview Quiz',
+      summary: `Rapid-fire ${domain} interview practice quiz with instant explanations and streak bonus points.`,
+      studioLabel: 'Games Arcade · Quiz Blitz',
+      category: domain === 'DSA' ? 'dsa' : domain === 'System Design' ? 'system-design' : 'os-db',
+      keywords: ['game', 'quiz', 'quiz blitz', 'interview quiz', domain.toLowerCase()],
+      action: { type: 'game', target: { mode: 'quiz', quizDomain: domain } },
       priority: 7,
     });
   }

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Activity, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { Activity, ArrowRight, Eye, EyeOff, Gamepad2, LockKeyhole, Mail } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-export function LoginPage() {
+export function LoginPage({ onOpenLocalArcade }: { onOpenLocalArcade?: () => void }) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -106,6 +106,16 @@ export function LoginPage() {
               <div className="flex items-center gap-3 py-1"><div className="h-px flex-1 bg-slate-800"/><span className="text-xs text-slate-500">OR</span><div className="h-px flex-1 bg-slate-800"/></div>
               <button type="button" disabled={busy} onClick={googleSignIn} className="w-full rounded-xl border border-slate-700 px-4 py-3 font-medium hover:bg-slate-900 disabled:opacity-60">Continue with Google</button>
             </form>
+          )}
+          {onOpenLocalArcade && (
+            <button
+              type="button"
+              onClick={onOpenLocalArcade}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-3 text-sm font-semibold text-sky-300 hover:bg-sky-500/20"
+            >
+              <Gamepad2 className="h-4 w-4" aria-hidden="true" />
+              Play DSA Games Arcade (No Sign-In)
+            </button>
           )}
           <p className="mt-7 text-center text-sm text-slate-400">{mode === 'login' ? "Don't have an account?" : 'Already have an account?'} <button onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setMessage(''); }} className="font-semibold text-sky-400 hover:text-sky-300">{mode === 'login' ? 'Create account' : 'Sign in'}</button></p>
           <p className="mt-8 text-center text-xs text-slate-600">Your password is handled securely by Supabase Auth.</p>

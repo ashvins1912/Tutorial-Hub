@@ -11,6 +11,7 @@ import {
 } from '../types/dsa';
 import { PROBLEMS } from '../data/problems';
 import { INITIAL_BRAIN_PROFILE, SEED_TOPIC_QUIZZES } from '../../server/seed/cognitiveSeed';
+import type { GameLaunchTarget } from '../features/dsa-games/data/contentGameLinks';
 
 export type TopView =
   | 'start'
@@ -20,6 +21,7 @@ export type TopView =
   | 'ai-academy'
   | 'workspace'
   | 'algorithms'
+  | 'dsa-games'
   | 'fuzzy-search'
   | 'sprint'
   | 'roadmap'
@@ -117,8 +119,13 @@ export interface PatternForgeState {
   // Per-problem state
   problemProgress: Record<string, ProblemLocalProgress>;
 
+  // Cross-studio game deep-linking
+  pendingGameLaunch: GameLaunchTarget | null;
+
   // Actions
   setActiveView: (view: TopView) => void;
+  openGame: (target: GameLaunchTarget) => void;
+  clearPendingGameLaunch: () => void;
   setActiveAlgorithmId: (algoId: string) => void;
   setAlgorithmsStudioMode: (
     mode: 'studio' | 'master-73' | 'pattern-drill' | 'sorting-lab' | 'recursion-lab' | 'architecture'
@@ -228,8 +235,11 @@ export const usePatternForgeStore = create<PatternForgeState>((set, get) => ({
   isLoadingProfile: false,
 
   problemProgress: createInitialProgressMap(),
+  pendingGameLaunch: null,
 
   setActiveView: (view) => set({ activeView: view }),
+  openGame: (target) => set({ pendingGameLaunch: target, activeView: 'dsa-games' }),
+  clearPendingGameLaunch: () => set({ pendingGameLaunch: null }),
   setActiveAlgorithmId: (algoId) => set({ activeAlgorithmId: algoId }),
   setAlgorithmsStudioMode: (mode) => set({ algorithmsStudioMode: mode }),
   setActiveArchitectureId: (archId) => set({ activeArchitectureId: archId }),

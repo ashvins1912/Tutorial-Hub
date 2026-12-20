@@ -1,4 +1,5 @@
 import type { TopView } from '../store/usePatternForgeStore';
+import type { GameLaunchTarget } from '../features/dsa-games/data/contentGameLinks';
 import { levenshteinDistance } from './ngramEngine';
 
 export type SearchMatchMode = 'hybrid' | 'context' | 'ngram' | 'word';
@@ -24,7 +25,8 @@ export type GlobalSearchAction =
   | { type: 'pattern28'; patternId: string }
   | { type: 'solver-problem'; title: string; statement: string; difficulty?: 'Easy' | 'Medium' | 'Hard'; topics?: string[] }
   | { type: 'roadmap-tab'; tab: 'patterns28' | 'product-master' | 'bigtech48' | 'highroi45' | 'skilltree' }
-  | { type: 'hub-tab'; view: 'system-design' | 'revision' | 'skill-tree' | 'schemas'; subSection?: string };
+  | { type: 'hub-tab'; view: 'system-design' | 'revision' | 'skill-tree' | 'schemas'; subSection?: string }
+  | { type: 'game'; target: GameLaunchTarget };
 
 export interface GlobalSearchDocument {
   id: string;
