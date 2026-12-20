@@ -54,22 +54,31 @@ import { AIAcademyOfflineRailwayGallery } from './AIAcademyOfflineRailwayGallery
 import { AgenticAiMasterbook200View } from '../../../components/ai/AgenticAiMasterbook200View';
 import { SpringAi2MasterStudio } from '../../../components/ai/SpringAi2MasterStudio';
 import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
+import { AIInteractivePlayground } from '../playground/AIInteractivePlayground';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
-type AcademyWorkspaceMode = 'curriculum' | 'spring-ai-2' | 'agentic-200';
+type AcademyWorkspaceMode = 'playground' | 'curriculum' | 'spring-ai-2' | 'agentic-200';
 type ProgressState = { completed: string[]; quizCorrect: string[]; practiceCompleted: string[]; records: CoachRecord[]; reviewQueue: CoachReview[] };
 
 function emptyProgress(): ProgressState {
   return { completed: [], quizCorrect: [], practiceCompleted: [], records: [], reviewQueue: [] };
 }
 
-export function AIEngineeringAcademy({initialLesson}:{initialLesson?:string} = {}) {
+export function AIEngineeringAcademy({
+  initialLesson,
+  standaloneMode = false,
+}: {
+  initialLesson?: string;
+  standaloneMode?: boolean;
+} = {}) {
   const firstPhase = AI_ENGINEERING_CURRICULUM.find(p=>p.modules.some(m=>m.lessons.some(l=>l.id===initialLesson))) ?? AI_ENGINEERING_CURRICULUM[0];
   const firstModule = firstPhase.modules.find(m=>m.lessons.some(l=>l.id===initialLesson)) ?? firstPhase.modules[0];
   const counts = getAcademyCounts();
   const [progress, setProgress] = useState<ProgressState>(emptyProgress);
-  const [progressStatus, setProgressStatus] = useState('Loading account progress…');
+  const [progressStatus, setProgressStatus] = useState(
+    standaloneMode ? 'Local playground mode · build checklists saved in browser.' : 'Loading account progress…'
+  );
   const [revisionRefresh, setRevisionRefresh] = useState(0);
   const [quizResult, setQuizResult] = useState<boolean | null>(null);
   const [phaseId, setPhaseId] = useState(firstPhase.id);
@@ -80,12 +89,15 @@ export function AIEngineeringAcademy({initialLesson}:{initialLesson?:string} = {
   const [activeStep, setActiveStep] = useState(0);
   const [isPlayingFlow, setIsPlayingFlow] = useState(false);
   const [showHeaderTraffic, setShowHeaderTraffic] = useState(false);
-  const [academyMode, setAcademyMode] = useState<AcademyWorkspaceMode>('curriculum');
+  const [academyMode, setAcademyMode] = useState<AcademyWorkspaceMode>(
+    initialLesson ? 'curriculum' : 'playground'
+  );
   const [answer, setAnswer] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    if (standaloneMode) return;
     let active = true;
     const loadProgress = async () => {
       try {
@@ -110,7 +122,7 @@ export function AIEngineeringAcademy({initialLesson}:{initialLesson?:string} = {
     };
     void loadProgress();
     return () => { active = false; };
-  }, [revisionRefresh]);
+  }, [revisionRefresh, standaloneMode]);
 
   const phase = AI_ENGINEERING_CURRICULUM.find((item) => item.id === phaseId) ?? AI_ENGINEERING_CURRICULUM[0];
   const allLessons = AI_ENGINEERING_CURRICULUM.flatMap((p) => p.modules.flatMap((m) => m.lessons));
@@ -253,51 +265,64 @@ export function AIEngineeringAcademy({initialLesson}:{initialLesson?:string} = {
               />
             </div>
           )}
-          <div className="mt-5 rounded-xl bg-slate-100 dark:bg-slate-800 p-3">
-            <div className="flex justify-between text-xs font-semibold mb-2"><span>Learning progress</span><span className="font-mono tabular-nums">{progress.completed.length}/{total} lessons · {completion}%</span></div>
-            <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-sky-600 rounded-full transition-all" style={{ width: `${completion}%` }}/></div>
-          </div>
+          {academyMode !== 'playground' && (
+            <div className="mt-5 rounded-xl bg-slate-100 dark:bg-slate-800 p-3">
+              <div className="flex justify-between text-xs font-semibold mb-2"><span>Learning progress</span><span className="font-mono tabular-nums">{progress.completed.length}/{total} lessons · {completion}%</span></div>
+              <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-sky-600 rounded-full transition-all" style={{ width: `${completion}%` }}/></div>
+            </div>
+          )}
 
           <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setAcademyMode('playground')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  academyMode === 'playground'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                }`}
+              >
+                5-Phase Visual Playground (30/70)
+              </button>
               <button
                 type="button"
                 onClick={() => setAcademyMode('curriculum')}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                   academyMode === 'curriculum'
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
-                Full Curriculum &amp; Interactive Labs
+                Full Curriculum &amp; Labs
               </button>
               <button
                 type="button"
                 onClick={() => setAcademyMode('spring-ai-2')}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                   academyMode === 'spring-ai-2'
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
-                Spring AI 2.x Visual Simulator (10 Modules)
+                Spring AI 2.x (10 Modules)
               </button>
               <button
                 type="button"
                 onClick={() => setAcademyMode('agentic-200')}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                   academyMode === 'agentic-200'
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
-                Agentic AI Masterbook (200 Interview Q&amp;As)
+                Agentic AI (200 Q&amp;As)
               </button>
             </div>
           </div>
         </section>
 
-        {academyMode !== 'spring-ai-2' && academyMode !== 'agentic-200' && (
+        {academyMode === 'curriculum' && (
           <InlineDesiMentalModelBanner
             domain="ai-llm"
             subjectLabel={`${phase.title} · ${lesson.title}`}
@@ -305,7 +330,21 @@ export function AIEngineeringAcademy({initialLesson}:{initialLesson?:string} = {
           />
         )}
 
-        {academyMode === 'spring-ai-2' ? (
+        {academyMode === 'playground' ? (
+          <AIInteractivePlayground
+            onOpenCurriculumLesson={(targetLessonId) => {
+              const target = allLessons.find((item) => item.id === targetLessonId);
+              if (target) {
+                const targetPhase = AI_ENGINEERING_CURRICULUM.find((p) =>
+                  p.modules.some((m) => m.lessons.some((l) => l.id === targetLessonId))
+                );
+                if (targetPhase) setPhaseId(targetPhase.id);
+                selectLesson(target);
+              }
+              setAcademyMode('curriculum');
+            }}
+          />
+        ) : academyMode === 'spring-ai-2' ? (
           <SpringAi2MasterStudio />
         ) : academyMode === 'agentic-200' ? (
           <AgenticAiMasterbook200View />

@@ -31,6 +31,13 @@ const LazyFdeEngineeringAcademy = withLazyStudio(
     })),
   { studioName: 'Forward Deployed Engineer (FDE) Academy' }
 );
+const LazyAIEngineeringAcademy = withLazyStudio(
+  () =>
+    import('../features/ai-academy/components/AIEngineeringAcademy').then((m) => ({
+      default: m.AIEngineeringAcademy,
+    })),
+  { studioName: 'AI Engineering Academy & Playground' }
+);
 
 const PENDING_INVITE_STORAGE_KEY = 'pf_pending_invite_code';
 
@@ -73,12 +80,16 @@ export function AuthGate() {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('view') === 'fde-academy';
   });
+  const [localAiAcademyOpen, setLocalAiAcademyOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('view') === 'ai-academy';
+  });
 
   useEffect(() => {
-    if (localFdeOpen && pendingGameLaunch) {
+    if ((localFdeOpen || localAiAcademyOpen) && pendingGameLaunch) {
       setLocalArcadeOpen(true);
     }
-  }, [localFdeOpen, pendingGameLaunch]);
+  }, [localFdeOpen, localAiAcademyOpen, pendingGameLaunch]);
 
   // Capture any ?invite=CODE query param before login/signup redirects
   useEffect(() => {
@@ -209,6 +220,18 @@ export function AuthGate() {
           onBack={() => setLocalFdeOpen(false)}
         >
           <LazyFdeEngineeringAcademy />
+        </StandaloneShell>
+      );
+    }
+    if (localAiAcademyOpen) {
+      return (
+        <StandaloneShell
+          modeLabel="Local AI Engineering Playground · saved in browser"
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onBack={() => setLocalAiAcademyOpen(false)}
+        >
+          <LazyAIEngineeringAcademy standaloneMode />
         </StandaloneShell>
       );
     }
