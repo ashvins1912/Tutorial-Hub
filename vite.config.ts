@@ -31,6 +31,55 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+        '@shell': path.resolve(__dirname, 'src/shell'),
+        '@design-system': path.resolve(__dirname, 'src/components/ui'),
+        '@hoc': path.resolve(__dirname, 'src/components/hoc'),
+        '@core': path.resolve(__dirname, 'src/core'),
+        '@mfe': path.resolve(__dirname, 'src/features'),
+        '@shared': path.resolve(__dirname, 'src/shared'),
+      },
+    },
+    build: {
+      target: 'es2022',
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) {
+                return 'vendor-react';
+              }
+              if (id.includes('lucide-react')) return 'vendor-icons';
+              if (id.includes('zustand')) return 'vendor-state';
+              if (id.includes('@dnd-kit')) return 'vendor-dnd';
+              if (id.includes('@xyflow')) return 'vendor-flow';
+              if (id.includes('/motion') || id.includes('framer-motion')) return 'vendor-motion';
+              if (id.includes('@supabase')) return 'vendor-auth';
+            }
+            if (id.includes('src/data/canonicalDataRegistry')) return 'data-registry';
+            if (id.includes('src/data/dsaCompleteLessons') || id.includes('src/data/dsaLineByLinePatterns')) {
+              return 'data-dsa-lessons';
+            }
+            if (
+              id.includes('src/data/algorithmsCatalog') ||
+              id.includes('src/data/algorithmsMaster') ||
+              id.includes('src/data/algorithmMasterMetadata') ||
+              id.includes('src/data/algorithmsSpecialistPack') ||
+              id.includes('src/data/algorithmsPracticeExtras')
+            ) {
+              return 'data-algorithms';
+            }
+            if (
+              id.includes('src/data/caseStudies30MasterbookData') ||
+              id.includes('src/data/realWorldSystemBlueprintsData') ||
+              id.includes('src/data/realWorldPlaygroundBlueprints') ||
+              id.includes('src/data/systemDesignMockInterviewData') ||
+              id.includes('src/data/systemDesignHandbookData')
+            ) {
+              return 'data-system-design';
+            }
+            return undefined;
+          },
+        },
       },
     },
     server: {

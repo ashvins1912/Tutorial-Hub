@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const curriculum = await readFile(new URL('../../src/features/library/microservicesCurriculum.ts',import.meta.url),'utf8');
 const component = curriculum + await readFile(new URL('../../src/components/MicroservicesEngineeringAcademy.tsx', import.meta.url), 'utf8');
 const app = await readFile(new URL('../../src/App.tsx', import.meta.url), 'utf8');
+const microFrontends = await readFile(new URL('../../src/shell/microFrontends.ts', import.meta.url), 'utf8');
 const store = await readFile(new URL('../../src/store/usePatternForgeStore.ts', import.meta.url), 'utf8');
 
 test('microservices academy defines all five curriculum phases and 29 lessons', () => {
@@ -28,9 +29,10 @@ test('microservices academy covers the required architecture patterns', () => {
 });
 
 test('academy is reachable from application navigation and registered in TopView', () => {
-  assert.ok(app.includes("id: 'microservices', label: 'Microservices'"));
-  assert.ok(app.includes("import('./components/MicroservicesEngineeringAcademy')"));
-  assert.ok(app.includes("activeView === 'microservices' && <MicroservicesEngineeringAcademy "));
+  assert.ok(microFrontends.includes("id: 'microservices', label: 'Microservices'"));
+  assert.ok(microFrontends.includes("import('../components/MicroservicesEngineeringAcademy')"));
+  assert.ok(app.includes("activeView === 'microservices'"));
+  assert.ok(app.includes('<MicroFrontends.MicroservicesEngineeringAcademy'));
   assert.ok(store.includes("| 'microservices'"));
 });
 

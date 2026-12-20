@@ -19,6 +19,24 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@shell/*": [
+        "./src/shell/*"
+      ],
+      "@design-system/*": [
+        "./src/components/ui/*"
+      ],
+      "@hoc/*": [
+        "./src/components/hoc/*"
+      ],
+      "@core/*": [
+        "./src/core/*"
+      ],
+      "@mfe/*": [
+        "./src/features/*"
+      ],
+      "@shared/*": [
+        "./src/shared/*"
       ]
     },
     "allowImportingTsExtensions": true,

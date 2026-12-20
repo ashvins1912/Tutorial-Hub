@@ -245,23 +245,40 @@ async function importWithRetry<T>(
   throw lastError;
 }
 
+export type PreloadableComponent<P> = ComponentType<P> & {
+  preload: () => Promise<void>;
+};
+
 /**
  * Resilient Code-Splitting HOC for top-level studios and heavy inner sub-tabs.
  * Features:
  * - Automatic retry with backoff on transient network hiccups
  * - Guarded one-shot page refresh on stale deployment chunk mismatches
  * - Fresh React.lazy instantiation on manual Retry so rejected promises are never stuck
+ * - `.preload()` hook for hover/focus micro-frontend chunk prefetching
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function withLazyStudio<T extends ComponentType<any>>(
   loader: () => Promise<{ default: T }>,
   options: StudioBoundaryOptions
-): ComponentType<React.ComponentProps<T>> {
+): PreloadableComponent<React.ComponentProps<T>> {
+  let cachedPromise: Promise<{ default: T }> | null = null;
+
+  const loadOnce = (): Promise<{ default: T }> => {
+    if (!cachedPromise) {
+      cachedPromise = importWithRetry(loader).catch((err) => {
+        cachedPromise = null;
+        throw err;
+      });
+    }
+    return cachedPromise;
+  };
+
   const LazyBoundedComponent: React.FC<React.ComponentProps<T>> = (props) => {
     const [retryEpoch, setRetryEpoch] = useState(0);
 
     const LazyModule = useMemo(
-      () => lazy(() => importWithRetry(loader)),
+      () => lazy(() => (retryEpoch === 0 ? loadOnce() : importWithRetry(loader))),
       // Re-create React.lazy on retry so React drops any cached rejection
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [retryEpoch]
@@ -270,7 +287,10 @@ export function withLazyStudio<T extends ComponentType<any>>(
     return (
       <StudioErrorBoundary
         studioName={options.studioName}
-        onRetryReset={() => setRetryEpoch((prev) => prev + 1)}
+        onRetryReset={() => {
+          cachedPromise = null;
+          setRetryEpoch((prev) => prev + 1);
+        }}
       >
         <Suspense
           fallback={options.fallback ?? <StudioLoadingSkeleton label={options.studioName} />}
@@ -281,6 +301,12 @@ export function withLazyStudio<T extends ComponentType<any>>(
     );
   };
 
-  LazyBoundedComponent.displayName = `withLazyStudio(${options.studioName})`;
-  return LazyBoundedComponent;
+  const Preloadable = LazyBoundedComponent as PreloadableComponent<React.ComponentProps<T>>;
+  Preloadable.displayName = `withLazyStudio(${options.studioName})`;
+  Preloadable.preload = () =>
+    loadOnce()
+      .then(() => undefined)
+      .catch(() => undefined);
+
+  return Preloadable;
 }

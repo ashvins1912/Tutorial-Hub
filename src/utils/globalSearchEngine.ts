@@ -69,6 +69,11 @@ interface IndexedDocument {
   titleTokens: string[];
   keywordTokens: string[];
   bodyTokens: string[];
+  titleTokenSet: Set<string>;
+  titleStemSet: Set<string>;
+  keywordTokenSet: Set<string>;
+  keywordStemSet: Set<string>;
+  bodyTokenSet: Set<string>;
   allTokenSet: Set<string>;
   titleTrigrams: Set<string>;
   titleBigrams: Set<string>;
@@ -282,12 +287,17 @@ export class HybridGlobalSearchIndex {
       const titleTokens = tokenizeWords(`${titleNorm} ${subtitleNorm}`);
       const keywordTokens = tokenizeWords(`${keywordsNorm} ${studioNorm}`);
       const bodyTokens = tokenizeWords(summaryNorm);
+      const titleTokenSet = new Set(titleTokens);
+      const titleStemSet = new Set(titleTokens.map(lightStem));
+      const keywordTokenSet = new Set(keywordTokens);
+      const keywordStemSet = new Set(keywordTokens.map(lightStem));
+      const bodyTokenSet = new Set(bodyTokens);
       const allTokenSet = new Set<string>([
         ...titleTokens,
         ...keywordTokens,
         ...bodyTokens,
-        ...titleTokens.map(lightStem),
-        ...keywordTokens.map(lightStem),
+        ...titleStemSet,
+        ...keywordStemSet,
       ]);
 
       const titleTrigrams = buildCharNGrams(`${titleNorm} ${subtitleNorm}`, 3);
@@ -309,6 +319,11 @@ export class HybridGlobalSearchIndex {
         titleTokens,
         keywordTokens,
         bodyTokens,
+        titleTokenSet,
+        titleStemSet,
+        keywordTokenSet,
+        keywordStemSet,
+        bodyTokenSet,
         allTokenSet,
         titleTrigrams,
         titleBigrams,
@@ -382,7 +397,7 @@ export class HybridGlobalSearchIndex {
         for (let cid = 0; cid < NORMALIZED_CLUSTERS.length; cid++) {
           for (const term of NORMALIZED_CLUSTERS[cid]) {
             if (term.includes(' ') || Math.abs(term.length - qt.length) > 1) continue;
-            if (levenshteinDistance(qt, term) <= 1) {
+            if (levenshteinDistance(qt, term, 1) <= 1) {
               queryClusters.add(cid);
               break;
             }
@@ -469,11 +484,11 @@ export class HybridGlobalSearchIndex {
         const qt = activeTokens[tIdx];
         const qStem = stemmedQueryTokens[tIdx];
 
-        const inTitleExact = entry.titleTokens.includes(qt) || entry.titleTokens.some((w) => lightStem(w) === qStem);
+        const inTitleExact = entry.titleTokenSet.has(qt) || entry.titleStemSet.has(qStem);
         const inTitlePrefix = !inTitleExact && entry.titleTokens.some((w) => w.startsWith(qt) || (qt.length >= 3 && w.includes(qt)));
-        const inKeywordExact = entry.keywordTokens.includes(qt) || entry.keywordTokens.some((w) => lightStem(w) === qStem);
+        const inKeywordExact = entry.keywordTokenSet.has(qt) || entry.keywordStemSet.has(qStem);
         const inKeywordPrefix = !inKeywordExact && entry.keywordTokens.some((w) => w.startsWith(qt));
-        const inBody = entry.bodyTokens.includes(qt) || (qt.length >= 3 && entry.summaryNorm.includes(qt));
+        const inBody = entry.bodyTokenSet.has(qt) || (qt.length >= 3 && entry.summaryNorm.includes(qt));
 
         if (inTitleExact) {
           tokenHits++;
@@ -517,7 +532,7 @@ export class HybridGlobalSearchIndex {
         const maxEdits = qt.length <= 4 ? 1 : 2;
         for (const dt of entry.titleTokens) {
           if (Math.abs(dt.length - qt.length) > maxEdits) continue;
-          const dist = levenshteinDistance(qt, dt);
+          const dist = levenshteinDistance(qt, dt, maxEdits);
           if (dist <= maxEdits) {
             const sim = 1 - dist / Math.max(qt.length, dt.length);
             if (sim > bestFuzzyWordSim) {
@@ -529,7 +544,7 @@ export class HybridGlobalSearchIndex {
         if (bestFuzzyWordSim < 0.85) {
           for (const kt of entry.keywordTokens) {
             if (Math.abs(kt.length - qt.length) > maxEdits) continue;
-            const dist = levenshteinDistance(qt, kt);
+            const dist = levenshteinDistance(qt, kt, maxEdits);
             if (dist <= maxEdits) {
               const sim = (1 - dist / Math.max(qt.length, kt.length)) * 0.9;
               if (sim > bestFuzzyWordSim) {

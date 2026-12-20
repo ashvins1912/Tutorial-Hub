@@ -1,0 +1,12 @@
+{
+  "name": "PatternForge DSA",
+  "short_name": "PatternForge",
+  "description": "Interactive problem decoding, algorithm mastery, system design crisis sims, and zero-LLM intelligence studio.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0f172a",
+  "background_color": "#020617",
+  "categories": ["education", "developer", "productivity"],
+  "icons": []
+}

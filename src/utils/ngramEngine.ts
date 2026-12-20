@@ -273,19 +273,70 @@ export function runBpeMerges(raw: string, rounds = 4): BpeMergeStep[] {
 // STAGE 2: SIMILARITY & DISTANCE METRICS (12 Algorithms)
 // ============================================================================
 
-export function levenshteinDistance(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+export function levenshteinDistance(a: string, b: string, maxDist?: number): number {
+  if (a === b) return 0;
+  let m = a.length;
+  let n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  // Always iterate over the shorter string for O(min(m, n)) working memory
+  if (m > n) {
+    const tmpStr = a;
+    a = b;
+    b = tmpStr;
+    const tmpLen = m;
+    m = n;
+    n = tmpLen;
+  }
+
+  if (maxDist !== undefined && n - m > maxDist) {
+    return maxDist + 1;
+  }
+
+  // Trim shared prefix and suffix to shrink the inner DP band in O(m)
+  let start = 0;
+  while (start < m && a.charCodeAt(start) === b.charCodeAt(start)) {
+    start++;
+  }
+  while (m > start && n > start && a.charCodeAt(m - 1) === b.charCodeAt(n - 1)) {
+    m--;
+    n--;
+  }
+
+  const lenA = m - start;
+  const lenB = n - start;
+  if (lenA === 0) return lenB;
+  if (lenB === 0) return lenA;
+  if (maxDist !== undefined && lenB - lenA > maxDist) {
+    return maxDist + 1;
+  }
+
+  // Rolling 1D typed array eliminates 2D matrix heap allocations
+  const prev = new Uint16Array(lenA + 1);
+  for (let i = 0; i <= lenA; i++) prev[i] = i;
+
+  for (let j = 1; j <= lenB; j++) {
+    const bj = b.charCodeAt(start + j - 1);
+    let diag = prev[0];
+    prev[0] = j;
+    let rowMin = j;
+
+    for (let i = 1; i <= lenA; i++) {
+      const up = prev[i];
+      const cost = a.charCodeAt(start + i - 1) === bj ? 0 : 1;
+      const val = Math.min(up + 1, prev[i - 1] + 1, diag + cost);
+      prev[i] = val;
+      diag = up;
+      if (val < rowMin) rowMin = val;
+    }
+
+    if (maxDist !== undefined && rowMin > maxDist) {
+      return maxDist + 1;
     }
   }
-  return dp[m][n];
+
+  return prev[lenA];
 }
 
 function charSim(g1: string, g2: string): number {

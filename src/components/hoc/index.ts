@@ -5,6 +5,7 @@ export {
   isDynamicImportError,
   triggerOneShotChunkReload,
   type StudioBoundaryOptions,
+  type PreloadableComponent,
 } from './withStudioBoundary';
 export { withAsyncCatalog, type InjectedCatalogProps } from './withAsyncCatalog';
 export {

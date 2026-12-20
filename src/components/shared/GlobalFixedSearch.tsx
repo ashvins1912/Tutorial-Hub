@@ -188,8 +188,13 @@ export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }
       }
     };
 
+    const handleExternalOpen = () => setOpen(true);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('patternforge:open-global-search', handleExternalOpen);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('patternforge:open-global-search', handleExternalOpen);
+    };
   }, [open]);
 
   // Auto-focus input when opened
@@ -305,7 +310,7 @@ export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }
       {/* Leave the lesson controls unobstructed in guided study. */}
       <div className={inlineLauncher
         ? 'mx-auto flex w-full max-w-[1920px] justify-end px-3 pt-3 sm:px-6'
-        : 'fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5'}>
+        : 'hidden fixed bottom-5 right-5 z-40 lg:block'}>
         <button
           type="button"
           onClick={() => setOpen(true)}
