@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DSA_GAME_CHALLENGES } from '../data/challenges';
 import { BADGES_CATALOG, evaluateUnlockedBadges } from '../data/badges';
-import { SYSTEM_CRISIS_SCENARIOS } from '../data/systemDesignScenarios';
+import { ALL_SYSTEM_CRISIS_SCENARIOS as SYSTEM_CRISIS_SCENARIOS } from '../data/allSystemDesignScenarios';
+import { buildFullAppQuizDeck, buildMasteryCatalog, buildMasteryTrackSummaries } from './fullContentGameBuilder';
+import { convertProblemOffline } from './offlineProblemConverter';
 import { SQL_GAME_CHALLENGES } from '../data/sqlChallenges';
 import { QUIZ_BLITZ_QUESTIONS } from '../data/quizQuestions';
 import {
@@ -252,7 +254,7 @@ test('scoring, grade thresholds, XP levels, and badge unlocking behave predictab
 
   const lvl = getLevelFromXp(state.xp);
   assert.ok(lvl.level >= 2);
-  assert.ok(BADGES_CATALOG.length === 18);
+  assert.equal(BADGES_CATALOG.length, 22);
 
   // Idempotency check on evaluateUnlockedBadges
   const reeval = evaluateUnlockedBadges(state, DSA_GAME_CHALLENGES);
@@ -306,7 +308,7 @@ test('2D/3D visualizer generates step frames for every built-in challenge and fa
 });
 
 test('System Design crisis simulator passes optimal architectures and rejects trap mitigations', () => {
-  assert.equal(SYSTEM_CRISIS_SCENARIOS.length, 4);
+  assert.equal(SYSTEM_CRISIS_SCENARIOS.length, 12);
 
   for (const sc of SYSTEM_CRISIS_SCENARIOS) {
     const nonTraps = sc.mitigations.filter((m) => !m.isTrap).map((m) => m.id);
@@ -373,6 +375,38 @@ test('Quiz Blitz question bank and new mode badges unlock accurately', () => {
   assert.ok(unlocked.includes('sql-architect'));
   assert.ok(unlocked.includes('window-wizard'));
   assert.ok(unlocked.includes('quiz-blitz-champ'));
+
+  // Verify full-app quiz deck, linked mastery catalog, and offline problem converter
+  const deck = buildFullAppQuizDeck();
+  assert.ok(deck.length >= 250, `Expected 250+ verified quiz questions, got ${deck.length}`);
+  for (const q of deck) {
+    assert.ok(q.options.length >= 2, `${q.id}: needs >= 2 options`);
+    assert.ok(q.correctIndex >= 0 && q.correctIndex < q.options.length, `${q.id}: invalid correctIndex`);
+  }
+
+  const catalog = buildMasteryCatalog();
+  assert.ok(catalog.length >= 300, `Expected 300+ linked mastery items, got ${catalog.length}`);
+  const tracks = buildMasteryTrackSummaries();
+  assert.equal(tracks.length, 10);
+
+  const offline = convertProblemOffline({
+    platform: 'LeetCode',
+    query: 'Best Time to Buy and Sell Stock',
+    statement: 'Given prices array, maximize single buy/sell profit in O(n) time and O(1) space.',
+  });
+  assert.ok(offline.title.includes('Buy and Sell Stock'));
+  assert.ok(offline.foundationCards.length >= 4);
+  assert.ok(offline.pipelineBlocks.length >= 4);
+
+  // Verify 4 new full-app mastery badges unlock accurately
+  state.sdClearedIds = SYSTEM_CRISIS_SCENARIOS.slice(0, 8).map((s) => s.id);
+  state.quizDomainsCleared = ['DSA', 'System Design', 'Case Studies', 'SQL & DB', 'OS Internals', 'Networking'];
+  state.masteredTopicIds = catalog.slice(0, 25).map((i) => i.id);
+  const fullUnlocked = evaluateUnlockedBadges(state, DSA_GAME_CHALLENGES);
+  assert.ok(fullUnlocked.includes('dsa-28-tactician'));
+  assert.ok(fullUnlocked.includes('sd-30-architect'));
+  assert.ok(fullUnlocked.includes('full-stack-polymath'));
+  assert.ok(fullUnlocked.includes('app-mastery-legend'));
 });
 
 test('bi-directional Content <-> Game links cover every mission, scenario, SQL challenge, quiz domain, and non-game view', () => {
@@ -406,7 +440,19 @@ test('bi-directional Content <-> Game links cover every mission, scenario, SQL c
     assert.ok(link.label.length > 0);
   }
 
-  for (const domain of ['ALL', 'DSA', 'System Design', 'SQL & DB'] as const) {
+  for (const domain of [
+    'ALL',
+    'DSA',
+    'System Design',
+    'Case Studies',
+    'SQL & DB',
+    'OS Internals',
+    'Networking',
+    'Cloud & DevOps',
+    'OOD & SOLID',
+    'AI Engineering',
+    'Desi Models',
+  ] as const) {
     assert.ok(QUIZ_DOMAIN_CONTENT_LINKS[domain], `Missing quiz content link for ${domain}`);
   }
 

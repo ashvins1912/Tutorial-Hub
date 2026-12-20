@@ -215,6 +215,8 @@ export interface DsaGamesPersistedState {
   customChallenges?: DsaGameChallenge[];
   sdClearedIds?: string[];
   sqlClearedIds?: string[];
+  masteredTopicIds?: string[];
+  quizDomainsCleared?: string[];
   quizBestScore?: number;
   muted: boolean;
 }
@@ -358,7 +360,17 @@ export interface SqlJudgeResult {
 }
 
 /* ---------- Quiz Blitz Types ---------- */
-export type QuizDomain = 'DSA' | 'System Design' | 'SQL & DB';
+export type QuizDomain =
+  | 'DSA'
+  | 'System Design'
+  | 'Case Studies'
+  | 'SQL & DB'
+  | 'OS Internals'
+  | 'Networking'
+  | 'Cloud & DevOps'
+  | 'OOD & SOLID'
+  | 'AI Engineering'
+  | 'Desi Models';
 
 export interface QuizQuestionItem {
   id: string;
@@ -368,6 +380,12 @@ export interface QuizQuestionItem {
   options: string[];
   correctIndex: number;
   explanation: string;
+  /** Optional reference ID linking to a specific pattern, concept, case study, or module for mastery tracking. */
+  sourceRefId?: string;
+  /** Optional direct navigation link back to the source lesson/studio. */
+  contentView?: string;
+  contentLabel?: string;
+  contentSubSection?: string;
 }
 
-export type GameModeId = 'arcade' | 'system-design' | 'sql' | 'quiz';
+export type GameModeId = 'arcade' | 'system-design' | 'sql' | 'quiz' | 'mastery';

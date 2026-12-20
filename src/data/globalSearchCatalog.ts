@@ -43,7 +43,7 @@ import { LANGUAGE_CONCEPTS } from './languagesTutorialData';
 import { DESI_MENTAL_MODEL_TOPICS } from './desiMentalModelsData';
 import { STUDIO_KNOWLEDGE_PROFILES } from './knowledgeLinkRegistry';
 import { DSA_GAME_CHALLENGES } from '../features/dsa-games/data/challenges';
-import { SYSTEM_CRISIS_SCENARIOS } from '../features/dsa-games/data/systemDesignScenarios';
+import { ALL_SYSTEM_CRISIS_SCENARIOS as SYSTEM_CRISIS_SCENARIOS } from '../features/dsa-games/data/allSystemDesignScenarios';
 import { SQL_GAME_CHALLENGES } from '../features/dsa-games/data/sqlChallenges';
 import {
   HybridGlobalSearchIndex,

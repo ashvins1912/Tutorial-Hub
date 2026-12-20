@@ -206,6 +206,52 @@ export const SD_SCENARIO_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
     label: 'Circuit Breakers, DLQ & Backpressure',
     summary: 'Master exponential backoff with jitter, dead-letter queues, and idempotency.',
   },
+  'upi-timeout-reconcile': {
+    view: 'system-design',
+    label: 'UPI Real-Time Payment Architecture',
+    summary: 'Review NPCI hub switching, atomic txn_id idempotency, and T+0 reconciliation.',
+    subSection: 'case-studies-30',
+  },
+  'uber-gps-ingestion-flood': {
+    view: 'system-design',
+    label: 'Uber Geospatial Dispatch & H3 Indexing',
+    summary: 'Learn how H3/Geohash spatial sharding and Kafka handle 500K GPS pings/sec.',
+    subSection: 'case-studies-30',
+  },
+  'whatsapp-ws-crash': {
+    view: 'full-stack',
+    label: 'WebSockets, Presence & Offline Inbox',
+    summary: 'Explore persistent socket gateways, Redis session registries, and message ordering.',
+  },
+  'video-cdn-spike': {
+    view: 'system-design',
+    label: 'Netflix / YouTube Adaptive Video Streaming',
+    summary: 'Study multi-tier CDNs, origin shields, and HLS/DASH adaptive bitrate ladders.',
+    subSection: 'case-studies-30',
+  },
+  'distributed-rate-limit-ddos': {
+    view: 'system-design',
+    label: 'Distributed Rate Limiter & WAF Design',
+    summary: 'Compare token bucket, sliding-window Redis Lua scripts, and consistent hashing.',
+    subSection: 'concepts-30',
+  },
+  'llm-gpu-oom-crisis': {
+    view: 'ai-engineering',
+    label: 'LLM Serving, Semantic Cache & Batching',
+    summary: 'Deep dive into paged KV-caches, continuous batching, and tenant token quotas.',
+  },
+  'pg-pool-lock-storm': {
+    view: 'db-internals',
+    label: 'Postgres Pooling, ESR Indexes & Locks',
+    summary: 'Learn PgBouncer transaction pooling, MVCC locks, and read-replica routing.',
+    subSection: 'query-pipeline',
+  },
+  'url-shortener-cache-penetration': {
+    view: 'system-design',
+    label: 'URL Shortener, Bloom Filters & Base62',
+    summary: 'Stop bogus key penetration floods with Bloom filters and single-flight caches.',
+    subSection: 'concepts-30',
+  },
 };
 
 export const SQL_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
@@ -250,7 +296,7 @@ export const QUIZ_DOMAIN_CONTENT_LINKS: Record<'ALL' | QuizDomain, ContentLinkTa
   ALL: {
     view: 'revision',
     label: 'Quick Revision & 60 Desi Models',
-    summary: 'Review rapid cheatsheets across DSA, System Design, and SQL fundamentals.',
+    summary: 'Review rapid cheatsheets across DSA, System Design, and core CS fundamentals.',
   },
   DSA: {
     view: 'algorithms',
@@ -259,13 +305,49 @@ export const QUIZ_DOMAIN_CONTENT_LINKS: Record<'ALL' | QuizDomain, ContentLinkTa
   },
   'System Design': {
     view: 'system-design',
-    label: 'System Design Studio',
+    label: '30 System Design Concepts',
     summary: 'Study distributed traffic, caching, queues, idempotency, and scale blueprints.',
+  },
+  'Case Studies': {
+    view: 'system-design',
+    label: '30 Real-Time Case Studies',
+    summary: 'Walk through UPI, Uber, WhatsApp, Netflix, Stripe, Airbnb & more.',
+    subSection: 'case-studies-30',
   },
   'SQL & DB': {
     view: 'db-internals',
     label: 'Database Internals & SQL Lab',
     summary: 'Brush up on B+ Tree indexing, ESR rules, joins, window functions, and WAL.',
+  },
+  'OS Internals': {
+    view: 'os-internals',
+    label: 'Operating Systems Studio',
+    summary: 'Review scheduling, paging, threads, deadlocks, and kernel/user mode transitions.',
+  },
+  Networking: {
+    view: 'full-stack',
+    label: 'Networking & Internet-to-Pixels',
+    summary: 'Trace OSI layers, TCP/UDP, TLS, DNS, HTTP/3, and WebSockets end-to-end.',
+  },
+  'Cloud & DevOps': {
+    view: 'devops-cloud',
+    label: 'Cloud, CI/CD & DevOps Studio',
+    summary: 'Explore canary, blue-green, CI/CD stages, and resilient Kubernetes rollouts.',
+  },
+  'OOD & SOLID': {
+    view: 'ood',
+    label: 'OOPs, SOLID & GoF Studio',
+    summary: 'Master clean class boundaries, design patterns, and architectural trade-offs.',
+  },
+  'AI Engineering': {
+    view: 'ai-engineering',
+    label: 'AI Engineering Academy',
+    summary: 'Review RAG, feature scaling, evaluation, batching, and production inference.',
+  },
+  'Desi Models': {
+    view: 'revision',
+    label: '60 Desi Mental Models',
+    summary: 'Revise unforgettable everyday analogies mapped to engineering systems.',
   },
 };
 
@@ -451,7 +533,7 @@ export const VIEW_TO_GAME_LINKS: Record<Exclude<TopView, 'dsa-games'>, ViewToGam
   },
   'skill-tree': {
     headline: 'Unlock Arcade badges as you climb the skill tree',
-    description: 'Earn 18 badges across DSA missions, 1M RPS survival, SQL mastery, and Quiz Blitz.',
+    description: 'Earn 22 badges across DSA missions, 12 Crisis Sims, SQL mastery, Quiz Blitz, and Full App Mastery.',
     primaryCta: 'Open Games Arcade',
     target: { mode: 'arcade', challengeId: 'two-sum', stage: 'foundation' },
     secondaryCta: 'SQL Arena',

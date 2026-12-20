@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import { SYSTEM_CRISIS_SCENARIOS } from '../data/systemDesignScenarios';
+import { ALL_SYSTEM_CRISIS_SCENARIOS as SYSTEM_CRISIS_SCENARIOS } from '../data/allSystemDesignScenarios';
 import { SD_SCENARIO_CONTENT_LINKS, type ContentLinkTarget } from '../data/contentGameLinks';
 import { evaluateSystemScenario } from '../engine/systemDesignSim';
 import type { MitigationLayer, SystemSimEvaluation } from '../types';

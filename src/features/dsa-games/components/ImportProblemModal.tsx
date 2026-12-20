@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Globe, Loader2, Sparkles, X } from 'lucide-react';
+import { convertProblemOffline } from '../engine/offlineProblemConverter';
 import type { DsaGameChallenge } from '../types';
 
 interface ImportProblemModalProps {
@@ -51,35 +52,16 @@ export function ImportProblemModal({ open, onClose, onImported }: ImportProblemM
     setPreview(null);
 
     try {
-      const response = await fetch('/api/dsa-games/import-problem', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          platform,
-          query: trimmed,
-          url: url.trim() || undefined,
-          statement: statement.trim() || undefined,
-        }),
+      // 100% free, instant, zero-LLM, zero-integration local match against 28 DSA patterns + 94 algorithms + built-in Arcade challenges
+      const localChallenge = convertProblemOffline({
+        platform,
+        query: trimmed,
+        url: url.trim() || undefined,
+        statement: statement.trim() || undefined,
       });
-
-      const data = (await response.json().catch(() => ({}))) as {
-        challenge?: DsaGameChallenge;
-        error?: string;
-        detail?: string;
-      };
-
-      if (!response.ok || !data.challenge) {
-        setError(
-          data.error ||
-            data.detail ||
-            `Could not convert problem right now (HTTP ${response.status}).`,
-        );
-        return;
-      }
-
-      setPreview(data.challenge);
-    } catch {
-      setError('Network error while contacting the server problem converter.');
+      setPreview(localChallenge);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to convert problem locally.');
     } finally {
       setLoading(false);
     }
@@ -116,7 +98,7 @@ export function ImportProblemModal({ open, onClose, onImported }: ImportProblemM
                 Import Problem to Game
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Fetch from LeetCode, GeeksforGeeks, NeetCode, TakeUForward, or any URL with web search grounding
+                100% free &amp; instant offline match — converts any LeetCode, GFG, NeetCode, or TUF problem using all 28 DSA patterns &amp; 94 local algorithm guides (no API key or LLM needed)
               </p>
             </div>
           </div>
@@ -235,21 +217,30 @@ export function ImportProblemModal({ open, onClose, onImported }: ImportProblemM
               {preview.sourceMeta?.citations && preview.sourceMeta.citations.length > 0 && (
                 <div className="mt-3 border-t border-emerald-200 pt-2.5 dark:border-emerald-800/60">
                   <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
-                    Grounded Web Citations
+                    Matched Knowledge Sources
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-2">
-                    {preview.sourceMeta.citations.slice(0, 4).map((c) => (
-                      <a
-                        key={c.url}
-                        href={c.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-slate-900 dark:text-emerald-300"
-                      >
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        {c.title.slice(0, 36)}
-                      </a>
-                    ))}
+                    {preview.sourceMeta.citations.slice(0, 4).map((c) =>
+                      c.url.startsWith('#local-') ? (
+                        <span
+                          key={c.title}
+                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-700 dark:bg-slate-900 dark:text-emerald-300"
+                        >
+                          {c.title.slice(0, 44)}
+                        </span>
+                      ) : (
+                        <a
+                          key={c.url}
+                          href={c.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-slate-900 dark:text-emerald-300"
+                        >
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          {c.title.slice(0, 36)}
+                        </a>
+                      ),
+                    )}
                   </div>
                 </div>
               )}

@@ -57,12 +57,14 @@ import { ImportProblemModal } from './ImportProblemModal';
 import { SystemDesignCrisisGame } from './SystemDesignCrisisGame';
 import { SqlArenaGame } from './SqlArenaGame';
 import { QuizBlitzMode } from './QuizBlitzMode';
+import { MasteryMatrixView } from './MasteryMatrixView';
 
 const MODE_TABS: Array<{ id: GameModeId; label: string; icon: typeof Gamepad2 }> = [
   { id: 'arcade', label: 'DSA Arcade', icon: Gamepad2 },
-  { id: 'system-design', label: 'System Design Crisis', icon: Server },
-  { id: 'sql', label: 'SQL Arena', icon: Database },
-  { id: 'quiz', label: 'Quiz Blitz', icon: BrainCircuit },
+  { id: 'system-design', label: 'System Design Crisis (12)', icon: Server },
+  { id: 'sql', label: 'SQL Arena (6)', icon: Database },
+  { id: 'quiz', label: 'Quiz Blitz (277)', icon: BrainCircuit },
+  { id: 'mastery', label: 'Full App Mastery', icon: Layers },
 ];
 
 const TIER_FILTERS: Array<{ id: 'all' | GameTier | 'custom'; label: string }> = [
@@ -242,7 +244,13 @@ export function DsaGamesStudio({
     const scenarioParam = params.get('scenario');
     const sqlParam = params.get('sql');
     const quizParam = params.get('quiz');
-    if (modeParam === 'system-design' || modeParam === 'sql' || modeParam === 'quiz' || modeParam === 'arcade') {
+    if (
+      modeParam === 'system-design' ||
+      modeParam === 'sql' ||
+      modeParam === 'quiz' ||
+      modeParam === 'arcade' ||
+      modeParam === 'mastery'
+    ) {
       applyLaunchTarget({
         mode: modeParam,
         challengeId: challengeParam || undefined,
@@ -252,10 +260,7 @@ export function DsaGamesStudio({
             : undefined,
         scenarioId: scenarioParam || undefined,
         sqlId: sqlParam || undefined,
-        quizDomain:
-          quizParam === 'ALL' || quizParam === 'DSA' || quizParam === 'System Design' || quizParam === 'SQL & DB'
-            ? quizParam
-            : undefined,
+        quizDomain: quizParam ? (quizParam as 'ALL' | QuizDomain) : undefined,
       });
       return;
     }
@@ -465,15 +470,37 @@ export function DsaGamesStudio({
     }, `SQL query verified (+${score} pts)`);
   };
 
-  const handleQuizFinish = (score: number) => {
+  const handleQuizFinish = (score: number, clearedRefIds: string[], domain: 'ALL' | QuizDomain) => {
     applyBonusStateUpdate(
-      (prev) => ({
-        ...prev,
-        quizBestScore: Math.max(prev.quizBestScore ?? 0, score),
-        totalScore: prev.totalScore + (score > (prev.quizBestScore ?? 0) ? score - (prev.quizBestScore ?? 0) : 0),
-        xp: prev.xp + Math.round(score * 0.2),
-      }),
-      `Quiz Blitz finished (${score} pts)`,
+      (prev) => {
+        const prevMastered = new Set(prev.masteredTopicIds ?? []);
+        for (const id of clearedRefIds) prevMastered.add(id);
+        const prevDomains = new Set(prev.quizDomainsCleared ?? []);
+        if (clearedRefIds.length > 0 && domain !== 'ALL') {
+          prevDomains.add(domain);
+        }
+        return {
+          ...prev,
+          quizBestScore: Math.max(prev.quizBestScore ?? 0, score),
+          masteredTopicIds: Array.from(prevMastered),
+          quizDomainsCleared: Array.from(prevDomains),
+          totalScore: prev.totalScore + (score > (prev.quizBestScore ?? 0) ? score - (prev.quizBestScore ?? 0) : 0),
+          xp: prev.xp + Math.round(score * 0.2),
+        };
+      },
+      `Quiz Blitz finished (${score} pts · +${clearedRefIds.length} mastered)`,
+    );
+  };
+
+  const handleToggleMastered = (topicId: string) => {
+    applyBonusStateUpdate(
+      (prev) => {
+        const cur = new Set(prev.masteredTopicIds ?? []);
+        if (cur.has(topicId)) cur.delete(topicId);
+        else cur.add(topicId);
+        return { ...prev, masteredTopicIds: Array.from(cur) };
+      },
+      'Updated mastery progress',
     );
   };
 
@@ -661,7 +688,19 @@ export function DsaGamesStudio({
           initialDomain={linkedQuizDomain}
           onFinishRun={handleQuizFinish}
           onNavigateContent={handleContentLink}
+          onSwitchGame={applyLaunchTarget}
           onPlaySfx={handleSharedSfx}
+        />
+      )}
+
+      {activeMode === 'mastery' && (
+        <MasteryMatrixView
+          masteredTopicIds={gameState.masteredTopicIds ?? []}
+          sdClearedIds={gameState.sdClearedIds ?? []}
+          sqlClearedIds={gameState.sqlClearedIds ?? []}
+          onSwitchGame={applyLaunchTarget}
+          onNavigateContent={handleContentLink}
+          onToggleMastered={handleToggleMastered}
         />
       )}
 

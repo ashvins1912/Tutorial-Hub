@@ -145,6 +145,38 @@ export const BADGES_CATALOG: BadgeDefinition[] = [
     iconKey: 'brain',
     ruleText: 'Score 800+ points in a Quiz Blitz run.',
   },
+  {
+    id: 'dsa-28-tactician',
+    title: 'Pattern Tactician',
+    description: 'Mastered 10 or more DSA patterns across the 28-pattern mastery bank.',
+    rarity: 'rare',
+    iconKey: 'compass',
+    ruleText: 'Master 10+ DSA patterns/algorithms in drills.',
+  },
+  {
+    id: 'sd-30-architect',
+    title: 'Real-Time Systems Architect',
+    description: 'Stabilized 8 or more live P0/P1 production incidents across payments, GPS, chat, video, and AI.',
+    rarity: 'legendary',
+    iconKey: 'server',
+    ruleText: 'Clear 8+ System Design crisis scenarios.',
+  },
+  {
+    id: 'full-stack-polymath',
+    title: 'Full-Stack Polymath',
+    description: 'Cleared quizzes across 6 or more engineering domains from DSA to OS, DB, Networking, Cloud, and AI.',
+    rarity: 'rare',
+    iconKey: 'layers',
+    ruleText: 'Clear quizzes in 6+ engineering domains.',
+  },
+  {
+    id: 'app-mastery-legend',
+    title: 'Full-App Mastery Legend',
+    description: 'Mastered 25+ concepts, patterns, and real-world case studies inside the unified Mastery Hub.',
+    rarity: 'legendary',
+    iconKey: 'crown',
+    ruleText: 'Master 25+ topics in the Mastery Hub.',
+  },
 ];
 
 export function evaluateUnlockedBadges(
@@ -237,6 +269,21 @@ export function evaluateUnlockedBadges(
 
   if ((state.quizBestScore ?? 0) >= 800) {
     unlocked.add('quiz-blitz-champ');
+  }
+
+  const mastered = state.masteredTopicIds ?? [];
+  const dsaMasteredCount = mastered.filter((id) => id.startsWith('pattern:') || id.startsWith('algo:')).length;
+  if (dsaMasteredCount >= 10) {
+    unlocked.add('dsa-28-tactician');
+  }
+  if (sdCleared.length >= 8) {
+    unlocked.add('sd-30-architect');
+  }
+  if ((state.quizDomainsCleared ?? []).length >= 6) {
+    unlocked.add('full-stack-polymath');
+  }
+  if (mastered.length >= 25) {
+    unlocked.add('app-mastery-legend');
   }
 
   return Array.from(unlocked);
