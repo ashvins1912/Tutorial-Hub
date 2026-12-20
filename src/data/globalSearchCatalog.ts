@@ -45,6 +45,7 @@ import { STUDIO_KNOWLEDGE_PROFILES } from './knowledgeLinkRegistry';
 import { DSA_GAME_CHALLENGES } from '../features/dsa-games/data/challenges';
 import { ALL_SYSTEM_CRISIS_SCENARIOS as SYSTEM_CRISIS_SCENARIOS } from '../features/dsa-games/data/allSystemDesignScenarios';
 import { SQL_GAME_CHALLENGES } from '../features/dsa-games/data/sqlChallenges';
+import { FDE_PHASES } from '../features/fde-academy/fdeCurriculum';
 import {
   HybridGlobalSearchIndex,
   type GlobalSearchDocument,
@@ -117,19 +118,19 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     },
     {
       id: 'studio:algorithms',
-      title: 'Algorithms Studio (94 Algorithms)',
+      title: `Algorithms Studio (${ALGORITHMS_CATALOG.length} Algorithms)`,
       subtitle: 'Mental Models, Upgrade Traces, Sorting & Recursion Labs',
-      summary: 'Master 94 algorithms with complexity proofs, step-by-step traces, sorting visualizer, recursion tree lab, and 73-milestone roadmap.',
+      summary: `Master ${ALGORITHMS_CATALOG.length} algorithms with complexity proofs, step-by-step traces, sorting visualizer, recursion tree lab, and 73-milestone roadmap.`,
       studioLabel: 'Algorithms',
-      keywords: ['algorithms', 'sorting', 'recursion', 'backtracking', 'graphs', 'dp', 'trees', 'big o'],
+      keywords: ['algorithms', 'sorting', 'recursion', 'backtracking', 'graphs', 'dp', 'trees', 'big o', 'levenshtein', 'edit distance', 'dinic', '2-sat', 'fft', 'sparse table', 'li chao', 'treap', 'sos dp', 'myers diff'],
       action: { type: 'view', view: 'algorithms' },
       priority: 12,
     },
     {
       id: 'studio:dsa-games',
       title: 'AlgoForge Games Arcade (DSA · System Design · SQL · Quiz)',
-      subtitle: 'Drag-and-Drop Puzzles · 1M RPS Crisis Sim · SQL Arena · 18 Badges',
-      summary: 'Multi-mode learning game engine with 10 DSA missions, 2D/3D visualizer, web problem import, sandboxed JS Big-O judge, 4 System Design Crisis sims, 6 SQL Arena challenges, Quiz Blitz, scores, and 18 unlockable badges.',
+      subtitle: 'Drag-and-Drop Puzzles · 1M RPS & FDE Crisis Sims · SQL Arena · 24 Badges',
+      summary: 'Multi-mode learning game engine with 10 DSA missions, 2D/3D visualizer, web problem import, sandboxed JS Big-O judge, 15 System Design & FDE Crisis sims, 6 SQL Arena challenges, Quiz Blitz across 11 domains, scores, and 24 unlockable badges.',
       studioLabel: 'Games Arcade',
       keywords: ['dsa games', 'arcade', 'puzzle', 'drag and drop', 'game', 'badge', 'score', 'code judge', 'time complexity', 'space complexity', '1m rps', 'system design crisis', 'sql arena', 'quiz blitz', 'ddl', 'dml', 'window function'],
       action: { type: 'view', view: 'dsa-games' },
@@ -184,6 +185,16 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       keywords: ['microservices', 'saga', 'cqrs', 'outbox', 'circuit breaker', 'api gateway', 'service mesh', 'kafka', 'grpc'],
       action: { type: 'view', view: 'microservices' },
       priority: 11,
+    },
+    {
+      id: 'studio:fde-academy',
+      title: 'Forward Deployed Engineer (FDE) Academy',
+      subtitle: '8 Phases · 24 Practical Lessons · Field Simulator & Certification Exam',
+      summary: 'Complete A-to-Z Forward Deployed Engineering course from beginner discovery and 48h prototyping through messy data ontology, SSO/RBAC, ACL-aware RAG, air-gapped VPC/K8s deploys, OTel SLOs, live incident triage, and Staff ROI leadership.',
+      studioLabel: 'FDE Academy',
+      keywords: ['fde', 'forward deployed engineer', 'customer engineering', 'solutions engineer', 'enterprise deployment', 'rag acl', 'air-gapped', 'privatelink', 'ontology', 'cdc', 'field simulator', 'palantir', 'anthropic fde'],
+      action: { type: 'view', view: 'fde-academy' },
+      priority: 12,
     },
     {
       id: 'studio:os-internals',
@@ -970,18 +981,43 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       priority: 8,
     });
   }
-  for (const domain of ['DSA', 'System Design', 'SQL & DB'] as const) {
+  for (const domain of ['DSA', 'System Design', 'SQL & DB', 'FDE'] as const) {
     docs.push({
       id: `game-quiz:${domain.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
       title: `Play Quiz Blitz: ${domain}`,
       subtitle: 'Streak Multiplier Interview Quiz',
       summary: `Rapid-fire ${domain} interview practice quiz with instant explanations and streak bonus points.`,
       studioLabel: 'Games Arcade · Quiz Blitz',
-      category: domain === 'DSA' ? 'dsa' : domain === 'System Design' ? 'system-design' : 'os-db',
+      category: domain === 'DSA' ? 'dsa' : domain === 'System Design' ? 'system-design' : domain === 'FDE' ? 'ai' : 'os-db',
       keywords: ['game', 'quiz', 'quiz blitz', 'interview quiz', domain.toLowerCase()],
       action: { type: 'game', target: { mode: 'quiz', quizDomain: domain } },
       priority: 7,
     });
+  }
+
+  // 18. Forward Deployed Engineer (FDE) Academy lessons (24 lessons across 8 phases)
+  for (const phase of FDE_PHASES) {
+    for (const lesson of phase.lessons) {
+      docs.push({
+        id: `fde:${lesson.id}`,
+        title: `FDE: ${lesson.title}`,
+        subtitle: `Phase ${phase.number}: ${phase.title} · ${lesson.level} · ${lesson.durationMin}m`,
+        summary: lesson.summary || lesson.customerScenario,
+        studioLabel: 'FDE Academy',
+        category: 'ai',
+        keywords: [
+          'fde',
+          'forward deployed engineer',
+          lesson.level.toLowerCase(),
+          phase.title.toLowerCase(),
+          lesson.title.toLowerCase(),
+          lesson.deliverable.toLowerCase(),
+          ...lesson.tags.map((t) => t.toLowerCase()),
+        ],
+        action: { type: 'view', view: 'fde-academy', subSection: lesson.id },
+        priority: 9,
+      });
+    }
   }
 
   return docs;

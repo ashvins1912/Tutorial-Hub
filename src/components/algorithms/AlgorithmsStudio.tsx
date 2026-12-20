@@ -589,7 +589,7 @@ export function AlgorithmsStudio({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search 94 algorithms..."
+                placeholder={`Search ${ALGORITHMS_CATALOG.length} algorithms...`}
                 aria-label="Filter algorithms by name or category"
                 className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
               />

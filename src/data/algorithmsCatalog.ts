@@ -9,6 +9,8 @@ import { SPECIALIST_9_ALGORITHMS, SPECIALIST_9_PRACTICE } from './algorithmsSpec
 import { MASTER_CORE_11_ALGORITHMS, MASTER_CORE_11_PRACTICE } from './algorithmsMasterCorePack';
 import { MASTER_ADV_18_ALGORITHMS, MASTER_ADV_18_PRACTICE } from './algorithmsMasterAdvancedPack';
 import { MASTER_SYSTEMS_11_ALGORITHMS, MASTER_SYSTEMS_11_PRACTICE } from './algorithmsMasterSystemsPack';
+import { FRONTIER_PART_A_ALGORITHMS, FRONTIER_PART_A_PRACTICE } from './algorithmsFrontierPartA';
+import { FRONTIER_PART_B_ALGORITHMS, FRONTIER_PART_B_PRACTICE } from './algorithmsFrontierPartB';
 
 export type AlgorithmCategory =
   | 'Array & String Patterns'
@@ -2322,6 +2324,8 @@ const ALL_RAW_ALGORITHMS: AlgorithmDefinition[] = [
   ...ADV_MATH_RAND_ALGORITHMS,
   ...MASTER_ADV_18_ALGORITHMS,
   ...MASTER_SYSTEMS_11_ALGORITHMS,
+  ...FRONTIER_PART_A_ALGORITHMS,
+  ...FRONTIER_PART_B_ALGORITHMS,
 ];
 
 export const ALGORITHMS_CATALOG: AlgorithmDefinition[] = ORDERED_CATEGORY_SEQUENCE.flatMap((cat) =>
@@ -2339,5 +2343,7 @@ export const ALL_PRACTICE_CHALLENGES: Record<string, AlgorithmPracticeSpec> = {
   ...ADV_MATH_RAND_PRACTICE,
   ...MASTER_ADV_18_PRACTICE,
   ...MASTER_SYSTEMS_11_PRACTICE,
+  ...FRONTIER_PART_A_PRACTICE,
+  ...FRONTIER_PART_B_PRACTICE,
 };
 

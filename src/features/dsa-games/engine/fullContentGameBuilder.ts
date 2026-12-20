@@ -11,7 +11,9 @@ import { PATTERNS_AND_OOD_CONCEPTS } from '../../../data/ood/patternsAndOodData'
 import { EXTENDED_GOF_PATTERNS } from '../../../data/ood/extendedPatternsData';
 import { AI_ENGINEERING_PHASES } from '../../../data/aiEngineeringData';
 import { DESI_MENTAL_MODEL_TOPICS } from '../../../data/desiMentalModelsData';
+import { FDE_PHASES } from '../../fde-academy/fdeCurriculum';
 import { QUIZ_BLITZ_QUESTIONS } from '../data/quizQuestions';
+import { FDE_QUIZ_QUESTIONS } from '../data/fdeQuizQuestions';
 import type { QuizDomain, QuizQuestionItem } from '../types';
 
 export interface MasteryCatalogItem {
@@ -131,6 +133,9 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       contentLabel: q.domain === 'DSA' ? 'Algorithms Studio' : q.domain === 'SQL & DB' ? 'Database Internals' : 'System Design Studio',
     });
   }
+
+  // 1b. Forward Deployed Engineer (FDE) practical Quiz Blitz deck (24 questions)
+  questions.push(...FDE_QUIZ_QUESTIONS);
 
   // 2. ALL 28 DSA Patterns (trigger signals -> exact pattern match)
   const dsaTitles = DSA28_PATTERNS.map((p) => p.shortTitle);
@@ -576,6 +581,31 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
     });
   }
 
+  for (const phase of FDE_PHASES) {
+    for (const lesson of phase.lessons) {
+      const linkedScenarioId =
+        lesson.linkedGameScenarioId ??
+        (phase.number === 4 || lesson.id === 'fde-enterprise-sso-rbac'
+          ? 'fde-rag-acl-leak'
+          : phase.number === 2 || lesson.id === 'fde-otel-slos-drift' || lesson.id === 'fde-live-incident-triage'
+            ? 'fde-legacy-erp-sync'
+            : 'fde-airgap-vpc-cutover');
+      items.push({
+        id: `fde:${lesson.id}`,
+        track: 'FDE',
+        title: lesson.title,
+        subtitle: `Phase ${phase.number}: ${phase.title} · ${lesson.level}`,
+        meta: `${lesson.durationMin}m`,
+        summary: truncate(lesson.summary || lesson.customerScenario, 140),
+        contentView: 'fde-academy',
+        contentSubSection: lesson.id,
+        linkedGameMode: 'system-design',
+        linkedScenarioId,
+        searchText: `fde forward deployed ${phase.title} ${lesson.level} ${lesson.title} ${lesson.summary} ${lesson.customerScenario} ${lesson.deliverable}`.toLowerCase(),
+      });
+    }
+  }
+
   cachedCatalog = items;
   return items;
 }
@@ -595,7 +625,7 @@ export function buildMasteryTrackSummaries(): MasteryTrackSummary[] {
   }> = [
     {
       domain: 'DSA',
-      label: 'DSA (28 Patterns & 94 Algos)',
+      label: `DSA (28 Patterns & ${ALGORITHMS_CATALOG.length} Algos)`,
       description: 'Every pattern trigger, algorithm mental model, and complexity target.',
       primaryView: 'algorithms',
       switchMode: 'arcade',
@@ -671,6 +701,14 @@ export function buildMasteryTrackSummaries(): MasteryTrackSummary[] {
       description: 'Everyday analogies mapped 1:1 to engineering concepts.',
       primaryView: 'revision',
       switchMode: 'quiz',
+    },
+    {
+      domain: 'FDE',
+      label: 'Forward Deployed Engineer (8 Phases · 24 Lessons)',
+      description: 'Discovery, messy data ontology, SSO/RBAC, ACL-aware RAG, air-gapped VPC/K8s, SLOs & ROI.',
+      primaryView: 'fde-academy',
+      switchMode: 'system-design',
+      switchScenarioId: 'fde-rag-acl-leak',
     },
   ];
 

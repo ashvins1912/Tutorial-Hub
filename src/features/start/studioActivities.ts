@@ -207,6 +207,16 @@ export const activities: Record<Studio, Activity> = {
     'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
     'Find the discussion of the same request identifier with different intent.',
   ],
+  'fde-academy': [
+    'Scope before scaling a customer deployment',
+    'An ACL pre-filter checks permissions before returning documents to an LLM or UI so unauthorized chunks never enter the prompt or response.',
+    'A pilot copilot retrieves executive salary slides when an intern asks about Q4 goals. Should you fix this with a prompt warning or a database principal filter?',
+    'A database principal filter enforced before vector similarity ranking. Prompt instructions are advisory and can be bypassed by prompt injection or paraphrasing.',
+    'Add an automated red-team eval that runs intern queries against seeded confidential docs on every deploy and blocks release on any leak.',
+    'Google SRE Workbook',
+    sre + '../workbook/',
+    'Review how concrete service-level indicators turn vague customer complaints into verifiable release gates.',
+  ],
   revision: [
     'Reconstruct a function from memory',
     'Retrieval practice means trying to recall a rule before seeing the solution. A small changed example checks whether you can apply the rule again.',

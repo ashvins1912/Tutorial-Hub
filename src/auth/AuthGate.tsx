@@ -24,6 +24,13 @@ const LazyIntelligentEngineStudio = withLazyStudio(
     })),
   { studioName: 'Concept Knowledge Engine' }
 );
+const LazyFdeEngineeringAcademy = withLazyStudio(
+  () =>
+    import('../features/fde-academy/FdeEngineeringAcademy').then((m) => ({
+      default: m.FdeEngineeringAcademy,
+    })),
+  { studioName: 'Forward Deployed Engineer (FDE) Academy' }
+);
 
 const PENDING_INVITE_STORAGE_KEY = 'pf_pending_invite_code';
 
@@ -50,6 +57,8 @@ export function AuthGate() {
   const { user, session, loading, configured, signOut } = useAuth();
   const theme = usePatternForgeStore((s) => s.theme);
   const toggleTheme = usePatternForgeStore((s) => s.toggleTheme);
+  const pendingGameLaunch = usePatternForgeStore((s) => s.pendingGameLaunch);
+  const clearPendingGameLaunch = usePatternForgeStore((s) => s.clearPendingGameLaunch);
   const [profileReady, setProfileReady] = useState(false);
   const [profileError, setProfileError] = useState('');
   const [localArcadeOpen, setLocalArcadeOpen] = useState(() => {
@@ -60,6 +69,16 @@ export function AuthGate() {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('view') === 'knowledge-engine';
   });
+  const [localFdeOpen, setLocalFdeOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('view') === 'fde-academy';
+  });
+
+  useEffect(() => {
+    if (localFdeOpen && pendingGameLaunch) {
+      setLocalArcadeOpen(true);
+    }
+  }, [localFdeOpen, pendingGameLaunch]);
 
   // Capture any ?invite=CODE query param before login/signup redirects
   useEffect(() => {
@@ -155,7 +174,17 @@ export function AuthGate() {
           onToggleTheme={toggleTheme}
           onBack={() => setLocalArcadeOpen(false)}
         >
-          <LazyDsaGamesStudio standaloneMode />
+          <LazyDsaGamesStudio
+            standaloneMode
+            launchTarget={pendingGameLaunch}
+            onConsumeLaunchTarget={clearPendingGameLaunch}
+            onNavigateContent={(target) => {
+              if (target.view === 'fde-academy') {
+                setLocalArcadeOpen(false);
+                setLocalFdeOpen(true);
+              }
+            }}
+          />
         </StandaloneShell>
       );
     }
@@ -168,6 +197,18 @@ export function AuthGate() {
           onBack={() => setLocalEngineOpen(false)}
         >
           <LazyIntelligentEngineStudio standaloneMode />
+        </StandaloneShell>
+      );
+    }
+    if (localFdeOpen) {
+      return (
+        <StandaloneShell
+          modeLabel="Local FDE Academy · saved in browser"
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onBack={() => setLocalFdeOpen(false)}
+        >
+          <LazyFdeEngineeringAcademy />
         </StandaloneShell>
       );
     }

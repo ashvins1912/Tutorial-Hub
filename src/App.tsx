@@ -634,6 +634,9 @@ export default function App() {
               {activeView === 'microservices' && (
                 <MicroFrontends.MicroservicesEngineeringAcademy initialLesson={destination.item} />
               )}
+              {activeView === 'fde-academy' && (
+                <MicroFrontends.FdeEngineeringAcademy initialLesson={destination.item} />
+              )}
               {activeView === 'fuzzy-search' && <MicroFrontends.NGramFuzzyStudio />}
               {activeView === 'ood' && <MicroFrontends.OodPrinciplesStudio />}
               {activeView === 'ai-engineering' && (

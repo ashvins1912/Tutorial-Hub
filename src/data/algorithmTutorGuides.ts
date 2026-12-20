@@ -1,4 +1,5 @@
 import { MASTER_40_TUTOR_GUIDES } from './algorithmMasterMetadata';
+import { FRONTIER_14_TUTOR_GUIDES } from './algorithmsFrontierMeta';
 
 export interface AlgorithmFollowUpTwist {
   question: string;
@@ -1151,6 +1152,7 @@ export const ALGORITHM_TUTOR_GUIDES: Record<string, AlgorithmTutorGuide> = {
     ],
   },
   ...MASTER_40_TUTOR_GUIDES,
+  ...FRONTIER_14_TUTOR_GUIDES,
 };
 
 export function getAlgorithmTutorGuide(algorithmId: string): AlgorithmTutorGuide | null {

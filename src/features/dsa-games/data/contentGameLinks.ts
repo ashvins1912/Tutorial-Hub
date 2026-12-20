@@ -252,6 +252,24 @@ export const SD_SCENARIO_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
     summary: 'Stop bogus key penetration floods with Bloom filters and single-flight caches.',
     subSection: 'concepts-30',
   },
+  'fde-rag-acl-leak': {
+    view: 'fde-academy',
+    label: 'FDE Phase 4: ACL-Aware Enterprise RAG',
+    summary: 'Pre-filter document ACL principals, enforce strict grounding citations, and run red-team evals.',
+    subSection: 'fde-acl-aware-retrieval',
+  },
+  'fde-legacy-erp-sync': {
+    view: 'fde-academy',
+    label: 'FDE Phase 2: CDC, Idempotency & Data Quality',
+    summary: 'Replace brittle nightly CSV scrapes with idempotent upserts, watermarks, DLQs, and DQ gates.',
+    subSection: 'fde-cdc-idempotency-dq',
+  },
+  'fde-airgap-vpc-cutover': {
+    view: 'fde-academy',
+    label: 'FDE Phase 5: Air-Gapped VPC & Helm Cutover',
+    summary: 'Ship signed OCI images via PrivateLink, zero-egress endpoints, and canary blue-green rollouts.',
+    subSection: 'fde-airgapped-compliance',
+  },
 };
 
 export const SQL_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
@@ -300,8 +318,8 @@ export const QUIZ_DOMAIN_CONTENT_LINKS: Record<'ALL' | QuizDomain, ContentLinkTa
   },
   DSA: {
     view: 'algorithms',
-    label: 'Algorithms Studio (94 Guides)',
-    summary: 'Refresh pattern triggers, complexity proofs, and mental models for DSA questions.',
+    label: 'Algorithms Studio (108 Guides)',
+    summary: 'Refresh pattern triggers, complexity proofs, Levenshtein/FFT/Dinic/2-SAT, and mental models for DSA questions.',
   },
   'System Design': {
     view: 'system-design',
@@ -348,6 +366,11 @@ export const QUIZ_DOMAIN_CONTENT_LINKS: Record<'ALL' | QuizDomain, ContentLinkTa
     view: 'revision',
     label: '60 Desi Mental Models',
     summary: 'Revise unforgettable everyday analogies mapped to engineering systems.',
+  },
+  FDE: {
+    view: 'fde-academy',
+    label: 'Forward Deployed Engineer (FDE) Academy',
+    summary: 'Study discovery, data ontology, SSO/RBAC, ACL-aware RAG, air-gapped deploys, and live incident triage.',
   },
 };
 
@@ -434,6 +457,14 @@ export const VIEW_TO_GAME_LINKS: Record<Exclude<TopView, 'dsa-games'>, ViewToGam
     target: { mode: 'system-design', scenarioId: 'poison-retry-loop' },
     secondaryCta: 'System Design Quiz',
     secondaryTarget: { mode: 'quiz', quizDomain: 'System Design' },
+  },
+  'fde-academy': {
+    headline: 'Defend live enterprise customer deployments under P0 pressure',
+    description: 'Stop an Enterprise RAG ACL leak, stabilize a legacy ERP CDC storm, or drill 24 FDE Quiz Blitz questions.',
+    primaryCta: 'Launch FDE RAG Crisis',
+    target: { mode: 'system-design', scenarioId: 'fde-rag-acl-leak' },
+    secondaryCta: 'FDE Quiz Blitz (24)',
+    secondaryTarget: { mode: 'quiz', quizDomain: 'FDE' },
   },
   'db-internals': {
     headline: 'Practice DDL, ESR indexes, joins & window functions live',
@@ -533,7 +564,7 @@ export const VIEW_TO_GAME_LINKS: Record<Exclude<TopView, 'dsa-games'>, ViewToGam
   },
   'skill-tree': {
     headline: 'Unlock Arcade badges as you climb the skill tree',
-    description: 'Earn 22 badges across DSA missions, 12 Crisis Sims, SQL mastery, Quiz Blitz, and Full App Mastery.',
+    description: 'Earn 24 badges across DSA missions, 15 Crisis Sims, SQL mastery, Quiz Blitz (11 domains), and Full App Mastery.',
     primaryCta: 'Open Games Arcade',
     target: { mode: 'arcade', challengeId: 'two-sum', stage: 'foundation' },
     secondaryCta: 'SQL Arena',

@@ -4,6 +4,7 @@ import {
   Bot,
   Box,
   BrainCircuit,
+  Briefcase,
   Cloud,
   Database,
   Gamepad2,
@@ -178,6 +179,13 @@ export const MicroFrontends = {
       })),
     { studioName: 'Microservices Engineering Academy' }
   ),
+  FdeEngineeringAcademy: withLazyStudio(
+    () =>
+      import('../features/fde-academy/FdeEngineeringAcademy').then((m) => ({
+        default: m.FdeEngineeringAcademy,
+      })),
+    { studioName: 'Forward Deployed Engineer (FDE) Academy' }
+  ),
   PublishedLessonView: withLazyStudio(
     () =>
       import('../features/intelligent-engine/components/PublishedLessonView').then((m) => ({
@@ -274,6 +282,7 @@ export const PRIMARY_NAV_MANIFEST: readonly NavStudioItem[] = [
   { id: 'fuzzy-search', label: 'N-Gram Lab', group: 'DSA & Logic', icon: Search, preload: MicroFrontends.NGramFuzzyStudio.preload },
   { id: 'ood', label: 'OOPs & OOD', group: 'Engineering', icon: Box, preload: MicroFrontends.OodPrinciplesStudio.preload },
   { id: 'ai-engineering', label: 'AI Engineer', group: 'Engineering', icon: Bot, preload: MicroFrontends.AiEngineeringStudio.preload },
+  { id: 'fde-academy', label: 'FDE Academy', group: 'Engineering', icon: Briefcase, preload: MicroFrontends.FdeEngineeringAcademy.preload },
   { id: 'system-design', label: 'System Design', group: 'Systems & Cloud', icon: Network, preload: MicroFrontends.SystemDesignStudio.preload },
   { id: 'microservices', label: 'Microservices', group: 'Systems & Cloud', icon: Network, preload: MicroFrontends.MicroservicesEngineeringAcademy.preload },
   { id: 'os-internals', label: 'Operating Systems', group: 'Systems & Cloud', icon: HardDrive, preload: MicroFrontends.OperatingSystemsStudio.preload },

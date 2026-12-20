@@ -177,6 +177,22 @@ export const BADGES_CATALOG: BadgeDefinition[] = [
     iconKey: 'crown',
     ruleText: 'Master 25+ topics in the Mastery Hub.',
   },
+  {
+    id: 'fde-field-responder',
+    title: 'FDE Field Responder',
+    description: 'Stabilized a live Forward Deployed Engineering customer escalation inside the Crisis Simulator.',
+    rarity: 'rare',
+    iconKey: 'shield',
+    ruleText: 'Clear any 1 FDE Crisis Simulator scenario.',
+  },
+  {
+    id: 'fde-master-operator',
+    title: 'FDE Master Operator',
+    description: 'Cleared all 3 enterprise FDE crisis scenarios and completed the FDE Quiz Blitz domain.',
+    rarity: 'legendary',
+    iconKey: 'award',
+    ruleText: 'Clear all 3 FDE Crisis Sims and the FDE Quiz Blitz domain.',
+  },
 ];
 
 export function evaluateUnlockedBadges(
@@ -284,6 +300,19 @@ export function evaluateUnlockedBadges(
   }
   if (mastered.length >= 25) {
     unlocked.add('app-mastery-legend');
+  }
+
+  const fdeCleared = sdCleared.filter((id) => id.startsWith('fde-'));
+  if (fdeCleared.length >= 1) {
+    unlocked.add('fde-field-responder');
+  }
+  if (
+    fdeCleared.includes('fde-rag-acl-leak') &&
+    fdeCleared.includes('fde-legacy-erp-sync') &&
+    fdeCleared.includes('fde-airgap-vpc-cutover') &&
+    (state.quizDomainsCleared ?? []).includes('FDE')
+  ) {
+    unlocked.add('fde-master-operator');
   }
 
   return Array.from(unlocked);

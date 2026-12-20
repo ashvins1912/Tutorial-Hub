@@ -124,7 +124,7 @@ export const OptimizationCheckerPanel: React.FC<OptimizationCheckerPanelProps> =
           <div className="flex items-center gap-1.5 text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
             <Gauge className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
-              Optimization Checker · Comparing Against 94-Algorithm Benchmarks · {problemTitle}
+              Optimization Checker · Comparing Against 108-Algorithm Benchmarks · {problemTitle}
             </span>
           </div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">

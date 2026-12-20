@@ -35,6 +35,7 @@ export type TopView =
   | 'ood'
   | 'ai-engineering'
   | 'microservices'
+  | 'fde-academy'
   | 'revision'
   | 'skill-tree'
   | 'schemas'

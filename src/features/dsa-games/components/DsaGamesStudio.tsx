@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { DSA_GAME_CHALLENGES } from '../data/challenges';
 import { BADGES_CATALOG, evaluateUnlockedBadges } from '../data/badges';
+import { ALL_SYSTEM_CRISIS_SCENARIOS } from '../data/allSystemDesignScenarios';
+import { buildFullAppQuizDeck } from '../engine/fullContentGameBuilder';
 import {
   getContentLinkForChallenge,
   type ContentLinkTarget,
@@ -61,9 +63,9 @@ import { MasteryMatrixView } from './MasteryMatrixView';
 
 const MODE_TABS: Array<{ id: GameModeId; label: string; icon: typeof Gamepad2 }> = [
   { id: 'arcade', label: 'DSA Arcade', icon: Gamepad2 },
-  { id: 'system-design', label: 'System Design Crisis (12)', icon: Server },
+  { id: 'system-design', label: `System Design Crisis (${ALL_SYSTEM_CRISIS_SCENARIOS.length})`, icon: Server },
   { id: 'sql', label: 'SQL Arena (6)', icon: Database },
-  { id: 'quiz', label: 'Quiz Blitz (277)', icon: BrainCircuit },
+  { id: 'quiz', label: `Quiz Blitz (${buildFullAppQuizDeck().length})`, icon: BrainCircuit },
   { id: 'mastery', label: 'Full App Mastery', icon: Layers },
 ];
 

@@ -44,6 +44,7 @@ const DOMAINS: Array<'ALL' | QuizDomain> = [
   'OOD & SOLID',
   'AI Engineering',
   'Desi Models',
+  'FDE',
 ];
 
 const ROUND_LENGTHS = [10, 20, 999] as const;
@@ -171,7 +172,7 @@ export function QuizBlitzMode({
               {fullDeck.length} Free Zero-LLM Questions
             </span>
             <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-            <span>All 10 engineering domains linked to games &amp; study guides</span>
+            <span>All {DOMAINS.length - 1} engineering domains linked to games &amp; study guides</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono text-xs font-bold tabular-nums">

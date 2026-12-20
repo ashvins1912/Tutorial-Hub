@@ -370,7 +370,8 @@ export type QuizDomain =
   | 'Cloud & DevOps'
   | 'OOD & SOLID'
   | 'AI Engineering'
-  | 'Desi Models';
+  | 'Desi Models'
+  | 'FDE';
 
 export interface QuizQuestionItem {
   id: string;

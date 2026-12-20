@@ -292,6 +292,7 @@ export const studioPrimers: Record<Exclude<TopView, 'start'>, string> = {
   ood: 'objects',
   'ai-engineering': 'vectors',
   microservices: 'retry',
+  'fde-academy': 'delivery',
   revision: 'functions',
   'skill-tree': 'math',
   schemas: 'sql',

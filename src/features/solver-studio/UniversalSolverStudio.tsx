@@ -507,7 +507,7 @@ export const UniversalSolverStudio: React.FC<UniversalSolverStudioProps> = ({
             Universal Problem Solver Studio
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
-            Paste any LeetCode or GeeksforGeeks URL or problem prompt. The engine indexes all 94 algorithms, 22 curriculum topics, and 16 power combinations to guide you step by step with OK/Understand checkpoints toward an optimized solution.
+            Paste any LeetCode or GeeksforGeeks URL or problem prompt. The engine indexes all 108 algorithms, 22 curriculum topics, and 16 power combinations to guide you step by step with OK/Understand checkpoints toward an optimized solution.
           </p>
         </div>
 

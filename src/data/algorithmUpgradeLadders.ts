@@ -1,5 +1,6 @@
 import type { AlgorithmDefinition } from './algorithmsCatalog';
 import { MASTER_BESPOKE_UPGRADE_SPECS } from './algorithmMasterMetadata';
+import { FRONTIER_14_UPGRADE_SPECS } from './algorithmsFrontierMeta';
 
 export interface UpgradeStage {
   label: string;
@@ -21,6 +22,7 @@ export interface AlgorithmUpgradeAndArchitectSpec {
 
 const BESPOKE_UPGRADE_SPECS: Record<string, AlgorithmUpgradeAndArchitectSpec> = {
   ...MASTER_BESPOKE_UPGRADE_SPECS,
+  ...FRONTIER_14_UPGRADE_SPECS,
   'prefix-sum-hash': {
     algorithmId: 'prefix-sum-hash',
     brute: { label: 'Brute Force', approach: 'Sum every contiguous slice [L..R] via nested loops.', time: 'O(N²)', space: 'O(1)', bottleneckOrWin: 'Re-adds overlapping slices millions of times; TLEs at N = 10^5.' },

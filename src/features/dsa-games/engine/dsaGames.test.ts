@@ -254,7 +254,7 @@ test('scoring, grade thresholds, XP levels, and badge unlocking behave predictab
 
   const lvl = getLevelFromXp(state.xp);
   assert.ok(lvl.level >= 2);
-  assert.equal(BADGES_CATALOG.length, 22);
+  assert.equal(BADGES_CATALOG.length, 24);
 
   // Idempotency check on evaluateUnlockedBadges
   const reeval = evaluateUnlockedBadges(state, DSA_GAME_CHALLENGES);
@@ -308,7 +308,7 @@ test('2D/3D visualizer generates step frames for every built-in challenge and fa
 });
 
 test('System Design crisis simulator passes optimal architectures and rejects trap mitigations', () => {
-  assert.equal(SYSTEM_CRISIS_SCENARIOS.length, 12);
+  assert.equal(SYSTEM_CRISIS_SCENARIOS.length, 15);
 
   for (const sc of SYSTEM_CRISIS_SCENARIOS) {
     const nonTraps = sc.mitigations.filter((m) => !m.isTrap).map((m) => m.id);
@@ -387,7 +387,7 @@ test('Quiz Blitz question bank and new mode badges unlock accurately', () => {
   const catalog = buildMasteryCatalog();
   assert.ok(catalog.length >= 300, `Expected 300+ linked mastery items, got ${catalog.length}`);
   const tracks = buildMasteryTrackSummaries();
-  assert.equal(tracks.length, 10);
+  assert.equal(tracks.length, 11);
 
   const offline = convertProblemOffline({
     platform: 'LeetCode',
@@ -452,12 +452,13 @@ test('bi-directional Content <-> Game links cover every mission, scenario, SQL c
     'OOD & SOLID',
     'AI Engineering',
     'Desi Models',
+    'FDE',
   ] as const) {
     assert.ok(QUIZ_DOMAIN_CONTENT_LINKS[domain], `Missing quiz content link for ${domain}`);
   }
 
   const views = Object.keys(VIEW_TO_GAME_LINKS);
-  assert.equal(views.length, 25, `Expected 25 non-game TopViews mapped, got ${views.length}`);
+  assert.equal(views.length, 26, `Expected 26 non-game TopViews mapped, got ${views.length}`);
 
   for (const [view, rec] of Object.entries(VIEW_TO_GAME_LINKS)) {
     const targets = [rec.target, ...(rec.secondaryTarget ? [rec.secondaryTarget] : [])];

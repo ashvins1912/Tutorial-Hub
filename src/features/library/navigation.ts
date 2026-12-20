@@ -44,6 +44,7 @@ export const studios = {
   languages: ['software', 'Programming languages'],
   ood: ['software', 'Object-oriented design'],
   'full-stack': ['software', 'Full-stack systems'],
+  'fde-academy': ['software', 'FDE academy'],
   'fuzzy-search': ['software', 'N-gram & fuzzy search'],
   'os-internals': ['infrastructure', 'Operating systems'],
   'db-internals': ['infrastructure', 'Database internals'],

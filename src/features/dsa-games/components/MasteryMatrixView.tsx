@@ -14,6 +14,7 @@ import {
   buildMasteryTrackSummaries,
   type MasteryCatalogItem,
 } from '../engine/fullContentGameBuilder';
+import { ALL_SYSTEM_CRISIS_SCENARIOS } from '../data/allSystemDesignScenarios';
 import type { ContentLinkTarget, GameLaunchTarget } from '../data/contentGameLinks';
 import type { TopView } from '../../../store/usePatternForgeStore';
 import type { QuizDomain } from '../types';
@@ -127,7 +128,7 @@ export function MasteryMatrixView({
                 Crisis Sims
               </div>
               <div className="text-lg font-bold text-sky-700 dark:text-sky-400">
-                {sdClearedIds.length}/12
+                {sdClearedIds.length}/{ALL_SYSTEM_CRISIS_SCENARIOS.length}
               </div>
             </div>
             <div className="text-right">
