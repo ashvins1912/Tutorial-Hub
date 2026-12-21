@@ -46,6 +46,7 @@ import { DSA_GAME_CHALLENGES } from '../features/dsa-games/data/challenges';
 import { ALL_SYSTEM_CRISIS_SCENARIOS as SYSTEM_CRISIS_SCENARIOS } from '../features/dsa-games/data/allSystemDesignScenarios';
 import { SQL_GAME_CHALLENGES } from '../features/dsa-games/data/sqlChallenges';
 import { FDE_PHASES } from '../features/fde-academy/fdeCurriculum';
+import { SENIOR_MASTERY_GUIDE } from './seniorMasteryGuide';
 import {
   HybridGlobalSearchIndex,
   type GlobalSearchDocument,
@@ -1019,6 +1020,138 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       });
     }
   }
+
+  // 19. Senior Mastery Guide (canonical studio destinations)
+  for (const topic of SENIOR_MASTERY_GUIDE.topics) {
+    docs.push({
+      id: `sm-topic:${topic.id}`,
+      title: topic.title,
+      subtitle: `${topic.level} · Week ${topic.week} · ${topic.patterns.length} patterns`,
+      summary: topic.mentalModel,
+      studioLabel: 'Complete Mastery Guide',
+      category: 'dsa',
+      keywords: [topic.shortTitle, topic.level, ...topic.indications.slice(0, 6), 'dsa', 'mastery guide', 'java'],
+      action: { type: 'view', view: 'roadmap', subSection: 'senior-guide' },
+      priority: 8,
+    });
+  }
+  for (const prob of SENIOR_MASTERY_GUIDE.problemBank) {
+    docs.push({
+      id: `sm-prob:${prob.id}`,
+      title: `${prob.name} (Top-450 #${prob.id})`,
+      subtitle: `${prob.difficulty} · ${prob.topic} · ${prob.source}`,
+      summary: `Signal: ${prob.keyword} — Optimal: ${prob.optimal}`,
+      studioLabel: 'Top-450 Interview Bank',
+      category: 'dsa',
+      keywords: [prob.topic, prob.difficulty, prob.source, prob.keyword, 'top 450', 'leetcode', 'dsa'],
+      action: { type: 'view', view: 'roadmap', subSection: 'senior-guide' },
+      priority: 4,
+    });
+  }
+  SENIOR_MASTERY_GUIDE.keywordDecoder.forEach((kw, i) => {
+    docs.push({
+      id: `sm-kw:${i + 1}`,
+      title: `Signal: ${kw.keyword} → ${kw.pattern}`,
+      subtitle: `Keyword-to-Pattern Rule`,
+      summary: `${kw.why} Example: ${kw.example}`,
+      studioLabel: 'Quick Revision · Signals',
+      category: 'dsa',
+      keywords: [kw.keyword, kw.pattern, kw.example, 'signal', 'keyword decoder', 'brute force'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 5,
+    });
+  });
+  for (const cds of SENIOR_MASTERY_GUIDE.customDataStructures) {
+    docs.push({
+      id: `sm-cds:${cds.id}`,
+      title: cds.name,
+      subtitle: `Custom DS · ${cds.complexity} · ${cds.frequency}`,
+      summary: `${cds.signal} — ${cds.architecture}`,
+      studioLabel: 'Languages · Custom DS',
+      category: 'ood-lang',
+      keywords: [cds.name, cds.signal, 'custom data structure', 'java', 'lld', 'design'],
+      action: { type: 'view', view: 'languages', subSection: 'java-toolkit-custom-ds' },
+      priority: 7,
+    });
+  }
+  for (const core of SENIOR_MASTERY_GUIDE.systemDesign.coreTopics) {
+    docs.push({
+      id: `sm-sd-core:${core.id}`,
+      title: core.title,
+      subtitle: `System Design Core · ${core.category}`,
+      summary: core.summary,
+      studioLabel: 'System Design · Core Guide',
+      category: 'system-design',
+      keywords: [core.shortTitle, core.category, 'system design', 'hld', 'interview'],
+      action: { type: 'view', view: 'system-design', subSection: 'senior-core-playbook' },
+      priority: 7,
+    });
+  }
+  for (const app of SENIOR_MASTERY_GUIDE.systemDesign.realWorldApps) {
+    docs.push({
+      id: `sm-sd-app:${app.id}`,
+      title: app.name,
+      subtitle: `${app.domain} · ${app.difficulty}`,
+      summary: `${app.architecture} — ${app.estimation}`,
+      studioLabel: 'System Design · 15 Real-World Apps',
+      category: 'system-design',
+      keywords: [app.name, app.domain, app.difficulty, 'system design', 'architecture', 'real world'],
+      action: { type: 'view', view: 'system-design', subSection: 'senior-15-apps' },
+      priority: 7,
+    });
+  }
+  SENIOR_MASTERY_GUIDE.dbGuide.seniorDbQuestions.forEach((qa, i) => {
+    docs.push({
+      id: `sm-db-qa:${i + 1}`,
+      title: `DB Q&A: ${qa.q}`,
+      subtitle: '10-Yr DB & SQL Playbook',
+      summary: qa.optimal,
+      studioLabel: 'DB Internals · SQL Playbook',
+      category: 'os-db',
+      keywords: ['database', 'sql', 'postgres', 'optimization', 'senior', 'interview'],
+      action: { type: 'view', view: 'db-internals', subSection: 'db-sql-playbook' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.dbGuide.sqlCookbook.forEach((entry, i) => {
+    docs.push({
+      id: `sm-sql:${i + 1}`,
+      title: `SQL Recipe: ${entry.title}`,
+      subtitle: 'SQL Optimization Cookbook',
+      summary: entry.whyOptimal,
+      studioLabel: 'DB Internals · SQL Playbook',
+      category: 'os-db',
+      keywords: [entry.title, 'sql', 'cookbook', 'query optimization', 'index'],
+      action: { type: 'view', view: 'db-internals', subSection: 'db-sql-playbook' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.javaToolkit.forEach((row, i) => {
+    docs.push({
+      id: `sm-java:${i + 1}`,
+      title: `Java Toolkit: ${row.ds} → ${row.java}`,
+      subtitle: 'Java Interview Cheat Sheet',
+      summary: `${row.ops} Pitfall: ${row.pitfall}`,
+      studioLabel: 'Languages · Java Toolkit',
+      category: 'ood-lang',
+      keywords: [row.ds, row.java, 'java', 'collections', 'toolkit', 'interview'],
+      action: { type: 'view', view: 'languages', subSection: 'java-toolkit-custom-ds' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.studyPlan.forEach((row, i) => {
+    docs.push({
+      id: `sm-plan:${i + 1}`,
+      title: `8-Week Plan · ${row.week}: ${row.level}`,
+      subtitle: row.topics,
+      summary: row.goal,
+      studioLabel: 'Quick Revision · 8-Week Plan',
+      category: 'dsa',
+      keywords: [row.week, row.level, row.topics, 'study plan', '8 week', 'roadmap'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 5,
+    });
+  });
 
   return docs;
 }

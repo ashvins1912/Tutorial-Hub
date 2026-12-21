@@ -14,7 +14,9 @@ import { useAccountState } from './hooks/useAccountState';
 import type { CustomPattern28Problem } from './data/dsa28Patterns';
 import { SegmentedTabBar } from './components/ui';
 import { GlobalFixedSearch } from './components/shared/GlobalFixedSearch';
+import { CanonicalRedirectCard } from './components/shared/CanonicalRedirectCard';
 import {
+  consumePendingGlobalSearchTarget,
   GLOBAL_SEARCH_NAVIGATE_EVENT,
   setPendingGlobalSearchTarget,
   type GlobalSearchDocument,
@@ -111,7 +113,7 @@ export default function App() {
   const [solverExternalProblem, setSolverExternalProblem] =
     useState<ExternalSolverProblem | null>(null);
   const [bankSubTab, setBankSubTab] = useState<
-    'patterns28' | 'product-master' | 'bigtech48' | 'highroi45' | 'skilltree'
+    'patterns28' | 'product-master' | 'bigtech48' | 'highroi45' | 'skilltree' | 'senior-guide'
   >('patterns28');
   const [hubSubTab, setHubSubTab] = useState<HubSubTab>('notes');
 
@@ -141,6 +143,19 @@ export default function App() {
       setBankSubTab(mode as keyof typeof bankModes);
     }
   }, [library.enabled, destination, openAlgorithm, openNGramAlgorithm, selectProblem, problems]);
+
+  useEffect(() => {
+    const applyRoadmapPending = () => {
+      const pending = consumePendingGlobalSearchTarget('roadmap');
+      if (!pending?.subSection) return;
+      if (Object.hasOwn(bankModes, pending.subSection)) {
+        setBankSubTab(pending.subSection as keyof typeof bankModes);
+      }
+    };
+    applyRoadmapPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyRoadmapPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyRoadmapPending);
+  }, []);
 
   useEffect(() => {
     fetchBrainProfile();
@@ -354,6 +369,9 @@ export default function App() {
           });
           if (action.view === 'workspace') setWorkspaceMode('curriculum');
           else if (action.view === 'system-design') setHubSubTab('system-design');
+          else if (action.view === 'roadmap' && action.subSection && Object.hasOwn(bankModes, action.subSection)) {
+            setBankSubTab(action.subSection as keyof typeof bankModes);
+          }
           setActiveView(action.view);
           break;
       }
@@ -720,6 +738,7 @@ export default function App() {
                           { id: 'bigtech48', label: 'Topic & Company Bank (48)' },
                           { id: 'highroi45', label: '45 High-ROI Sheet' },
                           { id: 'skilltree', label: 'Noob-to-Pro Skill Tree' },
+                          { id: 'senior-guide', label: 'Complete Mastery Guide (20+450)' },
                         ]}
                       />
                       {bankSubTab === 'patterns28' && (
@@ -759,7 +778,20 @@ export default function App() {
                       )}
                       {bankSubTab === 'bigtech48' && <MicroFrontends.TopicPatternExplorer />}
                       {bankSubTab === 'highroi45' && <MicroFrontends.ProblemBank45View />}
-                      {bankSubTab === 'skilltree' && <MicroFrontends.NoobToProSkillTree />}
+                      {bankSubTab === 'skilltree' && (
+                        <CanonicalRedirectCard
+                          title="Noob-to-Pro Skill Tree"
+                          canonicalLabel="Skill Tree Hub"
+                          description="Track your complete engineering skill progression in the dedicated Skill Tree view."
+                          targetView="skill-tree"
+                          ctaLabel="Open Skill Tree"
+                          onNavigate={() => {
+                            setHubSubTab('skill-tree');
+                            setActiveView('skill-tree');
+                          }}
+                        />
+                      )}
+                      {bankSubTab === 'senior-guide' && <MicroFrontends.SeniorMasteryStudySuite embedded />}
                     </>
                   )}
                 </div>

@@ -329,6 +329,266 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
       },
     ],
   },
+  workspace: {
+    viewId: 'workspace',
+    title: 'DSA Curriculum Workbench & Interactive Lab',
+    tier: 'Foundation (Beginner)',
+    plainEnglishSummary:
+      'Study every core data structure and algorithm step-by-step with visual traces, mental models, and interactive Polya problem labs.',
+    standardDefinition:
+      'Structured DSA curriculum covering 22 tracks, 23 classic interactive labs, dynamic programming ladders, and SRTBOT derivation workflows.',
+    practiceTip:
+      'Walk through one curriculum track, then immediately solve matching problems in the 5-stage Classic Lab.',
+    links: [
+      { targetView: 'algorithms', label: 'Algorithms Studio', relationship: 'Deep Dive', reason: 'Inspect full complexity proofs and visualizations across all 108 algorithms.' },
+      { targetView: 'roadmap', label: 'Problem Banks', relationship: 'Applies In', reason: 'Reinforce each pattern using the 28-Pattern Roadmap and Top-450 Bank.' },
+      { targetView: 'dsa-games', label: 'Games Arcade', relationship: 'Applies In', reason: 'Build speed and recall under timed puzzle and code-judge rounds.' },
+    ],
+  },
+  'pattern-forge': {
+    viewId: 'pattern-forge',
+    title: 'Pattern Forge Guided Workspace',
+    tier: 'Foundation (Beginner)',
+    plainEnglishSummary:
+      'Your unified starting bench for learning a DSA pattern visually, recognizing its problem clues, and turning intuition into clean code.',
+    standardDefinition:
+      'End-to-end guided learning flow connecting problem signals, visual state transitions, brute-force-to-optimal ladders, and active recall drills.',
+    practiceTip:
+      'Pick one pattern family per day and explain its loop invariant aloud before coding.',
+    links: [
+      { targetView: 'workspace', label: 'DSA Curriculum', relationship: 'Deep Dive', reason: 'Read full track theory and work through classic 5-stage labs.' },
+      { targetView: 'solver', label: 'Universal Logic Solver', relationship: 'Applies In', reason: 'Paste unseen interview problems to practice signal recognition.' },
+      { targetView: 'revision', label: 'Quick Revision Hub', relationship: 'Applies In', reason: 'Review flashcards, keyword decoder rules, and Desi analogies.' },
+    ],
+  },
+  roadmap: {
+    viewId: 'roadmap',
+    title: 'Problem Banks & Complete Mastery Guide',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'Practice curated problem sheets organized by pattern, company tier, and difficulty—including the 20-topic Complete Mastery Guide and Top-450 Bank.',
+    standardDefinition:
+      'Consolidates the 28-Pattern Roadmap, Product Co. 75, Big-Tech 48, High-ROI 45, and Senior Mastery Guide (20 DSA topics + 450 problems).',
+    practiceTip:
+      'Filter by pattern rather than random difficulty, and mark each problem solved only after writing it without hints.',
+    links: [
+      { targetView: 'revision', label: 'Signals, Playbook & Plan', relationship: 'Prerequisite', reason: 'Use the brute-force decision rules and 8-week schedule to guide daily sets.' },
+      { targetView: 'languages', label: 'Java Toolkit & Custom DS', relationship: 'Deep Dive', reason: 'Drill the Java templates and 12 custom data structure implementations.' },
+      { targetView: 'skill-tree', label: 'Skill Tree Hub', relationship: 'Applies In', reason: 'Track overall readiness from fundamentals through senior system design.' },
+    ],
+  },
+  solver: {
+    viewId: 'solver',
+    title: 'Universal Logic Solver Studio',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'Paste any coding problem statement to break down its hidden signals, brute-force baseline, and optimal approach step-by-step.',
+    standardDefinition:
+      'Structured problem-analysis workbench guiding constraint estimation, pattern matching, invariant derivation, and complexity upgrades.',
+    practiceTip:
+      'Commit to your brute-force complexity and data structure guess before revealing the optimal path.',
+    links: [
+      { targetView: 'algorithms', label: 'Algorithms Studio', relationship: 'Prerequisite', reason: 'Review the core algorithm behind each recommended optimization.' },
+      { targetView: 'roadmap', label: 'Problem Banks', relationship: 'Applies In', reason: 'Save analyzed problems into your pattern roadmap for spaced repetition.' },
+    ],
+  },
+  'dsa-games': {
+    viewId: 'dsa-games',
+    title: 'AlgoForge Games Arcade',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'Turn passive reading into reflex skill with drag-and-drop DSA puzzles, system design outage sims, SQL Arena queries, and timed quiz rounds.',
+    standardDefinition:
+      'Interactive multi-mode practice engine combining sandboxed code judging, architecture crisis simulations, in-browser SQL execution, and streak quizzes.',
+    practiceTip:
+      'Run one Brain Drill or Crisis Sim daily to sharpen reasoning under interview time pressure.',
+    links: [
+      { targetView: 'workspace', label: 'DSA Curriculum', relationship: 'Prerequisite', reason: 'Study the underlying pattern before re-attempting timed missions.' },
+      { targetView: 'system-design', label: 'System Design Studio', relationship: 'Deep Dive', reason: 'Inspect full architecture diagrams behind crisis simulator outages.' },
+      { targetView: 'db-internals', label: 'DB Internals & SQL', relationship: 'Deep Dive', reason: 'Explore query plans, locks, and indexing powering SQL Arena challenges.' },
+    ],
+  },
+  sprint: {
+    viewId: 'sprint',
+    title: '14-Day Interview Sprint War Room',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'A focused two-week countdown dashboard pairing daily practice targets, spaced repetition reviews, and 45-minute mock sessions.',
+    standardDefinition:
+      'Time-boxed interview preparation planner combining active streak tracking, mock interview simulation, and targeted weakness drills.',
+    practiceTip:
+      'Complete the morning spaced-review block first before tackling fresh medium/hard problems.',
+    links: [
+      { targetView: 'roadmap', label: 'Problem Banks', relationship: 'Prerequisite', reason: 'Pull high-ROI problems into your daily sprint checklist.' },
+      { targetView: 'revision', label: 'Quick Revision Hub', relationship: 'Applies In', reason: 'Use the 10-Yr Playbook and 8-Week Plan alongside your 14-day sprint.' },
+    ],
+  },
+  microservices: {
+    viewId: 'microservices',
+    title: 'Microservices Engineering Academy',
+    tier: 'Distributed Scale (Advanced)',
+    plainEnglishSummary:
+      'Learn how to split a large monolith into resilient services that coordinate safely using API gateways, outboxes, sagas, and circuit breakers.',
+    standardDefinition:
+      'Distributed service architecture covering bounded contexts, synchronous vs. event-driven communication, CQRS, transactional outbox, idempotency, and observability.',
+    practiceTip:
+      'Map failure boundaries first—ask what happens if the downstream service times out after committing.',
+    links: [
+      { targetView: 'system-design', label: 'System Design Studio', relationship: 'Prerequisite', reason: 'Review CAP trade-offs, queues, and caching before decomposing services.' },
+      { targetView: 'devops-cloud', label: 'DevOps & Cloud Studio', relationship: 'Applies In', reason: 'Deploy services safely with Kubernetes, canary rollouts, and IaC.' },
+    ],
+  },
+  'ai-academy': {
+    viewId: 'ai-academy',
+    title: 'AI Engineering Academy',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'A progressive AI curriculum moving from tensors and transformers to retrieval, fine-tuning, evaluation harnesses, and production deployment.',
+    standardDefinition:
+      'Multi-phase applied AI syllabus with daily planning, interactive attention/RAG labs, MCP protocol drills, and governance/FinOps modules.',
+    practiceTip:
+      'Pair each theory lesson with its interactive lab before jumping to the next phase.',
+    links: [
+      { targetView: 'ai-engineering', label: 'AI Engineering Studio', relationship: 'Deep Dive', reason: 'Explore canonical Spring AI 2.x, Agentic AI 200+, and weights/ops hubs.' },
+      { targetView: 'full-stack', label: 'Full-Stack Systems Lab', relationship: 'Deep Dive', reason: 'Connect model serving back to GPU memory walls and vLLM PagedAttention.' },
+    ],
+  },
+  'fde-academy': {
+    viewId: 'fde-academy',
+    title: 'Forward Deployed Engineer (FDE) Academy',
+    tier: 'Distributed Scale (Advanced)',
+    plainEnglishSummary:
+      'Learn how to embed with enterprise customers, untangle legacy systems, ship secure ACL-aware AI workflows, and operate fleets without forks.',
+    standardDefinition:
+      '10-phase practical FDE curriculum covering discovery, ontology mapping, resumable backfills, SSO/RLS, webhooks/HMAC, shadow parity, Terraform, MCP, and air-gapped K8s.',
+    practiceTip:
+      'Practice the field simulator checklists after completing each deployment phase.',
+    links: [
+      { targetView: 'ai-engineering', label: 'AI Engineering Studio', relationship: 'Prerequisite', reason: 'Review RAG, eval harnesses, and agent architecture used in customer deployments.' },
+      { targetView: 'devops-cloud', label: 'DevOps & Cloud Studio', relationship: 'Applies In', reason: 'Apply Terraform, PrivateLink, and air-gapped Kubernetes blueprints in the field.' },
+      { targetView: 'db-internals', label: 'DB Internals & SQL', relationship: 'Applies In', reason: 'Enforce multi-tenant RLS and CDC pipelines against customer databases.' },
+    ],
+  },
+  'os-internals': {
+    viewId: 'os-internals',
+    title: 'Operating Systems Mastery Studio',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'See how the OS kernel juggles CPU cores, prevents deadlocks, translates virtual memory through TLBs, and schedules disk reads.',
+    standardDefinition:
+      'Interactive kernel architecture covering 7-state process lifecycles, CPU scheduling algorithms, Banker deadlock avoidance, paging/TLB translation, and file systems.',
+    practiceTip:
+      'Trace Gantt charts and page-fault sequences by hand to lock in scheduling and memory invariants.',
+    links: [
+      { targetView: 'db-internals', label: 'DB Internals & SQL', relationship: 'Applies In', reason: 'Understand double buffering, page cache, fsync(), and O_DIRECT in databases.' },
+      { targetView: 'languages', label: 'Python 3.13 & Java 21', relationship: 'Applies In', reason: 'Link OS threads and context switches to JVM Virtual Threads and CPython GIL.' },
+    ],
+  },
+  'devops-cloud': {
+    viewId: 'devops-cloud',
+    title: 'DevOps, Cloud & FinTech Deployment Studio',
+    tier: 'Distributed Scale (Advanced)',
+    plainEnglishSummary:
+      'Ship software reliably across AWS, GCP, and bare-metal clusters using containers, CI/CD pipelines, safe rollouts, and regulated FinTech blueprints.',
+    standardDefinition:
+      'Canonical home for Docker/Kubernetes/Cloud developer tutorials, 14-layer AWS vs. GCP comparisons, rollout strategies, and banking/UPI/exchange blueprints.',
+    practiceTip:
+      'Compare the same workload across AWS, GCP, and on-premise to grasp portable cloud architecture.',
+    links: [
+      { targetView: 'full-stack', label: 'Full-Stack Systems Lab', relationship: 'Prerequisite', reason: 'Review DNS, TLS, BGP, and VPN networking underneath your VPC layout.' },
+      { targetView: 'system-design', label: 'System Design Studio', relationship: 'Applies In', reason: 'Translate logical architecture boxes into production cloud topologies.' },
+    ],
+  },
+  'flight-simulator': {
+    viewId: 'flight-simulator',
+    title: 'SDLC & Architecture Flight Simulator',
+    tier: 'Distributed Scale (Advanced)',
+    plainEnglishSummary:
+      'Test real-world domain traffic, capacity limits, and rollout stages inside an interactive architecture cockpit before touching production.',
+    standardDefinition:
+      'Scenario-driven release simulator linking DAU growth, latency budgets, infrastructure topologies, and failure-injection drills.',
+    practiceTip:
+      'Push traffic past your baseline SLO to see which bottleneck saturates first.',
+    links: [
+      { targetView: 'devops-cloud', label: 'DevOps & Cloud Studio', relationship: 'Prerequisite', reason: 'Review canary, blue-green, and rollback mechanics used in the cockpit.' },
+      { targetView: 'system-design', label: 'System Design Studio', relationship: 'Deep Dive', reason: 'Design horizontal scaling fixes for the bottlenecks surfaced in simulation.' },
+    ],
+  },
+  'knowledge-engine': {
+    viewId: 'knowledge-engine',
+    title: 'Concept Knowledge & Multi-Pass Engine',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'Explore how deterministic NLP, BM25/TF-IDF, N-gram fuzzy matching, and knowledge graphs retrieve grounded answers without needing an LLM.',
+    standardDefinition:
+      'Zero-LLM multi-pass retrieval and synthesis engine demonstrating CAG caching, RRF rank merging, MMR diversification, and PageRank/PPR graph traversal.',
+    practiceTip:
+      'Compare single-method lexical vs. graph-boosted retrieval scores on ambiguous engineering queries.',
+    links: [
+      { targetView: 'fuzzy-search', label: 'N-Gram Search Lab', relationship: 'Prerequisite', reason: 'Inspect trigram indexing, edit distance, and candidate pruning foundations.' },
+      { targetView: 'ai-engineering', label: 'AI Engineering Studio', relationship: 'Applies In', reason: 'Pair deterministic hybrid retrieval with LLM synthesis and evaluation.' },
+    ],
+  },
+  revision: {
+    viewId: 'revision',
+    title: 'Quick Revision Hub, Desi Models & Senior Playbook',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'Consolidates everyday Desi mental models, spaced-revision flashcards, personal notes, brute-force decision rules, the 10-Yr Playbook, and the 8-Week Plan.',
+    standardDefinition:
+      'Unified retention and interview-readiness hub pairing active recall, markdown note export, keyword-to-pattern decoding, and behavioral scripts.',
+    practiceTip:
+      'Use Signals & Plan before mock interviews and export your personal notes as a single Markdown sheet.',
+    links: [
+      { targetView: 'roadmap', label: 'Problem Banks & Top-450', relationship: 'Applies In', reason: 'Jump directly from a keyword rule to matching practice problems.' },
+      { targetView: 'sprint', label: '14-Day Sprint War Room', relationship: 'Applies In', reason: 'Schedule your due spaced-revision objectives inside a timed sprint.' },
+    ],
+  },
+  'skill-tree': {
+    viewId: 'skill-tree',
+    title: 'Noob-to-Pro Skill Tree',
+    tier: 'Foundation (Beginner)',
+    plainEnglishSummary:
+      'See the full engineering mastery graph from first arrays and big-O all the way to distributed systems, storage engines, and senior leadership.',
+    standardDefinition:
+      'Canonical visual dependency tree tracking topic readiness across beginner, intermediate, and staff/principal engineering tiers.',
+    practiceTip:
+      'Follow unlocked prerequisite branches bottom-up rather than jumping into isolated advanced topics.',
+    links: [
+      { targetView: 'roadmap', label: 'Problem Banks', relationship: 'Applies In', reason: 'Complete matching problem sets to solidify each skill node.' },
+      { targetView: 'profile', label: 'Profile & Progress', relationship: 'Applies In', reason: 'Review cumulative progress, saved archives, and quiz mastery history.' },
+    ],
+  },
+  community: {
+    viewId: 'community',
+    title: 'Community & Shared Learning Space',
+    tier: 'Core Engineering (Intermediate)',
+    plainEnglishSummary:
+      'Share study notes, compare problem approaches, and learn alongside other engineers following the same tracks.',
+    standardDefinition:
+      'Collaborative forum and resource-sharing workspace connected to curriculum problems and architecture discussions.',
+    practiceTip:
+      'Post your own brute-to-optimal derivation to stress-test clarity before real interviews.',
+    links: [
+      { targetView: 'revision', label: 'Quick Revision Hub', relationship: 'Prerequisite', reason: 'Refine your notes and flashcards before sharing study summaries.' },
+      { targetView: 'profile', label: 'Profile & Progress', relationship: 'Applies In', reason: 'Manage your saved archives and personal learning milestones.' },
+    ],
+  },
+  profile: {
+    viewId: 'profile',
+    title: 'Profile, Progress & Saved Archives',
+    tier: 'Foundation (Beginner)',
+    plainEnglishSummary:
+      'Review your solved problems, quiz streaks, saved learning archives, and personal milestones in one place.',
+    standardDefinition:
+      'Account progress dashboard aggregating curriculum completions, game badges, spaced-revision schedules, and downloadable archives.',
+    practiceTip:
+      'Check your weakest topic bucket once a week and schedule a focused revision sprint.',
+    links: [
+      { targetView: 'skill-tree', label: 'Skill Tree Hub', relationship: 'Applies In', reason: 'Spot unlocked prerequisite branches worth strengthening next.' },
+      { targetView: 'sprint', label: '14-Day Sprint War Room', relationship: 'Applies In', reason: 'Turn progress gaps into a concrete two-week study schedule.' },
+    ],
+  },
 };
 
 export interface LearningPathStage {

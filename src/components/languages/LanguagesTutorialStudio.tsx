@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   ArrowLeftRight,
@@ -44,7 +44,6 @@ import { MultithreadingTelemetryLab } from './MultithreadingTelemetryLab';
 import { ConcurrentExecutionVisualizer } from './ConcurrentExecutionVisualizer';
 import { ConcurrencyPlayground } from './ConcurrencyPlayground';
 import { ThreadTelemetryOverlay } from './ThreadTelemetryOverlay';
-import { CloudDevCompleteTutorial } from '../devops/CloudDevCompleteTutorial';
 import { LanguageVisualAnimator } from './LanguageVisualAnimator';
 import { OopCustomDsAcademy } from './OopCustomDsAcademy';
 import { ConcurrencyExceptionsDeepDive } from './ConcurrencyExceptionsDeepDive';
@@ -54,6 +53,14 @@ import { LanguagePracticeWorkbench } from './LanguagePracticeWorkbench';
 import { LanguageMasteryQuiz } from './LanguageMasteryQuiz';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import { CanonicalRedirectCard } from '../shared/CanonicalRedirectCard';
+import { SeniorPlaybookToolkitSection } from '../../features/senior-mastery/SeniorPlaybookToolkitSection';
+import { CustomDataStructuresSection } from '../../features/senior-mastery/CustomDataStructuresSection';
+import { useSeniorMasteryProgress } from '../../features/senior-mastery/useSeniorMasteryProgress';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+} from '../../utils/globalSearchEngine';
 
 type LangStudioTab =
   | 'coding-mastery'
@@ -69,7 +76,8 @@ type LangStudioTab =
   | 'collections-concurrency'
   | 'concepts'
   | 'practice'
-  | 'quiz';
+  | 'quiz'
+  | 'java-toolkit-custom-ds';
 
 interface LanguagesStudioProgress {
   completedCodingIds?: string[];
@@ -131,12 +139,6 @@ const BoundedThreadTelemetryOverlay = withStudioBoundary(
     studioName: 'Thread Telemetry Overlay & Data Flow Pipelines',
   }
 );
-const BoundedCloudDevCompleteTutorial = withStudioBoundary(
-  CloudDevCompleteTutorial,
-  {
-    studioName: 'Docker, Kubernetes, AWS & GCP Developer Tutorial',
-  }
-);
 const BoundedOopCustomDsAcademy = withStudioBoundary(OopCustomDsAcademy, {
   studioName: 'Zero-to-Pro OOP Internals & Custom Data Structures Academy',
 });
@@ -166,10 +168,26 @@ const BoundedLanguageMasteryQuiz = withStudioBoundary(LanguageMasteryQuiz, {
 });
 
 export function LanguagesTutorialStudio() {
+  const { progress: seniorGuideProgress, toggleCustomDs } = useSeniorMasteryProgress();
   const [activeTab, setActiveTab] = useState<LangStudioTab>('coding-mastery');
   const [languageFilter, setLanguageFilter] = useState<'all' | LangTrack>('all');
   const [selectedFlowId, setSelectedFlowId] = useState<string>(LANGUAGE_VISUAL_FLOWS[0].id);
   const [showTelemetryOverlay, setShowTelemetryOverlay] = useState<boolean>(false);
+
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('languages');
+      if (!pending?.subSection) return;
+      if (pending.subSection === 'java-toolkit-custom-ds') {
+        setActiveTab('java-toolkit-custom-ds');
+      } else if (pending.subSection === 'docker-k8s-cloud') {
+        setActiveTab('docker-k8s-cloud');
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, []);
 
   const [progress, setProgress] = useAccountState<LanguagesStudioProgress>(
     'languages-studio-progress',
@@ -483,6 +501,13 @@ export function LanguagesTutorialStudio() {
                 count: solvedQuizIds.length,
                 icon: ShieldCheck,
               },
+              {
+                id: 'java-toolkit-custom-ds',
+                label: 'Java Toolkit & Custom DS (12)',
+                shortLabel: 'Java & Custom DS',
+                count: 18,
+                icon: Layers,
+              },
             ]}
           />
 
@@ -563,7 +588,16 @@ export function LanguagesTutorialStudio() {
       {activeTab === 'thread-telemetry' && (
         <BoundedMultithreadingTelemetryLab languageFilter={languageFilter} />
       )}
-      {activeTab === 'docker-k8s-cloud' && <BoundedCloudDevCompleteTutorial />}
+      {activeTab === 'docker-k8s-cloud' && (
+        <CanonicalRedirectCard
+          title="Docker, Kubernetes, AWS & GCP Complete Tutorial"
+          canonicalLabel="DevOps & Cloud Studio"
+          description="This full developer tutorial now lives exclusively inside DevOps & Cloud Studio alongside CI/CD pipelines, FinTech deployment blueprints, and hands-on simulators."
+          targetView="devops-cloud"
+          targetSubSection="dev-tutorials"
+          ctaLabel="Open in DevOps & Cloud"
+        />
+      )}
       {activeTab === 'oop-custom-ds' && (
         <BoundedOopCustomDsAcademy languageFilter={languageFilter} />
       )}
@@ -602,6 +636,15 @@ export function LanguagesTutorialStudio() {
           onMarkQuizSolved={handleMarkQuizSolved}
           onResetQuizProgress={handleResetQuizProgress}
         />
+      )}
+      {activeTab === 'java-toolkit-custom-ds' && (
+        <div className="space-y-6">
+          <SeniorPlaybookToolkitSection section="toolkit" />
+          <CustomDataStructuresSection
+            masteredCustomDs={seniorGuideProgress.masteredCustomDs}
+            onToggleCustomDsMastered={toggleCustomDs}
+          />
+        </div>
       )}
 
       <TopicBridgeBar studioId="languages" />

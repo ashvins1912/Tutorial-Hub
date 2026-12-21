@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GitBranch, HardDrive, Lock, LockOpen } from 'lucide-react';
 import { withStudioBoundary } from '../hoc';
 import { SegmentedTabBar } from '../ui';
@@ -22,8 +22,18 @@ const BoundedRowLevelSecurityVisualizer = withStudioBoundary(RowLevelSecurityVis
   studioName: 'Row-Level Security (RLS) Visualizer',
 });
 
-export function ConcurrencyRecoverySecurityLab() {
-  const [activeSubTab, setActiveSubTab] = useState<LiveLabTab>('locking');
+export interface ConcurrencyRecoverySecurityLabProps {
+  initialSubTab?: LiveLabTab;
+}
+
+export function ConcurrencyRecoverySecurityLab({
+  initialSubTab = 'locking',
+}: ConcurrencyRecoverySecurityLabProps = {}) {
+  const [activeSubTab, setActiveSubTab] = useState<LiveLabTab>(initialSubTab);
+
+  useEffect(() => {
+    setActiveSubTab(initialSubTab);
+  }, [initialSubTab]);
 
   return (
     <div className="space-y-6">

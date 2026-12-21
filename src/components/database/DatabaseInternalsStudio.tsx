@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   BookOpen,
@@ -42,7 +42,6 @@ import { DbNamedAlgorithmsMermaidLab } from './DbNamedAlgorithmsMermaidLab';
 import { DbDeepGapsVisualLab } from './DbDeepGapsVisualLab';
 import { DataEngAndAiDatabasesLab } from './DataEngAndAiDatabasesLab';
 import { VectorSimilaritySearchLab } from './VectorSimilaritySearchLab';
-import { OptimisticVsPessimisticLockLab } from './OptimisticVsPessimisticLockLab';
 import { OltpVsOlapArchitectureLab } from './OltpVsOlapArchitectureLab';
 import { DbObjectsAndSchemaAcademy } from './DbObjectsAndSchemaAcademy';
 import { DatabaseVisualAnimator } from './DatabaseVisualAnimator';
@@ -60,6 +59,12 @@ import { DbQueryDataFlowOverlay } from './DbQueryDataFlowOverlay';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import { CanonicalRedirectCard } from '../shared/CanonicalRedirectCard';
+import { DbSqlMasterySection } from '../../features/senior-mastery/DbSqlMasterySection';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+} from '../../utils/globalSearchEngine';
 
 type DbStudioTab =
   | 'db-algorithms-mermaid'
@@ -79,7 +84,8 @@ type DbStudioTab =
   | 'engine'
   | 'explain'
   | 'production'
-  | 'chaos-quiz';
+  | 'chaos-quiz'
+  | 'db-sql-playbook';
 
 interface DatabaseInternalsProgress {
   solvedQuizIds: string[];
@@ -108,9 +114,6 @@ const BoundedDbDeepGapsVisualLab = withStudioBoundary(DbDeepGapsVisualLab, {
 });
 const BoundedVectorSimilaritySearchLab = withStudioBoundary(VectorSimilaritySearchLab, {
   studioName: 'Vector Similarity Search (HNSW & IVF) Lab',
-});
-const BoundedOptimisticVsPessimisticLockLab = withStudioBoundary(OptimisticVsPessimisticLockLab, {
-  studioName: 'Optimistic vs Pessimistic Locking Simulator',
 });
 const BoundedOltpVsOlapArchitectureLab = withStudioBoundary(OltpVsOlapArchitectureLab, {
   studioName: 'OLTP vs OLAP Architecture Comparison',
@@ -157,12 +160,40 @@ const BoundedConcurrencyRecoverySecurityLab = withStudioBoundary(
 const BoundedChaosDrillAndQuizLab = withStudioBoundary(ChaosDrillAndQuizLab, {
   studioName: 'SRE Chaos Simulator & Mastery Quiz',
 });
+const BoundedDbSqlMasterySection = withStudioBoundary(DbSqlMasterySection, {
+  studioName: '10-Yr DB & SQL Optimization Playbook',
+});
 
 export function DatabaseInternalsStudio() {
   const [activeTab, setActiveTab] = useState<DbStudioTab>('db-algorithms-mermaid');
+  const [liveLabSubTab, setLiveLabSubTab] = useState<'locking' | 'deadlock' | 'pitr' | 'rls'>('locking');
   const [selectedFlowId, setSelectedFlowId] = useState<string>(VISUAL_FLOW_SCENARIOS[0].id);
   const [dataFlowOverlayOpen, setDataFlowOverlayOpen] = useState<boolean>(false);
   const [showLiveTraffic, setShowLiveTraffic] = useState<boolean>(false);
+
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('db-internals');
+      if (!pending?.subSection) return;
+      if (pending.subSection.startsWith('live-labs:')) {
+        const sub = pending.subSection.split(':')[1] as 'locking' | 'deadlock' | 'pitr' | 'rls';
+        if (['locking', 'deadlock', 'pitr', 'rls'].includes(sub)) {
+          setLiveLabSubTab(sub);
+          setActiveTab('live-labs');
+        }
+        return;
+      }
+      if (pending.subSection === 'db-sql-playbook') {
+        setActiveTab('db-sql-playbook');
+      } else if (pending.subSection === 'live-labs' || pending.subSection === 'locking-sim') {
+        setLiveLabSubTab('locking');
+        setActiveTab('live-labs');
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, []);
 
   const [progress, setProgress] = useAccountState<DatabaseInternalsProgress>(
     'db-internals-progress',
@@ -499,6 +530,13 @@ export function DatabaseInternalsStudio() {
                 count: solvedQuizIds.length + solvedOutageIds.length,
                 icon: ShieldAlert,
               },
+              {
+                id: 'db-sql-playbook',
+                label: 'DB & SQL 10-Yr Playbook',
+                shortLabel: 'SQL Playbook',
+                count: 29,
+                icon: BookOpen,
+              },
             ]}
           />
         </div>
@@ -517,13 +555,28 @@ export function DatabaseInternalsStudio() {
       {activeTab === 'db-algorithms-mermaid' && <BoundedDbNamedAlgorithmsMermaidLab />}
       {activeTab === 'db-deep-gaps' && <BoundedDbDeepGapsVisualLab />}
       {activeTab === 'vector-search' && <BoundedVectorSimilaritySearchLab />}
-      {activeTab === 'locking-sim' && <BoundedOptimisticVsPessimisticLockLab />}
+      {activeTab === 'locking-sim' && (
+        <CanonicalRedirectCard
+          title="Optimistic vs Pessimistic Locking Simulator"
+          canonicalLabel="DB Internals · Live Labs"
+          description="Explore row locking side-by-side with Deadlock Wait-For graphs, PITR WAL replay, and Row-Level Security inside the unified Live Labs tab."
+          targetView="db-internals"
+          targetSubSection="live-labs:locking"
+          ctaLabel="Open in Live Labs"
+          onNavigate={() => {
+            setLiveLabSubTab('locking');
+            setActiveTab('live-labs');
+          }}
+        />
+      )}
       {activeTab === 'arch-comparison' && <BoundedOltpVsOlapArchitectureLab />}
       {activeTab === 'data-eng-ai-db' && <BoundedDataEngAndAiDatabasesLab />}
       {activeTab === 'db-complete-academy' && <BoundedDbObjectsAndSchemaAcademy />}
       {activeTab === 'sql-basics' && <BoundedSqlBasicsPlayground />}
       {activeTab === 'sql-intelligence' && <BoundedSqlQueryIntelligenceLab />}
-      {activeTab === 'live-labs' && <BoundedConcurrencyRecoverySecurityLab />}
+      {activeTab === 'live-labs' && (
+        <BoundedConcurrencyRecoverySecurityLab initialSubTab={liveLabSubTab} />
+      )}
       {activeTab === 'taxonomy-sql' && <BoundedTaxonomyAndSqlMasteryLab />}
       {activeTab === 'visual-dfd' && (
         <BoundedDatabaseVisualAnimator
@@ -550,6 +603,10 @@ export function DatabaseInternalsStudio() {
         <BoundedProductionOpsAndCapacityLab
           completedChecklistIds={completedChecklistIds}
           onToggleChecklistId={handleToggleChecklistId}
+          onOpenLiveLab={(sub) => {
+            setLiveLabSubTab(sub);
+            setActiveTab('live-labs');
+          }}
         />
       )}
       {activeTab === 'chaos-quiz' && (
@@ -561,6 +618,7 @@ export function DatabaseInternalsStudio() {
           onMarkOutageSolved={handleMarkOutageSolved}
         />
       )}
+      {activeTab === 'db-sql-playbook' && <BoundedDbSqlMasterySection />}
 
       <TopicBridgeBar studioId="db-internals" />
 

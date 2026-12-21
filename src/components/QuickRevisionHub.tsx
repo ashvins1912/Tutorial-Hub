@@ -17,6 +17,8 @@ import { BEGINNER_TO_ADVANCED_PATH } from '../data/knowledgeLinkRegistry';
 import { CopyButton, SegmentedTabBar } from './ui';
 import { withStudioBoundary } from './hoc';
 import { DesiMentalModelsStudio } from './shared/DesiMentalModelsStudio';
+import { BruteForceSignalsSection } from '../features/senior-mastery/BruteForceSignalsSection';
+import { SeniorPlaybookToolkitSection } from '../features/senior-mastery/SeniorPlaybookToolkitSection';
 import {
   consumePendingGlobalSearchTarget,
   GLOBAL_SEARCH_NAVIGATE_EVENT,
@@ -26,7 +28,7 @@ const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio,
   studioName: 'Desi Mental Models — All 7 Engineering Domains',
 });
 
-type QuickRevisionMode = 'desi-mental-models' | 'flashcards-notes';
+type QuickRevisionMode = 'desi-mental-models' | 'flashcards-notes' | 'senior-playbook';
 
 export function QuickRevisionHub() {
   const {
@@ -40,11 +42,16 @@ export function QuickRevisionHub() {
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
-  // Deep-link directly to any Desi Mental Model clicked in Global Search
+  // Deep-link directly to any Quick Revision tab or Desi Mental Model clicked in Global Search
   useEffect(() => {
     const applyPending = () => {
       const pending = consumePendingGlobalSearchTarget('revision');
-      if (pending?.subSection) {
+      if (!pending?.subSection) return;
+      if (pending.subSection === 'senior-playbook') {
+        setHubMode('senior-playbook');
+      } else if (pending.subSection === 'flashcards-notes') {
+        setHubMode('flashcards-notes');
+      } else {
         setHubMode('desi-mental-models');
         setRequestedDesiTopicId(pending.subSection);
       }
@@ -160,6 +167,12 @@ export function QuickRevisionHub() {
               shortLabel: 'Flashcards & Notes',
               icon: NotebookPen,
             },
+            {
+              id: 'senior-playbook',
+              label: 'Signals, Playbook & 8-Week Plan',
+              shortLabel: 'Signals & Plan',
+              icon: Compass,
+            },
           ]}
         />
       </div>
@@ -169,6 +182,12 @@ export function QuickRevisionHub() {
           initialDomain="all"
           requestedTopicId={requestedDesiTopicId}
         />
+      ) : hubMode === 'senior-playbook' ? (
+        <div className="space-y-6">
+          <BruteForceSignalsSection />
+          <SeniorPlaybookToolkitSection section="playbook" />
+          <SeniorPlaybookToolkitSection section="plan" />
+        </div>
       ) : (
       <div className="space-y-8">
       <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl p-5 space-y-3" aria-label="Spaced revision queue">

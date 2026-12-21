@@ -42,12 +42,12 @@ import {
 } from '../../data/systemDesignHandbookData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { EventDrivenAnd30ConceptsView } from './EventDrivenAnd30ConceptsView';
-import { BackendMasterbook30DaysView } from './BackendMasterbook30DaysView';
-import { CaseStudies30MasterbookView } from './CaseStudies30MasterbookView';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import { CanonicalRedirectCard } from '../shared/CanonicalRedirectCard';
 
 export interface SystemDesignHandbookViewProps {
   onOpenAcademyTopic?: (categoryId: string, topicId: string) => void;
+  onOpenStudioMode?: (mode: 'masterbook-30d' | 'case-studies-30') => void;
 }
 
 type HandbookSection =
@@ -98,7 +98,10 @@ function formatBandwidthMbps(mbPerSec: number): string {
   return `${mbPerSec.toFixed(1)} MB/s`;
 }
 
-export function SystemDesignHandbookView({ onOpenAcademyTopic }: SystemDesignHandbookViewProps) {
+export function SystemDesignHandbookView({
+  onOpenAcademyTopic,
+  onOpenStudioMode,
+}: SystemDesignHandbookViewProps) {
   const [activeSection, setActiveSection] = useState<HandbookSection>('case-studies');
   const [progress, setProgress] = useAccountState<HandbookProgress>(
     'system-design-handbook-progress',
@@ -1574,8 +1577,28 @@ export function SystemDesignHandbookView({ onOpenAcademyTopic }: SystemDesignHan
       )}
 
       {activeSection === 'eda-concepts30' && <EventDrivenAnd30ConceptsView />}
-      {activeSection === 'masterbook-30d' && <BackendMasterbook30DaysView />}
-      {activeSection === 'case-studies-30' && <CaseStudies30MasterbookView />}
+      {activeSection === 'masterbook-30d' && (
+        <CanonicalRedirectCard
+          title="30-Day Backend Engineering Masterbook"
+          canonicalLabel="System Design Studio · 30-Day Masterbook"
+          description="Open the canonical 30-day backend curriculum directly in the System Design Studio tab bar."
+          targetView="system-design"
+          targetSubSection="masterbook-30d"
+          ctaLabel="Open 30-Day Masterbook"
+          onNavigate={onOpenStudioMode ? () => onOpenStudioMode('masterbook-30d') : undefined}
+        />
+      )}
+      {activeSection === 'case-studies-30' && (
+        <CanonicalRedirectCard
+          title="30 Real-World System Design Case Studies"
+          canonicalLabel="System Design Studio · 30 Case Studies"
+          description="Open the canonical 30 real-world case studies (UPI through Amazon S3) directly in the System Design Studio tab bar."
+          targetView="system-design"
+          targetSubSection="case-studies-30"
+          ctaLabel="Open 30 Case Studies"
+          onNavigate={onOpenStudioMode ? () => onOpenStudioMode('case-studies-30') : undefined}
+        />
+      )}
     </div>
   );
 }

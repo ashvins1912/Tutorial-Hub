@@ -39,8 +39,12 @@ import { DevOpsCloudDeepVisualLab } from './DevOpsCloudDeepVisualLab';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
 import { CloudFintechDeploymentView } from './CloudFintechDeploymentView';
-import { ComputerNetworkingMasteryLab } from '../fullstack/ComputerNetworkingMasteryLab';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import { CanonicalRedirectCard } from '../shared/CanonicalRedirectCard';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+} from '../../utils/globalSearchEngine';
 
 const BoundedDevOpsCloudDeepVisualLab = withStudioBoundary(DevOpsCloudDeepVisualLab, {
   studioName: 'DevOps & Cloud Deep Visual Learning Lab',
@@ -50,9 +54,6 @@ const BoundedDockerRuntimeHandbook = withStudioBoundary(BackendDevopsHandbooksVi
 });
 const BoundedCloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploymentView, {
   studioName: 'AWS/GCP Cloud, NSE/BSE Trading, Core Banking & UPI Blueprints',
-});
-const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLab, {
-  studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
 });
 
 type StudioTab =
@@ -556,6 +557,26 @@ const DevOpsCloudStudioInner: React.FC = () => {
   const [matrixFilter, setMatrixFilter] = useState<string>('');
   const [showLiveTraffic, setShowLiveTraffic] = useState<boolean>(false);
 
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('devops-cloud');
+      if (!pending?.subSection) return;
+      if (
+        pending.subSection === 'cloud-fintech-blueprints' ||
+        pending.subSection === 'cloud-fintech'
+      ) {
+        setActiveTab('cloud-fintech-blueprints');
+      } else if (pending.subSection === 'dev-tutorials') {
+        setActiveTab('dev-tutorials');
+      } else if (pending.subSection === 'strategies') {
+        setActiveTab('rollouts-envs');
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, []);
+
   const handleNavigateRelated = (
     tab: 'simulators' | 'sdlc-pipeline' | 'rollouts-envs' | 'cloud-vs-onprem' | 'master-dfds',
     itemId?: string
@@ -708,8 +729,17 @@ const DevOpsCloudStudioInner: React.FC = () => {
       {/* Production Cloud Deployment Blueprints: AWS vs GCP + Instagram, E-Com, NSE/BSE, HDFC/SBI Banking & UPI */}
       {activeTab === 'cloud-fintech-blueprints' && <BoundedCloudFintechDeploymentView />}
 
-      {/* Complete Computer Networking, LAN/WAN, CIDR, BGP & VPN Mastery Lab */}
-      {activeTab === 'networking-lan-wan-vpn' && <BoundedComputerNetworkingMasteryLab />}
+      {/* Canonical home lives inside Full-Stack Systems Lab */}
+      {activeTab === 'networking-lan-wan-vpn' && (
+        <CanonicalRedirectCard
+          title="Computer Networking, LAN/WAN, CIDR, BGP & VPN Mastery Lab"
+          canonicalLabel="Full-Stack Systems Lab"
+          description="Explore all 8 networking modules (OSI, TCP/TLS, DNS, OSPF/BGP, WireGuard VPN) in their single canonical home inside Full-Stack Systems Lab."
+          targetView="full-stack"
+          targetSubSection="networking-lan-wan-vpn"
+          ctaLabel="Open Networking Lab"
+        />
+      )}
 
       {/* Complete Developer Tutorial: Docker, Kubernetes, AWS & GCP */}
       {activeTab === 'dev-tutorials' && <CloudDevCompleteTutorial />}

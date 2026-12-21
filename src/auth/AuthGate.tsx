@@ -38,6 +38,13 @@ const LazyAIEngineeringAcademy = withLazyStudio(
     })),
   { studioName: 'AI Engineering Academy & Playground' }
 );
+const LazySeniorMasteryStudySuite = withLazyStudio(
+  () =>
+    import('../features/senior-mastery/SeniorMasteryStudySuite').then((m) => ({
+      default: m.SeniorMasteryStudySuite,
+    })),
+  { studioName: 'Complete Senior Mastery Study Guide' }
+);
 
 const PENDING_INVITE_STORAGE_KEY = 'pf_pending_invite_code';
 
@@ -83,6 +90,10 @@ export function AuthGate() {
   const [localAiAcademyOpen, setLocalAiAcademyOpen] = useState(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('view') === 'ai-academy';
+  });
+  const [localSeniorMasteryOpen, setLocalSeniorMasteryOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('view') === 'senior-mastery';
   });
 
   useEffect(() => {
@@ -232,6 +243,18 @@ export function AuthGate() {
           onBack={() => setLocalAiAcademyOpen(false)}
         >
           <LazyAIEngineeringAcademy standaloneMode />
+        </StandaloneShell>
+      );
+    }
+    if (localSeniorMasteryOpen) {
+      return (
+        <StandaloneShell
+          modeLabel="Complete Mastery Study Guide · saved in browser"
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onBack={() => setLocalSeniorMasteryOpen(false)}
+        >
+          <LazySeniorMasteryStudySuite />
         </StandaloneShell>
       );
     }

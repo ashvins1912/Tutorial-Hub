@@ -13,12 +13,16 @@ import { SystemDesignHandbookView as SystemDesignHandbookViewBase } from './syst
 import { BackendMasterbook30DaysView as BackendMasterbook30DaysViewBase } from './system-design/BackendMasterbook30DaysView';
 import { BookMyShowArchitectureLab as BookMyShowArchitectureLabBase } from './system-design/BookMyShowArchitectureLab';
 import { CaseStudies30MasterbookView as CaseStudies30MasterbookViewBase } from './system-design/CaseStudies30MasterbookView';
-import { CloudFintechDeploymentView as CloudFintechDeploymentViewBase } from './devops/CloudFintechDeploymentView';
-import { InternetSearchAiWebLab as InternetSearchAiWebLabBase } from './fullstack/InternetSearchAiWebLab';
-import { ComputerNetworkingMasteryLab as ComputerNetworkingMasteryLabBase } from './fullstack/ComputerNetworkingMasteryLab';
 import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
+import { CanonicalRedirectCard } from './shared/CanonicalRedirectCard';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+} from '../utils/globalSearchEngine';
 import { ORDER_PLATFORM_CASE_STUDY } from '../data/backendMasterbook30DaysData';
 import { BOOKMYSHOW_HLD_MERMAID, BOOKMYSHOW_USER_JOURNEY } from '../data/bookMyShowHandbookData';
+import { SystemDesignMasterySection as SystemDesignMasterySectionBase } from '../features/senior-mastery/SystemDesignMasterySection';
+import { useSeniorMasteryProgress } from '../features/senior-mastery/useSeniorMasteryProgress';
 import {
   THIRTY_CASE_STUDIES,
   type RealWorldCaseStudy30,
@@ -88,14 +92,8 @@ const BookMyShowArchitectureLab = withStudioBoundary(BookMyShowArchitectureLabBa
 const CaseStudies30MasterbookView = withStudioBoundary(CaseStudies30MasterbookViewBase, {
   studioName: '30 Real-World System Design Case Studies Masterbook',
 });
-const CloudFintechDeploymentView = withStudioBoundary(CloudFintechDeploymentViewBase, {
-  studioName: 'AWS/GCP Cloud, NSE/BSE Trading, Core Banking & UPI Blueprints',
-});
-const InternetSearchAiWebLab = withStudioBoundary(InternetSearchAiWebLabBase, {
-  studioName: 'Internet Networking, Google AI Search, Backend & Browser Rendering Lab',
-});
-const ComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLabBase, {
-  studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
+const SystemDesignMasterySection = withStudioBoundary(SystemDesignMasterySectionBase, {
+  studioName: 'Senior System Design Core, Tradeoffs & 15 Real-World Architectures',
 });
 import {
   DndContext,
@@ -651,9 +649,23 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
       layers: SYSTEM_LAYERS,
     },
   } = useAsyncCatalog('system-design-scenarios');
+  const { progress: seniorGuideProgress, toggleSdTopic } = useSeniorMasteryProgress();
   const [subTab,setSubTab] = useState<keyof typeof systemModes>(
     initialMode && Object.hasOwn(systemModes,initialMode) ? initialMode as keyof typeof systemModes : 'mermaid-flows'
   );
+
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('system-design');
+      if (!pending?.subSection) return;
+      if (Object.hasOwn(systemModes, pending.subSection)) {
+        setSubTab(pending.subSection as keyof typeof systemModes);
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, []);
   const [selectedDfdPatternId, setSelectedDfdPatternId] = useState<string>(SYSTEM_DFD_PATTERNS.find(b=>b.id===initialItem)?.id ?? SYSTEM_DFD_PATTERNS[0].id);
   const [selectedDbFlowId, setSelectedDbFlowId] = useState<string>(VISUAL_FLOW_SCENARIOS[0].id);
   const [selectedMermaidArchId, setSelectedMermaidArchId] = useState<string>(
@@ -1371,6 +1383,8 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
             { id: 'probabilistic', label: 'Probabilistic Lab' },
             { id: 'academy', label: 'Deep Academy' },
             { id: 'handbook', label: 'Learning Handbook (30 Ch)' },
+            { id: 'senior-core-playbook', label: 'Core & Interview Guide', count: 12 },
+            { id: 'senior-15-apps', label: '15 Real-World Architectures', count: 15 },
           ]}
         />
 
@@ -1491,7 +1505,9 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
         subTab !== 'cloud-fintech-blueprints' &&
         subTab !== 'internet-search-ai' &&
         subTab !== 'networking-lan-wan-vpn' &&
-        subTab !== 'handbook' && (
+        subTab !== 'handbook' &&
+        subTab !== 'senior-core-playbook' &&
+        subTab !== 'senior-15-apps' && (
           <InlineDesiMentalModelBanner
             domain="cloud-system-design"
             subjectLabel={activeArchitecture.architectureTitle}
@@ -1531,14 +1547,41 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
         <CaseStudies30MasterbookView initialId={selectedCaseStudy30.id} onActiveCaseChange={setSelectedCaseStudy30} />
       )}
 
-      {/* Mode 00F: AWS/GCP Cloud Deployment, NSE/BSE Trading, HDFC/SBI Banking & UPI Blueprints */}
-      {subTab === 'cloud-fintech-blueprints' && <CloudFintechDeploymentView />}
+      {/* Canonical home lives inside DevOps & Cloud Studio */}
+      {subTab === 'cloud-fintech-blueprints' && (
+        <CanonicalRedirectCard
+          title="AWS/GCP Cloud, NSE/BSE Trading, Core Banking & UPI Blueprints"
+          canonicalLabel="DevOps & Cloud Studio"
+          description="Explore all 14 AWS vs GCP layers, 6 deployment phases, and Indian FinTech cloud blueprints in their single canonical home."
+          targetView="devops-cloud"
+          targetSubSection="cloud-fintech-blueprints"
+          ctaLabel="Open in DevOps & Cloud"
+        />
+      )}
 
-      {/* Mode 00G: End-to-End Internet Networking, Google AI Search, Backend Forwarding & Browser Rendering */}
-      {subTab === 'internet-search-ai' && <InternetSearchAiWebLab />}
+      {/* Canonical home lives inside Full-Stack Systems Lab */}
+      {subTab === 'internet-search-ai' && (
+        <CanonicalRedirectCard
+          title="Internet Networking, Google AI Search & Browser Rendering Lab"
+          canonicalLabel="Full-Stack Systems Lab"
+          description="Trace requests from subsea cables, DNS, TCP/TLS, and Google AI Search through browser rendering in its canonical studio."
+          targetView="full-stack"
+          targetSubSection="internet-to-pixels"
+          ctaLabel="Open in Full-Stack Lab"
+        />
+      )}
 
-      {/* Mode 00H: Complete Computer Networking, LAN/WAN, CIDR, Routing (OSPF/BGP) & VPN Mastery Lab */}
-      {subTab === 'networking-lan-wan-vpn' && <ComputerNetworkingMasteryLab />}
+      {/* Canonical home lives inside Full-Stack Systems Lab */}
+      {subTab === 'networking-lan-wan-vpn' && (
+        <CanonicalRedirectCard
+          title="Computer Networking, LAN/WAN, CIDR, BGP & VPN Mastery Lab"
+          canonicalLabel="Full-Stack Systems Lab"
+          description="Master all 8 networking modules (OSI, TCP/TLS, DNS, OSPF/BGP, WireGuard VPN) inside their single canonical studio."
+          targetView="full-stack"
+          targetSubSection="networking-lan-wan-vpn"
+          ctaLabel="Open Networking Lab"
+        />
+      )}
 
       {/* Mode 0A: Interactive System Design DFD Simulator with SVG Animation Engine & Bidirectional Links */}
       {subTab === 'dfd-simulator' && (
@@ -1578,7 +1621,9 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
         subTab !== 'probabilistic' &&
         subTab !== 'academy' &&
         subTab !== 'handbook' &&
-        subTab !== 'roadmap' && (
+        subTab !== 'roadmap' &&
+        subTab !== 'senior-core-playbook' &&
+        subTab !== 'senior-15-apps' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {SYSTEM_SCENARIOS.map((sc) => (
             <button
@@ -2305,7 +2350,25 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
 
       {/* Mode 5: 30-Chapter System Design Learning Handbook */}
       {subTab === 'handbook' && (
-        <SystemDesignHandbookView onOpenAcademyTopic={handleOpenAcademyTopic} />
+        <SystemDesignHandbookView
+          onOpenAcademyTopic={handleOpenAcademyTopic}
+          onOpenStudioMode={(mode) => setSubTab(mode)}
+        />
+      )}
+
+      {subTab === 'senior-core-playbook' && (
+        <SystemDesignMasterySection
+          mode="core"
+          masteredSdTopics={seniorGuideProgress.masteredSdTopics}
+          onToggleSdTopicMastered={toggleSdTopic}
+        />
+      )}
+      {subTab === 'senior-15-apps' && (
+        <SystemDesignMasterySection
+          mode="apps"
+          masteredSdTopics={seniorGuideProgress.masteredSdTopics}
+          onToggleSdTopicMastered={toggleSdTopic}
+        />
       )}
 
       <TopicBridgeBar studioId="system-design" />

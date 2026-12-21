@@ -70,6 +70,7 @@ import { SDLC_PIPELINE_MODULES, DEPLOYMENT_STRATEGIES } from '../../data/devopsC
 import { DOMAIN_CLOUD_BLUEPRINTS } from '../../data/cloudFintechDeploymentData';
 import { DOMAIN_TEMPLATES } from '../../data/flightSimulatorData';
 import { DESI_MENTAL_MODEL_TOPICS } from '../../data/desiMentalModelsData';
+import { SENIOR_MASTERY_GUIDE } from '../../data/seniorMasteryGuide';
 import { books } from '../start/books';
 import { lessons } from '../start/lessons';
 
@@ -318,6 +319,17 @@ export function buildLibrary(hydrated: Partial<CanonicalBundlePayloadMap> = {}) 
   add('simulation', 'Release scenarios', 'flight-simulator', DOMAIN_TEMPLATES);
   add('mental-models', 'Desi mental models', 'revision', DESI_MENTAL_MODEL_TOPICS);
   add('basics', 'Beginner lessons', 'revision', lessons);
+  add('senior-topics', 'Complete DSA guide topics', 'roadmap', SENIOR_MASTERY_GUIDE.topics, 'senior-guide');
+  add('senior-problems', 'Top-450 interview bank', 'roadmap', SENIOR_MASTERY_GUIDE.problemBank, 'senior-guide');
+  add('senior-keywords', 'Keyword-to-pattern decoder', 'revision', SENIOR_MASTERY_GUIDE.keywordDecoder);
+  add('senior-brute-force', 'Brute-force optimization playbook', 'revision', SENIOR_MASTERY_GUIDE.bruteForcePlaybook);
+  add('senior-custom-ds', 'Custom data structures', 'languages', SENIOR_MASTERY_GUIDE.customDataStructures);
+  add('senior-java-toolkit', 'Java interview toolkit', 'languages', SENIOR_MASTERY_GUIDE.javaToolkit);
+  add('senior-sd-core', 'Senior system design core', 'system-design', SENIOR_MASTERY_GUIDE.systemDesign.coreTopics, 'senior-core-playbook');
+  add('senior-sd-apps', '15 real-world architectures', 'system-design', SENIOR_MASTERY_GUIDE.systemDesign.realWorldApps, 'senior-15-apps');
+  add('senior-db-qa', 'Senior database Q&A', 'db-internals', SENIOR_MASTERY_GUIDE.dbGuide.seniorDbQuestions);
+  add('senior-sql-cookbook', 'SQL optimization cookbook', 'db-internals', SENIOR_MASTERY_GUIDE.dbGuide.sqlCookbook);
+  add('senior-study-plan', '8-week mastery plan', 'revision', SENIOR_MASTERY_GUIDE.studyPlan);
   for (const [id, title, view, rows, mode] of supplement) add(id, title, view, rows, mode);
   const first = [
     'dsa-complete-lessons.lessons',

@@ -130,6 +130,13 @@ export const MicroFrontends = {
       })),
     { studioName: '28-Pattern DSA Roadmap' }
   ),
+  SeniorMasteryStudySuite: withLazyStudio(
+    () =>
+      import('../features/senior-mastery/SeniorMasteryStudySuite').then((m) => ({
+        default: m.SeniorMasteryStudySuite,
+      })),
+    { studioName: 'Senior Mastery Study Guide' }
+  ),
   IntelligentEngineStudio: withLazyStudio(
     () =>
       import('../features/intelligent-engine/components/IntelligentEngineStudio').then((m) => ({

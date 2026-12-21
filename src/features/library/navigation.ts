@@ -76,6 +76,8 @@ export const systemModes = {
   probabilistic: 'Probabilistic lab',
   academy: 'Deep academy',
   handbook: 'Learning handbook',
+  'senior-core-playbook': 'Core & interview guide',
+  'senior-15-apps': '15 real-world architectures',
 };
 export const aiModes = {
   'ontology-dfd': 'Concepts & data flow',
@@ -93,6 +95,7 @@ export const bankModes = {
   bigtech48: 'Big tech',
   highroi45: 'High ROI',
   skilltree: 'Skill tree',
+  'senior-guide': 'Complete mastery guide',
 };
 export type Destination = {
   view?: TopView;
@@ -170,6 +173,16 @@ const searchShelves: Record<string, string> = {
   desi: 'mental-models',
   'fuzzy-mod': 'ngram-fuzzy-catalog.curriculumModules',
   roi45: 'high-roi-45',
+  'sm-topic': 'senior-topics',
+  'sm-prob': 'senior-problems',
+  'sm-kw': 'senior-keywords',
+  'sm-cds': 'senior-custom-ds',
+  'sm-sd-core': 'senior-sd-core',
+  'sm-sd-app': 'senior-sd-apps',
+  'sm-db-qa': 'senior-db-qa',
+  'sm-sql': 'senior-sql-cookbook',
+  'sm-java': 'senior-java-toolkit',
+  'sm-plan': 'senior-study-plan',
 };
 export function searchDestination(doc: { id: string; title: string }): Destination | undefined {
   const [type, id] = doc.id.split(':');

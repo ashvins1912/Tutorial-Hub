@@ -53,7 +53,7 @@ import {
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { CopyButton, SegmentedTabBar } from '../ui';
 import { QuickCommerceLiveSimulator } from './QuickCommerceLiveSimulator';
-import { BookMyShowArchitectureLab } from './BookMyShowArchitectureLab';
+import { CanonicalRedirectCard } from '../shared/CanonicalRedirectCard';
 
 type LabTrack = 'blueprints' | 'comm-lab' | 'mock-interview';
 
@@ -1231,9 +1231,15 @@ export function RealWorldArchitecturesAndInterviewLab(
           {/* Interactive 10-Minute Dark-Store SLA Simulator when Zepto/Blinkit/Instamart is selected */}
           {activeBlueprint.id === 'zepto-blinkit-instamart' && <QuickCommerceLiveSimulator />}
 
-          {/* Interactive BookMyShow 16-Section Handbook & Live Seat-Locking Lab when BookMyShow is selected */}
           {activeBlueprint.id === 'bookmyshow-ticketing' && (
-            <BookMyShowArchitectureLab compactHeader />
+            <CanonicalRedirectCard
+              title="BookMyShow 16-Section Handbook & Seat-Locking Lab"
+              canonicalLabel="System Design Studio · BookMyShow Lab"
+              description="Open the interactive Redis Lua seat-locking simulator, database schemas, and 16-section handbook in its canonical tab."
+              targetView="system-design"
+              targetSubSection="bookmyshow-lab"
+              ctaLabel="Open BookMyShow Lab"
+            />
           )}
 
           {/* Complete Formal Definition, Consistency/CAP, API Contracts, DR & Trade-off Matrix */}

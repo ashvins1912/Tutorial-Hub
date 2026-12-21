@@ -19,19 +19,20 @@ import {
   type StackCheatSheet,
 } from '../../data/databaseInternalsData';
 import { CopyButton, SegmentedTabBar } from '../ui';
-import { PitrRecoveryPlayground } from './PitrRecoveryPlayground';
-import { RowLevelSecurityVisualizer } from './RowLevelSecurityVisualizer';
+import { CanonicalRedirectCard } from '../shared/CanonicalRedirectCard';
 
 type OpsSubTab = 'capacity' | 'security-cdc' | 'pitr-hardware' | 'cheatsheets';
 
 interface ProductionOpsAndCapacityLabProps {
   completedChecklistIds: string[];
   onToggleChecklistId: (id: string) => void;
+  onOpenLiveLab?: (sub: 'locking' | 'deadlock' | 'pitr' | 'rls') => void;
 }
 
 export function ProductionOpsAndCapacityLab({
   completedChecklistIds,
   onToggleChecklistId,
+  onOpenLiveLab,
 }: ProductionOpsAndCapacityLabProps) {
   const [subTab, setSubTab] = useState<OpsSubTab>('capacity');
 
@@ -316,8 +317,15 @@ export function ProductionOpsAndCapacityLab({
       {/* SUB-TAB 2: MULTI-TENANT RLS FOR AI RAG & LOG-BASED CDC VS DUAL WRITES */}
       {subTab === 'security-cdc' && (
         <div className="space-y-6">
-          {/* Interactive Multi-Tenant RLS Visualizer */}
-          <RowLevelSecurityVisualizer />
+          <CanonicalRedirectCard
+            title="Row-Level Security (RLS) Visualizer"
+            canonicalLabel="DB Internals · Live Labs"
+            description="Test multi-tenant PostgreSQL Row-Level Security policies interactively alongside deadlocks, locking, and PITR WAL replay."
+            targetView="db-internals"
+            targetSubSection="live-labs:rls"
+            ctaLabel="Open RLS Visualizer"
+            onNavigate={onOpenLiveLab ? () => onOpenLiveLab('rls') : undefined}
+          />
 
           {/* Log-Based CDC vs Dual-Write Pipeline */}
           <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
@@ -450,7 +458,15 @@ export function ProductionOpsAndCapacityLab({
       {/* SUB-TAB 3: PITR, HARDWARE PHYSICS & PRODUCTION CHECKLIST */}
       {subTab === 'pitr-hardware' && (
         <div className="space-y-6">
-          <PitrRecoveryPlayground />
+          <CanonicalRedirectCard
+            title="Point-in-Time Recovery (PITR) WAL Playground"
+            canonicalLabel="DB Internals · Live Labs"
+            description="Replay Write-Ahead Logs to recover from accidental drops in the unified concurrency, recovery, and security simulator."
+            targetView="db-internals"
+            targetSubSection="live-labs:pitr"
+            ctaLabel="Open PITR Playground"
+            onNavigate={onOpenLiveLab ? () => onOpenLiveLab('pitr') : undefined}
+          />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">

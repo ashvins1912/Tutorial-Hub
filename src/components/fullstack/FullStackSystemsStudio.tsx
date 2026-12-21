@@ -31,7 +31,7 @@ import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { BackendDevopsHandbooksView } from '../shared/BackendDevopsHandbooksView';
 import { InternetSearchAiWebLab } from './InternetSearchAiWebLab';
 import { ComputerNetworkingMasteryLab } from './ComputerNetworkingMasteryLab';
-import { SpringAi2MasterStudio } from '../ai/SpringAi2MasterStudio';
+import { CanonicalRedirectCard } from '../shared/CanonicalRedirectCard';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
 import {
   consumePendingGlobalSearchTarget,
@@ -85,9 +85,6 @@ const BoundedInternetSearchAiWebLab = withStudioBoundary(InternetSearchAiWebLab,
 });
 const BoundedComputerNetworkingMasteryLab = withStudioBoundary(ComputerNetworkingMasteryLab, {
   studioName: 'Computer Networking, LAN, WAN, BGP & VPN Mastery Lab',
-});
-const BoundedSpringAi2MasterStudio = withStudioBoundary(SpringAi2MasterStudio, {
-  studioName: 'Spring AI 2.x Interactive Curriculum & Visual Simulator',
 });
 
 export function FullStackSystemsStudio() {
@@ -307,7 +304,16 @@ export function FullStackSystemsStudio() {
         )}
 
       {/* Active Workspace */}
-      {activeTab === 'spring-ai-2' && <BoundedSpringAi2MasterStudio />}
+      {activeTab === 'spring-ai-2' && (
+        <CanonicalRedirectCard
+          title="Spring AI 2.x Master Studio"
+          canonicalLabel="AI Engineering Studio"
+          description="Spring AI 2.x modules, advisors, vector stores, and MCP labs live in their single canonical home inside AI Engineering Studio."
+          targetView="ai-engineering"
+          targetSubSection="spring-ai-2"
+          ctaLabel="Open in AI Engineering"
+        />
+      )}
       {activeTab === 'networking-lan-wan-vpn' && <BoundedComputerNetworkingMasteryLab />}
       {activeTab === 'internet-to-pixels' && <BoundedInternetSearchAiWebLab />}
       {activeTab === 'internals-sim' && <BoundedRuntimeAndInfraInternalsLab />}

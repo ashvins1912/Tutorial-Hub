@@ -51,8 +51,7 @@ import { AIAcademyPortfolioGallery } from './AIAcademyPortfolioGallery';
 import { AIAcademyProductionStackGallery } from './AIAcademyProductionStackGallery';
 import { AIAcademySystemsPracticumGallery } from './AIAcademySystemsPracticumGallery';
 import { AIAcademyOfflineRailwayGallery } from './AIAcademyOfflineRailwayGallery';
-import { AgenticAiMasterbook200View } from '../../../components/ai/AgenticAiMasterbook200View';
-import { SpringAi2MasterStudio } from '../../../components/ai/SpringAi2MasterStudio';
+import { CanonicalRedirectCard } from '../../../components/shared/CanonicalRedirectCard';
 import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 import { AIInteractivePlayground } from '../playground/AIInteractivePlayground';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
@@ -345,9 +344,23 @@ export function AIEngineeringAcademy({
             }}
           />
         ) : academyMode === 'spring-ai-2' ? (
-          <SpringAi2MasterStudio />
+          <CanonicalRedirectCard
+            title="Spring AI 2.x Master Studio"
+            canonicalLabel="AI Engineering Studio"
+            description="Spring AI 2.x modules, advisors, vector stores, and MCP labs live in their single canonical home inside AI Engineering Studio."
+            targetView="ai-engineering"
+            targetSubSection="spring-ai-2"
+            ctaLabel="Open in AI Engineering"
+          />
         ) : academyMode === 'agentic-200' ? (
-          <AgenticAiMasterbook200View />
+          <CanonicalRedirectCard
+            title="Agentic AI 200+ Masterbook"
+            canonicalLabel="AI Engineering Studio"
+            description="Browse all 20 Agentic AI chapters and 200 interview Q&As in their single canonical home inside AI Engineering Studio."
+            targetView="ai-engineering"
+            targetSubSection="agentic-200"
+            ctaLabel="Open in AI Engineering"
+          />
         ) : (
           <>
         <AIAcademyDailyPlanner
