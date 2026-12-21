@@ -34,6 +34,7 @@ export const missions: Record<string, string> = {
   'fde-legacy-erp-sync': 'dbq:q-cdc-dual-write',
   'fde-airgap-vpc-cutover': 'sd30:sd30-microservices',
   'fde-webhook-replay-storm': 'sd30:sd30-webhooks',
+  ...Object.fromEntries(DSA_GAME_CHALLENGES.filter((c) => c.topic).map((c) => [c.id, c.topic!])),
 };
 const curated: Record<string, string> = {
   'qz-dsa-1': missions['two-sum'],
@@ -62,8 +63,8 @@ for (const [mission, topic] of Object.entries(missions))
   reverse.set(topic, [...(reverse.get(topic) || []), mission]);
 const arcadeIds = new Set(DSA_GAME_CHALLENGES.map((c) => c.id));
 export function routeFor(id: string, track: QuizDomain, attempt = 0): GameLaunchTarget {
-  const candidates = reverse.get(id) ?? [];
-  const mission = aliases[id] || (candidates.length ? candidates[attempt % candidates.length] : undefined);
+  const candidates = [...new Set([aliases[id], ...(reverse.get(id) ?? [])].filter(Boolean))];
+  const mission = candidates.length ? candidates[attempt % candidates.length] : undefined;
   if (!mission) return { mode: 'quiz', quizDomain: track, focusId: id };
   if (mission.startsWith('sql-')) return { mode: 'sql', sqlId: mission };
   if (arcadeIds.has(mission)) return { mode: 'arcade', challengeId: mission };

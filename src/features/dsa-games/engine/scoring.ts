@@ -97,17 +97,17 @@ export function computeScoreBreakdown(params: {
 
   const passRatio =
     params.totalCount > 0 ? Math.min(1, params.passedCount / params.totalCount) : 0;
-  const correctnessPoints = Math.round(passRatio * 300);
+  const correctnessPoints = Math.round(passRatio * (params.complexity?.unmeasured ? 500 : 300));
 
   const timePoints =
-    params.complexity && passRatio === 1
+    params.complexity && !params.complexity.unmeasured && passRatio === 1
       ? params.complexity.timeOptimal
         ? 100
         : 40
       : 0;
 
   const spacePoints =
-    params.complexity && passRatio === 1
+    params.complexity && !params.complexity.unmeasured && passRatio === 1
       ? params.complexity.spaceOptimal
         ? 100
         : 45
@@ -238,10 +238,10 @@ export function applyChallengeCompletion(params: {
       ? Math.min(prev.pipelineMistakes, params.pipelineMistakes)
       : params.pipelineMistakes,
     codePassed: Boolean(prev?.codePassed || params.codePassed),
-    bestTimeComplexity: params.codePassed
+    bestTimeComplexity: params.codePassed && !params.complexity.unmeasured
       ? params.complexity.detectedTime
       : prev?.bestTimeComplexity ?? null,
-    bestSpaceComplexity: params.codePassed
+    bestSpaceComplexity: params.codePassed && !params.complexity.unmeasured
       ? params.complexity.detectedSpace
       : prev?.bestSpaceComplexity ?? null,
     hintsUsed: prev?.completed

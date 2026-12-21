@@ -1,3 +1,5 @@
+import profile from '../../server/routes/profileRoutes.ts';
+import { exerciseArchives } from './profile-archives.mjs';
 import { catalog } from '../../shared/brainCatalog.ts';
 import { target } from '../../shared/brainDrill.ts';
 import brainRouter from '../../server/routes/brainDrillRoutes.ts';
@@ -86,6 +88,7 @@ test(
       res.json({ id: req.headers.authorization.slice(7) });
     });
     app.use('/api/learning', router);
+    app.use('/api/profile', profile);
     app.use('/api/dsa-games/brain', brainRouter);
     const server = app.listen(0, '127.0.0.1');
     t.after(() => server.close());
@@ -99,6 +102,7 @@ test(
       assert.ok(await connectMongo());
       t.after(() => mongoose.disconnect());
     }
+    await t.test('Private archive validation and storage lifecycle', () => exerciseArchives(base, Boolean(port)));
     const drill = (body, user = 'first') =>
       fetch(base + '/api/dsa-games/brain', {
         method: body ? 'POST' : 'GET',

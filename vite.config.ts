@@ -2,12 +2,27 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import express from 'express';
 import {defineConfig} from 'vite';
 
+const runtimes={
+ '/judge/python':path.resolve(__dirname,'node_modules/pyodide'),
+ '/judge/java':path.resolve(__dirname,'node_modules/@live-codes/java-wasm/dist'),
+};
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
+      {
+        name:'local-judge-runtimes',
+        configureServer(server) {
+          for(const [route,dir] of Object.entries(runtimes))server.middlewares.use(route,express.static(dir));
+        },
+        writeBundle(options) {
+          for(const [route,dir] of Object.entries(runtimes))fs.cpSync(dir,path.join(options.dir??'dist',route),{recursive:true});
+          for (const file of ['LICENSE','THIRD-PARTY-NOTICES.md']) fs.copyFileSync(path.join(runtimes['/judge/java'],'..',file),path.join(options.dir??'dist','judge/java',file));
+        },
+      },
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve

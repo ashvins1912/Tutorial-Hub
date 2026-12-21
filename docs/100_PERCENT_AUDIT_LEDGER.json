@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 400,
-    "testSourcePathCount": 50,
-    "allRegisteredPathCount": 450
+    "contentSourcePathCount": 406,
+    "testSourcePathCount": 51,
+    "allRegisteredPathCount": 457
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -585,6 +585,20 @@
       "evidence": []
     },
     {
+      "path": "server/routes/profileArchives.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "profile"
+      ]
+    },
+    {
       "path": "server/routes/profileRoutes.ts",
       "roles": [
         "api"
@@ -910,6 +924,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "shared/profileArchives.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "profile"
+      ]
     },
     {
       "path": "shared/traceEngine.ts",
@@ -1683,6 +1711,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/components/profile/ProfileFiles.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "profile"
+      ]
     },
     {
       "path": "src/components/shared/MasteryReviewPanel.tsx",
@@ -4522,6 +4564,20 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/data/coreMissions.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/features/dsa-games/data/fdeCrisisScenarios.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4551,6 +4607,20 @@
     },
     {
       "path": "src/features/dsa-games/data/interviewDeck.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/missionBank.json",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -4790,6 +4860,20 @@
     },
     {
       "path": "src/features/dsa-games/engine/interviewGames.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/languageJudge.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -6564,6 +6648,20 @@
       "evidence": []
     },
     {
+      "path": "tests/content-authoring/profile-archives.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "profile"
+      ]
+    },
+    {
       "path": "tests/content-authoring/published-lesson-security.test.mjs",
       "roles": [
         "global-test",
@@ -6617,6 +6715,7 @@
       "surfaceIds": [
         "dsa-games",
         "pattern-forge",
+        "profile",
         "start"
       ]
     },
@@ -7083,9 +7182,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 400,
-    "testPathCount": 50,
-    "allPathCount": 450,
+    "registeredContentPathCount": 406,
+    "testPathCount": 51,
+    "allPathCount": 457,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

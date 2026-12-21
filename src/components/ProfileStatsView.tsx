@@ -1,3 +1,4 @@
+import { ProfileFiles } from './profile/ProfileFiles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
@@ -151,7 +152,7 @@ interface ProfileStatsPayload {
   }[];
 }
 
-type ProfileTab = 'overview' | 'readiness' | 'modules';
+type ProfileTab = 'overview' | 'readiness' | 'modules' | 'files';
 
 const MODULE_NAV_MAP: Record<string, TopView> = {
   labs: 'workspace',
@@ -736,10 +737,12 @@ export function ProfileStatsView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabBar<ProfileTab>
           ariaLabel="Profile analytics sections"
+          wrap
           activeTab={activeTab}
           onChange={setActiveTab}
           tabs={[
             { id: 'overview', label: 'Overview & Cognitive Telemetry', shortLabel: 'Overview' },
+            { id: 'files', label: 'My files', shortLabel: 'Files' },
             { id: 'readiness', label: 'Topics, Difficulty & Company Readiness', shortLabel: 'Readiness' },
             { id: 'modules', label: 'All Modules, Spaced Rep & DB Ledger', shortLabel: 'Modules & DB' },
           ]}
@@ -756,6 +759,8 @@ export function ProfileStatsView() {
           </span>
         </div>
       </div>
+
+      {activeTab === 'files' && <ProfileFiles key={stats.account.id} />}
 
       {/* TAB 1: Overview & Cognitive Telemetry */}
       {activeTab === 'overview' && (

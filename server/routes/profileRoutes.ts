@@ -1,3 +1,4 @@
+import profileArchives from './profileArchives';
 import express, { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
 import { isMongoConnected } from '../db/connectMongo';
@@ -29,6 +30,7 @@ const PRODUCT_BANK_TOTAL =
 
 const router = express.Router();
 router.use(requireAuth);
+router.use('/files', profileArchives);
 
 const devPrefsStore = new Map<string, { fullName?: string; preferences: IUserPreferences }>();
 

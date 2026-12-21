@@ -1,3 +1,4 @@
+import { coreMissions } from './coreMissions';
 import type { TopView } from '../../../store/usePatternForgeStore';
 import type { DsaGameChallenge, GameModeId, QuizDomain, StageId } from '../types';
 
@@ -35,6 +36,10 @@ export interface ViewToGameRecommendation {
  * concept, algorithm visualizer, curriculum track, and 28-pattern entry.
  */
 export const DSA_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
+  ...Object.fromEntries(coreMissions.map(c=>[c.id,{
+    label:c.pattern,summary:c.summary,
+    ...(c.topic!.startsWith('algo:')?{view:'algorithms',algorithmId:c.topic!.slice(5)}:{view:'roadmap',patternId:c.topic!.slice(8)})
+  } as ContentLinkTarget])),
   'two-sum': {
     view: 'roadmap',
     label: 'Hash map complement lookup',

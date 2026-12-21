@@ -203,6 +203,7 @@ export async function runCodeInSandbox(params: {
     empiricalPoints: [],
   });
 
+  if(challenge.topic)fallbackEmptyVerdict.unmeasured=true;
   if (!code.trim()) {
     return {
       ok: false,
@@ -305,12 +306,12 @@ export async function runCodeInSandbox(params: {
       });
 
       resolve({
-        ok: !data.compileError && results.length > 0 && passedCount === results.length,
+        ok: !data.compileError && selectedTests.length > 0 && results.length===selectedTests.length && results.every((r,i)=>r.id===selectedTests[i].id&&r.passed===true),
         compileError: data.compileError,
         passedCount,
         totalCount: selectedTests.length,
         testResults: results,
-        complexity,
+        complexity: challenge.topic?{...complexity,unmeasured:true,timeOptimal:false,spaceOptimal:false}:complexity,
         totalRuntimeMs: Math.round((data.totalRuntimeMs ?? 0) * 100) / 100,
         submittedAt: new Date().toISOString(),
       });

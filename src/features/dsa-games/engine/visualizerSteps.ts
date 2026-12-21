@@ -5,6 +5,12 @@ import type { DsaGameChallenge, VizStep } from '../types';
  * 2D Blueprint and 3D Isometric algorithm visualizers.
  */
 export function buildVisualizerSteps(challenge: DsaGameChallenge): VizStep[] {
+  if (challenge.topic) return [challenge.testCases[0],challenge.testCases[0],challenge.testCases[1]].map((tc,i)=>({
+    title: ['Input', 'Decision rule', 'Second example'][i],
+    explanation:i===1?challenge.complexityTips.time:challenge.summary,
+    values:tc.args[0] as number[],
+    stateChips:[{label:'Return',value:String(tc.expected)},{label:'Topic',value:challenge.pattern}]
+  }));
   switch (challenge.id) {
     case 'two-sum':
       return [
@@ -179,7 +185,7 @@ export function buildVisualizerSteps(challenge: DsaGameChallenge): VizStep[] {
         },
       ];
 
-    case 'container-most-water':
+    case 'container-water':
       return [
         {
           title: 'Widest Two Walls',

@@ -35,8 +35,8 @@ import {
   saveGameState,
 } from './scoring';
 
-test('all 10 challenges have unique IDs, valid foundation slots, pipeline slots, and distractors', () => {
-  assert.equal(DSA_GAME_CHALLENGES.length, 10);
+test('all 300 challenges have unique IDs, valid foundation slots, pipeline slots, and distractors', () => {
+  assert.equal(DSA_GAME_CHALLENGES.length, 300);
   const ids = new Set<string>();
   for (const ch of DSA_GAME_CHALLENGES) {
     assert.ok(!ids.has(ch.id), `Duplicate challenge id: ${ch.id}`);
@@ -57,7 +57,7 @@ test('all 10 challenges have unique IDs, valid foundation slots, pipeline slots,
   }
 });
 
-test('every challenge reference solution passes 100% of its test cases and achieves optimal target Big-O', () => {
+test('every challenge reference solution passes 100% of its test cases and benchmarked originals meet static targets', () => {
   for (const ch of DSA_GAME_CHALLENGES) {
     const result = evaluateTrustedSolutionForTests(ch, ch.referenceSolution);
     assert.equal(
@@ -66,6 +66,13 @@ test('every challenge reference solution passes 100% of its test cases and achie
       `${ch.id} failed tests: ${result.failures.join('; ')}`,
     );
 
+    if(ch.topic) {
+      assert.ok(ch.testCases.some(t=>t.hidden));
+      assert.ok(new Set(ch.testCases.map(t=>t.expected)).size>1,ch.id);
+      assert.ok(ch.testCases.every(t=>Number.isSafeInteger(t.expected)));
+      assert.equal(ch.functionName,'solve');
+      continue;
+    }
     const verdict = buildComplexityVerdict({
       code: ch.referenceSolution,
       functionName: ch.functionName,
@@ -241,7 +248,7 @@ test('scoring, grade thresholds, XP levels, and badge unlocking behave predictab
     newlyUnlocked = [...newlyUnlocked, ...out.newlyUnlockedBadgeIds];
   }
 
-  assert.equal(state.currentStreak, 3);
+  assert.equal(state.currentStreak, foundationChallenges.length);
   assert.ok(state.unlockedBadgeIds.includes('first-clear'));
   assert.ok(state.unlockedBadgeIds.includes('signal-sleuth'));
   assert.ok(state.unlockedBadgeIds.includes('pipeline-architect'));
@@ -474,4 +481,53 @@ test('bi-directional Content <-> Game links cover every mission, scenario, SQL c
       }
     }
   }
+});
+
+import { catalogTopics } from '../../../../shared/brainCatalog';
+import { starter, javaProgram } from './languageJudge';
+import { missions, routeFor } from './topicRoutes';
+
+test('each catalog topic rotates through its own missions and all languages have a valid entry point', () => {
+  const all = DSA_GAME_CHALLENGES;
+  assert.equal(new Set(all.map(c => c.title)).size, all.length);
+  const ids = new Set(all.flatMap(c => c.topic ? [c.topic] : []));
+  assert.deepEqual(ids, new Set(catalogTopics.map(t => t.topic)));
+  assert.equal([...ids].filter(id => id.startsWith('pattern:')).length, 28);
+  assert.equal([...ids].filter(id => id.startsWith('algo:')).length, 108);
+  for (const id of ids) {
+    const linked = all.filter(c => c.topic === id);
+    assert.ok(linked.length >= 2, id);
+    const routes = Array.from({length: linked.length + 3}, (_, i) => routeFor(id, 'DSA', i));
+    for (const c of linked) {
+      assert.equal(missions[c.id], id);
+      assert.ok(routes.some(r => r.mode === 'arcade' && r.challengeId === c.id), c.id);
+      assert.ok(c.constraints.every(Boolean));
+    }
+  }
+  for (const c of all) {
+    assert.ok(starter(c, 'python').startsWith('def ' + c.functionName + '('));
+    const program = javaProgram(c, starter(c, 'java'), c.testCases);
+    assert.ok(!program.includes('undefined'));
+    assert.equal(program.split('__result__').length - 1, c.testCases.length);
+  }
+});
+
+test('independent controls for repeat detection, signed sums and residual flow', () => {
+  function verify(title: string, a: number[], expected: number) {
+    const c = DSA_GAME_CHALLENGES.find(item => item.title === title)!;
+    const testCases = [{ ...c.testCases[0], args: [a], expected }];
+    assert.deepEqual(evaluateTrustedSolutionForTests({ ...c, testCases }, c.referenceSolution).failures, []);
+  }
+  for (let i = 0; i < 256; i++) {
+    const a = Array.from({length: 4}, (_, j) => [-1, 0, 1, 3][(i >> (2*j)) & 3]);
+    verify('First repeat', a, a.findIndex((x, j) => a.indexOf(x) < j));
+    let count = 0;
+    for (let l = 0; l < a.length; l++)
+      for (let r = l+1; r <= a.length; r++)
+        if (a.slice(l, r).reduce((s,x) => s+x) === 3) count++;
+    verify('Prefix pairs', a, count);
+  }
+  // Paths through 1 and 2 can jointly saturate the two incoming sink edges.
+  verify('Maximum delivery', [0,1,4, 0,2,2, 1,2,2, 1,4,1, 2,4,3], 4);
+  verify('Maximum delivery', [0,2,3, 3,4,2], 0);
 });

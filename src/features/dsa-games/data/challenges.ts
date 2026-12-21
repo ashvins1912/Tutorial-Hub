@@ -1,3 +1,4 @@
+import { coreMissions } from './coreMissions';
 import type { DsaGameChallenge } from '../types';
 
 export const DSA_GAME_CHALLENGES: DsaGameChallenge[] = [
@@ -1404,4 +1405,5 @@ export const DSA_GAME_CHALLENGES: DsaGameChallenge[] = [
       space: 'Visited tracking and explicit traversal stack hold up to R·C cells: O(R·C).',
     },
   },
+  ...coreMissions,
 ];

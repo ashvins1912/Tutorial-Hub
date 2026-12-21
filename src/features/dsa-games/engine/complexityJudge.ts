@@ -10,7 +10,10 @@ export const COMPLEXITY_RANK: Record<ComplexityClass, number> = {
   'O(N)': 3,
   'O(N log N)': 4,
   'O(N²)': 5,
+  'O(N² log N)': 5.5,
   'O(2^N)': 6,
+  'O(N · 2^N)': 7,
+  'O(N² · 2^N)': 8,
 };
 
 /** Strips JS comments and string/template literal contents so regex inspection ignores prose. */

@@ -329,7 +329,10 @@
         "shared/brainProblems.ts",
         "shared/brainDrill.ts",
         "shared/brainCases.ts",
-        "shared/brainCatalog.ts"
+        "shared/brainCatalog.ts",
+        "src/features/dsa-games/data/coreMissions.ts",
+        "src/features/dsa-games/data/missionBank.json",
+        "src/features/dsa-games/engine/languageJudge.ts"
       ],
       "apiRoutes": [
         "server/routes/dsaGamesAiRoutes.ts",
@@ -622,19 +625,24 @@
         "src/components/ProfileStatsView.tsx",
         "src/components/profile/DbSyncInspectorCard.tsx",
         "src/components/profile/MonthlyLearningResetCard.tsx",
-        "src/features/start/StudioActivity.tsx"
+        "src/features/start/StudioActivity.tsx",
+        "src/components/profile/ProfileFiles.tsx"
       ],
       "dataSources": [
         "src/store/usePatternForgeStore.ts",
         "src/store/useSprintStore.ts",
-        "src/features/start/studioActivities.ts"
+        "src/features/start/studioActivities.ts",
+        "shared/profileArchives.ts"
       ],
       "apiRoutes": [
         "server/routes/profileRoutes.ts",
-        "server/routes/userStateRoutes.ts"
+        "server/routes/userStateRoutes.ts",
+        "server/routes/profileArchives.ts"
       ],
       "testFiles": [
-        "tests/content-authoring/learning-progress.test.mjs"
+        "tests/content-authoring/learning-progress.test.mjs",
+        "tests/content-authoring/workshop-grading.test.mjs",
+        "tests/content-authoring/profile-archives.mjs"
       ]
     },
     {

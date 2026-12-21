@@ -32,7 +32,7 @@ test('Every topic has a focused quiz and a real destination, including frontier 
     if (dest.mode === 'quiz') assert.equal(dest.quizDomain, topic.track);
     else assert.ok(games.some((g) => g.id === (dest.sqlId || dest.challengeId || dest.scenarioId)));
   }
-  assert.equal(destination('algo:bellman-ford').mode, 'quiz');
+  assert.equal(destination('algo:bellman-ford').mode, 'arcade');
   assert.equal(destination('algo:sliding-window').challengeId, 'longest-unique-substring');
 });
 test('Complete adaptive tasks, correct option membership and interviews across subjects', () => {

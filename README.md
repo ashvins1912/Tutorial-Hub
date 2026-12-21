@@ -165,3 +165,11 @@ A complete topic should meet the [Perfect Learning Platform Standard](docs/PERFE
 ## License
 
 No license file was present in the inspected baseline. Until the repository owner selects and adds a license, do not assume that the code or learning content is open for reuse, redistribution or commercial use.
+
+### Private profile archives
+
+Open **Profile → My files** to upload, refresh, download or permanently delete archives. Each signed-in user has ten slots of up to 12 MiB each. Use ZIP or uncompressed TAR for any file types. Duplicate names are allowed and each upload gets its own ID.
+
+The existing Supabase login and MONGODB_URI are required. The server keeps archive bytes and metadata in MongoDB's profilearchives collection. No temporary or public storage fallback is used. Allow 12 MiB request bodies at your reverse proxy. The server checks container markers without unpacking or virus scanning the contents.
+
+The authenticated /api/profile/files endpoint lists metadata on GET and accepts a raw application/octet-stream body on POST with a percent-encoded X-Archive-Name header. Use GET or DELETE on /api/profile/files/{id} for a single file.
