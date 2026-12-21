@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "registrySurfaceCount": 25,
-    "contentSourcePathCount": 330,
-    "testSourcePathCount": 42,
-    "allRegisteredPathCount": 372
+    "registrySurfaceCount": 27,
+    "contentSourcePathCount": 391,
+    "testSourcePathCount": 48,
+    "allRegisteredPathCount": 439
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -289,6 +289,28 @@
       "requiredStatesTotal": null,
       "requiredStatesDispositioned": 0,
       "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "dsa-games",
+      "title": "DSA games arcade",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
+    },
+    {
+      "surfaceId": "fde-academy",
+      "title": "FDE academy",
+      "contentStatus": "not_reviewed",
+      "uiStatus": "not_reviewed",
+      "contentUnitsTotal": null,
+      "contentUnitsDispositioned": 0,
+      "requiredStatesTotal": null,
+      "requiredStatesDispositioned": 0,
+      "unresolvedFindings": []
     }
   ],
   "paths": [
@@ -460,6 +482,20 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "server/routes/dsaGamesAiRoutes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
     },
     {
       "path": "server/routes/interviewProblemRoutes.ts",
@@ -1691,6 +1727,133 @@
       "evidence": []
     },
     {
+      "path": "src/core/intelligence-engine/GenericIntelligenceEngine.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games",
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-engine/appCorpusAdapter.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-engine/cagCache.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-engine/index.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-engine/intelligenceEngine.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-engine/knowledgeGraph.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-engine/nlpTransforms.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligence-engine/types.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/core/intelligent-engine/IntelligentLearningEngine.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/data/academyResources.ts",
       "roles": [
         "data"
@@ -2012,6 +2175,48 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/algorithmsFrontierMeta.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsFrontierPartA.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
+      "path": "src/data/algorithmsFrontierPartB.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
     },
     {
       "path": "src/data/algorithmsMasterAdvancedPack.ts",
@@ -3953,6 +4158,721 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/components/AdvancedLab.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/AlgoVisualizer2D3D.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/BadgesGalleryView.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/Coach.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/CodeJudgeStage.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/DsaGamesStudio.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/FoundationPuzzleStage.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/ImportProblemModal.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/MasteryMatrixView.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/PatternPipelineStage.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/PracticeInGameBar.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/QuizBlitzMode.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/ReasoningLab.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/SqlArenaGame.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/components/SystemDesignCrisisGame.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/allSystemDesignScenarios.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/badges.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/challenges.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/contentGameLinks.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/fdeCrisisScenarios.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/fdeQuizQuestions.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/patternDrills.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/quizQuestions.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/sqlChallenges.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/subjectDrills.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/systemDesignExtraScenarios.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/systemDesignScenarios.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/advanced.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/coach.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "dsa-games",
+        "fde-academy"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/coach.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/coachDrills.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/codeSandboxRunner.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/complexityJudge.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/dsaGames.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/fullContentGameBuilder.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/reasoning.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/reasoning.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/scoring.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/sql.worker.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/sqlExecution.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/sqlJudge.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/systemDesignSim.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/topicRoutes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/truth.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/visualizerSteps.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/fde-academy/FdeEngineeringAcademy.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "fde-academy"
+      ]
+    },
+    {
+      "path": "src/features/fde-academy/fdeCodeReadyKit.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "fde-academy"
+      ]
+    },
+    {
+      "path": "src/features/fde-academy/fdeCurriculum.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "fde-academy"
+      ]
+    },
+    {
+      "path": "src/features/fde-academy/fdeCurriculumPartA.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "fde-academy"
+      ]
+    },
+    {
+      "path": "src/features/fde-academy/fdeCurriculumPartB.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "fde-academy"
+      ]
+    },
+    {
+      "path": "src/features/fde-academy/fdeCurriculumPartC.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "fde-academy"
+      ]
+    },
+    {
       "path": "src/features/intelligent-engine/components/CodeExecutionLab.tsx",
       "roles": [
         "component"
@@ -3979,6 +4899,34 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/features/intelligent-engine/components/KnowledgeGraphSvg.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/features/intelligent-engine/components/MultiPassIntelligencePanel.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "knowledge-engine"
+      ]
     },
     {
       "path": "src/features/intelligent-engine/components/PublishedLessonView.tsx",
@@ -5564,6 +6512,20 @@
       "evidence": []
     },
     {
+      "path": "tests/game-coach/browser.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "tests/learning-engine/pattern-forge-pilot.test.mjs",
       "roles": [
         "global-test",
@@ -5966,9 +6928,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 330,
-    "testPathCount": 42,
-    "allPathCount": 372,
+    "registeredContentPathCount": 391,
+    "testPathCount": 48,
+    "allPathCount": 439,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

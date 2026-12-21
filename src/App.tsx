@@ -1,3 +1,4 @@
+import { studyHref } from './features/start/version';
 import { useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useLibrary } from './features/library/useLibrary';
@@ -380,7 +381,11 @@ export default function App() {
 
   const handleGameNavigateContent = useCallback(
     (target: ContentLinkTarget) => {
-      if (target.view === 'algorithms' && target.algorithmId) {
+      if (target.view === 'roadmap' && target.patternId) {
+        setFocusPatternId(target.patternId);
+        setBankSubTab('patterns28');
+        setActiveView('roadmap');
+      } else if (target.view === 'algorithms' && target.algorithmId) {
         openAlgorithm(target.algorithmId, 'mental');
       } else if (target.view === 'workspace' && target.topicId) {
         handleOpenCurriculumTopic(target.topicId);
@@ -479,6 +484,18 @@ export default function App() {
         }}
         onOpenDrillModal={() => setDrillModalOpen(true)}
       />
+
+      <nav aria-label="Mobile version navigation" className="flex flex-wrap justify-center gap-4 p-2 text-sm font-semibold text-indigo-800 dark:text-indigo-200 md:hidden">
+        {library.enabled ? (
+          <>
+            <a data-library href={studyHref}>Library</a>
+            <a data-library href={hrefFor({ view: 'start' })}>Guided study</a>
+            <a href={window.location.pathname}>Current app</a>
+          </>
+        ) : (
+          <a href={studyHref} target="_blank" rel="noopener noreferrer">New version</a>
+        )}
+      </nav>
 
       <GlobalFixedSearch
         inlineLauncher={library.enabled || activeView === 'start'}

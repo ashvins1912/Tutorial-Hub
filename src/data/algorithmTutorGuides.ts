@@ -511,7 +511,7 @@ export const ALGORITHM_TUTOR_GUIDES: Record<string, AlgorithmTutorGuide> = {
     followUpTwists: [
       {
         question: 'What happens if heuristic h(n) slightly OVERESTIMATES the remaining distance?',
-        invariantShift: 'A* becomes Weighted A*—faster in practice, but no longer guaranteed to return the exact shortest path.',
+        invariantShift: 'A* becomes Weighted A*—it may expand fewer nodes, but is no longer guaranteed to return the exact shortest path.',
         complexityImpact: 'Trades optimality guarantee for fewer expanded states.',
       },
       {
@@ -1147,7 +1147,7 @@ export const ALGORITHM_TUTOR_GUIDES: Record<string, AlgorithmTutorGuide> = {
       {
         question: 'Can you eliminate the O(log 2^(N/2)) binary search factor during the merge?',
         invariantShift: 'Sort BOTH `leftSums` and `rightSums` (or merge-sort incrementally as each element is added) and sweep with O(2^(N/2)) converging Two Pointers!',
-        complexityImpact: 'Cuts runtime ~5× in practice for N = 40.',
+        complexityImpact: 'The merge is linear after sorting. Comparison sorting the two lists still costs O(N · 2^(N/2)).',
       },
     ],
   },

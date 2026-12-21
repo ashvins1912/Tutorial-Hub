@@ -120,7 +120,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 4,
-        "mappedDataSources": 25,
+        "mappedDataSources": 28,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 1
       },
@@ -265,10 +265,10 @@
         "Bi-directional content and game deep-links"
       ],
       "knownEvidence": {
-        "mappedComponents": 11,
-        "mappedDataSources": 12,
+        "mappedComponents": 15,
+        "mappedDataSources": 28,
         "mappedApiRoutes": 1,
-        "mappedTestFiles": 1
+        "mappedTestFiles": 5
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -946,6 +946,31 @@
         "mappedDataSources": 29,
         "mappedApiRoutes": 3,
         "mappedTestFiles": 7
+      }
+    },
+    {
+      "surfaceId": "fde-academy",
+      "title": "FDE academy",
+      "priority": "P1",
+      "inventoryStatus": "mapped",
+      "contentStatus": "not_assessed",
+      "verificationStatus": "not_assessed",
+      "reviewedSourcePaths": [],
+      "reviewFocus": [
+        "Field scenarios",
+        "Technical delivery",
+        "Assessment coverage"
+      ],
+      "requiredEvidence": [
+        "Lesson inventory",
+        "Scenario validation",
+        "Transfer exercise"
+      ],
+      "knownEvidence": {
+        "mappedComponents": 1,
+        "mappedDataSources": 5,
+        "mappedApiRoutes": 0,
+        "mappedTestFiles": 1
       }
     }
   ]

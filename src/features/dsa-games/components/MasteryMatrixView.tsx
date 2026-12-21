@@ -20,6 +20,9 @@ import type { TopView } from '../../../store/usePatternForgeStore';
 import type { QuizDomain } from '../types';
 
 interface MasteryMatrixViewProps {
+  onPractice: (id:string)=>void;
+  onCoach: (id: string) => void;
+  onReason: (id: string) => void;
   masteredTopicIds: string[];
   sdClearedIds: string[];
   sqlClearedIds: string[];
@@ -29,6 +32,9 @@ interface MasteryMatrixViewProps {
 }
 
 export function MasteryMatrixView({
+  onPractice,
+  onCoach,
+  onReason,
   masteredTopicIds,
   sdClearedIds,
   sqlClearedIds,
@@ -72,28 +78,6 @@ export function MasteryMatrixView({
     });
   };
 
-  const handleSwitchToGame = (item: MasteryCatalogItem) => {
-    if (item.linkedGameMode === 'arcade') {
-      onSwitchGame({
-        mode: 'arcade',
-        challengeId: item.linkedChallengeId ?? 'two-sum',
-        stage: 'foundation',
-      });
-    } else if (item.linkedGameMode === 'system-design') {
-      onSwitchGame({
-        mode: 'system-design',
-        scenarioId: item.linkedScenarioId ?? 'flash-1m-ticket-drop',
-      });
-    } else if (item.linkedGameMode === 'sql') {
-      onSwitchGame({
-        mode: 'sql',
-        sqlId: item.linkedSqlId ?? 'sql-ddl-composite-index',
-      });
-    } else {
-      onSwitchGame({ mode: 'quiz', quizDomain: item.track });
-    }
-  };
-
   const switchLabelFor = (mode: MasteryCatalogItem['linkedGameMode']) => {
     if (mode === 'arcade') return 'Arcade';
     if (mode === 'system-design') return 'Crisis Sim';
@@ -111,13 +95,13 @@ export function MasteryMatrixView({
               Full-App Engineering Mastery Hub
             </h2>
             <p className="max-w-2xl text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              Every DSA pattern, algorithm, System Design concept, real-time case study, database topic, OS concept, networking layer, cloud strategy, OOD pattern, AI quiz, and Desi analogy — linked directly to playable games and free zero-LLM drills.
+              Each catalog topic has a focused quiz and guided practice. Related coding, SQL and incident exercises appear where available. Mark topics done to track your own review.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
             <div className="text-right">
               <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Topics Mastered
+                Topics marked done
               </div>
               <div className="text-lg font-bold text-slate-900 dark:text-white">
                 {totalMastered}/{totalItems} ({overallPct}%)
@@ -255,7 +239,7 @@ export function MasteryMatrixView({
                 setQuery(e.target.value);
                 setShowLimit(36);
               }}
-              placeholder="Filter 320+ topics (e.g. UPI, sliding window, B+ tree, Raft, SOLID, Kadane)..."
+              placeholder={`Filter ${catalog.length} topics (e.g. UPI, sliding window, B+ tree, Raft, SOLID, Kadane)...`}
               className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
@@ -308,15 +292,21 @@ export function MasteryMatrixView({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => handleSwitchToGame(item)}
+                    onClick={() => onReason(item.id)}
+                    className="rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white"
+                  >Reasoning Lab</button>
+                  <button type="button" className="rounded-md border border-indigo-400 px-2.5 py-1 text-xs font-semibold"
+                    onClick={() => onCoach(item.id)}>Guided practice</button>
+                  {item.linkedGameMode!=='quiz'&&<button type="button"
+                    onClick={() => onPractice(item.id)}
                     className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 whitespace-nowrap"
                   >
                     {switchLabelFor(item.linkedGameMode)}
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                  </button>
+                  </button>}
                   <button
                     type="button"
-                    onClick={() => onSwitchGame({ mode: 'quiz', quizDomain: item.track })}
+                    onClick={() => onSwitchGame({ mode: 'quiz', quizDomain: item.track, focusId:item.id })}
                     className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:text-slate-200 whitespace-nowrap"
                   >
                     Quiz
@@ -328,7 +318,7 @@ export function MasteryMatrixView({
                       className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-sky-700 hover:border-sky-400 dark:border-slate-700 dark:text-sky-400 whitespace-nowrap"
                     >
                       <BookOpen className="h-3 w-3" aria-hidden="true" />
-                      Read
+                      {item.contentAlgorithmId||item.contentPatternId?'Read topic':'Open subject'}
                     </button>
                   )}
                   {onToggleMastered && (
@@ -341,7 +331,7 @@ export function MasteryMatrixView({
                           : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
-                      {isDone ? 'Mastered' : 'Mark done'}
+                      {isDone ? 'Done' : 'Mark done'}
                     </button>
                   )}
                 </div>

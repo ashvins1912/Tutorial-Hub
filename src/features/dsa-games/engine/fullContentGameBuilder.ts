@@ -1,3 +1,4 @@
+import {routeFor} from './topicRoutes';
 import { DSA28_PATTERNS } from '../../../data/dsa28Patterns';
 import { ALGORITHMS_CATALOG } from '../../../data/algorithmsCatalog';
 import { SYSTEM_DESIGN_30_CONCEPTS } from '../../../data/eventDrivenAnd30ConceptsData';
@@ -28,9 +29,9 @@ export interface MasteryCatalogItem {
   contentAlgorithmId?: string;
   contentPatternId?: string;
   linkedGameMode: 'arcade' | 'system-design' | 'sql' | 'quiz';
-  linkedChallengeId?: string;
-  linkedScenarioId?: string;
-  linkedSqlId?: string;
+  linkedChallengeId?:string;
+  linkedScenarioId?:string;
+  linkedSqlId?:string;
   searchText: string;
 }
 
@@ -53,9 +54,9 @@ function pickDistractors(pool: string[], correctText: string, seedIndex: number,
   const seen = new Set<string>([cleanCorrect.toLowerCase()]);
   const out: string[] = [];
   if (pool.length <= 1) return out;
-  const step = Math.max(1, Math.floor(pool.length / 4) || 1);
+  const step = 1;
   let cursor = (seedIndex * 7 + 3) % pool.length;
-  for (let i = 0; i < pool.length * 2 && out.length < count; i++) {
+  for (let i = 0; i < pool.length && out.length < count; i++) {
     const candidate = pool[cursor]?.trim() ?? '';
     cursor = (cursor + step) % pool.length;
     if (!candidate) continue;
@@ -76,40 +77,13 @@ function arrangeOptions(correct: string, distractors: string[], seedIndex: numbe
   return { options, correctIndex: slot };
 }
 
-function truncate(text: string | string[] | undefined, max = 160): string {
-  const raw = Array.isArray(text) ? text.join(', ') : String(text ?? '');
-  const clean = raw.replace(/\s+/g, ' ').trim();
-  return clean.length <= max ? clean : `${clean.slice(0, max - 1).trim()}…`;
+function fullText(text:string|string[]|undefined) {
+  return (Array.isArray(text)?text.join(', '):String(text??'')).trim()
 }
-
-function pickRelatedCrisisScenarioId(text: string): string {
-  const t = text.toLowerCase();
-  if (/upi|payment|stripe|razorpay|bank|wallet|ledger|billing|checkout|fintech/.test(t)) return 'upi-timeout-reconcile';
-  if (/uber|ola|swiggy|zomato|doordash|maps|geo|ride|delivery|location|gps/.test(t)) return 'uber-gps-ingestion-flood';
-  if (/whatsapp|slack|discord|chat|messenger|telegram|socket|presence/.test(t)) return 'whatsapp-ws-crash';
-  if (/netflix|youtube|video|stream|hotstar|twitch|media|cdn/.test(t)) return 'video-cdn-spike';
-  if (/rate\s*limit|ddos|waf|gateway|bot|throttle|auth/.test(t)) return 'distributed-rate-limit-ddos';
-  if (/llm|rag|ai|gpu|inference|embedding|copilot|agent/.test(t)) return 'llm-gpu-oom-crisis';
-  if (/postgres|sql|index|b\+?\s*tree|lock|pool|db|database|dynamo|spanner/.test(t)) return 'pg-pool-lock-storm';
-  if (/url|tiny|bitly|short|bloom|cache\s*penetration/.test(t)) return 'url-shortener-cache-penetration';
-  if (/ticket|bookmyshow|irctc|concert|flash\s*sale|seat/.test(t)) return 'flash-1m-ticket-drop';
-  if (/instagram|twitter|feed|social|fan.?out|celebrity|tiktok/.test(t)) return 'viral-fanout-herd';
-  if (/kafka|queue|dlq|poison|retry|worker|event/.test(t)) return 'poison-retry-loop';
-  return 'db-primary-crash-checkout';
-}
-
-function pickRelatedArcadeChallengeId(text: string): string {
-  const t = text.toLowerCase();
-  if (/binary\s*search|bisect|rotated|peak/.test(t)) return 'binary-search';
-  if (/sliding\s*window|substring|window/.test(t)) return 'longest-unique-substring';
-  if (/two\s*pointer|container|rain|palindrome|3sum/.test(t)) return 'container-water';
-  if (/kadane|max.*subarray/.test(t)) return 'max-subarray';
-  if (/interval|merge|sweep|meeting/.test(t)) return 'merge-intervals';
-  if (/stack|monotonic|parenthes|bracket/.test(t)) return 'valid-parentheses';
-  if (/dp|dynamic\s*program|memo|tabulat|knapsack|coin|lcs|lis|stairs/.test(t)) return 'climbing-stairs';
-  if (/graph|bfs|dfs|island|topo|dijkstra|union|tree|trie|backtrack/.test(t)) return 'number-of-islands';
-  if (/anagram|frequency|count/.test(t)) return 'valid-anagram';
-  return 'two-sum';
+export function answerIndex<T>(options:T[],isCorrect:(value:T)=>boolean): number {
+ const correct=options.flatMap((v,i)=>isCorrect(v)?[i]:[])
+ if(correct.length!==1)throw new Error('Quiz must have exactly one keyed answer')
+ return correct[0]
 }
 
 let cachedDeck: QuizQuestionItem[] | null = null;
@@ -150,9 +124,9 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       prompt: `Problem clues: "${triggers}". Which DSA pattern is the best fit?`,
       options,
       correctIndex,
-      explanation: `${pattern.title}: ${pattern.mentalModel} (Time: ${truncate(pattern.timeComplexity, 80)})`,
+      explanation: `${pattern.title}: ${pattern.mentalModel} (Time: ${fullText(pattern.timeComplexity)})`,
       sourceRefId: `pattern:${pattern.id}`,
-      contentView: 'workspace',
+      contentView: 'roadmap',
       contentLabel: pattern.title,
       contentSubSection: pattern.id,
     });
@@ -160,7 +134,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
 
   // 3. Key Algorithms from ALGORITHMS_CATALOG (core idea -> algorithm name)
   const algoNames = ALGORITHMS_CATALOG.map((a) => a.shortName || a.name);
-  ALGORITHMS_CATALOG.slice(0, 42).forEach((algo, idx) => {
+  ALGORITHMS_CATALOG.forEach((algo, idx) => {
     const correct = algo.shortName || algo.name;
     const distractors = pickDistractors(algoNames, correct, idx + 5, 3);
     const { options, correctIndex } = arrangeOptions(correct, distractors, idx + 2);
@@ -168,10 +142,10 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       id: `algo-${algo.id}`,
       domain: 'DSA',
       difficulty: idx < 14 ? 'Easy' : idx < 28 ? 'Medium' : 'Hard',
-      prompt: `Which algorithm matches: "${truncate(algo.coreIdea, 150)}" (Target ${algo.timeComplexity} / ${algo.spaceComplexity})?`,
+      prompt: `Which algorithm matches: "${fullText(algo.coreIdea)}" (Target ${algo.timeComplexity} / ${algo.spaceComplexity})?`,
       options,
       correctIndex,
-      explanation: `${algo.name} — ${truncate(algo.whenToUse?.[0] ?? algo.tagline, 150)}`,
+      explanation: `${algo.name} — ${fullText(algo.whenToUse?.[0] ?? algo.tagline)}`,
       sourceRefId: `algo:${algo.id}`,
       contentView: 'algorithms',
       contentLabel: algo.name,
@@ -210,12 +184,12 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       id: `cs30-${cs.id}`,
       domain: 'Case Studies',
       difficulty: cs.hasDeepDive ? 'Hard' : 'Medium',
-      prompt: `Architecture clue (${scaleHint || cs.domain}): core services include ${serviceList}. ${truncate(cs.tagline, 100)}. Which system is this?`,
+      prompt: `Architecture clue (${scaleHint || cs.domain}): core services include ${serviceList}. ${fullText(cs.tagline)}. Which system is this?`,
       options,
       correctIndex,
       explanation: cs.interviewQa?.[0]
-        ? `${cs.name} — Q: ${cs.interviewQa[0].question} A: ${truncate(cs.interviewQa[0].answer, 180)}`
-        : `${cs.name}: ${truncate(cs.summary, 180)}`,
+        ? `${cs.name} — Q: ${cs.interviewQa[0].question} A: ${fullText(cs.interviewQa[0].answer)}`
+        : `${cs.name}: ${fullText(cs.summary)}`,
       sourceRefId: `cs30:${cs.id}`,
       contentView: 'system-design',
       contentLabel: `Case Study #${cs.number}: ${cs.name}`,
@@ -225,13 +199,13 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
 
   // 6. ALL 10 Verified Database Mastery Quiz Questions
   for (const dq of DATABASE_MASTERY_QUIZ) {
-    const correctIdx = Math.max(0, dq.options.findIndex((o) => o.isCorrect));
+    const correctIdx = answerIndex(dq.options, (o) => o.isCorrect);
     questions.push({
       id: `dbm-${dq.id}`,
       domain: 'SQL & DB',
       difficulty: 'Medium',
       prompt: dq.question,
-      options: dq.options.map((o) => truncate(o.text, 145)),
+      options: dq.options.map((o) => fullText(o.text)),
       correctIndex: correctIdx,
       explanation: dq.options[correctIdx]?.reason || dq.hint,
       sourceRefId: `dbq:${dq.id}`,
@@ -242,7 +216,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
 
   // 7. ALL 6 Verified OS Internals Quiz Questions
   for (const oq of OS_MASTERY_QUIZ) {
-    const correctIdx = Math.max(0, oq.options.findIndex((o) => o.id === oq.correctOptionId));
+    const correctIdx = answerIndex(oq.options, (o) => o.id === oq.correctOptionId);
     questions.push({
       id: `osm-${oq.id}`,
       domain: 'OS Internals',
@@ -267,7 +241,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       id: `net-${mod.id}`,
       domain: 'Networking',
       difficulty: idx < 3 ? 'Easy' : 'Medium',
-      prompt: `[${mod.layerScope}] ${truncate(mod.summary, 150)} — Which networking module covers this?`,
+      prompt: `[${mod.layerScope}] ${fullText(mod.summary)} — Which networking module covers this?`,
       options,
       correctIndex,
       explanation: mod.keyTakeaways?.[0] ?? mod.summary,
@@ -286,7 +260,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       id: `dep-${dep.id}`,
       domain: 'Cloud & DevOps',
       difficulty: 'Medium',
-      prompt: `Best for: "${truncate(dep.bestFor, 120)}" (Downtime: ${dep.downtime}, Rollback: ${dep.rollbackSpeed}). Which deployment strategy fits?`,
+      prompt: `Best for: "${fullText(dep.bestFor)}" (Downtime: ${dep.downtime}, Rollback: ${dep.rollbackSpeed}). Which deployment strategy fits?`,
       options,
       correctIndex,
       explanation: `${dep.name}: ${dep.summary}`,
@@ -303,7 +277,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       id: `sdlc-${mod.id}`,
       domain: 'Cloud & DevOps',
       difficulty: 'Easy',
-      prompt: `CI/CD stage clue: ${truncate(mod.plainEnglish.whatItIs, 145)} — Which SDLC pipeline module is this?`,
+      prompt: `CI/CD stage clue: ${fullText(mod.plainEnglish.whatItIs)} — Which SDLC pipeline module is this?`,
       options,
       correctIndex,
       explanation: `${mod.title}: ${mod.stageSummary}`,
@@ -317,13 +291,13 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
   const allOod = [...OOPS_AND_SOLID_CONCEPTS, ...PATTERNS_AND_OOD_CONCEPTS, ...EXTENDED_GOF_PATTERNS];
   for (const item of allOod) {
     if (!item.quiz || !item.quiz.options?.length) continue;
-    const correctIdx = Math.max(0, item.quiz.options.findIndex((o) => o.isCorrect));
+    const correctIdx = answerIndex(item.quiz.options, (o) => o.isCorrect);
     questions.push({
       id: `ood-${item.id}`,
       domain: 'OOD & SOLID',
       difficulty: item.difficulty === 'Beginner' ? 'Easy' : item.difficulty === 'Advanced' ? 'Hard' : 'Medium',
       prompt: item.quiz.question,
-      options: item.quiz.options.map((o) => truncate(o.text, 145)),
+      options: item.quiz.options.map((o) => fullText(o.text)),
       correctIndex: correctIdx,
       explanation: item.quiz.options[correctIdx]?.explanation || item.oneSentenceRule,
       sourceRefId: `ood:${item.id}`,
@@ -335,13 +309,13 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
   // 11. ALL 10 Verified AI Engineering Quizzes
   for (const phase of AI_ENGINEERING_PHASES) {
     for (const aq of phase.quizzes ?? []) {
-      const correctIdx = Math.max(0, aq.options.findIndex((o) => o.isCorrect));
+      const correctIdx = answerIndex(aq.options, (o) => o.isCorrect);
       questions.push({
         id: `ai-${phase.id}-${aq.id}`,
         domain: 'AI Engineering',
         difficulty: 'Medium',
-        prompt: `${aq.scenario ? `${truncate(aq.scenario, 110)} ` : ''}${aq.question}`,
-        options: aq.options.map((o) => truncate(o.text, 145)),
+        prompt: `${aq.scenario ? `${fullText(aq.scenario)} ` : ''}${aq.question}`,
+        options: aq.options.map((o) => fullText(o.text)),
         correctIndex: correctIdx,
         explanation: aq.options[correctIdx]?.explanation || phase.title,
         sourceRefId: `ai:${phase.id}-${aq.id}`,
@@ -364,7 +338,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
       prompt: `Desi analogy: "${topic.analogyTagline}". Which engineering topic does this explain?`,
       options,
       correctIndex,
-      explanation: `${topic.title} (${topic.complexityOrSlo}) — ${truncate(topic.productionReality.seniorEngineerFix, 150)}`,
+      explanation: `${topic.title} (${topic.complexityOrSlo}) — ${fullText(topic.productionReality.seniorEngineerFix)}`,
       sourceRefId: `desi:${topic.id}`,
       contentView: 'revision',
       contentLabel: topic.title,
@@ -382,7 +356,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
  */
 export function buildMasteryCatalog(): MasteryCatalogItem[] {
   if (cachedCatalog) return cachedCatalog;
-  const items: MasteryCatalogItem[] = [];
+  const items: Omit<MasteryCatalogItem,'linkedGameMode'>[] = [];
 
   for (const p of DSA28_PATTERNS) {
     items.push({
@@ -392,10 +366,8 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       subtitle: 'DSA Pattern (28 Core)',
       meta: `${p.problems.length} problems · ${p.hasTrickyTemplate ? 'Tricky' : 'Core'}`,
       summary: p.mentalModel,
-      contentView: 'workspace',
+      contentView: 'roadmap',
       contentPatternId: p.id,
-      linkedGameMode: 'arcade',
-      linkedChallengeId: pickRelatedArcadeChallengeId(`${p.title} ${p.triggerSignals.join(' ')}`),
       searchText: `${p.title} ${p.summary} ${p.triggerSignals.join(' ')}`.toLowerCase(),
     });
   }
@@ -407,11 +379,9 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       title: a.name,
       subtitle: a.category,
       meta: `${a.timeComplexity} · ${a.spaceComplexity}`,
-      summary: truncate(a.coreIdea, 150),
+      summary: fullText(a.coreIdea),
       contentView: 'algorithms',
       contentAlgorithmId: a.id,
-      linkedGameMode: 'arcade',
-      linkedChallengeId: pickRelatedArcadeChallengeId(`${a.name} ${a.category} ${a.coreIdea}`),
       searchText: `${a.name} ${a.category} ${a.tagline} ${a.coreIdea}`.toLowerCase(),
     });
   }
@@ -426,8 +396,6 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       summary: c.plainDefinition,
       contentView: 'system-design',
       contentSubSection: 'concepts-30',
-      linkedGameMode: 'system-design',
-      linkedScenarioId: pickRelatedCrisisScenarioId(`${c.name} ${c.plainDefinition} ${c.whyItMatters}`),
       searchText: `${c.name} ${c.group} ${c.plainDefinition} ${c.indianExample}`.toLowerCase(),
     });
   }
@@ -442,8 +410,6 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       summary: cs.tagline,
       contentView: 'system-design',
       contentSubSection: 'case-studies-30',
-      linkedGameMode: 'system-design',
-      linkedScenarioId: pickRelatedCrisisScenarioId(`${cs.name} ${cs.tagline} ${cs.domain}`),
       searchText: `${cs.name} ${cs.tagline} ${cs.domain} ${cs.services.map((s) => s.name).join(' ')}`.toLowerCase(),
     });
   }
@@ -455,10 +421,8 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       title: dq.topic,
       subtitle: 'Database Internals Quiz',
       meta: 'SQL & Storage',
-      summary: truncate(dq.question, 140),
+      summary: fullText(dq.question),
       contentView: 'db-internals',
-      linkedGameMode: 'sql',
-      linkedSqlId: /index|b\+?tree/i.test(dq.topic) ? 'sql-ddl-composite-index' : 'sql-window-top-earner',
       searchText: `${dq.topic} ${dq.question} ${dq.hint}`.toLowerCase(),
     });
   }
@@ -467,13 +431,11 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
     items.push({
       id: `osq:${oq.id}`,
       track: 'OS Internals',
-      title: truncate(oq.prompt, 68),
+      title: fullText(oq.prompt),
       subtitle: 'Operating Systems Mastery',
       meta: 'Kernel & Memory',
       summary: oq.explanation,
       contentView: 'os-internals',
-      linkedGameMode: 'system-design',
-      linkedScenarioId: 'db-primary-crash-checkout',
       searchText: `${oq.prompt} ${oq.explanation}`.toLowerCase(),
     });
   }
@@ -485,10 +447,8 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       title: net.title,
       subtitle: net.layerScope,
       meta: `Module #${net.number}`,
-      summary: truncate(net.summary, 140),
+      summary: fullText(net.summary),
       contentView: 'full-stack',
-      linkedGameMode: 'system-design',
-      linkedScenarioId: 'whatsapp-ws-crash',
       searchText: `${net.title} ${net.layerScope} ${net.summary}`.toLowerCase(),
     });
   }
@@ -500,10 +460,8 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       title: dep.name,
       subtitle: 'Deployment Strategy',
       meta: `${dep.downtime} downtime`,
-      summary: truncate(dep.summary, 140),
+      summary: fullText(dep.summary),
       contentView: 'devops-cloud',
-      linkedGameMode: 'system-design',
-      linkedScenarioId: 'flash-1m-ticket-drop',
       searchText: `${dep.name} ${dep.summary} ${dep.bestFor}`.toLowerCase(),
     });
   }
@@ -515,10 +473,8 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       title: mod.title,
       subtitle: 'CI/CD Pipeline Stage',
       meta: mod.code,
-      summary: truncate(mod.plainEnglish.whatItIs, 140),
+      summary: fullText(mod.plainEnglish.whatItIs),
       contentView: 'devops-cloud',
-      linkedGameMode: 'system-design',
-      linkedScenarioId: 'poison-retry-loop',
       searchText: `${mod.title} ${mod.plainEnglish.whatItIs} ${mod.stageSummary}`.toLowerCase(),
     });
   }
@@ -533,8 +489,6 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       meta: ood.difficulty,
       summary: ood.oneSentenceRule,
       contentView: 'ood',
-      linkedGameMode: 'arcade',
-      linkedChallengeId: 'valid-parentheses',
       searchText: `${ood.title} ${ood.trackLabel} ${ood.oneSentenceRule} ${ood.realWorldAnalogy}`.toLowerCase(),
     });
   }
@@ -544,13 +498,11 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       items.push({
         id: `ai:${phase.id}-${aq.id}`,
         track: 'AI Engineering',
-        title: truncate(aq.question, 72),
+        title: fullText(aq.question),
         subtitle: phase.title,
         meta: 'AI Systems',
-        summary: truncate(aq.scenario || phase.title, 140),
+        summary: fullText(aq.scenario || phase.title),
         contentView: 'ai-engineering',
-        linkedGameMode: 'system-design',
-        linkedScenarioId: 'llm-gpu-oom-crisis',
         searchText: `${phase.title} ${aq.question} ${aq.scenario ?? ''}`.toLowerCase(),
       });
     }
@@ -565,49 +517,31 @@ export function buildMasteryCatalog(): MasteryCatalogItem[] {
       meta: desi.complexityOrSlo,
       summary: desi.analogyTagline,
       contentView: 'revision',
-      linkedGameMode:
-        desi.domain === 'dsa'
-          ? 'arcade'
-          : desi.domain === 'os-db-core'
-            ? 'sql'
-            : 'system-design',
-      linkedChallengeId: desi.domain === 'dsa' ? pickRelatedArcadeChallengeId(desi.title) : undefined,
-      linkedSqlId: desi.domain === 'os-db-core' ? 'sql-ddl-composite-index' : undefined,
-      linkedScenarioId:
-        desi.domain !== 'dsa' && desi.domain !== 'os-db-core'
-          ? pickRelatedCrisisScenarioId(`${desi.title} ${desi.analogyTagline}`)
-          : undefined,
       searchText: `${desi.title} ${desi.analogyTagline} ${desi.domainLabel}`.toLowerCase(),
     });
   }
 
   for (const phase of FDE_PHASES) {
     for (const lesson of phase.lessons) {
-      const linkedScenarioId =
-        lesson.linkedGameScenarioId ??
-        (phase.number === 4 || lesson.id === 'fde-enterprise-sso-rbac'
-          ? 'fde-rag-acl-leak'
-          : phase.number === 2 || lesson.id === 'fde-otel-slos-drift' || lesson.id === 'fde-live-incident-triage'
-            ? 'fde-legacy-erp-sync'
-            : 'fde-airgap-vpc-cutover');
       items.push({
         id: `fde:${lesson.id}`,
         track: 'FDE',
         title: lesson.title,
         subtitle: `Phase ${phase.number}: ${phase.title} · ${lesson.level}`,
         meta: `${lesson.durationMin}m`,
-        summary: truncate(lesson.summary || lesson.customerScenario, 140),
+        summary: fullText(lesson.summary || lesson.customerScenario),
         contentView: 'fde-academy',
         contentSubSection: lesson.id,
-        linkedGameMode: 'system-design',
-        linkedScenarioId,
         searchText: `fde forward deployed ${phase.title} ${lesson.level} ${lesson.title} ${lesson.summary} ${lesson.customerScenario} ${lesson.deliverable}`.toLowerCase(),
       });
     }
   }
 
-  cachedCatalog = items;
-  return items;
+  cachedCatalog=items.map(item=>{
+    const game=routeFor(item.id,item.track)
+    return {...item,linkedGameMode:game.mode as MasteryCatalogItem['linkedGameMode'],linkedChallengeId:game.challengeId,linkedScenarioId:game.scenarioId,linkedSqlId:game.sqlId}
+  })
+  return cachedCatalog;
 }
 
 export function buildMasteryTrackSummaries(): MasteryTrackSummary[] {
@@ -660,40 +594,35 @@ export function buildMasteryTrackSummaries(): MasteryTrackSummary[] {
       label: 'Operating Systems',
       description: 'Scheduling, paging, threads, deadlocks, interrupts, and virtual memory.',
       primaryView: 'os-internals',
-      switchMode: 'system-design',
-      switchScenarioId: 'db-primary-crash-checkout',
+      switchMode: 'quiz',
     },
     {
       domain: 'Networking',
       label: 'Computer Networking (8 Modules)',
       description: 'OSI layers, TCP/UDP, TLS, DNS, HTTP/3, and WebSockets.',
       primaryView: 'full-stack',
-      switchMode: 'system-design',
-      switchScenarioId: 'whatsapp-ws-crash',
+      switchMode: 'quiz',
     },
     {
       domain: 'Cloud & DevOps',
       label: 'Cloud, CI/CD & Deployments',
       description: 'Blue-green, canary, rollbacks, pipelines, and resilience.',
       primaryView: 'devops-cloud',
-      switchMode: 'system-design',
-      switchScenarioId: 'poison-retry-loop',
+      switchMode: 'quiz',
     },
     {
       domain: 'OOD & SOLID',
       label: 'OOD, SOLID & GoF Patterns (32)',
       description: 'Clean design principles, architecture patterns, and interview quizzes.',
       primaryView: 'ood',
-      switchMode: 'arcade',
-      switchChallengeId: 'valid-parentheses',
+      switchMode: 'quiz',
     },
     {
       domain: 'AI Engineering',
       label: 'AI & LLM Engineering',
       description: 'RAG, scaling, normalization, batching, and production inference.',
       primaryView: 'ai-engineering',
-      switchMode: 'system-design',
-      switchScenarioId: 'llm-gpu-oom-crisis',
+      switchMode: 'quiz',
     },
     {
       domain: 'Desi Models',
@@ -707,8 +636,7 @@ export function buildMasteryTrackSummaries(): MasteryTrackSummary[] {
       label: `Forward Deployed Engineer (${FDE_PHASES.length} Phases · ${FDE_PHASES.reduce((s, p) => s + p.lessons.length, 0)} Lessons)`,
       description: 'Discovery, ontology, backfills, SSO/RBAC, ACL-RAG, webhooks/HMAC, Terraform, MCP, shadow parity & anti-forks.',
       primaryView: 'fde-academy',
-      switchMode: 'system-design',
-      switchScenarioId: 'fde-rag-acl-leak',
+      switchMode: 'quiz',
     },
   ];
 
@@ -718,5 +646,3 @@ export function buildMasteryTrackSummaries(): MasteryTrackSummary[] {
     quizCount: deck.filter((q) => q.domain === spec.domain).length,
   }));
 }
-
-export { pickRelatedArcadeChallengeId, pickRelatedCrisisScenarioId };

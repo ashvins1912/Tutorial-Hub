@@ -176,7 +176,10 @@
         "src/data/logicBoardMathTypes.ts",
         "src/features/visualizer/data/algorithmComplexityProfiles.ts",
         "src/features/visualizer/data/complexityComparisonData.ts",
-        "src/features/start/studioActivities.ts"
+        "src/features/start/studioActivities.ts",
+        "src/data/algorithmsFrontierMeta.ts",
+        "src/data/algorithmsFrontierPartA.ts",
+        "src/data/algorithmsFrontierPartB.ts"
       ],
       "apiRoutes": [],
       "testFiles": [
@@ -270,7 +273,7 @@
       "title": "DSA games arcade",
       "kind": "interactive-game",
       "navigation": "primary",
-      "summary": "Multi-mode learning game engine: drag-and-drop DSA reasoning puzzles, 2D/3D visualizer, web problem converter, sandboxed JS code judge, System Design 1M RPS crisis simulator, SQL Arena, Quiz Blitz, scores, and 18 badges.",
+      "summary": "Reasoning Lab, guided practice, interviews, DSA puzzles, visualizations, code evaluation, system design scenarios, SQL, quizzes and local progress.",
       "qualityState": "inventory",
       "verificationState": "not_assessed",
       "componentPaths": [
@@ -284,7 +287,11 @@
         "src/features/dsa-games/components/SystemDesignCrisisGame.tsx",
         "src/features/dsa-games/components/SqlArenaGame.tsx",
         "src/features/dsa-games/components/QuizBlitzMode.tsx",
-        "src/features/dsa-games/components/PracticeInGameBar.tsx"
+        "src/features/dsa-games/components/PracticeInGameBar.tsx",
+        "src/features/dsa-games/components/ReasoningLab.tsx",
+        "src/features/dsa-games/components/Coach.tsx",
+        "src/features/dsa-games/components/MasteryMatrixView.tsx",
+        "src/features/dsa-games/components/AdvancedLab.tsx"
       ],
       "dataSources": [
         "src/features/dsa-games/data/challenges.ts",
@@ -298,13 +305,33 @@
         "src/features/dsa-games/engine/codeSandboxRunner.ts",
         "src/features/dsa-games/engine/visualizerSteps.ts",
         "src/features/dsa-games/engine/systemDesignSim.ts",
-        "src/features/dsa-games/engine/sqlJudge.ts"
+        "src/features/dsa-games/engine/sqlJudge.ts",
+        "src/features/dsa-games/engine/coach.ts",
+        "src/features/dsa-games/engine/coachDrills.ts",
+        "src/features/dsa-games/engine/reasoning.ts",
+        "src/features/dsa-games/engine/fullContentGameBuilder.ts",
+        "src/features/dsa-games/data/patternDrills.ts",
+        "src/features/dsa-games/data/subjectDrills.ts",
+        "src/features/dsa-games/data/allSystemDesignScenarios.ts",
+        "src/features/dsa-games/data/systemDesignExtraScenarios.ts",
+        "src/features/dsa-games/data/fdeCrisisScenarios.ts",
+        "src/features/dsa-games/data/fdeQuizQuestions.ts",
+        "src/core/intelligence-engine/GenericIntelligenceEngine.ts",
+        "src/core/intelligent-engine/IntelligentLearningEngine.ts",
+        "src/features/dsa-games/engine/advanced.ts",
+        "src/features/dsa-games/engine/topicRoutes.ts",
+        "src/features/dsa-games/engine/sqlExecution.ts",
+        "src/features/dsa-games/engine/sql.worker.ts"
       ],
       "apiRoutes": [
         "server/routes/dsaGamesAiRoutes.ts"
       ],
       "testFiles": [
-        "src/features/dsa-games/engine/dsaGames.test.ts"
+        "src/features/dsa-games/engine/dsaGames.test.ts",
+        "src/features/dsa-games/engine/reasoning.test.ts",
+        "src/features/dsa-games/engine/coach.test.ts",
+        "tests/game-coach/browser.mjs",
+        "src/features/dsa-games/engine/truth.test.ts"
       ]
     },
     {
@@ -937,6 +964,29 @@
         "tests/content-authoring/workshop-grading.test.mjs",
         "tests/study-browser.mjs",
         "tests/content-authoring/library.test.mjs"
+      ]
+    },
+    {
+      "id": "fde-academy",
+      "title": "FDE academy",
+      "kind": "curriculum",
+      "navigation": "primary",
+      "summary": "Forward deployed engineering lessons, field scenarios and game practice.",
+      "qualityState": "inventory",
+      "verificationState": "not_assessed",
+      "componentPaths": [
+        "src/features/fde-academy/FdeEngineeringAcademy.tsx"
+      ],
+      "dataSources": [
+        "src/features/fde-academy/fdeCurriculum.ts",
+        "src/features/fde-academy/fdeCurriculumPartA.ts",
+        "src/features/fde-academy/fdeCurriculumPartB.ts",
+        "src/features/fde-academy/fdeCurriculumPartC.ts",
+        "src/features/fde-academy/fdeCodeReadyKit.ts"
+      ],
+      "apiRoutes": [],
+      "testFiles": [
+        "src/features/dsa-games/engine/coach.test.ts"
       ]
     }
   ]

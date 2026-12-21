@@ -20,6 +20,7 @@ import { evaluateSystemScenario } from '../engine/systemDesignSim';
 import type { MitigationLayer, SystemSimEvaluation } from '../types';
 
 interface SystemDesignCrisisGameProps {
+  onAttempt?:(id:string,passed:boolean)=>void;
   clearedIds: string[];
   initialScenarioId?: string;
   onScenarioCleared: (scenarioId: string, score: number) => void;
@@ -49,6 +50,7 @@ function formatRps(n: number): string {
 }
 
 export function SystemDesignCrisisGame({
+  onAttempt,
   clearedIds,
   initialScenarioId,
   onScenarioCleared,
@@ -106,6 +108,7 @@ export function SystemDesignCrisisGame({
   const runOrchestrator = () => {
     const result = evaluateSystemScenario(scenario, selectedIds);
     setOrchestrated(result);
+    onAttempt?.(scenario.id,result.allPassed);
     if (result.allPassed) {
       onPlaySfx?.('clear');
       onScenarioCleared(scenario.id, result.score);

@@ -1,3 +1,8 @@
+import { SQL_GAME_CHALLENGES } from '../data/sqlChallenges';
+import { AdvancedLab } from './AdvancedLab';
+import { Coach } from './Coach';
+import {quizTopic,destination,missions,observe,parseProfile,profileKey,type Evidence} from '../engine/coach';
+import { ReasoningLab } from './ReasoningLab';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -63,6 +68,9 @@ import { MasteryMatrixView } from './MasteryMatrixView';
 
 const MODE_TABS: Array<{ id: GameModeId; label: string; icon: typeof Gamepad2 }> = [
   { id: 'arcade', label: 'DSA Arcade', icon: Gamepad2 },
+  { id: 'coach',label:'Learning Coach',icon:BrainCircuit },
+  {id:'advanced',label:'Advanced Lab',icon:Code2},
+  { id: 'reasoning', label: 'Reasoning Lab', icon: Puzzle },
   { id: 'system-design', label: `System Design Crisis (${ALL_SYSTEM_CRISIS_SCENARIOS.length})`, icon: Server },
   { id: 'sql', label: 'SQL Arena (6)', icon: Database },
   { id: 'quiz', label: `Quiz Blitz (${buildFullAppQuizDeck().length})`, icon: BrainCircuit },
@@ -110,9 +118,45 @@ export function DsaGamesStudio({
   const [gameState, setGameState] = useState<DsaGamesPersistedState>(() =>
     loadGameState(typeof window !== 'undefined' ? window.localStorage : null),
   );
+  const [profile,setProfile]=useState(()=>{
+    try{return parseProfile(localStorage.getItem(profileKey))}catch{return {}}
+  })
+  const [temporary,setTemporary]=useState(false)
+  useEffect(()=>{
+    try{localStorage.setItem(profileKey,JSON.stringify(profile))}catch{setTemporary(true)}
+  },[profile])
+  const [guided,setGuided]=useState<{id:string;mission?:string}>()
+  const [coachId,setCoachId]=useState<string>()
+  function record(id:string,scores:Evidence){
+    const now=Date.now()
+    setProfile(prev=>observe(prev,id,scores,now))
+  }
+  function recordMission(mission:string,scores:Evidence,passed:boolean){
+    const linked=guided?.mission===mission
+    record(linked?guided.id:missions[mission],scores)
+    if(linked&&passed)finishGuided()
+  }
+  function finishGuided(){
+    setCoachId(guided?.id)
+    setGuided(undefined)
+    setActiveMode('coach')
+    setShellState('title')
+  }
+  function launch(id:string,n:number){
+    const target=destination(id,n)
+    applyLaunchTarget(target)
+    setGuided({id,mission:target.challengeId||target.sqlId||target.scenarioId})
+    if(target.mode==='arcade'){
+      setFoundationCleared(false)
+      setPipelineCleared(false)
+      setShowStageViz(true)
+    }
+  }
+  const [reasoningId, setReasoningId] = useState<string>();
   const [activeMode, setActiveMode] = useState<GameModeId>('arcade');
   const [linkedScenarioId, setLinkedScenarioId] = useState<string | undefined>(undefined);
   const [linkedSqlId, setLinkedSqlId] = useState<string | undefined>(undefined);
+  const [focusId,setFocusId]=useState<string>();
   const [linkedQuizDomain, setLinkedQuizDomain] = useState<'ALL' | QuizDomain | undefined>(undefined);
   const [importOpen, setImportOpen] = useState(false);
   const [showStageViz, setShowStageViz] = useState(false);
@@ -206,7 +250,18 @@ export function DsaGamesStudio({
 
   const applyLaunchTarget = useCallback(
     (target: GameLaunchTarget) => {
+      const invalid =
+        (target.mode === 'arcade' && target.challengeId && !allChallenges.some(c=>c.id===target.challengeId)) ||
+        (target.mode === 'sql' && target.sqlId && !SQL_GAME_CHALLENGES.some(c=>c.id===target.sqlId)) ||
+        (target.mode === 'system-design' && target.scenarioId && !ALL_SYSTEM_CRISIS_SCENARIOS.some(c=>c.id===target.scenarioId)) ||
+        (target.mode === 'quiz' && target.quizDomain && target.quizDomain!=='ALL' && !buildFullAppQuizDeck().some(q=>q.domain===target.quizDomain));
+      if(invalid){
+        pushToast('This practice link is unavailable. Choose a topic in Full App Mastery.');
+        return;
+      }
       setShowBadges(false);
+      setGuided(undefined);
+      setFocusId(target.focusId);
       setActiveMode(target.mode);
       if (target.mode === 'system-design') {
         setLinkedScenarioId(target.scenarioId);
@@ -226,7 +281,7 @@ export function DsaGamesStudio({
         setShellState('title');
       }
     },
-    [allChallenges, startChallenge],
+    [allChallenges, startChallenge, pushToast],
   );
 
   // Consume deep-link launch targets triggered from content pages or Global Search
@@ -251,6 +306,7 @@ export function DsaGamesStudio({
       modeParam === 'sql' ||
       modeParam === 'quiz' ||
       modeParam === 'arcade' ||
+      modeParam === 'advanced' ||
       modeParam === 'mastery'
     ) {
       applyLaunchTarget({
@@ -331,9 +387,9 @@ export function DsaGamesStudio({
     [allChallenges, gameState.records],
   );
 
-  const handleJudgedSubmission = (result: SubmissionResult, codeSnapshot: string) => {
+  const handleJudgedSubmission = (result: SubmissionResult, codeSnapshot: string,sampleOnly:boolean) => {
     setLastSubmission(result);
-    if (result.totalCount < activeChallenge.testCases.length) {
+    if (sampleOnly || result.totalCount < activeChallenge.testCases.length) {
       // Sample run only: save draft without overwriting mission score/streak
       setGameState((prev) => {
         const cur = prev.records[activeChallenge.id];
@@ -364,6 +420,10 @@ export function DsaGamesStudio({
       return;
     }
 
+    recordMission(activeChallenge.id,{
+       Code:Math.round(100*result.passedCount/Math.max(1,result.totalCount)),
+       ...(result.ok?{Efficiency:50*(Number(result.complexity.timeOptimal)+Number(result.complexity.spaceOptimal))}:{})
+    },result.ok)
     const { nextState, breakdown, newlyUnlockedBadgeIds } = applyChallengeCompletion({
       state: gameState,
       challenge: activeChallenge,
@@ -387,7 +447,7 @@ export function DsaGamesStudio({
     if (newlyUnlockedBadgeIds.length > 0) {
       gameSfx.badge(gameState.muted);
     }
-    if (result.ok) {
+    if (result.ok && !guided) {
       setShellState('gameover');
     }
   };
@@ -435,6 +495,7 @@ export function DsaGamesStudio({
       }),
       `Imported "${numbered.title}" (+120 XP)`,
     );
+    setGuided(undefined);
     setActiveMode('arcade');
     startChallenge(numbered, 'foundation');
   };
@@ -469,28 +530,26 @@ export function DsaGamesStudio({
         totalScore: prev.totalScore + (firstTime ? score : 0),
         xp: prev.xp + (firstTime ? 160 : 30),
       };
-    }, `SQL query verified (+${score} pts)`);
+    }, `SQLite fixture checks passed`);
   };
 
   const handleQuizFinish = (score: number, clearedRefIds: string[], domain: 'ALL' | QuizDomain) => {
     applyBonusStateUpdate(
       (prev) => {
-        const prevMastered = new Set(prev.masteredTopicIds ?? []);
-        for (const id of clearedRefIds) prevMastered.add(id);
+
         const prevDomains = new Set(prev.quizDomainsCleared ?? []);
-        if (clearedRefIds.length > 0 && domain !== 'ALL') {
+        if (!focusId && clearedRefIds.length > 0 && domain !== 'ALL') {
           prevDomains.add(domain);
         }
         return {
           ...prev,
           quizBestScore: Math.max(prev.quizBestScore ?? 0, score),
-          masteredTopicIds: Array.from(prevMastered),
           quizDomainsCleared: Array.from(prevDomains),
           totalScore: prev.totalScore + (score > (prev.quizBestScore ?? 0) ? score - (prev.quizBestScore ?? 0) : 0),
           xp: prev.xp + Math.round(score * 0.2),
         };
       },
-      `Quiz Blitz finished (${score} pts · +${clearedRefIds.length} mastered)`,
+      `Quiz Blitz finished (${score} pts · ${clearedRefIds.length} answers correct)`,
     );
   };
 
@@ -529,7 +588,7 @@ export function DsaGamesStudio({
           {shellState !== 'title' ? (
             <button
               type="button"
-              onClick={() => setShellState('title')}
+              onClick={() => {setGuided(undefined);setShellState('title')}}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:border-sky-500 hover:text-slate-950 dark:border-slate-700 dark:text-slate-200 dark:hover:text-white whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -628,7 +687,10 @@ export function DsaGamesStudio({
                 key={tab.id}
                 type="button"
                 onClick={() => {
+                  setGuided(undefined);setCoachId(undefined);
+                  setFocusId(undefined);setLinkedQuizDomain(undefined);
                   setActiveMode(tab.id);
+                  if (tab.id === 'reasoning') setReasoningId(undefined);
                   if (tab.id !== 'arcade') setShellState('title');
                 }}
                 aria-current={active ? 'page' : undefined}
@@ -663,11 +725,16 @@ export function DsaGamesStudio({
         </div>
       )}
 
+      {temporary&&<p role="status">Coach scores are available for this session only.</p>}
+      {guided&&<button className="rounded-lg border p-2 text-sm" onClick={finishGuided}>Return to coach</button>}
+      {activeMode==='coach'&&<Coach initial={coachId} profile={profile} record={record} launch={launch}/>}
+      {activeMode==='advanced'&&<AdvancedLab review={id=>{setCoachId(id);setActiveMode('coach')}}/>}
       {/* NON-ARCADE MODES */}
       {activeMode === 'system-design' && (
         <SystemDesignCrisisGame
           clearedIds={gameState.sdClearedIds ?? []}
           initialScenarioId={linkedScenarioId}
+          onAttempt={(id,ok)=>recordMission(id,{Architecture:ok?100:0},ok)}
           onScenarioCleared={handleSdCleared}
           onNavigateContent={handleContentLink}
           onPlaySfx={handleSharedSfx}
@@ -678,6 +745,7 @@ export function DsaGamesStudio({
         <SqlArenaGame
           clearedIds={gameState.sqlClearedIds ?? []}
           initialChallengeId={linkedSqlId}
+          onAttempt={(id,ok)=>recordMission(id,{SQL:ok?100:0},ok)}
           onChallengeCleared={handleSqlCleared}
           onNavigateContent={handleContentLink}
           onPlaySfx={handleSharedSfx}
@@ -688,15 +756,22 @@ export function DsaGamesStudio({
         <QuizBlitzMode
           bestScore={gameState.quizBestScore ?? 0}
           initialDomain={linkedQuizDomain}
-          onFinishRun={handleQuizFinish}
+          key={focusId||'domain'}
+          focusId={focusId}
+          onAttempt={(id,ok)=>record(quizTopic(id),{Quiz:ok?100:0})}
+          onFinishRun={(...args)=>{handleQuizFinish(...args);if(guided)finishGuided()}}
           onNavigateContent={handleContentLink}
           onSwitchGame={applyLaunchTarget}
           onPlaySfx={handleSharedSfx}
         />
       )}
 
+      {activeMode === 'reasoning' && <ReasoningLab onResult={record} initialId={reasoningId} />}
       {activeMode === 'mastery' && (
         <MasteryMatrixView
+          onPractice={(id)=>launch(id,0)}
+          onCoach={(id) => {setCoachId(id);setActiveMode('coach')}}
+          onReason={(id) => { setReasoningId(id); setActiveMode('reasoning'); }}
           masteredTopicIds={gameState.masteredTopicIds ?? []}
           sdClearedIds={gameState.sdClearedIds ?? []}
           sqlClearedIds={gameState.sqlClearedIds ?? []}
@@ -945,6 +1020,7 @@ export function DsaGamesStudio({
                 <button
                   key={st.id}
                   type="button"
+                  disabled={!!guided && st.id!==stage}
                   onClick={() => setStage(st.id)}
                   aria-current={isActive ? 'step' : undefined}
                   className={`flex h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
@@ -974,7 +1050,11 @@ export function DsaGamesStudio({
               mistakes={foundationMistakes}
               muted={gameState.muted}
               onMistake={() => setFoundationMistakes((m) => m + 1)}
-              onComplete={() => setFoundationCleared(true)}
+              onComplete={() => {
+                setFoundationCleared(true)
+                recordMission(activeChallenge.id,{Foundation:Math.max(0,100-20*foundationMistakes)},false)
+                if(guided)setStage('pipeline')
+              }}
               onAdvance={() => setStage('pipeline')}
             />
           )}
@@ -988,7 +1068,11 @@ export function DsaGamesStudio({
               muted={gameState.muted}
               onMistake={() => setPipelineMistakes((m) => m + 1)}
               onUseHint={() => setHintsUsed((h) => h + 1)}
-              onComplete={() => setPipelineCleared(true)}
+              onComplete={() => {
+                setPipelineCleared(true)
+                recordMission(activeChallenge.id,{Pipeline:Math.max(0,100-20*pipelineMistakes)},false)
+                if(guided)setStage('code')
+              }}
               onAdvance={() => setStage('code')}
             />
           )}
@@ -1110,7 +1194,7 @@ export function DsaGamesStudio({
             </button>
             <button
               type="button"
-              onClick={() => setShellState('title')}
+              onClick={() => {setGuided(undefined);setShellState('title')}}
               className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 px-4 text-xs font-bold text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:text-slate-200"
             >
               Mission Select

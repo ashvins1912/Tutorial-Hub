@@ -1,0 +1,132 @@
+import { labs, sample } from '../../src/features/dsa-games/engine/advanced.ts';
+import { quizFor } from '../../src/features/dsa-games/engine/coach.ts';
+import { buildRounds } from '../../src/features/dsa-games/engine/reasoning.ts';
+import { drills } from '../../src/features/dsa-games/engine/coachDrills.ts';
+import { interview, profileKey } from '../../src/features/dsa-games/engine/coach.ts';
+import { DSA_GAME_CHALLENGES } from '../../src/features/dsa-games/data/challenges.ts';
+import { ALL_SYSTEM_CRISIS_SCENARIOS } from '../../src/features/dsa-games/data/allSystemDesignScenarios.ts';
+import { SQL_GAME_CHALLENGES } from '../../src/features/dsa-games/data/sqlChallenges.ts';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { createServer } from 'vite';
+const { chromium } = createRequire(import.meta.url)('playwright-core');
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium' });
+const server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false } });
+const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+p.setDefaultTimeout(30000);
+const errors = [];
+p.on('response', (response) => {
+  if (response.status() >= 400) errors.push(response.status() + ' ' + response.url());
+});
+p.on('pageerror', (e) => errors.push(e.message));
+p.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text().slice(0, 100));
+});
+const click = async (name) =>
+  p
+    .getByRole('button', { name, exact: typeof name === 'string' })
+    .first()
+    .click();
+const select = async (id) => p.getByLabel('Coach topic').selectOption(id);
+const scores = () => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), profileKey);
+async function answer(r, label = 'Prediction') {
+  if (r.options.length) await click(r.answer);
+  else {
+    await p.getByLabel(label, { exact: true }).fill(r.answer);
+    await click(label === 'Prediction' ? 'Check' : 'Check prediction');
+  }
+}
+try {
+  await server.listen();
+  await p.goto(server.resolvedUrls.local[0] + 'tests/game-coach/');
+  await click('Learning Coach');
+  const id = 'pattern:hashmap-hashset-lookup';
+  await select(id);
+  await click('Start guided practice');
+  for (const r of buildRounds(id).slice(0, 4)) {
+    await answer(r, 'Integer answer');
+    await click('Next level');
+  }
+  await p.getByLabel('Your reasoning').fill('Use complement lookup and check duplicate keys');
+  await click('Compare reasoning');
+  await click('Finish review');
+  for (const r of drills(id, 0, 100, {})) {
+    await answer(r);
+    await click('Continue');
+  }
+  await click('Continue to linked game');
+  await p.getByText('Hide 2D/3D Visualizer').waitFor();
+  const challenge = DSA_GAME_CHALLENGES[0];
+  for (const [stage, cards] of [
+    ['foundation', challenge.foundationCards],
+    ['pipeline', challenge.pipelineBlocks],
+  ]) {
+    for (const card of cards.filter((c) => c.targetSlot)) {
+      await p.getByText(card.label, { exact: true }).first().click();
+      await p.locator('[data-' + stage + '-slot="' + card.targetSlot + '"]').click();
+    }
+  }
+  await p.locator('textarea').first().fill(challenge.referenceSolution);
+  await click('Run Samples');
+  await p.locator('[data-submit-code=true]:enabled').waitFor();
+  assert.equal((await scores())[id].scores.Code, undefined);
+  await click('Submit & Judge');
+  await p.getByLabel('Coach topic').waitFor({ timeout: 15000 });
+  assert.equal((await scores())[id].scores.Code, 100);
+  assert.equal((await scores())[id].scores.Pipeline, 100);
+  await select('sd30:sd30-indexing');
+  await click('Practise linked game');
+  await click('Run SQL Judge');
+  await p.locator('textarea').first().fill(SQL_GAME_CHALLENGES[1].optimalSql);
+  await click('Run SQL Judge');
+  await select('sd30:sd30-cdn');
+  await click('Practise linked game');
+  await p.getByText(/cdn/i).first().waitFor();
+  for (const m of ALL_SYSTEM_CRISIS_SCENARIOS.find((s) => s.id === 'video-cdn-spike').mitigations.filter(
+    (m) => !m.isTrap,
+  ))
+    await p.getByText(m.name, { exact: true }).first().click();
+  await click('Run Crisis Test Suite');
+  await select('algo:prefix-sum-hash');
+  assert.equal((await scores())['sd30:sd30-cdn'].scores.Architecture, 100);
+  await click('Practise linked game');
+  await p.locator('.grid.gap-3 button').first().click();
+  await click('Finish Round');
+  await select(id);
+  const before = await scores();
+  await click(/Mock interview/);
+  for (const r of interview(id, before)) await answer(r);
+  await click('Save interview');
+  await p.reload();
+  await click('Learning Coach');
+  const profile = await scores();
+  assert.equal(profile[id].scores.Interview, 100);
+  assert.equal(profile['sd30:sd30-indexing'].scores.SQL, 100);
+  assert.equal(before['algo:prefix-sum-hash'].attempts, 1);
+  assert.equal(profile['algo:prefix-sum-hash'].attempts, 2);
+  assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+  await click('Advanced Lab');
+  for (const lab of labs) {
+    await click(lab.title);
+    await p.getByLabel('Predicted value').fill(String(sample(lab, 0).answer));
+    await click('Check prediction');
+    await p.getByText(/Correct · Result/).waitFor();
+    assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+    await click('New input');
+  }
+  await click('Full App Mastery');
+  await p.getByPlaceholder(/Filter .*topics/).fill('Bellman');
+  await click('Quiz');
+  await p.getByText('Question 1 / 1').waitFor();
+  await p.getByText(quizFor('pattern:shortest-path-weighted').prompt).waitFor();
+  await click('Learning Coach');
+  await p.clock.install();
+  await click(/Mock interview/);
+  await p.clock.fastForward(301000);
+  await p.getByText(/Time up/).waitFor();
+  await click('Save interview');
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+  await server.close();
+}

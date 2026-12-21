@@ -88,7 +88,9 @@ try {
     assert.ok(await study.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label);
   };
   await libraryAudit('Library home');
-  assert.equal(await library.locator('.lib-chips a').count(), 24);
+  const { studios } = await import('../src/features/library/navigation.ts');
+  assert.deepEqual((await library.locator('.lib-chips a').evaluateAll(links =>
+    links.map(link => new URL(link.href).searchParams.get('view')))).sort(), Object.keys(studios).sort());
   // Exercise the actual lazy imports and mounts, not just the presence of a link.
   for (const href of await library
     .locator('.lib-chips a')
