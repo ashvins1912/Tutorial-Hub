@@ -619,10 +619,10 @@
         "Data freshness and resilience"
       ],
       "knownEvidence": {
-        "mappedComponents": 4,
-        "mappedDataSources": 3,
-        "mappedApiRoutes": 2,
-        "mappedTestFiles": 1
+        "mappedComponents": 5,
+        "mappedDataSources": 4,
+        "mappedApiRoutes": 3,
+        "mappedTestFiles": 3
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
