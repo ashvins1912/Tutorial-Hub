@@ -1,3 +1,4 @@
+import { round } from '../../src/features/dsa-games/engine/interviewGames.ts';
 import { labs, sample } from '../../src/features/dsa-games/engine/advanced.ts';
 import { quizFor } from '../../src/features/dsa-games/engine/coach.ts';
 import { buildRounds, scoreKey } from '../../src/features/dsa-games/engine/reasoning.ts';
@@ -122,22 +123,25 @@ try {
   await click('Learning Coach');
   await p.getByLabel('DSA difficulty').selectOption('2');
   await click('Play Constraint Switch');
-  const decisions = switchTasks(2,0,0);
-  for (const [i,t] of decisions.entries()) {
-    if (!i) await click(t.options.find(o => o !== t.answer));
+  const decisions = switchTasks(2, 0, 0);
+  for (const [i, t] of decisions.entries()) {
+    if (!i) await click(t.options.find((o) => o !== t.answer));
     else await answer(t);
-    if (i===1) assert.equal(await p.getByRole('link',{name:/Implement on LeetCode/}).getAttribute('href'),
-      'https://leetcode.com/problems/jump-game/');
+    if (i === 1)
+      assert.equal(
+        await p.getByRole('link', { name: /Implement on LeetCode/ }).getAttribute('href'),
+        'https://leetcode.com/problems/jump-game/',
+      );
     await click('Continue');
   }
   await click('Save decisions');
-  assert.equal(await p.getByLabel('Coach topic').inputValue(),decisions[0].id);
-  assert.equal((await scores())[decisions[0].id].scores.Comparison,0);
-  assert.equal((await scores())[decisions[0].id].scores.Application,100);
+  assert.equal(await p.getByLabel('Coach topic').inputValue(), decisions[0].id);
+  assert.equal((await scores())[decisions[0].id].scores.Comparison, 0);
+  assert.equal((await scores())[decisions[0].id].scores.Application, 100);
   await select(id);
   await click('Start guided practice');
-  for (const r of buildRounds(id,1).slice(0,4)) {
-    await answer(r,'Integer answer');
+  for (const r of buildRounds(id, 1).slice(0, 4)) {
+    await answer(r, 'Integer answer');
     await click('Next level');
   }
   await p.getByLabel('Your reasoning').fill('Count prior complements to preserve distinct pairs.');
@@ -145,11 +149,52 @@ try {
   await click('Finish review');
   await click('Exit session');
   await p.reload();
-  const history=await p.evaluate(()=>JSON.parse(localStorage.getItem('tutorial-hub.reasoning.v1')));
-  assert.equal(history[scoreKey(id,0)],4);
-  assert.equal(history[scoreKey(id,1)],4);
-  assert.equal(history.Recognition,undefined);
+  const history = await p.evaluate(() => JSON.parse(localStorage.getItem('tutorial-hub.reasoning.v1')));
+  assert.equal(history[scoreKey(id, 0)], 4);
+  assert.equal(history[scoreKey(id, 1)], 4);
+  assert.equal(history.Recognition, undefined);
   await click('Learning Coach');
+  await click('Interview Games');
+  const session = round(0, 0);
+  const attempts = (await scores())[id].attempts;
+  for (const [i, c] of session.cards.entries()) {
+    await click(c.move);
+    assert.equal(
+      await p.getByRole('link', { name: /Implement .* · (CSES|LeetCode)/ }).getAttribute('href'),
+      c.url,
+    );
+    if (i < 4) {
+      assert.equal((await scores())[id].attempts, attempts);
+      await click('Continue game');
+    }
+  }
+  assert.equal((await scores())[id].scores.Comparison, 100);
+  await click('Bug Hunt');
+  await click(session.cases.find((c) => c.faulty === c.expected).input);
+  assert.equal((await scores())[id].scores.Debugging, 0);
+  await click('Play again');
+  await click(round(0, 1).cases.find((c) => c.faulty !== c.expected).input);
+  assert.equal((await scores())[id].scores.Debugging, 100);
+  await click('Trace Challenge');
+  await p.getByLabel('Game topic').selectOption('11');
+  const traceRun = round(11, 0);
+  for (const [i, [q, n]] of traceRun.trace.steps.entries()) {
+    await p.getByText(q, { exact: true }).waitFor();
+    await p.getByLabel('Trace value').fill(String(n));
+    await click('Check step');
+    if (i < traceRun.trace.steps.length - 1) await click('Continue game');
+  }
+  assert.equal((await scores())[traceRun.mission.topic].scores.Application, 100);
+  assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+  await p.getByText('Coding library · 60 problems').click();
+  await p.getByLabel('Search coding library').fill('Flight Discount');
+  await p.getByText('CSES 1195 · Flight Discount').click();
+  await click('Practise this topic');
+  assert.equal(await p.getByLabel('Game topic').inputValue(), '7');
+  await click('Bug Hunt');
+  await click(round(7, 0).cases.find((c) => c.faulty !== c.expected).input);
+  await click('Review in coach');
+  assert.equal(await p.getByLabel('Coach topic').inputValue(), 'algo:dijkstra-shortest-path');
   await p.clock.install();
   await click(/Mock interview/);
   await p.clock.fastForward(301000);
