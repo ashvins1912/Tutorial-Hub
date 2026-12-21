@@ -39,7 +39,9 @@ test('the new version has a dedicated tab and preserves original entry points', 
     assert.equal(initialStudio(query), 'ai-engineering');
   }
   const shell = readFileSync('src/App.tsx', 'utf8');
-  assert.match(shell, /href=\{studyHref\}\s+target="_blank"\s+rel="noopener noreferrer"/);
+  assert.match(shell, /<AppHeader\b/);
+  const header = readFileSync('src/shell/AppHeader.tsx', 'utf8');
+  assert.match(header, /href=\{studyHref\}\s+target="_blank"\s+rel="noopener noreferrer"/);
 });
 
 test('downloaded scripts match the display and the prediction checker for every Python case', async () => {

@@ -71,7 +71,7 @@ export function CodeJudgeStage({
   lastSubmission: SubmissionResult | null;
   onChangeCode: (next: string) => void;
   onUseHint: () => void;
-  onJudgedSubmission: (result: SubmissionResult, codeSnapshot: string) => void;
+  onJudgedSubmission: (result: SubmissionResult, codeSnapshot: string,sampleOnly:boolean) => void;
   onOpenSummary: () => void;
 }) {
   const [runningMode, setRunningMode] = useState<'sample' | 'submit' | null>(null);
@@ -106,7 +106,7 @@ export function CodeJudgeStage({
     setRunningMode(sampleOnly ? 'sample' : 'submit');
     try {
       const result = await runCodeInSandbox({ challenge, code, sampleOnly });
-      onJudgedSubmission(result, code);
+      onJudgedSubmission(result, code,sampleOnly);
       if (result.ok) {
         if (!sampleOnly) {
           gameSfx.victory(muted);

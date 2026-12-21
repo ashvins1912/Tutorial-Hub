@@ -15,6 +15,7 @@ import { judgeSqlSubmission } from '../engine/sqlJudge';
 import type { SqlCategory, SqlJudgeResult } from '../types';
 
 interface SqlArenaGameProps {
+  onAttempt?:(id:string,passed:boolean)=>void;
   clearedIds: string[];
   initialChallengeId?: string;
   onChallengeCleared: (challengeId: string, score: number) => void;
@@ -32,6 +33,7 @@ const CATEGORIES: Array<'ALL' | SqlCategory> = [
 ];
 
 export function SqlArenaGame({
+  onAttempt,
   clearedIds,
   initialChallengeId,
   onChallengeCleared,
@@ -93,6 +95,7 @@ export function SqlArenaGame({
   const handleJudge = () => {
     const verdict = judgeSqlSubmission(challenge, sql);
     setResult(verdict);
+    onAttempt?.(challenge.id,verdict.passed);
     if (verdict.passed) {
       onPlaySfx?.('clear');
       onChallengeCleared(challenge.id, verdict.score);

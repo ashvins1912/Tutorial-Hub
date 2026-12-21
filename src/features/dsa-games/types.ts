@@ -389,4 +389,4 @@ export interface QuizQuestionItem {
   contentSubSection?: string;
 }
 
-export type GameModeId = 'reasoning' | 'arcade' | 'system-design' | 'sql' | 'quiz' | 'mastery';
+export type GameModeId = 'coach' | 'reasoning' | 'arcade' | 'system-design' | 'sql' | 'quiz' | 'mastery';

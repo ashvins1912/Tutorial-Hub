@@ -24,6 +24,8 @@ import type { TopView } from '../../../store/usePatternForgeStore';
 import type { QuizDomain } from '../types';
 
 interface QuizBlitzModeProps {
+  focusId?:string;
+  onAttempt?:(id:string,passed:boolean)=>void;
   bestScore: number;
   initialDomain?: 'ALL' | QuizDomain;
   onFinishRun: (score: number, clearedRefIds: string[], domain: 'ALL' | QuizDomain) => void;
@@ -50,6 +52,7 @@ const DOMAINS: Array<'ALL' | QuizDomain> = [
 const ROUND_LENGTHS = [10, 20, 999] as const;
 
 export function QuizBlitzMode({
+  onAttempt,focusId,
   bestScore,
   initialDomain,
   onFinishRun,
@@ -71,6 +74,7 @@ export function QuizBlitzMode({
   const fullDeck = useMemo(() => buildFullAppQuizDeck(), []);
 
   const deck = useMemo(() => {
+    if(focusId)return fullDeck.filter(q=>q.sourceRefId===focusId);
     const filtered = domain === 'ALL' ? fullDeck : fullDeck.filter((q) => q.domain === domain);
     if (filtered.length === 0) return fullDeck.slice(0, 10);
     // Deterministic slice rotation on replay so every round covers fresh questions without Math.random()
@@ -79,7 +83,7 @@ export function QuizBlitzMode({
         ? filtered
         : [...filtered.slice((roundSeed * 7) % filtered.length), ...filtered.slice(0, (roundSeed * 7) % filtered.length)];
     return rotated.slice(0, Math.min(roundLimit, rotated.length));
-  }, [fullDeck, domain, roundLimit, roundSeed]);
+  }, [fullDeck, domain, roundLimit, roundSeed,focusId]);
 
   const current = deck[Math.min(qIdx, Math.max(0, deck.length - 1))];
 
@@ -109,6 +113,7 @@ export function QuizBlitzMode({
     if (chosenIdx !== null || finished || !current) return;
     setChosenIdx(idx);
     const isCorrect = idx === current.correctIndex;
+    onAttempt?.(current.sourceRefId||current.id,isCorrect);
     if (isCorrect) {
       const nextStreak = streak + 1;
       const gain = 100 + Math.min(80, (nextStreak - 1) * 20);
@@ -164,7 +169,7 @@ export function QuizBlitzMode({
 
   return (
     <div className="space-y-5">
-      {/* Header / Domain Filters */}
+      {!focusId && (
       <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
@@ -233,6 +238,7 @@ export function QuizBlitzMode({
         </div>
       </div>
 
+      )}
       {finished ? (
         <div className="mx-auto max-w-xl rounded-2xl border border-emerald-300 bg-white p-8 text-center shadow-sm dark:border-emerald-800 dark:bg-slate-900">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">

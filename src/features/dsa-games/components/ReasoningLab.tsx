@@ -1,3 +1,4 @@
+import type { Evidence } from '../engine/coach';
 import { useMemo, useState } from 'react';
 import { DSA28_PATTERNS } from '../../../data/dsa28Patterns';
 import { buildMasteryCatalog } from '../engine/fullContentGameBuilder';
@@ -22,14 +23,26 @@ function readScores(): Scores {
   }
 }
 const patterns = new Map(DSA28_PATTERNS.map((p) => ['pattern:' + p.id, p]));
-export function ReasoningLab({ initialId }: { initialId?: string }) {
+export function ReasoningLab({
+  initialId,
+  initialVariant = 0,
+  guided,
+  onResult,
+  onComplete,
+}: {
+  initialId?: string;
+  initialVariant?: number;
+  guided?: boolean;
+  onResult?: (id: string, scores: Evidence) => void;
+  onComplete?: (scores: Evidence) => void;
+}) {
   const catalog = useMemo(() => buildMasteryCatalog(), []);
   const [scores, setScores] = useState(readScores);
   const [temporary, setTemporary] = useState(false);
   const [domain, setDomain] = useState('All');
   const [query, setQuery] = useState('');
   const [review, setReview] = useState(false);
-  const [run, setRun] = useState(initialId ? { id: initialId, v: 0 } : null);
+  const [run, setRun] = useState(initialId ? { id: initialId, v: initialVariant } : null);
   const [session, setSession] = useState(0);
   const filtered = catalog.filter(
     (t) =>
@@ -68,7 +81,7 @@ export function ReasoningLab({ initialId }: { initialId?: string }) {
     <section className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 sm:p-6 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-black">Reasoning Lab</h2>
-        {run && (
+        {run && !guided && (
           <button className={button} onClick={() => setRun(null)}>
             All topics
           </button>
@@ -82,7 +95,9 @@ export function ReasoningLab({ initialId }: { initialId?: string }) {
           variant={run.v}
           onStart={(v) => setRun({ ...run, v })}
           onMixed={pool.length ? startBlind : undefined}
-          onSave={(score) => {
+          onComplete={onComplete}
+          onSave={(score, scores) => {
+            onResult?.(run.id, scores);
             const updated = { ...scores, [scoreKey(run.id, run.v)]: score };
             setScores(updated);
             try {
@@ -182,12 +197,14 @@ function Session({
   variant,
   onStart,
   onSave,
+  onComplete,
   onMixed,
 }: {
   id: string;
   variant: number;
   onStart: (v: number) => void;
-  onSave: (score: number) => void;
+  onSave: (score: number, scores: Evidence) => void;
+  onComplete?: (scores: Evidence) => void;
   onMixed?: () => void;
 }) {
   const rounds = useMemo(() => buildRounds(id, variant), [id, variant]);
@@ -212,6 +229,16 @@ function Session({
     else if (retry.length) setRetryAnswer(round.options.length ? value : String(Number(value)));
     else setAnswers([...answers, round.options.length ? value : String(Number(value))]);
   }
+  const evidence: Evidence = {
+    Recognition: missed.includes(0) ? 0 : 100,
+    Logic: missed.includes(1) ? 0 : 100,
+    Application: missed.includes(2) ? 0 : 100,
+    'Edge cases': missed.includes(3) ? 0 : 100,
+  };
+  function finish() {
+    if (onComplete) onComplete(evidence);
+    else setDone(true);
+  }
   function advance() {
     setEntry('');
     if (retry.length) {
@@ -219,11 +246,11 @@ function Session({
       const rest = retry.slice(1);
       if (answer !== round.answer) rest.push(index);
       setRetry(rest);
-      if (!rest.length) setDone(true);
+      if (!rest.length) finish();
     } else if (reflection) {
-      onSave(score);
+      onSave(score, evidence);
       setRetry(missed);
-      if (!missed.length) setDone(true);
+      if (!missed.length) finish();
     } else setStep(step + 1);
   }
   return (

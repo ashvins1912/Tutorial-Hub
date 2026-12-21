@@ -160,7 +160,7 @@ export function buildFullAppQuizDeck(): QuizQuestionItem[] {
 
   // 3. Key Algorithms from ALGORITHMS_CATALOG (core idea -> algorithm name)
   const algoNames = ALGORITHMS_CATALOG.map((a) => a.shortName || a.name);
-  ALGORITHMS_CATALOG.slice(0, 42).forEach((algo, idx) => {
+  ALGORITHMS_CATALOG.forEach((algo, idx) => {
     const correct = algo.shortName || algo.name;
     const distractors = pickDistractors(algoNames, correct, idx + 5, 3);
     const { options, correctIndex } = arrangeOptions(correct, distractors, idx + 2);

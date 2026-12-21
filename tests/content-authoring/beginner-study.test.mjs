@@ -307,5 +307,5 @@ test('each studio includes a distinct exercise, reasoning, variation and guided 
     for (const part of [concept, exercise, answer, change]) assert.ok(part.length >= 50, id + ' ' + part);
     assert.notEqual(answer, exercise);
   }
-  assert.equal(titles.size, 24);
+  assert.equal(titles.size, views.size - 1);
 });
