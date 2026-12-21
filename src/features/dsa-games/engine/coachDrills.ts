@@ -1,3 +1,4 @@
+import { switchBank, switchLevels } from '../data/patternDrills';
 import { workshops, type Challenge } from '../../start/workshops';
 import { ALGORITHM_TUTOR_GUIDES } from '../../../data/algorithmTutorGuides';
 import { type Task, topics, extension, weakSkill, type Evidence } from './coach';
@@ -226,4 +227,24 @@ export function drills(id: string, n: number, score: number, scores: Evidence): 
   tasks.push(...(score < 50 ? extra.slice(0, 1) : extra));
   if (score >= 75 && !workshop) tasks.push({ ...buildRounds(id, n + 1)[3], id, skill: 'Edge cases' });
   return tasks;
+}
+
+export function switchTasks(level: number, set: number, seed: number): Task[] {
+  const band = switchLevels[level];
+  if (!band || !Number.isInteger(set) || set < 0 || set >= band.sets) throw new Error('Unknown set');
+  const start = band.start + set * 4;
+  return switchBank.slice(start, start + 4).flatMap((c): Task[] => {
+    const hash = Array.from(c.prompt).reduce((s, ch) => Math.imul(s ^ ch.charCodeAt(0), 16777619), seed);
+    return [
+      {
+        id: c.id, skill: 'Comparison', prompt: c.prompt, answer: c.answer,
+        options: hash < 0 ? [c.answer, c.trap] : [c.trap, c.answer],
+        rule: band.name + ' · Choose the strategy', why: c.why,
+      },
+      {
+        id: c.id, skill: 'Application', prompt: c.trace, answer: String(c.value),
+        options: [], rule: 'Predict the result · trace the smallest useful state', why: c.work,
+      },
+    ];
+  });
 }

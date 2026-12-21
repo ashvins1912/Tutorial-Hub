@@ -1,7 +1,7 @@
 import { labs, sample } from '../../src/features/dsa-games/engine/advanced.ts';
 import { quizFor } from '../../src/features/dsa-games/engine/coach.ts';
-import { buildRounds } from '../../src/features/dsa-games/engine/reasoning.ts';
-import { drills } from '../../src/features/dsa-games/engine/coachDrills.ts';
+import { buildRounds, scoreKey } from '../../src/features/dsa-games/engine/reasoning.ts';
+import { drills, switchTasks } from '../../src/features/dsa-games/engine/coachDrills.ts';
 import { interview, profileKey } from '../../src/features/dsa-games/engine/coach.ts';
 import { DSA_GAME_CHALLENGES } from '../../src/features/dsa-games/data/challenges.ts';
 import { ALL_SYSTEM_CRISIS_SCENARIOS } from '../../src/features/dsa-games/data/allSystemDesignScenarios.ts';
@@ -119,6 +119,36 @@ try {
   await click('Quiz');
   await p.getByText('Question 1 / 1').waitFor();
   await p.getByText(quizFor('pattern:shortest-path-weighted').prompt).waitFor();
+  await click('Learning Coach');
+  await p.getByLabel('DSA difficulty').selectOption('2');
+  await click('Play Constraint Switch');
+  const decisions = switchTasks(2,0,0);
+  for (const [i,t] of decisions.entries()) {
+    if (!i) await click(t.options.find(o => o !== t.answer));
+    else await answer(t);
+    if (i===1) assert.equal(await p.getByRole('link',{name:/Implement on LeetCode/}).getAttribute('href'),
+      'https://leetcode.com/problems/jump-game/');
+    await click('Continue');
+  }
+  await click('Save decisions');
+  assert.equal(await p.getByLabel('Coach topic').inputValue(),decisions[0].id);
+  assert.equal((await scores())[decisions[0].id].scores.Comparison,0);
+  assert.equal((await scores())[decisions[0].id].scores.Application,100);
+  await select(id);
+  await click('Start guided practice');
+  for (const r of buildRounds(id,1).slice(0,4)) {
+    await answer(r,'Integer answer');
+    await click('Next level');
+  }
+  await p.getByLabel('Your reasoning').fill('Count prior complements to preserve distinct pairs.');
+  await click('Compare reasoning');
+  await click('Finish review');
+  await click('Exit session');
+  await p.reload();
+  const history=await p.evaluate(()=>JSON.parse(localStorage.getItem('tutorial-hub.reasoning.v1')));
+  assert.equal(history[scoreKey(id,0)],4);
+  assert.equal(history[scoreKey(id,1)],4);
+  assert.equal(history.Recognition,undefined);
   await click('Learning Coach');
   await p.clock.install();
   await click(/Mock interview/);

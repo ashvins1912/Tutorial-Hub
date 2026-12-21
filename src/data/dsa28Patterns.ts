@@ -738,7 +738,7 @@ export const DSA28_PATTERNS: Dsa28Pattern[] = [
     title: 'Shortest Path (Dijkstra / Bellman-Ford)',
     shortTitle: 'Shortest Path',
     summary: 'Find minimum-cost paths in weighted graphs (Network Delay Time, Cheapest Flights Within K Stops).',
-    mentalModel: 'Use Dijkstra (min-heap + stale-entry skip) for non-negative weights; use Bellman-Ford (K edge-relaxation rounds on a snapshot) for negative weights or stop limits.',
+    mentalModel: 'Use Dijkstra for nonnegative costs. For K intermediate stops, relax from a snapshot for K + 1 rounds. One stop permits two flights. Without a hop limit, Bellman-Ford allows negative edges and detects reachable negative cycles.',
     triggerSignals: ['weighted shortest path', 'minimum network delay', 'cheapest flights within k stops', 'minimum effort path in grid', 'maximum probability path'],
     timeComplexity: 'O((V + E) log V) with an adjacency list and binary heap for Dijkstra on non-negative weights; negative weights require another algorithm.',
     spaceComplexity: 'O(V + E) including graph storage and heap entries; auxiliary distance/heap state is O(V) to O(E) depending on heap strategy.',
@@ -746,11 +746,11 @@ export const DSA28_PATTERNS: Dsa28Pattern[] = [
     canonicalSlug: 'network-delay-time',
     problems: [
       p('shortest-path-weighted', 743, 'Network Delay Time', 'network-delay-time', 'Medium', true, 'Run Dijkstra from k with a min-heap of (dist, node); skip popped entries where d > dist[u].', 'O(E log V)', 'O(V + E)', ['Google', 'Amazon', 'Uber']),
-      p('shortest-path-weighted', 787, 'Cheapest Flights Within K Stops', 'cheapest-flights-within-k-stops', 'Medium', false, 'Run K + 1 Bellman-Ford relaxation rounds reading from prevDist snapshot so edges do not chain.', 'O(K · E)', 'O(V)', ['Airbnb', 'Google', 'Amazon']),
+      p('shortest-path-weighted', 787, 'Cheapest Flights Within K Stops', 'cheapest-flights-within-k-stops', 'Medium', false, 'Run K + 1 Bellman-Ford relaxation rounds reading from prevDist snapshot so edges do not chain.', 'O((K + 1) · (V + E)) including snapshot copies', 'O(V)', ['Airbnb', 'Google', 'Amazon']),
       p('shortest-path-weighted', 1631, 'Path With Minimum Effort', 'path-with-minimum-effort', 'Medium', false, 'Dijkstra on grid where path cost is max(effortSoFar, abs(h[nr][nc] - h[r][c])).', 'O(m·n log(m·n))', 'O(m · n)', ['Google', 'Meta']),
       p('shortest-path-weighted', 778, 'Swim in Rising Water', 'swim-in-rising-water', 'Hard', false, 'Min-heap Dijkstra expanding the lowest elevation neighbor until reaching (n-1, n-1).', 'O(n² log n)', 'O(n²)', ['Google', 'Amazon']),
       p('shortest-path-weighted', 1514, 'Path with Maximum Probability', 'path-with-maximum-probability', 'Medium', false, 'Max-heap Dijkstra multiplying edge probabilities in [0, 1].', 'O(E log V)', 'O(V + E)', ['Google', 'Microsoft']),
-      p('shortest-path-weighted', 1976, 'Number of Ways to Arrive at Destination', 'number-of-ways-to-arrive-at-destination', 'Medium', false, 'Track dist[v] and ways[v] inside Dijkstra: reset ways on strict improvement, add ways on tie.', 'O(E log V)', 'O(V + E)', ['Google', 'Uber']),
+      p('shortest-path-weighted', 1976, 'Number of Ways to Arrive at Destination', 'number-of-ways-to-arrive-at-destination', 'Medium', false, 'For strictly positive travel times track dist[v] and ways[v] inside Dijkstra: reset ways on strict improvement, add ways on tie.', 'O(E log V)', 'O(V + E)', ['Google', 'Uber']),
     ],
   },
 
