@@ -43,6 +43,34 @@ async function answer(r, label = 'Prediction') {
 try {
   await server.listen();
   await p.goto(server.resolvedUrls.local[0] + 'tests/game-coach/');
+  const query = p.getByLabel('Search core missions');
+  await query.fill('First negative');
+  await p.getByText('1 matching missions', { exact: true }).waitFor();
+  await click('Play');
+  await click('3. Code Judge');
+  const language = p.getByLabel('Judge language');
+  const editor = p.locator('textarea').first();
+  const python = 'def solve(a):\n    return next((i for i,x in enumerate(a) if x<0), -1)';
+  await language.selectOption('python');
+  await editor.fill('def solve(a):\n    return 0');
+  await click('Run Samples');
+  await p.getByText(/Partial Pass/).waitFor({ timeout: 60000 });
+  await editor.fill(python);
+  await click('Run Samples');
+  await p.getByText(/Accepted · 2\/2/).waitFor({ timeout: 60000 });
+  await language.selectOption('java');
+  await editor.fill(
+    'public static int solve(int[] a){for(int i=0;i<a.length;i++) if(a[i]<0)return i;return -1;}',
+  );
+  await click('Run Samples');
+  await p.getByText(/Accepted · 2\/2/).waitFor({ timeout: 60000 });
+  await language.selectOption('python');
+  assert.equal(await editor.inputValue(), python);
+  await language.selectOption('java');
+  await click('Submit & Judge');
+  await p.getByText(/Code accepted · finish both puzzles/).waitFor({ timeout: 60000 });
+  await p.evaluate(() => localStorage.clear());
+  await p.reload();
   await click('Learning Coach');
   const id = 'pattern:hashmap-hashset-lookup';
   await select(id);
@@ -61,16 +89,19 @@ try {
   await click('Continue to linked game');
   await p.getByText('Hide 2D/3D Visualizer').waitFor();
   const challenge = DSA_GAME_CHALLENGES[0];
-  for (const [stage, cards] of [
-    ['foundation', challenge.foundationCards],
-    ['pipeline', challenge.pipelineBlocks],
-  ]) {
-    for (const card of cards.filter((c) => c.targetSlot)) {
-      await p.getByText(card.label, { exact: true }).first().click();
-      await p.locator('[data-' + stage + '-slot="' + card.targetSlot + '"]').click();
+  async function solveMission(challenge) {
+    for (const [stage, cards] of [
+      ['foundation', challenge.foundationCards],
+      ['pipeline', challenge.pipelineBlocks],
+    ]) {
+      for (const card of cards.filter((c) => c.targetSlot)) {
+        await p.locator('[aria-pressed]').getByText(card.label, { exact: true }).first().click();
+        await p.locator('[data-' + stage + '-slot="' + card.targetSlot + '"]').click();
+      }
     }
+    await p.locator('textarea').first().fill(challenge.referenceSolution);
   }
-  await p.locator('textarea').first().fill(challenge.referenceSolution);
+  await solveMission(challenge);
   await click('Run Samples');
   await p.locator('[data-submit-code=true]:enabled').waitFor();
   assert.equal((await scores())[id].scores.Code, undefined);
@@ -94,6 +125,12 @@ try {
   await select('algo:prefix-sum-hash');
   assert.equal((await scores())['sd30:sd30-cdn'].scores.Architecture, 100);
   await click('Practise linked game');
+  await solveMission(DSA_GAME_CHALLENGES.find((t) => t.id === 'core-prefix-pairs'));
+  await click('Submit & Judge');
+  await p.getByLabel('Coach topic').waitFor();
+  assert.equal((await scores())['algo:prefix-sum-hash'].scores.Code, 100);
+  await select('sd30:sd30-client-server');
+  await click('Practise linked game');
   await p.locator('.grid.gap-3 button').first().click();
   await click('Finish Round');
   await select(id);
@@ -106,8 +143,8 @@ try {
   const profile = await scores();
   assert.equal(profile[id].scores.Interview, 100);
   assert.equal(profile['sd30:sd30-indexing'].scores.SQL, 100);
-  assert.equal(before['algo:prefix-sum-hash'].attempts, 1);
-  assert.equal(profile['algo:prefix-sum-hash'].attempts, 2);
+  assert.equal(before['algo:prefix-sum-hash'].attempts, 3);
+  assert.equal(profile['algo:prefix-sum-hash'].attempts, 4);
   assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
   await click('Advanced Lab');
   for (const lab of labs) {

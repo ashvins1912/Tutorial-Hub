@@ -92,10 +92,10 @@ export const BADGES_CATALOG: BadgeDefinition[] = [
   {
     id: 'grand-algorithm-master',
     title: 'Grand Algorithm Master',
-    description: 'Conquered all 10 DSA arcade challenges end-to-end.',
+    description: 'Conquered all core DSA arcade challenges end-to-end.',
     rarity: 'legendary',
     iconKey: 'crown',
-    ruleText: 'Complete all 10 challenges.',
+    ruleText: 'Complete all core challenges.',
   },
   {
     id: 'web-problem-forger',

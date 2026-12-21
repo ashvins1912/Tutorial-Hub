@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   AlertCircle,
   Box,
@@ -23,7 +23,7 @@ import type {
   SubmissionResult,
 } from '../types';
 import { COMPLEXITY_RANK } from '../engine/complexityJudge';
-import { runCodeInSandbox } from '../engine/codeSandboxRunner';
+import {judge,labels,starter,type Language} from '../engine/languageJudge';
 import { gameSfx } from '../engine/soundEffects';
 import { AlgoVisualizer2D3D } from './AlgoVisualizer2D3D';
 
@@ -54,7 +54,7 @@ function complexityBarPct(c: ComplexityClass): number {
 }
 
 export function CodeJudgeStage({
-  challenge,
+  challenge,language,onLanguage,
   code,
   muted,
   hintsUsedForChallenge,
@@ -65,6 +65,8 @@ export function CodeJudgeStage({
   onOpenSummary,
 }: {
   challenge: DsaGameChallenge;
+  language:Language;
+  onLanguage:(lang:Language)=>void;
   code: string;
   muted: boolean;
   hintsUsedForChallenge: number;
@@ -83,6 +85,8 @@ export function CodeJudgeStage({
   const [researchData, setResearchData] = useState<WebResearchResult | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
+  const active = useRef(true);
+  useEffect(()=>{active.current=true;return ()=>{active.current=false}},[]);
   const lineCount = useMemo(() => Math.max(8, code.split('\n').length), [code]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -105,7 +109,8 @@ export function CodeJudgeStage({
     if (runningMode) return;
     setRunningMode(sampleOnly ? 'sample' : 'submit');
     try {
-      const result = await runCodeInSandbox({ challenge, code, sampleOnly });
+      const result = await judge(challenge,language,code,sampleOnly);
+      if(!active.current)return;
       onJudgedSubmission(result, code,sampleOnly);
       if (result.ok) {
         if (!sampleOnly) {
@@ -249,7 +254,7 @@ export function CodeJudgeStage({
                 Stage 3 · Code &amp; Complexity Judge
               </h3>
               <span className="font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                JS · ES2022
+                {labels[language]}
               </span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
@@ -267,7 +272,7 @@ export function CodeJudgeStage({
                 {challenge.targetTime}
               </div>
               <div className="text-[10px] text-slate-600 dark:text-slate-400">
-                Brute: {challenge.bruteTime}
+                {!challenge.topic&&'Brute: '+challenge.bruteTime}
               </div>
             </div>
             <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-2.5 dark:border-indigo-900 dark:bg-indigo-950/35">
@@ -279,7 +284,7 @@ export function CodeJudgeStage({
                 {challenge.targetSpace}
               </div>
               <div className="text-[10px] text-slate-600 dark:text-slate-400">
-                Brute: {challenge.bruteSpace}
+                {!challenge.topic&&'Brute: '+challenge.bruteSpace}
               </div>
             </div>
           </div>
@@ -452,14 +457,14 @@ export function CodeJudgeStage({
             <div className="space-y-2 rounded-lg border border-slate-300 bg-slate-950 p-3 text-slate-100 dark:border-slate-700">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wide text-emerald-400">
-                  Optimal Reference ({challenge.targetTime} / {challenge.targetSpace})
+                  JavaScript reference ({challenge.targetTime} / {challenge.targetSpace})
                 </span>
                 <button
                   type="button"
-                  onClick={() => onChangeCode(challenge.referenceSolution)}
+                  disabled={language!=='javascript'||!!runningMode} onClick={() => onChangeCode(challenge.referenceSolution)}
                   className="text-[11px] font-semibold text-sky-300 underline hover:text-sky-200"
                 >
-                  Load into editor
+                  {language==='javascript'?'Load into editor':'Switch to JavaScript to load'}
                 </button>
               </div>
               <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-slate-200">
@@ -483,12 +488,14 @@ export function CodeJudgeStage({
         <div className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950">
             <div className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">
-              solution.js · {challenge.functionName}()
+              <select className="rounded border bg-white p-2 text-slate-900" aria-label="Judge language" value={language} disabled={!!runningMode||!!challenge.sourceMeta} onChange={e=>onLanguage(e.target.value as Language)}>
+                {Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+              </select> · {challenge.functionName}()
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onChangeCode(challenge.starterCode)}
+                disabled={!!runningMode} onClick={() => onChangeCode(starter(challenge,language))}
                 className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
@@ -497,6 +504,9 @@ export function CodeJudgeStage({
             </div>
           </div>
 
+          <div className="px-3 py-2 text-xs text-slate-300" role="status">
+            {runningMode?'Running tests in a browser worker…':challenge.sourceMeta?'Imported missions use JavaScript.':language==='java'?'Write a static method without a class wrapper. TeaVM supports a subset of Java. Requires WebAssembly GC.':language==='python'?'Write a Python function. The first run loads Pyodide.':'Return your answer from the function. Run only code you trust.'}
+          </div>
           <div className="relative flex min-h-[290px] flex-1 bg-slate-950 font-mono text-xs leading-6">
             <div
               aria-hidden="true"
@@ -508,7 +518,7 @@ export function CodeJudgeStage({
             </div>
             <textarea
               ref={textareaRef}
-              aria-label={`JavaScript solution editor for ${challenge.title}`}
+              readOnly={!!runningMode} aria-label={`${labels[language]} solution editor for ${challenge.title}`}
               value={code}
               onChange={(e) => onChangeCode(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -521,7 +531,7 @@ export function CodeJudgeStage({
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950">
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Runs inside an isolated sandbox worker (1.8s safety cap).
+              {language==='javascript'?'Browser worker · 1.8s limit':'Browser worker · 45s limit including setup'}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -575,17 +585,17 @@ export function CodeJudgeStage({
                     ? 'Syntax / Function Signature Error'
                     : lastSubmission.timedOut
                       ? 'Time Limit Exceeded'
-                      : lastSubmission.ok
+                      : lastSubmission.runtimeError?'Execution failed':lastSubmission.ok
                         ? `Accepted · ${lastSubmission.passedCount}/${lastSubmission.totalCount} Tests Passed`
                         : `Partial Pass · ${lastSubmission.passedCount}/${lastSubmission.totalCount} Tests Passed`}
                 </h4>
                 <p className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                  Total runtime: {lastSubmission.totalRuntimeMs.toFixed(2)} ms
+                  {language==='javascript'?'Runtime':'Elapsed including setup'} · {lastSubmission.totalRuntimeMs.toFixed(2)} ms
                 </p>
               </div>
             </div>
 
-            {lastSubmission.ok && (
+            {lastSubmission.ok && lastSubmission.totalCount === challenge.testCases.length && (
               <button
                 type="button"
                 onClick={onOpenSummary}
@@ -604,7 +614,7 @@ export function CodeJudgeStage({
             </div>
           )}
 
-          {/* Complexity Verdict Bars */}
+          {lastSubmission.complexity.unmeasured?<p className="text-sm">Graded by output. Complexity targets are study guidance. Time and space were not classified.</p>:(
           <div className="grid gap-3 md:grid-cols-2">
             <div
               className={`rounded-xl border p-3.5 ${
@@ -707,6 +717,7 @@ export function CodeJudgeStage({
             </div>
           </div>
 
+          )}
           {/* Empirical Scaling Points */}
           {lastSubmission.complexity.empiricalPoints.length >= 2 && (
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
@@ -762,7 +773,7 @@ export function CodeJudgeStage({
                       {tr.label}
                     </span>
                     <span className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
-                      {tr.hidden ? 'Edge' : 'Sample'} · {tr.durationMs.toFixed(2)}ms
+                      {tr.hidden ? 'Edge' : 'Sample'}{language==='javascript'?' · '+tr.durationMs.toFixed(2)+'ms':''}
                     </span>
                   </div>
                   {!tr.passed && (

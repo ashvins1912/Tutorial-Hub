@@ -6,6 +6,9 @@ export type ComplexityClass =
   | 'O(N)'
   | 'O(N log N)'
   | 'O(N²)'
+  | 'O(N² log N)'
+  | 'O(N · 2^N)'
+  | 'O(N² · 2^N)'
   | 'O(2^N)';
 
 export type FoundationSlotId = 'budget' | 'structure' | 'invariant';
@@ -56,6 +59,7 @@ export interface BenchmarkSpec {
 }
 
 export interface DsaGameChallenge {
+  topic?: string;
   id: string;
   number: number;
   title: string;
@@ -121,6 +125,7 @@ export interface EmpiricalPoint {
 }
 
 export interface ComplexityVerdict {
+  unmeasured?: boolean;
   detectedTime: ComplexityClass;
   detectedSpace: ComplexityClass;
   targetTime: ComplexityClass;

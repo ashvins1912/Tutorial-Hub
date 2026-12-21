@@ -1,3 +1,4 @@
+import {starter,type Language} from '../engine/languageJudge';
 import { BrainDrill } from './BrainDrill';
 import { InterviewGames } from './InterviewGames';
 import { SQL_GAME_CHALLENGES } from '../data/sqlChallenges';
@@ -170,6 +171,14 @@ export function DsaGamesStudio({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [shellState, setShellState] = useState<GameShellState>('title');
   const [showBadges, setShowBadges] = useState(false);
+  const [search,setSearch]=useState('');
+  const [limit,setLimit]=useState(18);
+  const [language,setLanguage]=useState<Language>('javascript');
+  const draftKey=(id:string,lang:Language)=>coachKey+'.draft.'+id+'.'+lang;
+  function readDraft(challenge:DsaGameChallenge,lang:Language){
+    const fallback=lang==='javascript'?gameState.records[challenge.id]?.savedCode||challenge.starterCode:starter(challenge,lang);
+    try{return localStorage.getItem(draftKey(challenge.id,lang))??fallback}catch{return fallback}
+  }
   const [tierFilter, setTierFilter] = useState<'all' | GameTier | 'custom'>('all');
   const [activeChallengeId, setActiveChallengeId] = useState<string>(DSA_GAME_CHALLENGES[0].id);
   const [stage, setStage] = useState<StageId>('foundation');
@@ -229,7 +238,8 @@ export function DsaGamesStudio({
       setPipelineCleared(Boolean(existing?.pipelineCleared));
       setPipelineMistakes(0);
       setHintsUsed(0);
-      setEditorCode(existing?.savedCode?.trim() ? existing.savedCode : challenge.starterCode);
+      setLanguage('javascript');
+      setEditorCode(readDraft(challenge,'javascript'));
       setLastSubmission(null);
       setLastBreakdown(null);
       setNewBadgeIds([]);
@@ -384,10 +394,10 @@ export function DsaGamesStudio({
   const levelInfo = useMemo(() => getLevelFromXp(gameState.xp), [gameState.xp]);
 
   const filteredChallenges = useMemo(() => {
-    if (tierFilter === 'all') return allChallenges;
-    if (tierFilter === 'custom') return gameState.customChallenges ?? [];
-    return allChallenges.filter((c) => c.tier === tierFilter);
-  }, [allChallenges, gameState.customChallenges, tierFilter]);
+    const q=search.trim().toLowerCase();
+    return allChallenges.filter(c=>(tierFilter==='all'||(tierFilter==='custom'?!!c.sourceMeta:c.tier===tierFilter))&&
+      (!q||String(c.number)===q||[c.title,c.pattern,c.topic,c.difficulty].join(' ').toLowerCase().includes(q)));
+  }, [allChallenges, search, tierFilter]);
 
   const nextUnsolvedChallenge = useMemo(
     () =>
@@ -420,7 +430,7 @@ export function DsaGamesStudio({
               bestSpaceComplexity: cur?.bestSpaceComplexity ?? null,
               hintsUsed: cur?.hintsUsed ?? hintsUsed,
               attempts: cur?.attempts ?? 0,
-              savedCode: codeSnapshot,
+              savedCode: language==='javascript'?codeSnapshot:readDraft(activeChallenge,'javascript'),
               lastPlayedAt: new Date().toISOString(),
             },
           },
@@ -431,7 +441,7 @@ export function DsaGamesStudio({
 
     recordMission(activeChallenge.id,{
        Code:Math.round(100*result.passedCount/Math.max(1,result.totalCount)),
-       ...(result.ok?{Efficiency:50*(Number(result.complexity.timeOptimal)+Number(result.complexity.spaceOptimal))}:{})
+       ...(result.ok&&!result.complexity.unmeasured?{Efficiency:50*(Number(result.complexity.timeOptimal)+Number(result.complexity.spaceOptimal))}:{})
     },result.ok)
     const { nextState, breakdown, newlyUnlockedBadgeIds } = applyChallengeCompletion({
       state: gameState,
@@ -446,7 +456,7 @@ export function DsaGamesStudio({
       totalCount: result.totalCount,
       complexity: result.complexity,
       hintsUsed,
-      savedCode: codeSnapshot,
+      savedCode: language==='javascript'?codeSnapshot:readDraft(activeChallenge,'javascript'),
     });
 
     setGameState(nextState);
@@ -808,7 +818,7 @@ export function DsaGamesStudio({
                   Solve DSA like a game. Ship optimal code.
                 </h2>
                 <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  Clear Foundation matching, dodge bug traps inside the Algorithm Pipeline builder, then write complete runnable JavaScript judged on correctness, time complexity, and space complexity to unlock badges.
+                  Clear Foundation matching, dodge bug traps inside the Algorithm Pipeline builder, then solve the mission in JavaScript, Python or Java. Run samples before submitting all tests.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -888,7 +898,7 @@ export function DsaGamesStudio({
                   type="button"
                   role="tab"
                   aria-selected={tierFilter === t.id}
-                  onClick={() => setTierFilter(t.id)}
+                  onClick={() => {setTierFilter(t.id);setLimit(18)}}
                   className={`h-9 rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                     tierFilter === t.id
                       ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
@@ -901,9 +911,13 @@ export function DsaGamesStudio({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-3">
+            <input aria-label="Search core missions" placeholder="Search by mission, topic or number" className="min-w-0 flex-1 rounded-lg border p-3 text-sm dark:bg-slate-900" value={search} onChange={e=>{setSearch(e.target.value);setLimit(18)}}/>
+            <span role="status" className="text-sm">{filteredChallenges.length} matching missions</span>
+          </div>
           {/* Challenge Mission Grid */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredChallenges.map((ch) => {
+            {filteredChallenges.slice(0,limit).map((ch) => {
               const rec = gameState.records[ch.id];
               return (
                 <article
@@ -989,6 +1003,7 @@ export function DsaGamesStudio({
               );
             })}
           </div>
+          {limit<filteredChallenges.length&&<button className="rounded-lg border p-3" onClick={()=>setLimit(limit+18)}>Show more missions</button>}
         </div>
       )}
 
@@ -1030,7 +1045,7 @@ export function DsaGamesStudio({
               const isDone =
                 (st.id === 'foundation' && foundationCleared) ||
                 (st.id === 'pipeline' && pipelineCleared) ||
-                (st.id === 'code' && Boolean(lastSubmission?.ok));
+                (st.id === 'code' && Boolean(lastSubmission?.ok && lastSubmission.totalCount === activeChallenge.testCases.length));
 
               return (
                 <button
@@ -1095,12 +1110,18 @@ export function DsaGamesStudio({
 
           {stage === 'code' && (
             <CodeJudgeStage
+              key={activeChallenge.id}
               challenge={activeChallenge}
+              language={language}
+              onLanguage={lang=>{setLanguage(lang);setEditorCode(readDraft(activeChallenge,lang));setLastSubmission(null);setLastBreakdown(null)}}
               code={editorCode}
               muted={gameState.muted}
               hintsUsedForChallenge={hintsUsed}
               lastSubmission={lastSubmission}
-              onChangeCode={setEditorCode}
+              onChangeCode={value=>{
+                setEditorCode(value);setLastSubmission(null);setLastBreakdown(null);
+                try{localStorage.setItem(draftKey(activeChallenge.id,language),value)}catch{setTemporary(true)}
+              }}
               onUseHint={() => setHintsUsed((h) => h + 1)}
               onJudgedSubmission={handleJudgedSubmission}
               onOpenSummary={() => setShellState('gameover')}
@@ -1120,14 +1141,14 @@ export function DsaGamesStudio({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                Mission Cleared · #{activeChallenge.number} {activeChallenge.title}
+                {foundationCleared&&pipelineCleared?'Mission Cleared':'Code accepted · finish both puzzles'} · #{activeChallenge.number} {activeChallenge.title}
               </div>
               <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
                 Total Score: {lastBreakdown.totalPoints.toLocaleString()} pts
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Time: <strong className="font-mono">{lastSubmission.complexity.detectedTime}</strong> (Target {activeChallenge.targetTime}) · Space:{' '}
-                <strong className="font-mono">{lastSubmission.complexity.detectedSpace}</strong> (Target {activeChallenge.targetSpace})
+                {lastSubmission.complexity.unmeasured?'Correctness graded · complexity unmeasured':<>Time: <strong className="font-mono">{lastSubmission.complexity.detectedTime}</strong> (Target {activeChallenge.targetTime}) · Space:{' '}
+                <strong className="font-mono">{lastSubmission.complexity.detectedSpace}</strong> (Target {activeChallenge.targetSpace})</>}
               </p>
             </div>
             <div

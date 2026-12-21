@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 400,
+    "contentSourcePathCount": 403,
     "testSourcePathCount": 50,
-    "allRegisteredPathCount": 450
+    "allRegisteredPathCount": 453
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -4522,6 +4522,20 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/data/coreMissions.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/features/dsa-games/data/fdeCrisisScenarios.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4551,6 +4565,20 @@
     },
     {
       "path": "src/features/dsa-games/data/interviewDeck.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/missionBank.json",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -4790,6 +4818,20 @@
     },
     {
       "path": "src/features/dsa-games/engine/interviewGames.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/languageJudge.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -7083,9 +7125,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 400,
+    "registeredContentPathCount": 403,
     "testPathCount": 50,
-    "allPathCount": 450,
+    "allPathCount": 453,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

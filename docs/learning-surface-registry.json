@@ -329,7 +329,10 @@
         "shared/brainProblems.ts",
         "shared/brainDrill.ts",
         "shared/brainCases.ts",
-        "shared/brainCatalog.ts"
+        "shared/brainCatalog.ts",
+        "src/features/dsa-games/data/coreMissions.ts",
+        "src/features/dsa-games/data/missionBank.json",
+        "src/features/dsa-games/engine/languageJudge.ts"
       ],
       "apiRoutes": [
         "server/routes/dsaGamesAiRoutes.ts",
