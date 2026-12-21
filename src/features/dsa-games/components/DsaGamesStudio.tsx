@@ -1,3 +1,4 @@
+import { ReasoningLab } from './ReasoningLab';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -63,6 +64,7 @@ import { MasteryMatrixView } from './MasteryMatrixView';
 
 const MODE_TABS: Array<{ id: GameModeId; label: string; icon: typeof Gamepad2 }> = [
   { id: 'arcade', label: 'DSA Arcade', icon: Gamepad2 },
+  { id: 'reasoning', label: 'Reasoning Lab', icon: Puzzle },
   { id: 'system-design', label: `System Design Crisis (${ALL_SYSTEM_CRISIS_SCENARIOS.length})`, icon: Server },
   { id: 'sql', label: 'SQL Arena (6)', icon: Database },
   { id: 'quiz', label: `Quiz Blitz (${buildFullAppQuizDeck().length})`, icon: BrainCircuit },
@@ -110,6 +112,7 @@ export function DsaGamesStudio({
   const [gameState, setGameState] = useState<DsaGamesPersistedState>(() =>
     loadGameState(typeof window !== 'undefined' ? window.localStorage : null),
   );
+  const [reasoningId, setReasoningId] = useState<string>();
   const [activeMode, setActiveMode] = useState<GameModeId>('arcade');
   const [linkedScenarioId, setLinkedScenarioId] = useState<string | undefined>(undefined);
   const [linkedSqlId, setLinkedSqlId] = useState<string | undefined>(undefined);
@@ -629,6 +632,7 @@ export function DsaGamesStudio({
                 type="button"
                 onClick={() => {
                   setActiveMode(tab.id);
+                  if (tab.id === 'reasoning') setReasoningId(undefined);
                   if (tab.id !== 'arcade') setShellState('title');
                 }}
                 aria-current={active ? 'page' : undefined}
@@ -695,8 +699,10 @@ export function DsaGamesStudio({
         />
       )}
 
+      {activeMode === 'reasoning' && <ReasoningLab initialId={reasoningId} />}
       {activeMode === 'mastery' && (
         <MasteryMatrixView
+          onReason={(id) => { setReasoningId(id); setActiveMode('reasoning'); }}
           masteredTopicIds={gameState.masteredTopicIds ?? []}
           sdClearedIds={gameState.sdClearedIds ?? []}
           sqlClearedIds={gameState.sqlClearedIds ?? []}

@@ -20,6 +20,7 @@ import type { TopView } from '../../../store/usePatternForgeStore';
 import type { QuizDomain } from '../types';
 
 interface MasteryMatrixViewProps {
+  onReason: (id: string) => void;
   masteredTopicIds: string[];
   sdClearedIds: string[];
   sqlClearedIds: string[];
@@ -29,6 +30,7 @@ interface MasteryMatrixViewProps {
 }
 
 export function MasteryMatrixView({
+  onReason,
   masteredTopicIds,
   sdClearedIds,
   sqlClearedIds,
@@ -308,6 +310,10 @@ export function MasteryMatrixView({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
+                    onClick={() => onReason(item.id)}
+                    className="rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white"
+                  >Reasoning Lab</button>
+                  <button type="button"
                     onClick={() => handleSwitchToGame(item)}
                     className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 whitespace-nowrap"
                   >
