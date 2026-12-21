@@ -41,9 +41,10 @@ export function Coach({
   const n = row?.sessions ?? 0;
   const avg = accuracy(row?.scores || {});
   const due = order.filter((k) => profile[k].due <= Date.now());
+  const selectedTrack = topics.find((t) => t.id === id)?.track;
   const recommended =
     order.find((k) => k !== id && (due.includes(k) || accuracy(profile[k].scores) < 75)) ||
-    topics.find((t) => t.id !== id && !profile[t.id] && t.track === topics.find((t) => t.id === id)?.track)
+    topics.find((t) => t.id !== id && !profile[t.id] && t.track === selectedTrack)
       ?.id;
   const title = (key: string) => topics.find((t) => t.id === key)?.title;
   const metric = order.length
@@ -238,6 +239,7 @@ function Exercise({
     const result: Record<string, Evidence> = {};
     const counts = new Map<string, number>();
     tasks.forEach((task, i) => {
+      if(task.practiceOnly)return;
       const k = task.id + '/' + task.skill;
       const count = counts.get(k) || 0;
       const row = (result[task.id] ??= {});

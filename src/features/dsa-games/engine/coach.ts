@@ -112,72 +112,13 @@ export function prioritize(profile: Profile, now = Date.now()) {
 export function weakSkill(scores: Evidence) {
   return skills.filter((k) => scores[k] !== undefined).sort((a, b) => scores[a]! - scores[b]!)[0];
 }
-export const missions: Record<string, string> = {
-  'two-sum': 'pattern:hashmap-hashset-lookup',
-  'valid-anagram': 'pattern:hashmap-hashset-lookup',
-  'valid-parentheses': 'desi:dsa-stacks-and-queues',
-  'binary-search': 'pattern:modified-binary-search',
-  'container-water': 'pattern:two-pointers-opposite-ends',
-  'longest-unique-substring': 'pattern:dynamic-sliding-window',
-  'max-subarray': 'pattern:kadanes-algorithm',
-  'merge-intervals': 'pattern:merge-intervals',
-  'climbing-stairs': 'pattern:dynamic-programming',
-  'number-of-islands': 'pattern:graph-bfs-multi-source',
-  'sql-ddl-orders-schema': 'sd30:sd30-databases',
-  'sql-ddl-composite-index': 'sd30:sd30-indexing',
-  'sql-dml-safe-update': 'sd30:sd30-sql-nosql',
-  'sql-operators-case-coalesce': 'sd30:sd30-sql-nosql',
-  'sql-joins-high-spenders': 'algo:sql-joins-volcano',
-  'sql-window-top-earner': 'sd30:sd30-sql-nosql',
-  'flash-1m-ticket-drop': 'sd30:sd30-horizontal-scaling',
-  'db-primary-crash-checkout': 'sd30:sd30-replication',
-  'viral-fanout-herd': 'sd30:sd30-caching',
-  'poison-retry-loop': 'sd30:sd30-message-queue',
-  'upi-timeout-reconcile': 'sd30:sd30-idempotency',
-  'uber-gps-ingestion-flood': 'sd30:sd30-partitioning',
-  'whatsapp-ws-crash': 'sd30:sd30-websockets',
-  'video-cdn-spike': 'sd30:sd30-cdn',
-  'distributed-rate-limit-ddos': 'sd30:sd30-rate-limiting',
-  'llm-gpu-oom-crisis': 'ai:phase-5-mlops-q5-quant-batch',
-  'pg-pool-lock-storm': 'sd30:sd30-databases',
-  'url-shortener-cache-penetration': 'sd30:sd30-caching',
-  'fde-rag-acl-leak': 'dbq:q-rls-rag',
-  'fde-legacy-erp-sync': 'dbq:q-cdc-dual-write',
-  'fde-airgap-vpc-cutover': 'sd30:sd30-microservices',
-  'fde-webhook-replay-storm': 'sd30:sd30-webhooks',
-};
-const curated: Record<string, string> = {
-  'qz-dsa-1': missions['two-sum'],
-  'qz-dsa-2': 'algo:sliding-window',
-  'qz-dsa-3': 'algo:binary-search',
-  'qz-sd-1': missions['flash-1m-ticket-drop'],
-  'qz-sd-2': missions['upi-timeout-reconcile'],
-  'qz-sd-3': missions['viral-fanout-herd'],
-  'qz-sql-1': 'sd30:sd30-sql-nosql',
-  'qz-sql-2': 'sd30:sd30-indexing',
-  'qz-sql-3': 'sd30:sd30-sql-nosql',
-};
-export function quizTopic(ref: string) {
-  return curated[ref] ?? ref;
+export { missions, quizTopic } from './topicRoutes';
+import {routeFor} from './topicRoutes'
+export function destination(id:string,attempt=0):GameLaunchTarget{
+ const topic=byId.get(id)
+ if(!topic)throw new Error('Unknown practice topic')
+ return routeFor(id,topic.track,attempt)
 }
-const aliases: Record<string, string> = {
-  'algo:sliding-window': 'longest-unique-substring',
-  'algo:binary-search': 'binary-search',
-  'algo:two-pointers': 'container-water',
-  'algo:kadanes-algorithm': 'max-subarray',
-  'algo:dynamic-programming': 'climbing-stairs',
-  'dbq:q-covering-visibility-map': 'sql-ddl-composite-index',
-};
-export function destination(id: string, attempt = 0): GameLaunchTarget {
-  const candidates = Object.keys(missions).filter((k) => missions[k] === id);
-  const mission = aliases[id] || candidates[attempt % candidates.length];
-  if (!mission) return { mode: 'quiz', quizDomain: byId.get(id)?.track };
-  if (mission.startsWith('sql-')) return { mode: 'sql', sqlId: mission };
-  if (byId.get(missions[mission])?.track === 'DSA' || mission === 'valid-parentheses')
-    return { mode: 'arcade', challengeId: mission };
-  return { mode: 'system-design', scenarioId: mission };
-}
-
 let index: GenericIntelligenceEngine | undefined;
 export function rankTopics(query: string) {
   if (!index) {
@@ -188,7 +129,7 @@ export function rankTopics(query: string) {
         title: t.title,
         summary: t.summary,
         domain: t.track,
-        tags: [t.subtitle],
+        tags: [t.subtitle,...(t.id==='algo:cache-lru-lfu-arc'?['cache eviction']:[])],
         sourceLabel: 'Game catalog',
         content: t.searchText,
       })),
@@ -220,7 +161,7 @@ const concepts: Record<string, string> = {
   'dbq:q-consistent-hashing': 'consistent-hashing-ring',
   'desi:dsa-tries-ngram-fuzzy': 'ngram-two-stage-search',
 };
-export type Task = Round & { id: string; skill: Skill };
+export type Task = Round & { id: string; skill: Skill; practiceOnly?:boolean };
 export function variantFor(id: string, n: number) {
   const size = DSA28_PATTERNS.find((p) => 'pattern:' + p.id === id)?.problems.length;
   return size ? n % size : n;
@@ -268,6 +209,7 @@ export function interview(id: string, profile: Profile): Task[] {
     return { ...rounds[[2, 3, 0, 1, 3][i]], id: key, skill: 'Interview' };
   });
 }
+const questions = new Map(buildFullAppQuizDeck().map(q=>[q.sourceRefId,q]))
 export function quizFor(id: string) {
-  return buildFullAppQuizDeck().find((q) => q.sourceRefId === id);
+  return questions.get(id);
 }

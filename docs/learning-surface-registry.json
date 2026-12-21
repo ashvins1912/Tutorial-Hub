@@ -290,7 +290,8 @@
         "src/features/dsa-games/components/PracticeInGameBar.tsx",
         "src/features/dsa-games/components/ReasoningLab.tsx",
         "src/features/dsa-games/components/Coach.tsx",
-        "src/features/dsa-games/components/MasteryMatrixView.tsx"
+        "src/features/dsa-games/components/MasteryMatrixView.tsx",
+        "src/features/dsa-games/components/AdvancedLab.tsx"
       ],
       "dataSources": [
         "src/features/dsa-games/data/challenges.ts",
@@ -316,7 +317,11 @@
         "src/features/dsa-games/data/fdeCrisisScenarios.ts",
         "src/features/dsa-games/data/fdeQuizQuestions.ts",
         "src/core/intelligence-engine/GenericIntelligenceEngine.ts",
-        "src/core/intelligent-engine/IntelligentLearningEngine.ts"
+        "src/core/intelligent-engine/IntelligentLearningEngine.ts",
+        "src/features/dsa-games/engine/advanced.ts",
+        "src/features/dsa-games/engine/topicRoutes.ts",
+        "src/features/dsa-games/engine/sqlExecution.ts",
+        "src/features/dsa-games/engine/sql.worker.ts"
       ],
       "apiRoutes": [
         "server/routes/dsaGamesAiRoutes.ts"
@@ -325,7 +330,8 @@
         "src/features/dsa-games/engine/dsaGames.test.ts",
         "src/features/dsa-games/engine/reasoning.test.ts",
         "src/features/dsa-games/engine/coach.test.ts",
-        "tests/game-coach/browser.mjs"
+        "tests/game-coach/browser.mjs",
+        "src/features/dsa-games/engine/truth.test.ts"
       ]
     },
     {

@@ -12,14 +12,14 @@ import {
 } from 'lucide-react';
 import {
   buildFullAppQuizDeck,
-  pickRelatedArcadeChallengeId,
-  pickRelatedCrisisScenarioId,
+  buildMasteryCatalog,
 } from '../engine/fullContentGameBuilder';
 import {
   QUIZ_DOMAIN_CONTENT_LINKS,
   type ContentLinkTarget,
   type GameLaunchTarget,
 } from '../data/contentGameLinks';
+import {quizTopic,routeFor} from '../engine/topicRoutes'
 import type { TopView } from '../../../store/usePatternForgeStore';
 import type { QuizDomain } from '../types';
 
@@ -120,8 +120,8 @@ export function QuizBlitzMode({
       setStreak(nextStreak);
       setScore((s) => s + gain);
       setCorrectCount((c) => c + 1);
-      if (current.sourceRefId) {
-        setClearedRefIds((prev) => (prev.includes(current.sourceRefId!) ? prev : [...prev, current.sourceRefId!]));
+      if (topic) {
+        setClearedRefIds((prev) => (prev.includes(topic.id) ? prev : [...prev, topic.id]));
       }
       onPlaySfx?.('clear');
     } else {
@@ -140,31 +140,9 @@ export function QuizBlitzMode({
     setChosenIdx(null);
   };
 
-  const currentSwitchTarget: GameLaunchTarget | null = useMemo(() => {
-    if (!current) return null;
-    if (current.domain === 'DSA') {
-      return {
-        mode: 'arcade',
-        challengeId: pickRelatedArcadeChallengeId(`${current.prompt} ${current.explanation}`),
-        stage: 'foundation',
-      };
-    }
-    if (current.domain === 'SQL & DB') {
-      return {
-        mode: 'sql',
-        sqlId: /index|b\+?tree|esr/i.test(`${current.prompt} ${current.explanation}`)
-          ? 'sql-ddl-composite-index'
-          : /window|rank/i.test(`${current.prompt} ${current.explanation}`)
-            ? 'sql-window-top-earner'
-            : 'sql-joins-high-spenders',
-      };
-    }
-    return {
-      mode: 'system-design',
-      scenarioId: pickRelatedCrisisScenarioId(`${current.prompt} ${current.explanation}`),
-    };
-  }, [current]);
-
+  const topic=useMemo(()=>buildMasteryCatalog().find(t=>t.id===quizTopic(current?.sourceRefId??'')),[current])
+  if(!current)return <p role="alert">No question is linked to this selection.</p>
+  const currentSwitchTarget=topic?routeFor(topic.id,topic.track):null
   const domainCount = domain === 'ALL' ? fullDeck.length : fullDeck.filter((q) => q.domain === domain).length;
 
   return (
@@ -248,7 +226,7 @@ export function QuizBlitzMode({
             Quiz Blitz Complete!
           </h3>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {correctCount} of {deck.length} correct in {domain} mode · {clearedRefIds.length} topics marked mastered
+            {correctCount} of {deck.length} correct in {domain} mode · {clearedRefIds.length} topics answered correctly
           </p>
           <div className="mt-5 font-mono text-4xl font-extrabold text-indigo-600 tabular-nums dark:text-indigo-400">
             {score} pts
@@ -338,29 +316,30 @@ export function QuizBlitzMode({
           {chosenIdx !== null && (
             <div className="mt-5 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
               <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-                <strong className="text-slate-900 dark:text-white">Verified Explanation: </strong>
+                <strong className="text-slate-900 dark:text-white">Explanation: </strong>
                 {current.explanation}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  {onNavigateContent && current.contentView && (
+                  {onNavigateContent && topic && (
                     <button
                       type="button"
                       onClick={() =>
                         onNavigateContent({
-                          view: current.contentView as Exclude<TopView, 'dsa-games'>,
-                          label: current.contentLabel || current.domain,
+                          view: topic.contentView as Exclude<TopView, 'dsa-games'>,
+                          label: topic.title,
                           summary: current.explanation,
-                          subSection: current.contentSubSection,
+                          subSection: topic.contentSubSection,
+                          algorithmId: topic.contentAlgorithmId,patternId:topic.contentPatternId,
                         })
                       }
                       className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200"
                     >
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      Read Concept
+                      {topic.contentAlgorithmId||topic.contentPatternId?'Read concept':'Open subject'}
                     </button>
                   )}
-                  {onSwitchGame && currentSwitchTarget && (
+                  {onSwitchGame && currentSwitchTarget && currentSwitchTarget.mode!=='quiz' && !focusId && (
                     <button
                       type="button"
                       onClick={() => onSwitchGame(currentSwitchTarget)}

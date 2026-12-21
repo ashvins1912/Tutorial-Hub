@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useRef,useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -47,6 +47,13 @@ export function SqlArenaGame({
   const [selectedId, setSelectedId] = useState(initialMission.id);
   const [sql, setSql] = useState(initialMission.starterSql);
   const [result, setResult] = useState<SqlJudgeResult | null>(null);
+  const pending=useRef<Worker|null>(null)
+  const [running,setRunning]=useState(false)
+  useEffect(()=>{
+    setRunning(false)
+    setResult(null)
+    return ()=>{pending.current?.terminate();pending.current=null}
+  },[selectedId,sql])
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
 
@@ -93,7 +100,28 @@ export function SqlArenaGame({
   };
 
   const handleJudge = () => {
-    const verdict = judgeSqlSubmission(challenge, sql);
+    if(pending.current)return
+    const preliminary=judgeSqlSubmission(challenge,sql)
+    if(!preliminary.passed){publish(preliminary);return}
+    const worker=new Worker(new URL('../engine/sql.worker.ts',import.meta.url),{type:'module'})
+    pending.current=worker
+    setRunning(true)
+    const timeout=window.setTimeout(()=>finish(null),10000)
+    function finish(verdict:SqlJudgeResult|null){
+      clearTimeout(timeout)
+      if(pending.current!==worker)return
+      worker.terminate()
+      pending.current=null
+      setRunning(false)
+      if(verdict)publish(verdict)
+      else setResult({...preliminary,passed:false,score:0,grade:'C',warnings:['SQLite unavailable or timed out. No score recorded.']})
+    }
+    worker.onmessage=e=>finish(e.data)
+    worker.onerror=()=>finish(null)
+    worker.postMessage({challenge,sql})
+  }
+  const publish=(verdict:SqlJudgeResult)=>{
+
     setResult(verdict);
     onAttempt?.(challenge.id,verdict.passed);
     if (verdict.passed) {
@@ -316,6 +344,7 @@ export function SqlArenaGame({
               </div>
             )}
 
+            <p className="text-xs">Use one SQLite statement. The judge checks required clauses first, then runs the statement on disposable fixtures. Other equivalent syntax may fail the clause checks.</p>
             <label htmlFor="sql-editor-textarea" className="sr-only">
               SQL Query Editor
             </label>
@@ -338,11 +367,11 @@ export function SqlArenaGame({
               </button>
               <button
                 type="button"
-                onClick={handleJudge}
+                disabled={running} onClick={handleJudge}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                Run SQL Judge
+                {running?'Checking SQLite…':'Run SQL Judge'}
               </button>
             </div>
 
@@ -363,7 +392,7 @@ export function SqlArenaGame({
                       : 'text-rose-700 dark:text-rose-400'
                   }`}
                 >
-                  {result.passed ? 'QUERY PASSED ALL CHECKS' : 'NEEDS REFINEMENT'}
+                  {result.passed ? 'SQLite fixture checks passed' : 'NEEDS REFINEMENT'}
                 </span>
                 <span className="font-mono text-xs font-bold text-slate-800 tabular-nums dark:text-slate-100">
                   Grade {result.grade} · {result.score} pts
@@ -407,7 +436,7 @@ export function SqlArenaGame({
               {result.expectedHeaders && result.expectedRows && (
                 <div className="mt-4">
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    {result.passed ? 'Output Result Set (Matched!)' : 'Expected Output Preview'}
+                    {result.resultRows ? 'SQLite result on the displayed fixture' : 'Expected Output Preview'}
                   </div>
                   <div className="mt-2 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
                     <table className="w-full border-collapse text-left font-mono text-xs">
@@ -421,7 +450,7 @@ export function SqlArenaGame({
                         </tr>
                       </thead>
                       <tbody>
-                        {result.expectedRows.map((row, idx) => (
+                        {(result.resultRows??result.expectedRows).map((row, idx) => (
                           <tr
                             key={idx}
                             className="border-b border-slate-100 last:border-0 dark:border-slate-800"

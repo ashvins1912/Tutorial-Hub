@@ -1,3 +1,4 @@
+import {answerIndex} from './fullContentGameBuilder';
 import { subjectDrills } from '../data/subjectDrills';
 import { DSA28_PATTERNS } from '../../../data/dsa28Patterns';
 import { ALGORITHMS_CATALOG } from '../../../data/algorithmsCatalog';
@@ -44,7 +45,11 @@ const rules = [
   'Change one assumption and look for the first broken step.',
   'Explain your choice, give a counterexample and compare costs.',
 ];
+// Interview sessions reuse the same variant across multiple topics. Bound memory for repeat play.
+const cache=new Map<number,Map<string,Profile[]>>()
 function profiles(variant: number) {
+  const hit=cache.get(variant)
+  if(hit)return hit
   const rows: Profile[] = [];
   for (const p of DSA28_PATTERNS) {
     const [principle, prompt, n, why] = patternDrills[p.id];
@@ -98,7 +103,7 @@ function profiles(variant: number) {
     });
   }
   for (const d of DATABASE_MASTERY_QUIZ) {
-    const correct = d.options.findIndex((o) => o.isCorrect);
+    const correct = answerIndex(d.options, (o) => o.isCorrect);
     rows.push({
       id: 'dbq:' + d.id,
       name: d.topic,
@@ -110,7 +115,7 @@ function profiles(variant: number) {
     });
   }
   for (const o of OS_MASTERY_QUIZ) {
-    const correct = o.options.findIndex((v) => v.id === o.correctOptionId);
+    const correct = answerIndex(o.options, (v) => v.id === o.correctOptionId);
     rows.push({
       id: 'osq:' + o.id,
       name: o.options[correct].label,
@@ -162,13 +167,13 @@ function profiles(variant: number) {
       question: {
         prompt: o.quiz.question,
         options: o.quiz.options.map((v) => v.text),
-        correct: o.quiz.options.findIndex((v) => v.isCorrect),
+        correct: answerIndex(o.quiz.options, (v) => v.isCorrect),
       },
     });
   }
   for (const p of AI_ENGINEERING_PHASES)
     for (const q of p.quizzes ?? []) {
-      const correct = q.options.findIndex((v) => v.isCorrect);
+      const correct = answerIndex(q.options, (v) => v.isCorrect);
       rows.push({
         id: 'ai:' + p.id + '-' + q.id,
         name: q.question,
@@ -207,7 +212,20 @@ function profiles(variant: number) {
         review: l.pitfalls.join(' '),
         question: { prompt: l.check.question, options: l.check.options, correct: l.check.correctIndex },
       });
-  return rows;
+  const groups=new Map<string,Profile[]>()
+  for(const row of rows){
+    const group=row.id.split(':')[0]
+    const drill=subjectDrills[row.id]
+    if(drill){
+      row.name=drill[0]
+      row.trace=[drill[1],drill[2],drill[3]]
+    }
+    if(!groups.has(group))groups.set(group,[])
+    groups.get(group)!.push(row)
+  }
+  if(cache.size>=6)cache.delete(cache.keys().next().value!)
+  cache.set(variant,groups)
+  return groups;
 }
 const reviewPrompts: Record<string, string> = {
   pattern: 'Which model explains the solution?',
@@ -240,8 +258,9 @@ export function scoreKey(id: string, v: number) {
 
 export function buildRounds(id: string, variant = 0): Round[] {
   const group = id.split(':')[0];
-  const peers = profiles(variant).filter((p) => p.id.startsWith(group + ':'));
-  const p = peers.find((row) => row.id === id)!;
+  const peers=profiles(variant).get(group)??[];
+  const p=peers.find(row=>row.id===id);
+  if(!p)throw new Error('Unknown reasoning topic');
   let seed = Array.from(id).reduce((s, c) => (Math.imul(s, 31) + c.charCodeAt(0)) | 0, variant);
   function match(
     field: 'name' | 'principle' | 'action' | 'review',
@@ -263,11 +282,6 @@ export function buildRounds(id: string, variant = 0): Round[] {
     };
   }
   const drill = subjectDrills[id];
-  if (drill) {
-    const [, prompt, n, why] = drill;
-    p.trace = [prompt, n, why];
-    for (const peer of peers) peer.name = subjectDrills[peer.id]?.[0] ?? peer.name;
-  }
   const first = match('name', 'Which topic or response fits? ' + p.clue, p.name + ' — ' + p.clue, 0);
   const second = match('principle', 'Which principle or clue applies to ' + p.name + '?', p.principle, 1);
   if (drill && p.question) {

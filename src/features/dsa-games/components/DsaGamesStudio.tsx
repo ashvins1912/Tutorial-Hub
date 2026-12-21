@@ -1,3 +1,5 @@
+import { SQL_GAME_CHALLENGES } from '../data/sqlChallenges';
+import { AdvancedLab } from './AdvancedLab';
 import { Coach } from './Coach';
 import {quizTopic,destination,missions,observe,parseProfile,profileKey,type Evidence} from '../engine/coach';
 import { ReasoningLab } from './ReasoningLab';
@@ -67,6 +69,7 @@ import { MasteryMatrixView } from './MasteryMatrixView';
 const MODE_TABS: Array<{ id: GameModeId; label: string; icon: typeof Gamepad2 }> = [
   { id: 'arcade', label: 'DSA Arcade', icon: Gamepad2 },
   { id: 'coach',label:'Learning Coach',icon:BrainCircuit },
+  {id:'advanced',label:'Advanced Lab',icon:Code2},
   { id: 'reasoning', label: 'Reasoning Lab', icon: Puzzle },
   { id: 'system-design', label: `System Design Crisis (${ALL_SYSTEM_CRISIS_SCENARIOS.length})`, icon: Server },
   { id: 'sql', label: 'SQL Arena (6)', icon: Database },
@@ -153,6 +156,7 @@ export function DsaGamesStudio({
   const [activeMode, setActiveMode] = useState<GameModeId>('arcade');
   const [linkedScenarioId, setLinkedScenarioId] = useState<string | undefined>(undefined);
   const [linkedSqlId, setLinkedSqlId] = useState<string | undefined>(undefined);
+  const [focusId,setFocusId]=useState<string>();
   const [linkedQuizDomain, setLinkedQuizDomain] = useState<'ALL' | QuizDomain | undefined>(undefined);
   const [importOpen, setImportOpen] = useState(false);
   const [showStageViz, setShowStageViz] = useState(false);
@@ -246,8 +250,18 @@ export function DsaGamesStudio({
 
   const applyLaunchTarget = useCallback(
     (target: GameLaunchTarget) => {
+      const invalid =
+        (target.mode === 'arcade' && target.challengeId && !allChallenges.some(c=>c.id===target.challengeId)) ||
+        (target.mode === 'sql' && target.sqlId && !SQL_GAME_CHALLENGES.some(c=>c.id===target.sqlId)) ||
+        (target.mode === 'system-design' && target.scenarioId && !ALL_SYSTEM_CRISIS_SCENARIOS.some(c=>c.id===target.scenarioId)) ||
+        (target.mode === 'quiz' && target.quizDomain && target.quizDomain!=='ALL' && !buildFullAppQuizDeck().some(q=>q.domain===target.quizDomain));
+      if(invalid){
+        pushToast('This practice link is unavailable. Choose a topic in Full App Mastery.');
+        return;
+      }
       setShowBadges(false);
       setGuided(undefined);
+      setFocusId(target.focusId);
       setActiveMode(target.mode);
       if (target.mode === 'system-design') {
         setLinkedScenarioId(target.scenarioId);
@@ -267,7 +281,7 @@ export function DsaGamesStudio({
         setShellState('title');
       }
     },
-    [allChallenges, startChallenge],
+    [allChallenges, startChallenge, pushToast],
   );
 
   // Consume deep-link launch targets triggered from content pages or Global Search
@@ -292,6 +306,7 @@ export function DsaGamesStudio({
       modeParam === 'sql' ||
       modeParam === 'quiz' ||
       modeParam === 'arcade' ||
+      modeParam === 'advanced' ||
       modeParam === 'mastery'
     ) {
       applyLaunchTarget({
@@ -515,28 +530,26 @@ export function DsaGamesStudio({
         totalScore: prev.totalScore + (firstTime ? score : 0),
         xp: prev.xp + (firstTime ? 160 : 30),
       };
-    }, `SQL query verified (+${score} pts)`);
+    }, `SQLite fixture checks passed`);
   };
 
   const handleQuizFinish = (score: number, clearedRefIds: string[], domain: 'ALL' | QuizDomain) => {
     applyBonusStateUpdate(
       (prev) => {
-        const prevMastered = new Set(prev.masteredTopicIds ?? []);
-        for (const id of clearedRefIds) prevMastered.add(id);
+
         const prevDomains = new Set(prev.quizDomainsCleared ?? []);
-        if (clearedRefIds.length > 0 && domain !== 'ALL') {
+        if (!focusId && clearedRefIds.length > 0 && domain !== 'ALL') {
           prevDomains.add(domain);
         }
         return {
           ...prev,
           quizBestScore: Math.max(prev.quizBestScore ?? 0, score),
-          masteredTopicIds: Array.from(prevMastered),
           quizDomainsCleared: Array.from(prevDomains),
           totalScore: prev.totalScore + (score > (prev.quizBestScore ?? 0) ? score - (prev.quizBestScore ?? 0) : 0),
           xp: prev.xp + Math.round(score * 0.2),
         };
       },
-      `Quiz Blitz finished (${score} pts · +${clearedRefIds.length} mastered)`,
+      `Quiz Blitz finished (${score} pts · ${clearedRefIds.length} answers correct)`,
     );
   };
 
@@ -675,6 +688,7 @@ export function DsaGamesStudio({
                 type="button"
                 onClick={() => {
                   setGuided(undefined);setCoachId(undefined);
+                  setFocusId(undefined);setLinkedQuizDomain(undefined);
                   setActiveMode(tab.id);
                   if (tab.id === 'reasoning') setReasoningId(undefined);
                   if (tab.id !== 'arcade') setShellState('title');
@@ -714,6 +728,7 @@ export function DsaGamesStudio({
       {temporary&&<p role="status">Coach scores are available for this session only.</p>}
       {guided&&<button className="rounded-lg border p-2 text-sm" onClick={finishGuided}>Return to coach</button>}
       {activeMode==='coach'&&<Coach initial={coachId} profile={profile} record={record} launch={launch}/>}
+      {activeMode==='advanced'&&<AdvancedLab review={id=>{setCoachId(id);setActiveMode('coach')}}/>}
       {/* NON-ARCADE MODES */}
       {activeMode === 'system-design' && (
         <SystemDesignCrisisGame
@@ -741,7 +756,8 @@ export function DsaGamesStudio({
         <QuizBlitzMode
           bestScore={gameState.quizBestScore ?? 0}
           initialDomain={linkedQuizDomain}
-          focusId={guided?.id}
+          key={focusId||'domain'}
+          focusId={focusId}
           onAttempt={(id,ok)=>record(quizTopic(id),{Quiz:ok?100:0})}
           onFinishRun={(...args)=>{handleQuizFinish(...args);if(guided)finishGuided()}}
           onNavigateContent={handleContentLink}
@@ -753,6 +769,7 @@ export function DsaGamesStudio({
       {activeMode === 'reasoning' && <ReasoningLab onResult={record} initialId={reasoningId} />}
       {activeMode === 'mastery' && (
         <MasteryMatrixView
+          onPractice={(id)=>launch(id,0)}
           onCoach={(id) => {setCoachId(id);setActiveMode('coach')}}
           onReason={(id) => { setReasoningId(id); setActiveMode('reasoning'); }}
           masteredTopicIds={gameState.masteredTopicIds ?? []}

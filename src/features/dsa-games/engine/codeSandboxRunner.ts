@@ -12,29 +12,29 @@ const WORKER_TIMEOUT_MS = 1800;
 export function deepEqualValues(a: unknown, b: unknown, unorderedArray = false): boolean {
   if (Object.is(a, b)) return true;
   if (typeof a !== typeof b || a === null || b === null) return false;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false;
-    if (unorderedArray) {
-      const sortNorm = (arr: unknown[]) =>
-        arr.map((v) => JSON.stringify(v)).sort();
-      const sa = sortNorm(a);
-      const sb = sortNorm(b);
-      return sa.every((v, idx) => v === sb[idx]);
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    const used = new Set<number>();
+    for (let i = 0; i < a.length; i++) {
+      if (!Object.hasOwn(a, i) || !Object.hasOwn(b, i)) return false;
+      if (unorderedArray) {
+        const j = b.findIndex((v, k) => !used.has(k) && deepEqualValues(a[i], v));
+        if (j < 0) return false;
+        used.add(j);
+      } else if (!deepEqualValues(a[i], b[i])) return false;
     }
-    return a.every((item, idx) => deepEqualValues(item, b[idx], false));
+    return true;
   }
   if (typeof a === 'object' && typeof b === 'object') {
+    if (Object.getPrototypeOf(a) !== Object.prototype || Object.getPrototypeOf(b) !== Object.prototype)
+      return false;
     const ka = Object.keys(a as Record<string, unknown>).sort();
     const kb = Object.keys(b as Record<string, unknown>).sort();
     if (ka.length !== kb.length) return false;
     return ka.every(
       (k, idx) =>
         k === kb[idx] &&
-        deepEqualValues(
-          (a as Record<string, unknown>)[k],
-          (b as Record<string, unknown>)[k],
-          false,
-        ),
+        deepEqualValues((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], false),
     );
   }
   return false;
@@ -349,9 +349,9 @@ export function evaluateTrustedSolutionForTests(
   challenge: DsaGameChallenge,
   code: string,
 ): { passedCount: number; totalCount: number; failures: string[] } {
-  const factory = new Function(
-    `${code}\nreturn ${challenge.functionName};`,
-  ) as () => (...args: unknown[]) => unknown;
+  const factory = new Function(`${code}\nreturn ${challenge.functionName};`) as () => (
+    ...args: unknown[]
+  ) => unknown;
   const fn = factory();
   const failures: string[] = [];
   let passedCount = 0;

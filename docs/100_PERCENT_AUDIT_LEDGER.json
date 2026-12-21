@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 386,
-    "testSourcePathCount": 47,
-    "allRegisteredPathCount": 433
+    "contentSourcePathCount": 391,
+    "testSourcePathCount": 48,
+    "allRegisteredPathCount": 439
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -4158,6 +4158,20 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/components/AdvancedLab.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/features/dsa-games/components/AlgoVisualizer2D3D.tsx",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4522,6 +4536,20 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/engine/advanced.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/features/dsa-games/engine/coach.test.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4663,6 +4691,34 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/engine/sql.worker.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/sqlExecution.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/features/dsa-games/engine/sqlJudge.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4685,6 +4741,34 @@
       "evidence": [],
       "roles": [
         "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/topicRoutes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/truth.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
       ],
       "surfaceIds": [
         "dsa-games"
@@ -6844,9 +6928,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 386,
-    "testPathCount": 47,
-    "allPathCount": 433,
+    "registeredContentPathCount": 391,
+    "testPathCount": 48,
+    "allPathCount": 439,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

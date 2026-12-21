@@ -1,3 +1,5 @@
+import { labs, sample } from '../../src/features/dsa-games/engine/advanced.ts';
+import { quizFor } from '../../src/features/dsa-games/engine/coach.ts';
 import { buildRounds } from '../../src/features/dsa-games/engine/reasoning.ts';
 import { drills } from '../../src/features/dsa-games/engine/coachDrills.ts';
 import { interview, profileKey } from '../../src/features/dsa-games/engine/coach.ts';
@@ -103,6 +105,21 @@ try {
   assert.equal(before['algo:prefix-sum-hash'].attempts, 1);
   assert.equal(profile['algo:prefix-sum-hash'].attempts, 2);
   assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+  await click('Advanced Lab');
+  for (const lab of labs) {
+    await click(lab.title);
+    await p.getByLabel('Predicted value').fill(String(sample(lab, 0).answer));
+    await click('Check prediction');
+    await p.getByText(/Correct · Result/).waitFor();
+    assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+    await click('New input');
+  }
+  await click('Full App Mastery');
+  await p.getByPlaceholder(/Filter .*topics/).fill('Bellman');
+  await click('Quiz');
+  await p.getByText('Question 1 / 1').waitFor();
+  await p.getByText(quizFor('pattern:shortest-path-weighted').prompt).waitFor();
+  await click('Learning Coach');
   await p.clock.install();
   await click(/Mock interview/);
   await p.clock.fastForward(301000);

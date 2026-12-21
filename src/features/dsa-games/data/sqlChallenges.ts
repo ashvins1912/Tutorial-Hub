@@ -12,7 +12,7 @@ export const SQL_GAME_CHALLENGES: SqlGameChallenge[] = [
     goalSummary: 'Practice core DDL constraints preventing orphan orders and negative totals.',
     tables: [
       {
-        name: 'users (existing)',
+        name: 'users',
         columns: [
           { name: 'id', type: 'INT', key: 'PK' },
           { name: 'name', type: 'VARCHAR(100)' },
@@ -47,7 +47,7 @@ export const SQL_GAME_CHALLENGES: SqlGameChallenge[] = [
     category: 'DDL',
     difficulty: 'Medium',
     prompt:
-      'Your hottest query filters `WHERE user_id = ? AND status = ? ORDER BY created_at DESC`. Create a covering composite B-Tree index named `idx_orders_user_status_created` on `orders`.',
+      'Your hottest query selects user_id, status and created_at with `WHERE user_id = ? AND status = ? ORDER BY created_at DESC`. Create a covering composite B-Tree index named `idx_orders_user_status_created` on `orders`.',
     goalSummary: 'Apply the Leftmost Prefix + ESR (Equality, Sort, Range) indexing rule.',
     tables: [
       {
@@ -75,7 +75,7 @@ export const SQL_GAME_CHALLENGES: SqlGameChallenge[] = [
       { regexSource: '\\bCREATE\\s+INDEX\\s+idx_orders_user_status_created\\b', label: 'Index name declared', tip: 'Name the index idx_orders_user_status_created.' },
       { regexSource: '\\bON\\s+orders\\s*\\(\\s*user_id\\s*,\\s*status\\s*,\\s*created_at(\\s+DESC)?\\s*\\)', label: 'ESR column order (user_id, status, created_at)', tip: 'Place equality columns before the sort column.' },
     ],
-    explanation: 'Following Equality → Sort → Range eliminates an expensive filesort step while narrowing B-Tree pages directly to one user and status.',
+    explanation: 'With user_id and status fixed, the index can produce rows in created_at order. Whether the optimizer uses it depends on table statistics and cost.',
   },
   {
     id: 'sql-dml-safe-update',
@@ -224,7 +224,7 @@ export const SQL_GAME_CHALLENGES: SqlGameChallenge[] = [
     category: 'Window & CTE',
     difficulty: 'Hard',
     prompt:
-      'Use a `WITH` CTE and `DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC)` to return the highest-paid employee(s) in every department.',
+      'Use a `WITH` CTE and `DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC)` to return name, dept and salary for the highest-paid employee(s) in every department.',
     goalSummary: 'Classic senior SQL interview query handling salary ties cleanly.',
     tables: [
       {

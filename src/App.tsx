@@ -381,7 +381,11 @@ export default function App() {
 
   const handleGameNavigateContent = useCallback(
     (target: ContentLinkTarget) => {
-      if (target.view === 'algorithms' && target.algorithmId) {
+      if (target.view === 'roadmap' && target.patternId) {
+        setFocusPatternId(target.patternId);
+        setBankSubTab('patterns28');
+        setActiveView('roadmap');
+      } else if (target.view === 'algorithms' && target.algorithmId) {
         openAlgorithm(target.algorithmId, 'mental');
       } else if (target.view === 'workspace' && target.topicId) {
         handleOpenCurriculumTopic(target.topicId);

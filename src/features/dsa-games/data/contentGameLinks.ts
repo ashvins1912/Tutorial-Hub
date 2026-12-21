@@ -13,6 +13,7 @@ export interface ContentLinkTarget {
 
 export interface GameLaunchTarget {
   mode: GameModeId;
+  focusId?: string;
   challengeId?: string;
   stage?: StageId;
   scenarioId?: string;
@@ -35,16 +36,15 @@ export interface ViewToGameRecommendation {
  */
 export const DSA_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
   'two-sum': {
-    view: 'algorithms',
-    label: 'Hash Map & Prefix Sum Guide',
+    view: 'roadmap',
+    label: 'Hash map complement lookup',
     summary: 'Read why complement lookup drops Two Sum from O(N²) to O(N) time.',
-    algorithmId: 'prefix-sum-hash',
     topicId: 'arrays-hashing',
     patternId: 'hashmap-hashset-lookup',
   },
   'valid-anagram': {
-    view: 'workspace',
-    label: 'Arrays & Hashing Track',
+    view: 'roadmap',
+    label: 'Frequency counting with a hash map',
     summary: 'Master fixed-size frequency arrays vs hash tables for character counting.',
     topicId: 'arrays-hashing',
     algorithmId: 'hash-table-probing',
@@ -52,11 +52,10 @@ export const DSA_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
   },
   'valid-parentheses': {
     view: 'algorithms',
-    label: 'Stack & Monotonic Stack',
-    summary: 'Explore LIFO bracket matching, parser invariants, and stack frames.',
-    algorithmId: 'monotonic-stack',
+    label: 'Related technique · parsing with stacks',
+    summary: 'Compare bracket matching with expression parsing. Both use a LIFO stack.',
+    algorithmId: 'shunting-yard-parser',
     topicId: 'stacks-monotonic-stack',
-    patternId: 'monotonic-stack',
   },
   'binary-search': {
     view: 'algorithms',
@@ -91,10 +90,9 @@ export const DSA_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
     patternId: 'kadanes-algorithm',
   },
   'merge-intervals': {
-    view: 'algorithms',
-    label: 'Intervals & Sweep-Line Guide',
+    view: 'roadmap',
+    label: 'Merge intervals',
     summary: 'Walk through sorting by start time and merging overlapping ranges cleanly.',
-    algorithmId: 'heap-intervals',
     topicId: 'sorting-algorithms',
     patternId: 'merge-intervals',
   },
@@ -118,33 +116,22 @@ export const DSA_CHALLENGE_CONTENT_LINKS: Record<string, ContentLinkTarget> = {
 
 /**
  * Resolves a content study link for any built-in or web-imported challenge
- * using exact ID lookup first and smart pattern keyword matching as fallback.
+ * using exact ID lookup first and explicit pattern labels as fallback.
  */
 export function getContentLinkForChallenge(challenge: Pick<DsaGameChallenge, 'id' | 'pattern' | 'title'>): ContentLinkTarget {
   const exact = DSA_CHALLENGE_CONTENT_LINKS[challenge.id];
   if (exact) return exact;
 
-  const text = `${challenge.pattern} ${challenge.title}`.toLowerCase();
-  if (/binary\s*search|bisect/.test(text)) return DSA_CHALLENGE_CONTENT_LINKS['binary-search'];
-  if (/sliding\s*window|substring|subarray\s*sum/.test(text)) {
-    return DSA_CHALLENGE_CONTENT_LINKS['longest-unique-substring'];
-  }
-  if (/two\s*pointer|container|trapping\s*rain|palindrome/.test(text)) {
-    return DSA_CHALLENGE_CONTENT_LINKS['container-water'];
-  }
-  if (/kadane|max.*subarray/.test(text)) return DSA_CHALLENGE_CONTENT_LINKS['max-subarray'];
-  if (/interval|merge\s*range|sweep/.test(text)) return DSA_CHALLENGE_CONTENT_LINKS['merge-intervals'];
-  if (/stack|parenthes|monotonic|histogram/.test(text)) return DSA_CHALLENGE_CONTENT_LINKS['valid-parentheses'];
-  if (/dynamic\s*program|\bdp\b|memo|knapsack|stairs|coin/.test(text)) {
-    return DSA_CHALLENGE_CONTENT_LINKS['climbing-stairs'];
-  }
-  if (/graph|bfs|dfs|island|tree|topological|union\s*find/.test(text)) {
-    return DSA_CHALLENGE_CONTENT_LINKS['number-of-islands'];
-  }
-  if (/hash|map|set|anagram|frequency|two\s*sum/.test(text)) {
-    return DSA_CHALLENGE_CONTENT_LINKS['two-sum'];
-  }
-  if (/trie|prefix\s*tree/.test(text)) {
+
+  const pattern = challenge.pattern.toLowerCase().trim()
+  const links = new Map([
+    ['binary search','binary-search'],['sliding window','longest-unique-substring'],
+    ['two pointers','container-water'],['kadane','max-subarray'],['merge intervals','merge-intervals'],
+    ['stack','valid-parentheses'],['dynamic programming','climbing-stairs'],['hash map','two-sum']
+  ])
+  const match=links.get(pattern)
+  if(match)return DSA_CHALLENGE_CONTENT_LINKS[match]
+  if (pattern==='trie'||pattern==='prefix tree') {
     return {
       view: 'algorithms',
       label: 'Trie & Prefix Tree Guide',
@@ -154,7 +141,7 @@ export function getContentLinkForChallenge(challenge: Pick<DsaGameChallenge, 'id
       patternId: 'trie-prefix-tree',
     };
   }
-  if (/heap|priority\s*queue|top\s*k/.test(text)) {
+  if (['heap','priority queue','top k'].includes(pattern)) {
     return {
       view: 'algorithms',
       label: 'Heaps & Top-K Guide',
@@ -164,7 +151,7 @@ export function getContentLinkForChallenge(challenge: Pick<DsaGameChallenge, 'id
       patternId: 'top-k-elements-heap',
     };
   }
-  if (/backtrack|permut|subset|n-queen/.test(text)) {
+  if (pattern==='backtracking') {
     return {
       view: 'algorithms',
       label: 'Backtracking Decision Trees',
@@ -177,8 +164,7 @@ export function getContentLinkForChallenge(challenge: Pick<DsaGameChallenge, 'id
   return {
     view: 'workspace',
     label: 'DSA Curriculum Workbench',
-    summary: 'Open the core DSA curriculum tracks to review this pattern in depth.',
-    topicId: 'arrays-hashing',
+    summary: 'Open the core DSA curriculum tracks to choose a related topic.',
   };
 }
 

@@ -169,10 +169,22 @@ export function drills(id: string, n: number, score: number, scores: Evidence): 
       guides.flatMap((g) => g.followUpTwists.map((v) => v.invariantShift)),
     );
   } else {
+    const start = tasks.length;
     add('Debugging', bug, yes, no, yes + '. ' + better + ' addresses the broken assumption.');
     add('Comparison', change, better, worse, better + '. The old approach fails in this case — ' + yes + '.');
+    for (const task of tasks.slice(start)) {
+      task.practiceOnly = true;
+      task.rule = 'Subject warm-up · excluded from topic scores · ' + task.rule;
+    }
   }
-  if (track === 'DSA') {
+  if (
+    [
+      'algo:sliding-window',
+      'algo:prefix-sum-hash',
+      'pattern:dynamic-sliding-window',
+      'pattern:prefix-sum-difference-array',
+    ].includes(id)
+  ) {
     const k = 3 + (n % 11);
     const extra = 1 + (n % 5);
     const input = [k + extra, -extra];

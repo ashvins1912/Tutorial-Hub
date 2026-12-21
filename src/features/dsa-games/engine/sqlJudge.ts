@@ -80,8 +80,6 @@ export function judgeSqlSubmission(
     grade: sqlGrade(score),
     checks,
     warnings,
-    resultHeaders: passed ? challenge.expectedHeaders : undefined,
-    resultRows: passed ? challenge.expectedRows : undefined,
     expectedHeaders: challenge.expectedHeaders,
     expectedRows: challenge.expectedRows,
   };
