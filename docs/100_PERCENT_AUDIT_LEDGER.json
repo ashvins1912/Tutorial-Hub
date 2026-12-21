@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 394,
-    "testSourcePathCount": 49,
-    "allRegisteredPathCount": 443
+    "contentSourcePathCount": 400,
+    "testSourcePathCount": 50,
+    "allRegisteredPathCount": 450
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -428,6 +428,20 @@
       "evidence": []
     },
     {
+      "path": "server/routes/brainDrillRoutes.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "api"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "server/routes/codeExecutionRoutes.ts",
       "roles": [
         "api"
@@ -738,6 +752,62 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "shared/brainCases.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "shared/brainCatalog.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "shared/brainDrill.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "shared/brainProblems.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
     },
     {
       "path": "shared/interviewHints.ts",
@@ -4200,6 +4270,20 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/components/BrainDrill.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/features/dsa-games/components/Coach.tsx",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4572,6 +4656,20 @@
       "evidence": [],
       "roles": [
         "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/brainDrill.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
       ],
       "surfaceIds": [
         "dsa-games"
@@ -6517,6 +6615,7 @@
         "test"
       ],
       "surfaceIds": [
+        "dsa-games",
         "pattern-forge",
         "start"
       ]
@@ -6984,9 +7083,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 394,
-    "testPathCount": 49,
-    "allPathCount": 443,
+    "registeredContentPathCount": 400,
+    "testPathCount": 50,
+    "allPathCount": 450,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

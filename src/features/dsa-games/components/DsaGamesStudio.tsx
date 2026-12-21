@@ -1,3 +1,4 @@
+import { BrainDrill } from './BrainDrill';
 import { InterviewGames } from './InterviewGames';
 import { SQL_GAME_CHALLENGES } from '../data/sqlChallenges';
 import { AdvancedLab } from './AdvancedLab';
@@ -69,6 +70,7 @@ import { MasteryMatrixView } from './MasteryMatrixView';
 
 const MODE_TABS: Array<{ id: GameModeId; label: string; icon: typeof Gamepad2 }> = [
   { id: 'arcade', label: 'DSA Arcade', icon: Gamepad2 },
+  { id: 'brain', label: 'Brain Drill', icon: BrainCircuit },
   { id: 'coach',label:'Learning Coach',icon:BrainCircuit },
   { id: 'interview-games', label: 'Interview Games', icon: Puzzle },
   {id:'advanced',label:'Advanced Lab',icon:Code2},
@@ -110,23 +112,26 @@ export function DsaGamesStudio({
   onNavigateContent,
   launchTarget,
   onConsumeLaunchTarget,
+  accountId,
   standaloneMode = false,
 }: {
   onNavigateContent?: (target: ContentLinkTarget) => void;
   launchTarget?: GameLaunchTarget | null;
   onConsumeLaunchTarget?: () => void;
+  accountId?: string;
   standaloneMode?: boolean;
 } = {}) {
   const [gameState, setGameState] = useState<DsaGamesPersistedState>(() =>
     loadGameState(typeof window !== 'undefined' ? window.localStorage : null),
   );
+  const coachKey = accountId ? profileKey + ':' + accountId : profileKey;
   const [profile,setProfile]=useState(()=>{
-    try{return parseProfile(localStorage.getItem(profileKey))}catch{return {}}
+    try{return parseProfile(localStorage.getItem(coachKey))}catch{return {}}
   })
   const [temporary,setTemporary]=useState(false)
   useEffect(()=>{
-    try{localStorage.setItem(profileKey,JSON.stringify(profile))}catch{setTemporary(true)}
-  },[profile])
+    try{localStorage.setItem(coachKey,JSON.stringify(profile))}catch{setTemporary(true)}
+  },[profile,coachKey])
   const [guided,setGuided]=useState<{id:string;mission?:string}>()
   const [coachId,setCoachId]=useState<string>()
   function record(id:string,scores:Evidence){
@@ -309,6 +314,7 @@ export function DsaGamesStudio({
       modeParam === 'quiz' ||
       modeParam === 'arcade' ||
       modeParam === 'interview-games' ||
+      modeParam === 'brain' ||
       modeParam === 'advanced' ||
       modeParam === 'mastery'
     ) {
@@ -730,6 +736,10 @@ export function DsaGamesStudio({
 
       {temporary&&<p role="status">Coach scores are available for this session only.</p>}
       {guided&&<button className="rounded-lg border p-2 text-sm" onClick={finishGuided}>Return to coach</button>}
+      {activeMode === 'brain' && (
+        <BrainDrill accountId={accountId} profile={profile} record={record}
+          review={(id) => {setCoachId(id);setActiveMode('coach')}} />
+      )}
       {activeMode==='coach'&&<Coach initial={coachId} profile={profile} record={record} launch={launch}/>}
       {activeMode === 'interview-games' && (
         <InterviewGames profile={profile} record={record} review={(id) => {setCoachId(id);setActiveMode('coach')}} />

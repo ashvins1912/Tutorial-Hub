@@ -625,6 +625,8 @@ export default function App() {
               )}
               {activeView === 'dsa-games' && (
                 <MicroFrontends.DsaGamesStudio
+                  key={user?.id ?? "guest"}
+                  accountId={user?.id}
                   launchTarget={pendingGameLaunch}
                   onConsumeLaunchTarget={clearPendingGameLaunch}
                   onNavigateContent={handleGameNavigateContent}
