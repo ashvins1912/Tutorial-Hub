@@ -1021,7 +1021,7 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     }
   }
 
-  // 19. Senior Mastery Guide (canonical studio destinations)
+  // 19. Senior Mastery Guide (canonical studio destinations — all 27 addressable datasets)
   for (const topic of SENIOR_MASTERY_GUIDE.topics) {
     docs.push({
       id: `sm-topic:${topic.id}`,
@@ -1031,7 +1031,7 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       studioLabel: 'Complete Mastery Guide',
       category: 'dsa',
       keywords: [topic.shortTitle, topic.level, ...topic.indications.slice(0, 6), 'dsa', 'mastery guide', 'java'],
-      action: { type: 'view', view: 'roadmap', subSection: 'senior-guide' },
+      action: { type: 'view', view: 'roadmap', subSection: `senior-guide:${topic.id}` },
       priority: 8,
     });
   }
@@ -1044,10 +1044,66 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       studioLabel: 'Top-450 Interview Bank',
       category: 'dsa',
       keywords: [prob.topic, prob.difficulty, prob.source, prob.keyword, 'top 450', 'leetcode', 'dsa'],
-      action: { type: 'view', view: 'roadmap', subSection: 'senior-guide' },
+      action: { type: 'view', view: 'roadmap', subSection: `senior-guide:${prob.topicId}` },
       priority: 4,
     });
   }
+  SENIOR_MASTERY_GUIDE.bruteForcePlaybook.forEach((bf, i) => {
+    docs.push({
+      id: `sm-bf:${i + 1}`,
+      title: `Brute-Force Jump: ${bf.family}`,
+      subtitle: `${bf.bruteComp} → ${bf.optimalJump}`,
+      summary: `${bf.when} — ${bf.bottleneckQ}`,
+      studioLabel: 'Quick Revision · Signals',
+      category: 'dsa',
+      keywords: [bf.family, bf.when, bf.bruteComp, 'brute force', 'optimization', 'playbook'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 5,
+    });
+  });
+  const usedCheatSheetIds = new Set<string>();
+  SENIOR_MASTERY_GUIDE.cheatSheet.forEach((row) => {
+    let csId = row.topicId;
+    for (let k = 2; usedCheatSheetIds.has(csId); k++) csId = `${row.topicId}-${k}`;
+    usedCheatSheetIds.add(csId);
+    docs.push({
+      id: `sm-cs:${csId}`,
+      title: `Pattern Signal: ${row.pattern}`,
+      subtitle: `${row.time} time · ${row.space} space · ${row.java}`,
+      summary: row.signal,
+      studioLabel: 'Complete Mastery Guide',
+      category: 'dsa',
+      keywords: [row.pattern, row.signal, row.java, 'cheat sheet', 'pattern'],
+      action: { type: 'view', view: 'roadmap', subSection: `senior-guide:${row.topicId}` },
+      priority: 6,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.bigOChart.forEach((pt, i) => {
+    docs.push({
+      id: `sm-bigo:${i + 1}`,
+      title: `Big-O Growth Curve (N = ${pt.n})`,
+      subtitle: `O(1)=${pt.O_1} · O(N)=${pt.O_N} · O(N log N)=${pt.O_NlogN} · O(N^2)=${pt.O_N2}`,
+      summary: `Complexity growth snapshot at N=${pt.n} including O(2^N)=${pt.O_2N}.`,
+      studioLabel: 'Quick Revision · Signals',
+      category: 'dsa',
+      keywords: ['big o', 'complexity', 'growth curve', `n=${pt.n}`],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 3,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.constraintsTable.forEach((row, i) => {
+    docs.push({
+      id: `sm-const:${i + 1}`,
+      title: `Constraint Rule: ${row.n} → ${row.target}`,
+      subtitle: 'Complexity Deduction Table',
+      summary: row.algos,
+      studioLabel: 'Quick Revision · Signals',
+      category: 'dsa',
+      keywords: [row.n, row.target, row.algos, 'constraint', 'tle', 'big o'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 5,
+    });
+  });
   SENIOR_MASTERY_GUIDE.keywordDecoder.forEach((kw, i) => {
     docs.push({
       id: `sm-kw:${i + 1}`,
@@ -1074,6 +1130,71 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       priority: 7,
     });
   }
+  SENIOR_MASTERY_GUIDE.systemDesign.interviewFramework.forEach((st, i) => {
+    docs.push({
+      id: `sm-sd-fw:${i + 1}`,
+      title: `SD Interview Step: ${st.step}`,
+      subtitle: st.time,
+      summary: st.whatToDo,
+      studioLabel: 'System Design · Core Guide',
+      category: 'system-design',
+      keywords: [st.step, 'system design interview', 'framework'],
+      action: { type: 'view', view: 'system-design', subSection: 'senior-core-playbook' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.systemDesign.estimationNumbers.forEach((num, i) => {
+    docs.push({
+      id: `sm-sd-num:${i + 1}`,
+      title: `Scale Number: ${num.metric} (${num.value})`,
+      subtitle: 'Back-of-the-Envelope Estimation',
+      summary: num.usage,
+      studioLabel: 'System Design · Core Guide',
+      category: 'system-design',
+      keywords: [num.metric, num.value, 'estimation', 'latency', 'qps'],
+      action: { type: 'view', view: 'system-design', subSection: 'senior-core-playbook' },
+      priority: 4,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.systemDesign.estimationFormulas.forEach((f, i) => {
+    docs.push({
+      id: `sm-sd-form:${i + 1}`,
+      title: `Estimation Formula: ${f.metric}`,
+      subtitle: f.formula,
+      summary: f.example,
+      studioLabel: 'System Design · Core Guide',
+      category: 'system-design',
+      keywords: [f.metric, 'capacity estimation', 'formula', 'qps', 'storage'],
+      action: { type: 'view', view: 'system-design', subSection: 'senior-core-playbook' },
+      priority: 4,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.systemDesign.tradeoffMatrix.forEach((tr, i) => {
+    docs.push({
+      id: `sm-sd-trade:${i + 1}`,
+      title: `SD Tradeoff: ${tr.decision}`,
+      subtitle: 'Architecture Decision Matrix',
+      summary: `${tr.optionA} vs ${tr.optionB}`,
+      studioLabel: 'System Design · Core Guide',
+      category: 'system-design',
+      keywords: [tr.decision, 'tradeoff', 'system design', 'architecture'],
+      action: { type: 'view', view: 'system-design', subSection: 'senior-core-playbook' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.systemDesign.seniorRedFlags.forEach((rf, i) => {
+    docs.push({
+      id: `sm-sd-flag:${i + 1}`,
+      title: `SD Red Flag: ${rf.mistake}`,
+      subtitle: 'Senior Interview Pitfall',
+      summary: `${rf.whyFails} Say instead: ${rf.sayInstead}`,
+      studioLabel: 'System Design · Core Guide',
+      category: 'system-design',
+      keywords: ['red flag', 'system design', 'interview mistake', 'senior'],
+      action: { type: 'view', view: 'system-design', subSection: 'senior-core-playbook' },
+      priority: 4,
+    });
+  });
   for (const core of SENIOR_MASTERY_GUIDE.systemDesign.coreTopics) {
     docs.push({
       id: `sm-sd-core:${core.id}`,
@@ -1100,6 +1221,56 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       priority: 7,
     });
   }
+  SENIOR_MASTERY_GUIDE.dbGuide.sqlExecutionOrder.forEach((st, i) => {
+    docs.push({
+      id: `sm-sql-ord:${i + 1}`,
+      title: `SQL Execution Order: ${st.step}`,
+      subtitle: 'Logical Query Pipeline',
+      summary: `${st.what} ${st.perfTip}`,
+      studioLabel: 'DB Internals · SQL Playbook',
+      category: 'os-db',
+      keywords: [st.step, 'sql execution order', 'query', 'postgres'],
+      action: { type: 'view', view: 'db-internals', subSection: 'db-sql-playbook' },
+      priority: 5,
+    });
+  });
+  for (const pat of SENIOR_MASTERY_GUIDE.dbGuide.sqlQueryPatterns) {
+    docs.push({
+      id: `sm-sql-pat:${pat.id}`,
+      title: `SQL Pattern: ${pat.title}`,
+      subtitle: pat.category,
+      summary: pat.summary,
+      studioLabel: 'DB Internals · SQL Playbook',
+      category: 'os-db',
+      keywords: [pat.title, pat.category, 'sql', 'query pattern', 'join', 'cte', 'window'],
+      action: { type: 'view', view: 'db-internals', subSection: 'db-sql-playbook' },
+      priority: 6,
+    });
+  }
+  SENIOR_MASTERY_GUIDE.dbGuide.sqlAntiPatterns.forEach((ap, i) => {
+    docs.push({
+      id: `sm-sql-anti:${i + 1}`,
+      title: `SQL Anti-Pattern: ${ap.bad}`,
+      subtitle: 'Query Optimization Fix',
+      summary: `${ap.why} Optimal: ${ap.optimal}`,
+      studioLabel: 'DB Internals · SQL Playbook',
+      category: 'os-db',
+      keywords: ['sql anti-pattern', 'index', 'seq scan', 'optimization'],
+      action: { type: 'view', view: 'db-internals', subSection: 'db-sql-playbook' },
+      priority: 4,
+    });
+  });
+  docs.push({
+    id: `sm-db-exp:1`,
+    title: `EXPLAIN ANALYZE: ${SENIOR_MASTERY_GUIDE.dbGuide.explainWalkthrough.title}`,
+    subtitle: 'Slow Plan vs Optimal Plan Walkthrough',
+    summary: 'Compare a slow sequential scan plan against an optimal zero-heap index-only scan.',
+    studioLabel: 'DB Internals · SQL Playbook',
+    category: 'os-db',
+    keywords: ['explain analyze', 'query plan', 'seq scan', 'index only scan', 'postgres'],
+    action: { type: 'view', view: 'db-internals', subSection: 'db-sql-playbook' },
+    priority: 6,
+  });
   SENIOR_MASTERY_GUIDE.dbGuide.seniorDbQuestions.forEach((qa, i) => {
     docs.push({
       id: `sm-db-qa:${i + 1}`,
@@ -1148,6 +1319,58 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       studioLabel: 'Quick Revision · 8-Week Plan',
       category: 'dsa',
       keywords: [row.week, row.level, row.topics, 'study plan', '8 week', 'roadmap'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.seniorPlaybook.rubricComparison.forEach((r, i) => {
+    docs.push({
+      id: `sm-rubric:${i + 1}`,
+      title: `Interview Rubric: ${r.round}`,
+      subtitle: '3-Yr Junior vs 10-Yr Senior Bar',
+      summary: r.senior10Yr,
+      studioLabel: 'Quick Revision · 10-Yr Playbook',
+      category: 'dsa',
+      keywords: [r.round, 'rubric', 'senior interview', '10 year'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.seniorPlaybook.learningTips.forEach((t, i) => {
+    docs.push({
+      id: `sm-tip:${i + 1}`,
+      title: `Learning Tip: ${t.title}`,
+      subtitle: '10-Yr Senior Playbook',
+      summary: t.how,
+      studioLabel: 'Quick Revision · 10-Yr Playbook',
+      category: 'dsa',
+      keywords: [t.title, 'learning tip', 'spaced repetition', 'senior'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 4,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.seniorPlaybook.interviewScripts.forEach((sc, i) => {
+    docs.push({
+      id: `sm-script:${i + 1}`,
+      title: `Interview Script: ${sc.round}`,
+      subtitle: 'Exact Opening, Clarify, Pushback & Closing',
+      summary: sc.opening,
+      studioLabel: 'Quick Revision · 10-Yr Playbook',
+      category: 'dsa',
+      keywords: [sc.round, 'interview script', 'communication', 'pushback'],
+      action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
+      priority: 5,
+    });
+  });
+  SENIOR_MASTERY_GUIDE.seniorPlaybook.ninetyDayPlan.forEach((ph, i) => {
+    docs.push({
+      id: `sm-90day:${i + 1}`,
+      title: `90-Day Plan · ${ph.phase}: ${ph.focus}`,
+      subtitle: 'Daily Cadence',
+      summary: ph.daily,
+      studioLabel: 'Quick Revision · 8-Week Plan',
+      category: 'dsa',
+      keywords: [ph.phase, ph.focus, '90 day plan', 'study schedule'],
       action: { type: 'hub-tab', view: 'revision', subSection: 'senior-playbook' },
       priority: 5,
     });

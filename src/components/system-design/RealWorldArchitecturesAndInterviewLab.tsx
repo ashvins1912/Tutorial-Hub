@@ -46,6 +46,8 @@ import {
   COMM_PROTOCOL_MERMAID_DFDS,
   getBlueprintDeepSpec,
 } from '../../data/realWorldBlueprintMermaidDfdData';
+import { getGuideAppForBlueprint } from '../../data/seniorGuideCrossLinks';
+import { SeniorGuideSystemAppBanner } from '../shared/SeniorGuideEnhancementBanner';
 import {
   SYSTEM_DESIGN_MOCK_INTERVIEWS,
   type MockSignalLevel,
@@ -1100,6 +1102,11 @@ export function RealWorldArchitecturesAndInterviewLab(
               );
             })}
           </div>
+
+          {(() => {
+            const guideApp = getGuideAppForBlueprint(activeBlueprint.id);
+            return guideApp ? <SeniorGuideSystemAppBanner app={guideApp} /> : null;
+          })()}
 
           {/* Active Blueprint Header & Quick Jump to Mock Interview */}
           <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 p-5 space-y-4">

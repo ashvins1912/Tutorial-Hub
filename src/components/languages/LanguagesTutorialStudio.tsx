@@ -599,7 +599,27 @@ export function LanguagesTutorialStudio() {
         />
       )}
       {activeTab === 'oop-custom-ds' && (
-        <BoundedOopCustomDsAcademy languageFilter={languageFilter} />
+        <div className="space-y-4">
+          <aside
+            aria-label="Java Toolkit and Custom Data Structures link"
+            className="rounded-xl border border-sky-200 dark:border-sky-900/70 bg-sky-50/50 dark:bg-sky-950/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <span className="text-slate-700 dark:text-slate-300">
+              <strong className="font-semibold text-sky-900 dark:text-sky-200">
+                Linked Senior Java Toolkit:
+              </strong>{' '}
+              6 Java collection pitfalls and 12 production custom data structures (LRU, LFU, Trie, Rate Limiter, thread-safe pools).
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('java-toolkit-custom-ds')}
+              className="rounded-lg bg-slate-900 dark:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-sky-400 transition-colors whitespace-nowrap"
+            >
+              Open Java Toolkit &amp; 12 Custom DS
+            </button>
+          </aside>
+          <BoundedOopCustomDsAcademy languageFilter={languageFilter} />
+        </div>
       )}
       {activeTab === 'concurrency-exceptions' && (
         <BoundedConcurrencyExceptionsDeepDive languageFilter={languageFilter} />

@@ -183,6 +183,23 @@ const searchShelves: Record<string, string> = {
   'sm-sql': 'senior-sql-cookbook',
   'sm-java': 'senior-java-toolkit',
   'sm-plan': 'senior-study-plan',
+  'sm-bf': 'senior-brute-force',
+  'sm-cs': 'senior-cheat-sheet',
+  'sm-bigo': 'senior-big-o',
+  'sm-const': 'senior-constraints',
+  'sm-sd-fw': 'senior-sd-framework',
+  'sm-sd-num': 'senior-sd-numbers',
+  'sm-sd-form': 'senior-sd-formulas',
+  'sm-sd-trade': 'senior-sd-tradeoffs',
+  'sm-sd-flag': 'senior-sd-redflags',
+  'sm-sql-ord': 'senior-sql-order',
+  'sm-sql-pat': 'senior-sql-patterns',
+  'sm-sql-anti': 'senior-sql-antipatterns',
+  'sm-db-exp': 'senior-db-explain',
+  'sm-rubric': 'senior-rubric',
+  'sm-tip': 'senior-tips',
+  'sm-script': 'senior-scripts',
+  'sm-90day': 'senior-90day',
 };
 export function searchDestination(doc: { id: string; title: string }): Destination | undefined {
   const [type, id] = doc.id.split(':');

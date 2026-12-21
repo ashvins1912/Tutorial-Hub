@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronUp, Circle, Search } from 'lucide-react';
 import {
   GUIDE_CALLOUT_NOTES,
@@ -11,12 +11,14 @@ interface SystemDesignMasterySectionProps {
   mode: 'core' | 'apps';
   masteredSdTopics: Record<string, boolean>;
   onToggleSdTopicMastered: (id: string) => void;
+  requestedAppId?: string | null;
 }
 
 export function SystemDesignMasterySection({
   mode,
   masteredSdTopics,
   onToggleSdTopicMastered,
+  requestedAppId,
 }: SystemDesignMasterySectionProps) {
   const sd = SENIOR_MASTERY_GUIDE.systemDesign;
   const [selectedCoreId, setSelectedCoreId] = useState(sd.coreTopics[0]?.id ?? '');
@@ -24,6 +26,14 @@ export function SystemDesignMasterySection({
   const [appQuery, setAppQuery] = useState('');
   const [selectedAppId, setSelectedAppId] = useState(sd.realWorldApps[0]?.id ?? '');
   const [openAppQA, setOpenAppQA] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!requestedAppId) return;
+    if (sd.realWorldApps.some((a) => a.id === requestedAppId)) {
+      setAppQuery('');
+      setSelectedAppId(requestedAppId);
+    }
+  }, [requestedAppId, sd.realWorldApps]);
 
   const filteredApps = useMemo(
     () => filterRealWorldApps(sd.realWorldApps, appQuery),

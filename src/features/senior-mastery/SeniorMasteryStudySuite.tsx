@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { SENIOR_MASTERY_GUIDE, resolveGuideTopicId } from '../../data/seniorMasteryGuide';
 import { usePatternForgeStore, type TopView } from '../../store/usePatternForgeStore';
@@ -29,6 +29,8 @@ export type SeniorMasteryTabId =
 
 interface SeniorMasteryStudySuiteProps {
   initialTab?: SeniorMasteryTabId;
+  /** Optional topic ID to focus when deep-linked from Quick Revision or Global Search. */
+  requestedTopicId?: string | null;
   /** When embedded inside the Problem Banks studio, non-DSA modules link to their canonical studio tabs instead of mounting duplicates. */
   embedded?: boolean;
 }
@@ -91,6 +93,7 @@ const CANONICAL_COMPANION_LINKS: readonly {
 
 export function SeniorMasteryStudySuite({
   initialTab = 'guide',
+  requestedTopicId = null,
   embedded = false,
 }: SeniorMasteryStudySuiteProps) {
   const setActiveView = usePatternForgeStore((s) => s.setActiveView);
@@ -98,8 +101,14 @@ export function SeniorMasteryStudySuite({
     embedded && initialTab !== 'guide' && initialTab !== 'bank' ? 'guide' : initialTab;
   const [activeTab, setActiveTab] = useState<SeniorMasteryTabId>(safeInitial);
   const [selectedTopicId, setSelectedTopicId] = useState<string>(
-    SENIOR_MASTERY_GUIDE.topics[0]?.id ?? 'big-o'
+    requestedTopicId ? resolveGuideTopicId(requestedTopicId) : SENIOR_MASTERY_GUIDE.topics[0]?.id ?? 'big-o'
   );
+
+  useEffect(() => {
+    if (!requestedTopicId) return;
+    setSelectedTopicId(resolveGuideTopicId(requestedTopicId));
+    setActiveTab('guide');
+  }, [requestedTopicId]);
 
   const {
     progress,

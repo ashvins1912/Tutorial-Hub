@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, ChevronUp, Compass, Lightbulb } from 'lucide-react';
 import { STUDIO_KNOWLEDGE_PROFILES } from '../../data/knowledgeLinkRegistry';
 import { usePatternForgeStore } from '../../store/usePatternForgeStore';
+import { navigateToSeniorGuideTarget } from '../../data/seniorGuideCrossLinks';
 
 interface TopicBridgeBarProps {
   studioId: keyof typeof STUDIO_KNOWLEDGE_PROFILES;
@@ -81,9 +82,20 @@ export function TopicBridgeBar({ studioId }: TopicBridgeBarProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
           {profile.links.map((link) => (
             <button
-              key={`${studioId}-${link.targetView}`}
+              key={`${studioId}-${link.targetView}-${link.targetSubSection ?? 'root'}`}
               type="button"
-              onClick={() => setActiveView(link.targetView)}
+              onClick={() => {
+                if (link.targetSubSection) {
+                  navigateToSeniorGuideTarget(
+                    setActiveView,
+                    link.targetView,
+                    link.targetSubSection,
+                    link.label
+                  );
+                } else {
+                  setActiveView(link.targetView);
+                }
+              }}
               className="group text-left rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3 hover:border-sky-500 dark:hover:border-sky-400 hover:bg-sky-50/40 dark:hover:bg-sky-950/30 transition-colors flex flex-col justify-between gap-1.5"
             >
               <div className="flex items-center justify-between gap-2">

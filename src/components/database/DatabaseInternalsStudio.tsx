@@ -551,6 +551,30 @@ export function DatabaseInternalsStudio() {
         />
       )}
 
+      {(activeTab === 'sql-basics' ||
+        activeTab === 'sql-intelligence' ||
+        activeTab === 'taxonomy-sql' ||
+        activeTab === 'explain') && (
+        <aside
+          aria-label="Senior DB and SQL Playbook link"
+          className="rounded-xl border border-sky-200 dark:border-sky-900/70 bg-sky-50/50 dark:bg-sky-950/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <span className="text-slate-700 dark:text-slate-300">
+            <strong className="font-semibold text-sky-900 dark:text-sky-200">
+              Senior DB &amp; SQL Playbook:
+            </strong>{' '}
+            8 logical execution steps, 6 query patterns, 8 anti-patterns, EXPLAIN ANALYZE walkthrough, 8 recipes &amp; 15 senior Q&amp;As.
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('db-sql-playbook')}
+            className="rounded-lg bg-slate-900 dark:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-sky-400 transition-colors whitespace-nowrap"
+          >
+            Open DB &amp; SQL Playbook
+          </button>
+        </aside>
+      )}
+
       {/* Active Studio Workspace (Every Inner Panel Isolated by withStudioBoundary HOC) */}
       {activeTab === 'db-algorithms-mermaid' && <BoundedDbNamedAlgorithmsMermaidLab />}
       {activeTab === 'db-deep-gaps' && <BoundedDbDeepGapsVisualLab />}

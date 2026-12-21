@@ -37,6 +37,8 @@ import { getTopicLogicBoard } from '../../../data/topicLogicBoards';
 import { LogicBoardMathCard } from '../../../components/shared/LogicBoardMathCard';
 import { LineByLineCodeStudio } from '../../../components/shared/LineByLineCodeStudio';
 import { usePatternForgeStore } from '../../../store/usePatternForgeStore';
+import { getGuideTopicForCurriculum } from '../../../data/seniorGuideCrossLinks';
+import { SeniorGuideTopicBanner } from '../../../components/shared/SeniorGuideEnhancementBanner';
 
 type ProgressiveTabId = 'intuition' | 'dryrun' | 'recall' | 'solutions';
 
@@ -229,6 +231,15 @@ export function TheoryMentalModelPane({
       {/* =================================================================== */}
       {activeTab === 'intuition' && (
         <div className="space-y-4">
+          {(() => {
+            const guideTopic = getGuideTopicForCurriculum(topic.id);
+            return guideTopic ? (
+              <SeniorGuideTopicBanner
+                topic={guideTopic}
+                contextLabel="Linked Senior Mastery Guide"
+              />
+            ) : null;
+          })()}
           <ConstraintDecoderWidget topicId={topic.id} guide={blueprint.constraintGuide} />
 
           {/* 30-Second ELI5 Intuition + When / When NOT to Use */}

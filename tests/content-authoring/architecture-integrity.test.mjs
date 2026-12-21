@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { getStaticSearchDocuments } from '../../src/data/globalSearchCatalog.ts';
 import { ALGORITHMS_CATALOG } from '../../src/data/algorithmsCatalog.ts';
 import { PROBLEMS } from '../../src/data/problems.ts';
@@ -123,7 +123,14 @@ test('Consolidated modules are mounted only in their single canonical studio hos
   const appSource = readFileSync('src/App.tsx', 'utf8');
   const skillTreeMounts = appSource.match(/<MicroFrontends\.NoobToProSkillTree\b/g) ?? [];
   assert.equal(skillTreeMounts.length, 1, 'NoobToProSkillTree should mount only once in App.tsx');
-  assert.match(appSource, /<MicroFrontends\.SeniorMasteryStudySuite\s+embedded\s*\/>/);
+  assert.match(appSource, /<MicroFrontends\.SeniorMasteryStudySuite[\s\S]*?embedded\b/);
+
+  const authGateSource = readFileSync('src/auth/AuthGate.tsx', 'utf8');
+  assert.ok(!authGateSource.includes('senior-mastery'), 'AuthGate must not introduce a standalone senior-mastery page');
+  assert.ok(!authGateSource.includes('LazySeniorMasteryStudySuite'), 'AuthGate must not lazy-load standalone SeniorMasteryStudySuite');
+
+  const quickRevSource = readFileSync('src/components/QuickRevisionHub.tsx', 'utf8');
+  assert.match(quickRevSource, /<BruteForceSignalsSection[\s\S]*?onJumpToTopic=/);
 });
 
 test('Senior Mastery Guide is completely indexed in both Library and Global Search', () => {
@@ -133,13 +140,30 @@ test('Senior Mastery Guide is completely indexed in both Library and Global Sear
     'senior-topics': SENIOR_MASTERY_GUIDE.topics.length,
     'senior-problems': SENIOR_MASTERY_GUIDE.problemBank.length,
     'senior-keywords': SENIOR_MASTERY_GUIDE.keywordDecoder.length,
+    'senior-brute-force': SENIOR_MASTERY_GUIDE.bruteForcePlaybook.length,
+    'senior-cheat-sheet': SENIOR_MASTERY_GUIDE.cheatSheet.length,
+    'senior-big-o': SENIOR_MASTERY_GUIDE.bigOChart.length,
+    'senior-constraints': SENIOR_MASTERY_GUIDE.constraintsTable.length,
     'senior-custom-ds': SENIOR_MASTERY_GUIDE.customDataStructures.length,
+    'senior-java-toolkit': SENIOR_MASTERY_GUIDE.javaToolkit.length,
     'senior-sd-core': SENIOR_MASTERY_GUIDE.systemDesign.coreTopics.length,
     'senior-sd-apps': SENIOR_MASTERY_GUIDE.systemDesign.realWorldApps.length,
+    'senior-sd-framework': SENIOR_MASTERY_GUIDE.systemDesign.interviewFramework.length,
+    'senior-sd-numbers': SENIOR_MASTERY_GUIDE.systemDesign.estimationNumbers.length,
+    'senior-sd-formulas': SENIOR_MASTERY_GUIDE.systemDesign.estimationFormulas.length,
+    'senior-sd-tradeoffs': SENIOR_MASTERY_GUIDE.systemDesign.tradeoffMatrix.length,
+    'senior-sd-redflags': SENIOR_MASTERY_GUIDE.systemDesign.seniorRedFlags.length,
+    'senior-sql-order': SENIOR_MASTERY_GUIDE.dbGuide.sqlExecutionOrder.length,
+    'senior-sql-patterns': SENIOR_MASTERY_GUIDE.dbGuide.sqlQueryPatterns.length,
+    'senior-sql-antipatterns': SENIOR_MASTERY_GUIDE.dbGuide.sqlAntiPatterns.length,
+    'senior-db-explain': 1,
     'senior-db-qa': SENIOR_MASTERY_GUIDE.dbGuide.seniorDbQuestions.length,
     'senior-sql-cookbook': SENIOR_MASTERY_GUIDE.dbGuide.sqlCookbook.length,
-    'senior-java-toolkit': SENIOR_MASTERY_GUIDE.javaToolkit.length,
     'senior-study-plan': SENIOR_MASTERY_GUIDE.studyPlan.length,
+    'senior-rubric': SENIOR_MASTERY_GUIDE.seniorPlaybook.rubricComparison.length,
+    'senior-tips': SENIOR_MASTERY_GUIDE.seniorPlaybook.learningTips.length,
+    'senior-scripts': SENIOR_MASTERY_GUIDE.seniorPlaybook.interviewScripts.length,
+    'senior-90day': SENIOR_MASTERY_GUIDE.seniorPlaybook.ninetyDayPlan.length,
   };
 
   for (const [shelfId, count] of Object.entries(expectedCounts)) {
@@ -158,5 +182,44 @@ test('Senior Mastery Guide is completely indexed in both Library and Global Sear
       findShelf(dest.shelf).entries.some((e) => e.id === dest.item),
       `Unresolved item for ${doc.id} -> ${JSON.stringify(dest)}`
     );
+  }
+
+  const smDir = 'src/features/senior-mastery';
+  const smCode = readdirSync(smDir)
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => readFileSync(`${smDir}/${f}`, 'utf8'))
+    .join('\n');
+  const requiredDatasets = [
+    'topics',
+    'roadmapEdges',
+    'cheatSheet',
+    'bigOChart',
+    'constraintsTable',
+    'javaToolkit',
+    'studyPlan',
+    'bruteForcePlaybook',
+    'keywordDecoder',
+    'problemBank',
+    'customDataStructures',
+    'interviewFramework',
+    'estimationNumbers',
+    'tradeoffMatrix',
+    'coreTopics',
+    'realWorldApps',
+    'estimationFormulas',
+    'seniorRedFlags',
+    'sqlExecutionOrder',
+    'sqlQueryPatterns',
+    'sqlAntiPatterns',
+    'seniorDbQuestions',
+    'sqlCookbook',
+    'explainWalkthrough',
+    'rubricComparison',
+    'learningTips',
+    'interviewScripts',
+    'ninetyDayPlan',
+  ];
+  for (const key of requiredDatasets) {
+    assert.ok(smCode.includes(key), `HTML dataset not referenced in senior-mastery UI: ${key}`);
   }
 });

@@ -650,6 +650,7 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
     },
   } = useAsyncCatalog('system-design-scenarios');
   const { progress: seniorGuideProgress, toggleSdTopic } = useSeniorMasteryProgress();
+  const [seniorAppId, setSeniorAppId] = useState<string | null>(null);
   const [subTab,setSubTab] = useState<keyof typeof systemModes>(
     initialMode && Object.hasOwn(systemModes,initialMode) ? initialMode as keyof typeof systemModes : 'mermaid-flows'
   );
@@ -658,6 +659,11 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
     const applyPending = () => {
       const pending = consumePendingGlobalSearchTarget('system-design');
       if (!pending?.subSection) return;
+      if (pending.subSection.startsWith('senior-15-apps:')) {
+        setSeniorAppId(pending.subSection.slice('senior-15-apps:'.length));
+        setSubTab('senior-15-apps');
+        return;
+      }
       if (Object.hasOwn(systemModes, pending.subSection)) {
         setSubTab(pending.subSection as keyof typeof systemModes);
       }
@@ -2368,6 +2374,7 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
           mode="apps"
           masteredSdTopics={seniorGuideProgress.masteredSdTopics}
           onToggleSdTopicMastered={toggleSdTopic}
+          requestedAppId={seniorAppId}
         />
       )}
 

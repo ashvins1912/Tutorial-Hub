@@ -34,6 +34,11 @@ import { findLineByLinePatternFor28Id } from '../data/dsaLineByLineMasteryData';
 import { LineByLineCodeStudio } from './shared/LineByLineCodeStudio';
 import { Patterns20KarumanchiLab } from './shared/Patterns20KarumanchiLab';
 import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
+import { SeniorGuideTopicBanner } from './shared/SeniorGuideEnhancementBanner';
+import {
+  findGuideProblemByTitle,
+  getGuideTopicForPattern28,
+} from '../data/seniorGuideCrossLinks';
 
 interface SolverHandoffProblem {
   id: string;
@@ -610,6 +615,16 @@ export const Patterns28RoadmapView: React.FC<Patterns28RoadmapViewProps> = ({
               </div>
             </div>
 
+            {(() => {
+              const guideTopic = getGuideTopicForPattern28(activePattern.id);
+              return guideTopic ? (
+                <SeniorGuideTopicBanner
+                  topic={guideTopic}
+                  contextLabel="Linked Senior Mastery Guide"
+                />
+              ) : null;
+            })()}
+
             {/* Inline Line-by-Line Code, Dry-Run & Karumanchi Proof Drawer */}
             {activeLineByLineBlueprint && (
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
@@ -723,6 +738,7 @@ export const Patterns28RoadmapView: React.FC<Patterns28RoadmapViewProps> = ({
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
                       {activePatternProblems.canonical.map((prob) => {
                         const status = getStatus(prob.slug);
+                        const guideMatch = findGuideProblemByTitle(prob.title);
                         return (
                           <tr
                             key={prob.id}
@@ -754,10 +770,22 @@ export const Patterns28RoadmapView: React.FC<Patterns28RoadmapViewProps> = ({
                                     · Compact 28 Pick
                                   </span>
                                 )}
+                                {guideMatch && (
+                                  <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400">
+                                    · Top-450 Match
+                                  </span>
+                                )}
                               </div>
                               <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                                 {prob.keyIdea}
                               </p>
+                              {guideMatch && (
+                                <p className="text-[11px] text-sky-800 dark:text-sky-300 mt-1 leading-relaxed">
+                                  <span className="font-semibold">Clue:</span> {guideMatch.keyword}
+                                  <span aria-hidden="true"> · </span>
+                                  <span className="font-semibold">Optimal:</span> {guideMatch.optimal}
+                                </p>
+                              )}
                               <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
                                 {prob.companies.join(' · ')}
                               </p>

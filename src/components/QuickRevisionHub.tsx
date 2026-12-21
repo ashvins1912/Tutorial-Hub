@@ -22,6 +22,7 @@ import { SeniorPlaybookToolkitSection } from '../features/senior-mastery/SeniorP
 import {
   consumePendingGlobalSearchTarget,
   GLOBAL_SEARCH_NAVIGATE_EVENT,
+  setPendingGlobalSearchTarget,
 } from '../utils/globalSearchEngine';
 
 const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
@@ -184,7 +185,53 @@ export function QuickRevisionHub() {
         />
       ) : hubMode === 'senior-playbook' ? (
         <div className="space-y-6">
-          <BruteForceSignalsSection />
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium text-slate-600 dark:text-slate-400">
+              Connected mastery chapters:
+            </span>
+            {[
+              { label: '20 DSA Topics & Top-450', view: 'roadmap' as const, sub: 'senior-guide' },
+              { label: 'Java Toolkit & Custom DS (12)', view: 'languages' as const, sub: 'java-toolkit-custom-ds' },
+              { label: 'DB & SQL (10-Yr)', view: 'db-internals' as const, sub: 'db-sql-playbook' },
+              { label: 'SD: Core & Interview', view: 'system-design' as const, sub: 'senior-core-playbook' },
+              { label: 'SD: Real-World (15)', view: 'system-design' as const, sub: 'senior-15-apps' },
+            ].map((item) => (
+              <button
+                key={item.sub}
+                type="button"
+                onClick={() => {
+                  setPendingGlobalSearchTarget({
+                    view: item.view,
+                    subSection: item.sub,
+                    docId: `rev-link:${item.sub}`,
+                    title: item.label,
+                  });
+                  setActiveView(item.view);
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent(GLOBAL_SEARCH_NAVIGATE_EVENT));
+                  }
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-medium text-slate-700 dark:text-slate-300 hover:border-sky-500 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
+              >
+                <span>{item.label}</span>
+                <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <BruteForceSignalsSection
+            onJumpToTopic={(topicId) => {
+              setPendingGlobalSearchTarget({
+                view: 'roadmap',
+                subSection: `senior-guide:${topicId}`,
+                docId: `rev-topic:${topicId}`,
+                title: topicId,
+              });
+              setActiveView('roadmap');
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent(GLOBAL_SEARCH_NAVIGATE_EVENT));
+              }
+            }}
+          />
           <SeniorPlaybookToolkitSection section="playbook" />
           <SeniorPlaybookToolkitSection section="plan" />
         </div>

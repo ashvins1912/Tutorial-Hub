@@ -115,6 +115,7 @@ export default function App() {
   const [bankSubTab, setBankSubTab] = useState<
     'patterns28' | 'product-master' | 'bigtech48' | 'highroi45' | 'skilltree' | 'senior-guide'
   >('patterns28');
+  const [seniorGuideTopicId, setSeniorGuideTopicId] = useState<string | null>(null);
   const [hubSubTab, setHubSubTab] = useState<HubSubTab>('notes');
 
   const { data: problems } = useAsyncCatalog('interactive-problems');
@@ -148,6 +149,11 @@ export default function App() {
     const applyRoadmapPending = () => {
       const pending = consumePendingGlobalSearchTarget('roadmap');
       if (!pending?.subSection) return;
+      if (pending.subSection.startsWith('senior-guide:')) {
+        setSeniorGuideTopicId(pending.subSection.slice('senior-guide:'.length));
+        setBankSubTab('senior-guide');
+        return;
+      }
       if (Object.hasOwn(bankModes, pending.subSection)) {
         setBankSubTab(pending.subSection as keyof typeof bankModes);
       }
@@ -369,8 +375,13 @@ export default function App() {
           });
           if (action.view === 'workspace') setWorkspaceMode('curriculum');
           else if (action.view === 'system-design') setHubSubTab('system-design');
-          else if (action.view === 'roadmap' && action.subSection && Object.hasOwn(bankModes, action.subSection)) {
-            setBankSubTab(action.subSection as keyof typeof bankModes);
+          else if (action.view === 'roadmap' && action.subSection) {
+            if (action.subSection.startsWith('senior-guide:')) {
+              setSeniorGuideTopicId(action.subSection.slice('senior-guide:'.length));
+              setBankSubTab('senior-guide');
+            } else if (Object.hasOwn(bankModes, action.subSection)) {
+              setBankSubTab(action.subSection as keyof typeof bankModes);
+            }
           }
           setActiveView(action.view);
           break;
@@ -791,7 +802,12 @@ export default function App() {
                           }}
                         />
                       )}
-                      {bankSubTab === 'senior-guide' && <MicroFrontends.SeniorMasteryStudySuite embedded />}
+                      {bankSubTab === 'senior-guide' && (
+                        <MicroFrontends.SeniorMasteryStudySuite
+                          embedded
+                          requestedTopicId={seniorGuideTopicId}
+                        />
+                      )}
                     </>
                   )}
                 </div>

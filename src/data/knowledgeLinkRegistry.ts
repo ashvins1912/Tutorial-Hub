@@ -4,6 +4,7 @@ export type KnowledgeTier = 'Foundation (Beginner)' | 'Core Engineering (Interme
 
 export interface StudioCrossLink {
   targetView: TopView;
+  targetSubSection?: string;
   label: string;
   relationship: 'Prerequisite' | 'Deep Dive' | 'Applies In';
   reason: string;
@@ -55,6 +56,13 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
         relationship: 'Applies In',
         reason: 'Inspect production Mongoose/REST document schemas and API contracts.',
       },
+      {
+        targetView: 'db-internals',
+        targetSubSection: 'db-sql-playbook',
+        label: 'DB & SQL 10-Yr Playbook',
+        relationship: 'Deep Dive',
+        reason: 'Open 8 SQL patterns, 8 anti-patterns, EXPLAIN ANALYZE, and 15 senior DB Q&As.',
+      },
     ],
   },
   'system-design': {
@@ -92,6 +100,20 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
         relationship: 'Applies In',
         reason: 'Extend distributed architectures with RAG pipelines, vector indexes, and LLM serving.',
       },
+      {
+        targetView: 'system-design',
+        targetSubSection: 'senior-15-apps',
+        label: '15 Real-World Architectures',
+        relationship: 'Deep Dive',
+        reason: 'Study senior-level requirements, estimates, data models, and follow-up Q&As.',
+      },
+      {
+        targetView: 'system-design',
+        targetSubSection: 'senior-core-playbook',
+        label: 'SD Core & 45-Min Playbook',
+        relationship: 'Deep Dive',
+        reason: 'Review the 6-step interview framework, estimation formulas, tradeoffs, and red flags.',
+      },
     ],
   },
   languages: {
@@ -128,6 +150,13 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
         label: 'DB Internals & SQL',
         relationship: 'Deep Dive',
         reason: 'Connect in-memory lock contention and hashing to database locks and indexes.',
+      },
+      {
+        targetView: 'languages',
+        targetSubSection: 'java-toolkit-custom-ds',
+        label: 'Java Toolkit & 12 Custom DS',
+        relationship: 'Deep Dive',
+        reason: 'Master Java collection pitfalls and LRU, Trie, Rate Limiter & thread-safe DS code.',
       },
     ],
   },
@@ -233,6 +262,13 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
         label: 'Universal Logic Solver',
         relationship: 'Applies In',
         reason: 'Paste any coding prompt and break it down step-by-step from brute force to optimal.',
+      },
+      {
+        targetView: 'roadmap',
+        targetSubSection: 'senior-guide',
+        label: 'Complete Mastery Guide (20+450)',
+        relationship: 'Deep Dive',
+        reason: 'Open 20 visual DSA topics, reusable Java templates, and all 450 curated problems.',
       },
     ],
   },
@@ -341,7 +377,8 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
       'Walk through one curriculum track, then immediately solve matching problems in the 5-stage Classic Lab.',
     links: [
       { targetView: 'algorithms', label: 'Algorithms Studio', relationship: 'Deep Dive', reason: 'Inspect full complexity proofs and visualizations across all 108 algorithms.' },
-      { targetView: 'roadmap', label: 'Problem Banks', relationship: 'Applies In', reason: 'Reinforce each pattern using the 28-Pattern Roadmap and Top-450 Bank.' },
+      { targetView: 'roadmap', targetSubSection: 'senior-guide', label: 'Complete Mastery Guide (20+450)', relationship: 'Deep Dive', reason: 'Pair every curriculum track with its Java template, dry run, and Top-450 problems.' },
+      { targetView: 'revision', targetSubSection: 'senior-playbook', label: 'Signals, Playbook & 8-Wk Plan', relationship: 'Applies In', reason: 'Practice keyword-to-pattern signals, Big-O constraints, and senior scripts.' },
       { targetView: 'dsa-games', label: 'Games Arcade', relationship: 'Applies In', reason: 'Build speed and recall under timed puzzle and code-judge rounds.' },
     ],
   },
@@ -372,8 +409,9 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
     practiceTip:
       'Filter by pattern rather than random difficulty, and mark each problem solved only after writing it without hints.',
     links: [
-      { targetView: 'revision', label: 'Signals, Playbook & Plan', relationship: 'Prerequisite', reason: 'Use the brute-force decision rules and 8-week schedule to guide daily sets.' },
-      { targetView: 'languages', label: 'Java Toolkit & Custom DS', relationship: 'Deep Dive', reason: 'Drill the Java templates and 12 custom data structure implementations.' },
+      { targetView: 'revision', targetSubSection: 'senior-playbook', label: 'Signals, Playbook & Plan', relationship: 'Prerequisite', reason: 'Use the brute-force decision rules and 8-week schedule to guide daily sets.' },
+      { targetView: 'languages', targetSubSection: 'java-toolkit-custom-ds', label: 'Java Toolkit & Custom DS', relationship: 'Deep Dive', reason: 'Drill the Java templates and 12 custom data structure implementations.' },
+      { targetView: 'db-internals', targetSubSection: 'db-sql-playbook', label: 'DB & SQL 10-Yr Playbook', relationship: 'Deep Dive', reason: 'Master SQL execution order, EXPLAIN plans, anti-patterns, and 15 DB Q&As.' },
       { targetView: 'skill-tree', label: 'Skill Tree Hub', relationship: 'Applies In', reason: 'Track overall readiness from fundamentals through senior system design.' },
     ],
   },
@@ -540,7 +578,8 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
     practiceTip:
       'Use Signals & Plan before mock interviews and export your personal notes as a single Markdown sheet.',
     links: [
-      { targetView: 'roadmap', label: 'Problem Banks & Top-450', relationship: 'Applies In', reason: 'Jump directly from a keyword rule to matching practice problems.' },
+      { targetView: 'roadmap', targetSubSection: 'senior-guide', label: 'Complete Mastery Guide (20+450)', relationship: 'Applies In', reason: 'Jump directly from a keyword rule to matching DSA topics and problems.' },
+      { targetView: 'system-design', targetSubSection: 'senior-core-playbook', label: 'SD Core & Interview Playbook', relationship: 'Applies In', reason: 'Connect senior scripts and rubric to the 45-minute architecture framework.' },
       { targetView: 'sprint', label: '14-Day Sprint War Room', relationship: 'Applies In', reason: 'Schedule your due spaced-revision objectives inside a timed sprint.' },
     ],
   },

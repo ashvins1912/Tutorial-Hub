@@ -330,6 +330,22 @@ export function buildLibrary(hydrated: Partial<CanonicalBundlePayloadMap> = {}) 
   add('senior-db-qa', 'Senior database Q&A', 'db-internals', SENIOR_MASTERY_GUIDE.dbGuide.seniorDbQuestions);
   add('senior-sql-cookbook', 'SQL optimization cookbook', 'db-internals', SENIOR_MASTERY_GUIDE.dbGuide.sqlCookbook);
   add('senior-study-plan', '8-week mastery plan', 'revision', SENIOR_MASTERY_GUIDE.studyPlan);
+  add('senior-cheat-sheet', 'Master pattern cheat sheet', 'roadmap', SENIOR_MASTERY_GUIDE.cheatSheet, 'senior-guide');
+  add('senior-big-o', 'Big-O growth reference', 'revision', SENIOR_MASTERY_GUIDE.bigOChart);
+  add('senior-constraints', 'Constraint-to-algorithm table', 'revision', SENIOR_MASTERY_GUIDE.constraintsTable);
+  add('senior-sd-framework', 'System design 6-step framework', 'system-design', SENIOR_MASTERY_GUIDE.systemDesign.interviewFramework, 'senior-core-playbook');
+  add('senior-sd-numbers', 'System design latency & scale numbers', 'system-design', SENIOR_MASTERY_GUIDE.systemDesign.estimationNumbers, 'senior-core-playbook');
+  add('senior-sd-formulas', 'System design estimation formulas', 'system-design', SENIOR_MASTERY_GUIDE.systemDesign.estimationFormulas, 'senior-core-playbook');
+  add('senior-sd-tradeoffs', 'System design tradeoff matrix', 'system-design', SENIOR_MASTERY_GUIDE.systemDesign.tradeoffMatrix, 'senior-core-playbook');
+  add('senior-sd-redflags', 'System design senior red flags', 'system-design', SENIOR_MASTERY_GUIDE.systemDesign.seniorRedFlags, 'senior-core-playbook');
+  add('senior-sql-order', 'SQL logical execution order', 'db-internals', SENIOR_MASTERY_GUIDE.dbGuide.sqlExecutionOrder);
+  add('senior-sql-patterns', 'SQL query patterns', 'db-internals', SENIOR_MASTERY_GUIDE.dbGuide.sqlQueryPatterns);
+  add('senior-sql-antipatterns', 'SQL anti-patterns', 'db-internals', SENIOR_MASTERY_GUIDE.dbGuide.sqlAntiPatterns);
+  add('senior-db-explain', 'EXPLAIN ANALYZE walkthrough', 'db-internals', [SENIOR_MASTERY_GUIDE.dbGuide.explainWalkthrough]);
+  add('senior-rubric', 'Senior vs junior interview rubric', 'revision', SENIOR_MASTERY_GUIDE.seniorPlaybook.rubricComparison);
+  add('senior-tips', 'Senior learning tips', 'revision', SENIOR_MASTERY_GUIDE.seniorPlaybook.learningTips);
+  add('senior-scripts', 'Interview scripts', 'revision', SENIOR_MASTERY_GUIDE.seniorPlaybook.interviewScripts);
+  add('senior-90day', '90-day mastery plan', 'revision', SENIOR_MASTERY_GUIDE.seniorPlaybook.ninetyDayPlan);
   for (const [id, title, view, rows, mode] of supplement) add(id, title, view, rows, mode);
   const first = [
     'dsa-complete-lessons.lessons',
