@@ -76,7 +76,7 @@ function Cards({ all }: { all: Collection[] }) {
         const Icon = icons[key];
         const [name, description] = subjects[key];
         return (
-          <a key={key} href={hrefFor({ subject: key })} data-library aria-label={name}>
+          <a key={key} href={hrefFor({ subject: key })} data-library>
             <span className="flex items-center justify-between">
               <Icon className="lib-icon" size={37} />
               <ArrowRight size={19} />

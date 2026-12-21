@@ -110,7 +110,11 @@ try {
     await menu('Library').click();
     await heading('Learning library').waitFor();
   }
-  await libraryLink('Data structures & algorithms').click();
+  // Voice navigation should recognize the entire visible card, including its description.
+  const dsaCard = library.locator('.lib-cards a').filter({ hasText: 'Data structures & algorithms' });
+  const visibleLabel = (await dsaCard.innerText()).replace(/\s+/g, ' ').trim();
+  assert.ok(visibleLabel.startsWith('Data structures & algorithms '));
+  await libraryLink(visibleLabel).click();
   await library.locator('.lib-shelves a').filter({ hasText: 'Complete DSA course' }).first().click();
   await library.getByRole('heading', { name: '2. Arrays', exact: true }).click();
   await study.getByRole('heading', { name: '2. Arrays', level: 2, exact: true }).waitFor();

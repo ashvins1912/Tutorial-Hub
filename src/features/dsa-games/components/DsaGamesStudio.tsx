@@ -1,3 +1,4 @@
+import { InterviewGames } from './InterviewGames';
 import { SQL_GAME_CHALLENGES } from '../data/sqlChallenges';
 import { AdvancedLab } from './AdvancedLab';
 import { Coach } from './Coach';
@@ -69,6 +70,7 @@ import { MasteryMatrixView } from './MasteryMatrixView';
 const MODE_TABS: Array<{ id: GameModeId; label: string; icon: typeof Gamepad2 }> = [
   { id: 'arcade', label: 'DSA Arcade', icon: Gamepad2 },
   { id: 'coach',label:'Learning Coach',icon:BrainCircuit },
+  { id: 'interview-games', label: 'Interview Games', icon: Puzzle },
   {id:'advanced',label:'Advanced Lab',icon:Code2},
   { id: 'reasoning', label: 'Reasoning Lab', icon: Puzzle },
   { id: 'system-design', label: `System Design Crisis (${ALL_SYSTEM_CRISIS_SCENARIOS.length})`, icon: Server },
@@ -306,6 +308,7 @@ export function DsaGamesStudio({
       modeParam === 'sql' ||
       modeParam === 'quiz' ||
       modeParam === 'arcade' ||
+      modeParam === 'interview-games' ||
       modeParam === 'advanced' ||
       modeParam === 'mastery'
     ) {
@@ -728,6 +731,9 @@ export function DsaGamesStudio({
       {temporary&&<p role="status">Coach scores are available for this session only.</p>}
       {guided&&<button className="rounded-lg border p-2 text-sm" onClick={finishGuided}>Return to coach</button>}
       {activeMode==='coach'&&<Coach initial={coachId} profile={profile} record={record} launch={launch}/>}
+      {activeMode === 'interview-games' && (
+        <InterviewGames profile={profile} record={record} review={(id) => {setCoachId(id);setActiveMode('coach')}} />
+      )}
       {activeMode==='advanced'&&<AdvancedLab review={id=>{setCoachId(id);setActiveMode('coach')}}/>}
       {/* NON-ARCADE MODES */}
       {activeMode === 'system-design' && (

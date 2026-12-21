@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 391,
-    "testSourcePathCount": 48,
-    "allRegisteredPathCount": 439
+    "contentSourcePathCount": 394,
+    "testSourcePathCount": 49,
+    "allRegisteredPathCount": 443
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -4270,6 +4270,20 @@
       ]
     },
     {
+      "path": "src/features/dsa-games/components/InterviewGames.tsx",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "component"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
       "path": "src/features/dsa-games/components/MasteryMatrixView.tsx",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -4439,6 +4453,20 @@
     },
     {
       "path": "src/features/dsa-games/data/fdeQuizQuestions.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/interviewDeck.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -4636,6 +4664,34 @@
     },
     {
       "path": "src/features/dsa-games/engine/fullContentGameBuilder.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/interviewGames.test.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "test"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/engine/interviewGames.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -6928,9 +6984,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 391,
-    "testPathCount": 48,
-    "allPathCount": 439,
+    "registeredContentPathCount": 394,
+    "testPathCount": 49,
+    "allPathCount": 443,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,
