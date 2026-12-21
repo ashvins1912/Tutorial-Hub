@@ -63,6 +63,12 @@ import { useAsyncCatalog } from '../../hooks/useAsyncCatalog';
 import { withStudioBoundary } from '../hoc';
 import { SegmentedTabBar } from '../ui';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import {
+  DSA_DOMAIN_BY_ID,
+  DSA_DOMAINS,
+  DsaDomainId,
+  getDomainForAlgorithmCategory,
+} from '../../data/dsaTaxonomy';
 
 const ArchitectureVisualizer = withStudioBoundary(ArchitectureVisualizerBase, {
   studioName: 'Interactive Architecture Visualizer',
@@ -135,6 +141,7 @@ export function AlgorithmsStudio({
   const masteredSlugs = useSprintStore((s) => s.masteredSlugs);
 
   const [tier, setTier] = useState<TierFilter>('all');
+  const [domain, setDomain] = useState<'All' | DsaDomainId>('All');
   const [category, setCategory] = useState<'All' | AlgorithmCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [frameIndex, setFrameIndex] = useState(0);
@@ -160,28 +167,53 @@ export function AlgorithmsStudio({
 
   const coreCount = useMemo(
     () => ALGORITHMS_CATALOG.filter((a) => CORE_ALGORITHM_CATEGORIES.includes(a.category)).length,
-    []
+    [ALGORITHMS_CATALOG]
   );
   const advancedCount = useMemo(
     () => ALGORITHMS_CATALOG.filter((a) => ADVANCED_ALGORITHM_CATEGORIES.includes(a.category)).length,
-    []
+    [ALGORITHMS_CATALOG]
   );
   const systemsCount = useMemo(
     () => ALGORITHMS_CATALOG.filter((a) => SYSTEMS_ALGORITHM_CATEGORIES.includes(a.category)).length,
-    []
+    [ALGORITHMS_CATALOG]
   );
 
-  const availableCategories: ('All' | AlgorithmCategory)[] = useMemo(() => {
-    if (tier === 'core') return ['All', ...CORE_ALGORITHM_CATEGORIES];
-    if (tier === 'advanced') return ['All', ...ADVANCED_ALGORITHM_CATEGORIES];
-    if (tier === 'systems') return ['All', ...SYSTEMS_ALGORITHM_CATEGORIES];
+  const tierCategories: AlgorithmCategory[] = useMemo(() => {
+    if (tier === 'core') return CORE_ALGORITHM_CATEGORIES;
+    if (tier === 'advanced') return ADVANCED_ALGORITHM_CATEGORIES;
+    if (tier === 'systems') return SYSTEMS_ALGORITHM_CATEGORIES;
     return [
-      'All',
       ...CORE_ALGORITHM_CATEGORIES,
       ...ADVANCED_ALGORITHM_CATEGORIES,
       ...SYSTEMS_ALGORITHM_CATEGORIES,
     ];
   }, [tier]);
+
+  const availableDomains = useMemo(() => {
+    const allowedSet = new Set(tierCategories);
+    return DSA_DOMAINS.map((def) => {
+      const cats = def.algorithmCategories.filter((cat) => allowedSet.has(cat));
+      const count = ALGORITHMS_CATALOG.filter(
+        (algo) => allowedSet.has(algo.category) && cats.includes(algo.category)
+      ).length;
+      return { def, cats, count };
+    }).filter((entry) => entry.cats.length > 0 && entry.count > 0);
+  }, [tierCategories, ALGORITHMS_CATALOG]);
+
+  const activeDomainCategories: AlgorithmCategory[] = useMemo(() => {
+    if (domain === 'All') return [];
+    const allowedSet = new Set(tierCategories);
+    return DSA_DOMAIN_BY_ID[domain].algorithmCategories.filter((cat) => allowedSet.has(cat));
+  }, [domain, tierCategories]);
+
+  const tierAlgorithmCount =
+    tier === 'core'
+      ? coreCount
+      : tier === 'advanced'
+        ? advancedCount
+        : tier === 'systems'
+          ? systemsCount
+          : ALGORITHMS_CATALOG.length;
 
   const visibleAlgorithms = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -189,6 +221,7 @@ export function AlgorithmsStudio({
       if (tier === 'core' && !CORE_ALGORITHM_CATEGORIES.includes(algo.category)) return false;
       if (tier === 'advanced' && !ADVANCED_ALGORITHM_CATEGORIES.includes(algo.category)) return false;
       if (tier === 'systems' && !SYSTEMS_ALGORITHM_CATEGORIES.includes(algo.category)) return false;
+      if (domain !== 'All' && getDomainForAlgorithmCategory(algo.category) !== domain) return false;
       if (category !== 'All' && algo.category !== category) return false;
       if (
         q &&
@@ -201,14 +234,14 @@ export function AlgorithmsStudio({
       }
       return true;
     });
-  }, [tier, category, searchQuery]);
+  }, [tier, domain, category, searchQuery, ALGORITHMS_CATALOG]);
 
   const algorithm: AlgorithmDefinition = useMemo(
     () =>
       ALGORITHMS_CATALOG.find((a) => a.id === selectedAlgoId) ??
       visibleAlgorithms[0] ??
       ALGORITHMS_CATALOG[0],
-    [selectedAlgoId, visibleAlgorithms]
+    [selectedAlgoId, visibleAlgorithms, ALGORITHMS_CATALOG]
   );
 
   const practiceSpec = ALL_PRACTICE_CHALLENGES[algorithm.id];
@@ -272,6 +305,7 @@ export function AlgorithmsStudio({
 
   const handleTierChange = (nextTier: TierFilter) => {
     setTier(nextTier);
+    setDomain('All');
     setCategory('All');
     const nextList = ALGORITHMS_CATALOG.filter((a) => {
       if (nextTier === 'core') return CORE_ALGORITHM_CATEGORIES.includes(a.category);
@@ -286,12 +320,50 @@ export function AlgorithmsStudio({
     }
   };
 
-  const handleCategoryChange = (cat: 'All' | AlgorithmCategory) => {
-    setCategory(cat);
+  const handleDomainChange = (nextDomain: 'All' | DsaDomainId) => {
+    setDomain(nextDomain);
+    setCategory('All');
     const list = ALGORITHMS_CATALOG.filter((a) => {
       if (tier === 'core' && !CORE_ALGORITHM_CATEGORIES.includes(a.category)) return false;
       if (tier === 'advanced' && !ADVANCED_ALGORITHM_CATEGORIES.includes(a.category)) return false;
       if (tier === 'systems' && !SYSTEMS_ALGORITHM_CATEGORIES.includes(a.category)) return false;
+      if (nextDomain !== 'All' && getDomainForAlgorithmCategory(a.category) !== nextDomain) {
+        return false;
+      }
+      return true;
+    });
+    if (list.length > 0 && !list.some((a) => a.id === selectedAlgoId)) {
+      setSelectedAlgoId(list[0].id);
+      setFrameIndex(0);
+      setIsPlaying(false);
+    }
+  };
+
+  const handleCategoryChange = (
+    cat: 'All' | AlgorithmCategory,
+    options?: { resetTier?: boolean }
+  ) => {
+    const effectiveTier = options?.resetTier ? 'all' : tier;
+    if (options?.resetTier) setTier('all');
+    const nextDomain: 'All' | DsaDomainId =
+      cat === 'All' ? (options?.resetTier ? 'All' : domain) : getDomainForAlgorithmCategory(cat);
+    if (cat !== 'All') {
+      setDomain(nextDomain);
+    } else if (options?.resetTier) {
+      setDomain('All');
+    }
+    setCategory(cat);
+    const list = ALGORITHMS_CATALOG.filter((a) => {
+      if (effectiveTier === 'core' && !CORE_ALGORITHM_CATEGORIES.includes(a.category)) return false;
+      if (effectiveTier === 'advanced' && !ADVANCED_ALGORITHM_CATEGORIES.includes(a.category)) {
+        return false;
+      }
+      if (effectiveTier === 'systems' && !SYSTEMS_ALGORITHM_CATEGORIES.includes(a.category)) {
+        return false;
+      }
+      if (nextDomain !== 'All' && getDomainForAlgorithmCategory(a.category) !== nextDomain) {
+        return false;
+      }
       if (cat !== 'All' && a.category !== cat) return false;
       return true;
     });
@@ -469,12 +541,12 @@ export function AlgorithmsStudio({
           activeTab={studioMode}
           onChange={setStudioMode}
           tabs={[
-            { id: 'studio', label: `${ALGORITHMS_CATALOG.length}-Algorithm Animated & Practice Studio` },
-            { id: 'master-73', label: '73-Algorithm Master Blueprint (#01–#73)' },
-            { id: 'pattern-drill', label: 'Pattern Recognition Drill (20 Traps)' },
-            { id: 'sorting-lab', label: 'Sorting Algorithm Lab (Race Mode)' },
-            { id: 'recursion-lab', label: 'Recursion & Backtracking Visualizer' },
-            { id: 'architecture', label: 'Interactive Architecture Visualizer (SVG)' },
+            { id: 'studio', label: `${ALGORITHMS_CATALOG.length}-Algo Studio` },
+            { id: 'master-73', label: '73-Algo Blueprint' },
+            { id: 'pattern-drill', label: 'Pattern Drill (20)' },
+            { id: 'sorting-lab', label: 'Sorting Race' },
+            { id: 'recursion-lab', label: 'Recursion Lab' },
+            { id: 'architecture', label: 'Architecture SVG' },
           ]}
         />
 
@@ -557,8 +629,7 @@ export function AlgorithmsStudio({
           masteredSlugs={masteredSlugs}
           activeCategory={category}
           onSelectCategory={(cat) => {
-            setTier('all');
-            handleCategoryChange(cat);
+            handleCategoryChange(cat, { resetTier: true });
           }}
           onSelectAlgorithm={(algoId) => {
             handleSelectAlgorithm(algoId);
@@ -620,34 +691,89 @@ export function AlgorithmsStudio({
           </div>
         </div>
 
-        {/* 14-Category Filter Strip */}
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 dark:border-slate-800/80 pt-3">
-          {availableCategories.map((cat) => {
-            const count =
-              cat === 'All'
-                ? tier === 'core'
-                  ? coreCount
-                  : tier === 'advanced'
-                    ? advancedCount
-                    : tier === 'systems'
-                      ? systemsCount
-                      : ALGORITHMS_CATALOG.length
-                : ALGORITHMS_CATALOG.filter((a) => a.category === cat).length;
-            return (
+        {/* 2-Level Domain-Grouped Filter (5 canonical domains -> 14 categories) */}
+        <div className="space-y-2.5 border-t border-slate-100 dark:border-slate-800/80 pt-3">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Algorithm study domains">
+            <button
+              type="button"
+              onClick={() => handleDomainChange('All')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                domain === 'All'
+                  ? 'border-sky-600 bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950'
+                  : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
+              }`}
+            >
+              All Domains ({tierAlgorithmCount})
+            </button>
+            {availableDomains.map(({ def, count }) => (
               <button
-                key={cat}
+                key={def.id}
                 type="button"
-                onClick={() => handleCategoryChange(cat)}
-                className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                  category === cat
+                onClick={() => handleDomainChange(def.id)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                  domain === def.id
                     ? 'border-sky-600 bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                {cat === 'All' ? `All Categories (${count})` : `${cat} (${count})`}
+                {def.shortLabel} ({count})
               </button>
-            );
-          })}
+            ))}
+          </div>
+
+          {domain !== 'All' && (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-0.5">
+              {activeDomainCategories.length > 1 && (
+                <div
+                  className="flex flex-wrap items-center gap-1.5"
+                  role="group"
+                  aria-label="Domain sub-categories"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryChange('All')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                      category === 'All'
+                        ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300'
+                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    All in {DSA_DOMAIN_BY_ID[domain].shortLabel}
+                  </button>
+                  {activeDomainCategories.map((cat) => {
+                    const count = ALGORITHMS_CATALOG.filter((a) => a.category === cat).length;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => handleCategoryChange(cat)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                          category === cat
+                            ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300'
+                            : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                        }`}
+                      >
+                        {cat} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                {DSA_DOMAIN_BY_ID[domain].label}
+                {DSA_DOMAIN_BY_ID[domain].curriculumTopicIds.length > 0 && (
+                  <> · {DSA_DOMAIN_BY_ID[domain].curriculumTopicIds.length} curriculum tracks</>
+                )}
+                {DSA_DOMAIN_BY_ID[domain].pattern28Ids.length > 0 && (
+                  <> · {DSA_DOMAIN_BY_ID[domain].pattern28Ids.length} roadmap patterns</>
+                )}
+                {DSA_DOMAIN_BY_ID[domain].guideTopicIds.length > 0 && (
+                  <> · {DSA_DOMAIN_BY_ID[domain].guideTopicIds.length} guide chapters</>
+                )}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Algorithm Tabs Strip */}

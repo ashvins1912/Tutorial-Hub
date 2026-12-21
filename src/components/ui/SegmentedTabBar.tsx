@@ -13,7 +13,7 @@ export interface SegmentedTabItem<T extends string = string> {
 export interface SegmentedTabBarProps<T extends string = string> {
   // Infer the literal tab ID union from tabs; activeTab and onChange align via NoInfer<T>.
   tabs: ReadonlyArray<SegmentedTabItem<T>>;
-  activeTab: NoInfer<T>;
+  activeTab: NoInfer<T> | null;
   onChange: (tabId: NoInfer<T>) => void;
   ariaLabel: string;
   size?: 'xs' | 'sm';

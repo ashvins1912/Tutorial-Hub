@@ -44,6 +44,7 @@ export default defineConfig(() => {
       },
     ],
     resolve: {
+      dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
       alias: {
         '@': path.resolve(__dirname, '.'),
         '@shell': path.resolve(__dirname, 'src/shell'),
@@ -53,6 +54,15 @@ export default defineConfig(() => {
         '@mfe': path.resolve(__dirname, 'src/features'),
         '@shared': path.resolve(__dirname, 'src/shared'),
       },
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+      ],
     },
     build: {
       target: 'es2022',

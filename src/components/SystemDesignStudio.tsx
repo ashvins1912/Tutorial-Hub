@@ -43,7 +43,7 @@ import {
 import { usePatternForgeStore } from '../store/usePatternForgeStore';
 import { useSystemStore } from '../store/useSystemStore';
 import { withStudioBoundary } from './hoc';
-import { SegmentedTabBar } from './ui';
+import { GroupedTabNavigator } from './shared/GroupedTabNavigator';
 import { TopicBridgeBar } from './shared/TopicBridgeBar';
 import { LiveTrafficFlowSimulator } from './shared/LiveTrafficFlowSimulator';
 import {
@@ -1329,68 +1329,103 @@ export function SystemDesignStudio({ onOpenLabProblem, initialMode, initialItem 
           </div>
         </div>
 
-        <SegmentedTabBar
-          ariaLabel="System Design Studio modes"
+        <GroupedTabNavigator<keyof typeof systemModes>
+          ariaLabel="System Design Studio categories"
           activeTab={subTab}
           onChange={setSubTab}
-          wrap
-          tabs={[
+          groups={[
             {
-              id: 'mermaid-flows',
-              label: 'Interactive Mermaid Flows',
-              count: SYSTEM_DESIGN_MERMAID_BLUEPRINTS.length,
+              id: 'blueprints-flows',
+              label: 'Blueprints & Flows',
+              shortLabel: 'Flows',
+              items: [
+                {
+                  id: 'mermaid-flows',
+                  label: 'Interactive Mermaid Flows',
+                  count: SYSTEM_DESIGN_MERMAID_BLUEPRINTS.length,
+                },
+                {
+                  id: 'dfd-simulator',
+                  label: 'System DFD Simulator',
+                  count: SYSTEM_DFD_PATTERNS.length,
+                },
+                {
+                  id: 'db-dfd',
+                  label: 'DB DFD & Animations',
+                  count: VISUAL_FLOW_SCENARIOS.length,
+                },
+                { id: 'animations', label: 'System Animations' },
+              ],
             },
             {
-              id: 'llm-internals',
-              label: 'ChatGPT, Gemini & Claude Internals',
-              count: FRONTIER_LLM_PLATFORMS.length,
+              id: 'real-world',
+              label: 'Real-World Systems',
+              shortLabel: 'Real-World',
+              items: [
+                {
+                  id: 'real-world-interview',
+                  label: 'Blueprints & Mock Interview',
+                  count: REAL_WORLD_SYSTEM_BLUEPRINTS.length,
+                },
+                {
+                  id: 'senior-15-apps',
+                  label: '15 Senior Architectures',
+                  count: 15,
+                },
+                {
+                  id: 'case-studies-30',
+                  label: '30 Case Studies',
+                  count: THIRTY_CASE_STUDIES.length,
+                },
+                {
+                  id: 'bookmyshow-lab',
+                  label: 'BookMyShow Lab',
+                  count: 16,
+                },
+              ],
             },
             {
-              id: 'real-world-interview',
-              label: 'Real-World Blueprints & Mock Interview',
-              count: REAL_WORLD_SYSTEM_BLUEPRINTS.length,
+              id: 'labs',
+              label: 'Interactive Labs',
+              shortLabel: 'Labs',
+              items: [
+                { id: 'playground', label: 'Live Traffic Playground' },
+                { id: 'builder', label: 'Tier Estimator' },
+                { id: 'probabilistic', label: 'Probabilistic Lab' },
+              ],
             },
             {
-              id: 'masterbook-30d',
-              label: '30-Day Backend Masterbook',
-              count: 30,
+              id: 'ai-llm',
+              label: 'AI & LLM Internals',
+              shortLabel: 'AI & LLM',
+              items: [
+                {
+                  id: 'llm-internals',
+                  label: 'ChatGPT, Gemini & Claude Internals',
+                  count: FRONTIER_LLM_PLATFORMS.length,
+                },
+              ],
             },
             {
-              id: 'bookmyshow-lab',
-              label: 'BookMyShow Architecture Lab',
-              count: 16,
+              id: 'guides',
+              label: 'Guides & Academy',
+              shortLabel: 'Guides',
+              items: [
+                {
+                  id: 'senior-core-playbook',
+                  label: 'Core & 45-Min Playbook',
+                  count: 12,
+                },
+                { id: 'academy', label: 'Deep Academy' },
+                { id: 'handbook', label: 'Learning Handbook (30 Ch)' },
+                {
+                  id: 'masterbook-30d',
+                  label: '30-Day Backend Masterbook',
+                  count: 30,
+                },
+                { id: 'roadmap', label: 'Master Roadmap & Algos' },
+              ],
             },
-            {
-              id: 'case-studies-30',
-              label: '30 Real-World Case Studies',
-              count: THIRTY_CASE_STUDIES.length,
-            },
-            {
-              id: 'cloud-fintech-blueprints',
-              label: 'AWS/GCP · NSE/BSE · Banking · UPI',
-              count: 5,
-            },
-            {
-              id: 'internet-search-ai',
-              label: 'Internet · AI Search · Browser CRP',
-              count: 5,
-            },
-            {
-              id: 'networking-lan-wan-vpn',
-              label: 'Networking · LAN · WAN · VPN',
-              count: 8,
-            },
-            { id: 'dfd-simulator', label: 'System DFD Simulator', count: SYSTEM_DFD_PATTERNS.length },
-            { id: 'playground', label: 'Live Traffic Playground' },
-            { id: 'db-dfd', label: 'DB DFD & Animations', count: VISUAL_FLOW_SCENARIOS.length },
-            { id: 'roadmap', label: 'Master Roadmap & Algos' },
-            { id: 'builder', label: 'Tier Estimator' },
-            { id: 'animations', label: 'System Animations' },
-            { id: 'probabilistic', label: 'Probabilistic Lab' },
-            { id: 'academy', label: 'Deep Academy' },
-            { id: 'handbook', label: 'Learning Handbook (30 Ch)' },
-            { id: 'senior-core-playbook', label: 'Core & Interview Guide', count: 12 },
-            { id: 'senior-15-apps', label: '15 Real-World Architectures', count: 15 },
           ]}
         />
 

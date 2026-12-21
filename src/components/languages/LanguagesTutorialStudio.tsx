@@ -3,7 +3,6 @@ import {
   Activity,
   ArrowLeftRight,
   BookOpen,
-  Cloud,
   Code2,
   Cpu,
   GitBranch,
@@ -35,8 +34,8 @@ import { MULTITHREADING_CONCURRENCY_SCENARIOS } from '../../data/multithreadingC
 import { useAccountState } from '../../hooks/useAccountState';
 import { withStudioBoundary } from '../hoc';
 import { SegmentedTabBar } from '../ui';
+import { GroupedTabNavigator } from '../shared/GroupedTabNavigator';
 import { JAVA_PYTHON_MASTERY_LESSONS } from '../../data/javaPythonCodingMasteryData';
-import { CLOUD_DEV_CHAPTERS } from '../../data/dockerK8sCloudDevTutorialData';
 import { JavaPythonCodingMasteryTrack } from './JavaPythonCodingMasteryTrack';
 import { JavaToPythonThinkingLab } from './JavaToPythonThinkingLab';
 import { VersionEvolutionPlayground } from './VersionEvolutionPlayground';
@@ -397,116 +396,140 @@ export function LanguagesTutorialStudio() {
         </div>
 
         {/* Workspace Navigation + Global Language Track Filter */}
-        <div className="pt-1 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <SegmentedTabBar<LangStudioTab>
-            ariaLabel="Languages Studio workspaces"
+        <div className="pt-1 flex flex-col gap-3">
+          <GroupedTabNavigator<LangStudioTab>
+            ariaLabel="Languages Studio categories"
             activeTab={activeTab}
             onChange={setActiveTab}
-            wrap
-            tabs={[
+            groups={[
               {
-                id: 'coding-mastery',
-                label: 'Basics to Advanced Coding',
-                shortLabel: 'Coding Track',
-                count: JAVA_PYTHON_MASTERY_LESSONS.length,
+                id: 'learn-syntax',
+                label: 'Learn & Syntax',
+                shortLabel: 'Learn',
                 icon: GraduationCap,
+                items: [
+                  {
+                    id: 'coding-mastery',
+                    label: 'Basics to Advanced',
+                    shortLabel: 'Basics',
+                    count: JAVA_PYTHON_MASTERY_LESSONS.length,
+                    icon: GraduationCap,
+                  },
+                  {
+                    id: 'java-to-python',
+                    label: 'Think Python from Java',
+                    shortLabel: 'Java → Py',
+                    count: JAVA_TO_PYTHON_MODULES.length,
+                    icon: ArrowLeftRight,
+                  },
+                  {
+                    id: 'version-evolution',
+                    label: 'Version Evolution',
+                    shortLabel: 'Versions',
+                    count: VERSION_EVOLUTION_TOPICS.length,
+                    icon: History,
+                  },
+                  {
+                    id: 'concepts',
+                    label: 'Simple English Concepts',
+                    shortLabel: 'Concepts',
+                    count: LANGUAGE_CONCEPTS.length,
+                    icon: BookOpen,
+                  },
+                ],
               },
               {
-                id: 'java-to-python',
-                label: 'Think Python from Java',
-                shortLabel: 'Java -> Python',
-                count: JAVA_TO_PYTHON_MODULES.length,
-                icon: ArrowLeftRight,
-              },
-              {
-                id: 'version-evolution',
-                label: 'Version Evolution & Goals',
-                shortLabel: 'Version Diff',
-                count: VERSION_EVOLUTION_TOPICS.length,
-                icon: History,
-              },
-              {
-                id: 'concurrent-visualizer',
-                label: 'Concurrent Execution Visualizer',
-                shortLabel: 'Lifecycle Viz',
-                count: 5,
-                icon: Workflow,
-              },
-              {
-                id: 'concurrency-playground',
-                label: 'Concurrency Playground',
-                shortLabel: 'DnD Blocks',
-                count: 3,
-                icon: Lock,
-              },
-              {
-                id: 'thread-telemetry',
-                label: 'Live Thread Telemetry',
-                shortLabel: 'Threads Live',
-                count: MULTITHREADING_CONCURRENCY_SCENARIOS.length,
-                icon: Activity,
-              },
-              {
-                id: 'docker-k8s-cloud',
-                label: 'Docker · K8s · AWS · GCP',
-                shortLabel: 'Cloud & K8s',
-                count: CLOUD_DEV_CHAPTERS.length,
-                icon: Cloud,
-              },
-              {
-                id: 'oop-custom-ds',
-                label: 'Zero-to-Pro OOP & Custom DS',
-                shortLabel: 'OOP & Custom DS',
-                count: OOP_CODING_MODULES.length + CUSTOM_DS_BLUEPRINTS.length,
+                id: 'oop-ds',
+                label: 'OOP & Custom DS',
+                shortLabel: 'OOP & DS',
                 icon: Layers,
+                items: [
+                  {
+                    id: 'oop-custom-ds',
+                    label: 'Zero-to-Pro OOP & DS',
+                    shortLabel: 'OOP & DS',
+                    count: OOP_CODING_MODULES.length + CUSTOM_DS_BLUEPRINTS.length,
+                    icon: Layers,
+                  },
+                  {
+                    id: 'java-toolkit-custom-ds',
+                    label: 'Java Toolkit & 12 Custom DS',
+                    shortLabel: 'Java Toolkit',
+                    count: 18,
+                    icon: Layers,
+                  },
+                ],
               },
               {
-                id: 'concurrency-exceptions',
-                label: 'Exceptions, Futures & Concurrency',
-                shortLabel: 'Futures & Sync',
-                count: LANG_CONCURRENCY_EXCEPTIONS_MODULES.length,
-                icon: GitBranch,
-              },
-              {
-                id: 'visual-dfd',
-                label: 'Visual DFD & Lifecycles',
-                shortLabel: 'Animations',
-                count: LANGUAGE_VISUAL_FLOWS.length,
-                icon: PlayCircle,
-              },
-              {
-                id: 'collections-concurrency',
-                label: 'Collections & Threads Lab',
-                shortLabel: 'Playground',
+                id: 'concurrency',
+                label: 'Concurrency & Runtime',
+                shortLabel: 'Concurrency',
                 icon: Cpu,
+                items: [
+                  {
+                    id: 'concurrent-visualizer',
+                    label: 'Execution Visualizer',
+                    shortLabel: 'Visualizer',
+                    count: 5,
+                    icon: Workflow,
+                  },
+                  {
+                    id: 'concurrency-playground',
+                    label: 'Concurrency Playground',
+                    shortLabel: 'Playground',
+                    count: 3,
+                    icon: Lock,
+                  },
+                  {
+                    id: 'thread-telemetry',
+                    label: 'Live Thread Telemetry',
+                    shortLabel: 'Threads',
+                    count: MULTITHREADING_CONCURRENCY_SCENARIOS.length,
+                    icon: Activity,
+                  },
+                  {
+                    id: 'concurrency-exceptions',
+                    label: 'Exceptions & Futures',
+                    shortLabel: 'Futures',
+                    count: LANG_CONCURRENCY_EXCEPTIONS_MODULES.length,
+                    icon: GitBranch,
+                  },
+                  {
+                    id: 'collections-concurrency',
+                    label: 'Collections & Threads Lab',
+                    shortLabel: 'Collections',
+                    icon: Cpu,
+                  },
+                ],
               },
               {
-                id: 'concepts',
-                label: 'Simple English Concepts',
-                shortLabel: 'Concepts',
-                count: LANGUAGE_CONCEPTS.length,
-                icon: BookOpen,
-              },
-              {
-                id: 'practice',
-                label: 'Translator & Practice Lab',
+                id: 'visuals-practice',
+                label: 'Visuals & Practice',
                 shortLabel: 'Practice',
-                count: completedPracticeIds.length,
                 icon: Code2,
-              },
-              {
-                id: 'quiz',
-                label: 'Mastery Quiz',
-                shortLabel: 'Quiz',
-                count: solvedQuizIds.length,
-                icon: ShieldCheck,
-              },
-              {
-                id: 'java-toolkit-custom-ds',
-                label: 'Java Toolkit & Custom DS (12)',
-                shortLabel: 'Java & Custom DS',
-                count: 18,
-                icon: Layers,
+                items: [
+                  {
+                    id: 'visual-dfd',
+                    label: 'Visual DFD & Lifecycles',
+                    shortLabel: 'Animations',
+                    count: LANGUAGE_VISUAL_FLOWS.length,
+                    icon: PlayCircle,
+                  },
+                  {
+                    id: 'practice',
+                    label: 'Translator & Practice Lab',
+                    shortLabel: 'Practice',
+                    count: completedPracticeIds.length,
+                    icon: Code2,
+                  },
+                  {
+                    id: 'quiz',
+                    label: 'Mastery Quiz',
+                    shortLabel: 'Quiz',
+                    count: solvedQuizIds.length,
+                    icon: ShieldCheck,
+                  },
+                ],
               },
             ]}
           />

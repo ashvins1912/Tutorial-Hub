@@ -35,6 +35,7 @@ import { LineByLineCodeStudio } from './shared/LineByLineCodeStudio';
 import { Patterns20KarumanchiLab } from './shared/Patterns20KarumanchiLab';
 import { InlineDesiMentalModelBanner } from './shared/InlineDesiMentalModelBanner';
 import { SeniorGuideTopicBanner } from './shared/SeniorGuideEnhancementBanner';
+import { DSA_DOMAIN_BY_ID, getDomainForPattern28 } from '../data/dsaTaxonomy';
 import {
   findGuideProblemByTitle,
   getGuideTopicForPattern28,
@@ -387,11 +388,11 @@ export const Patterns28RoadmapView: React.FC<Patterns28RoadmapViewProps> = ({
           activeTab={subView}
           onChange={setSubView}
           tabs={[
-            { id: 'roadmap', label: '28-Pattern Explorer', icon: Layers },
-            { id: 'lineByLine', label: '20 Patterns · Line-by-Line', count: 20, icon: BookOpen },
-            { id: 'compact28', label: 'Compact 28 Revision List', icon: ListChecks },
-            { id: 'custom', label: 'My Custom Problems', count: customProblems.length, icon: FileText },
-            { id: 'templates', label: 'Trickiest Templates', count: templates.length, icon: Code2 },
+            { id: 'roadmap', label: '28 Patterns', icon: Layers },
+            { id: 'lineByLine', label: '20 Line-by-Line', count: 20, icon: BookOpen },
+            { id: 'compact28', label: 'Compact 28', icon: ListChecks },
+            { id: 'custom', label: 'Custom', count: customProblems.length, icon: FileText },
+            { id: 'templates', label: 'Templates', count: templates.length, icon: Code2 },
           ]}
         />
 
@@ -581,6 +582,16 @@ export const Patterns28RoadmapView: React.FC<Patterns28RoadmapViewProps> = ({
                   <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                     {activePattern.summary}
                   </p>
+                  {(() => {
+                    const domainId = getDomainForPattern28(activePattern.id);
+                    if (!domainId) return null;
+                    const domainDef = DSA_DOMAIN_BY_ID[domainId];
+                    return (
+                      <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
+                        Domain: {domainDef.label} · {domainDef.curriculumTopicIds.length} curriculum tracks · {domainDef.algorithmCategories.length} algo categories · {domainDef.lineByLinePatternIds.length} line-by-line · {domainDef.guideTopicIds.length} guide chapters
+                      </p>
+                    );
+                  })()}
                 </div>
 
                 {templateByPatternId.has(activePattern.id) && (

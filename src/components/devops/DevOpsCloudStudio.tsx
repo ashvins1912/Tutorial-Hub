@@ -28,6 +28,7 @@ import {
 } from '../../data/devopsMasterclassBlueprints';
 import { withStudioBoundary } from '../hoc';
 import { CopyButton, SegmentedTabBar } from '../ui';
+import { GroupedTabNavigator } from '../shared/GroupedTabNavigator';
 import { DevOpsInteractiveSimulators } from './DevOpsInteractiveSimulators';
 import { DevOpsVisualPlayground } from './DevOpsVisualPlayground';
 import { FramerCicdPacketAnimator } from './FramerCicdPacketAnimator';
@@ -689,31 +690,61 @@ const DevOpsCloudStudioInner: React.FC = () => {
       </div>
 
       {/* Primary Studio Navigation */}
-      <SegmentedTabBar
-        ariaLabel="DevOps and Cloud Studio Sections"
+      <GroupedTabNavigator<StudioTab>
+        ariaLabel="DevOps and Cloud Studio categories"
         activeTab={activeTab}
         onChange={setActiveTab}
-        tabs={[
+        groups={[
           {
-            id: 'cloud-fintech-blueprints',
-            label: 'AWS/GCP · NSE/BSE · Banking · UPI',
+            id: 'cloud-containers',
+            label: 'Cloud & Containers',
+            shortLabel: 'Cloud',
+            items: [
+              {
+                id: 'cloud-fintech-blueprints',
+                label: 'AWS/GCP & Fintech Blueprints',
+                shortLabel: 'Cloud Blueprints',
+              },
+              { id: 'dev-tutorials', label: 'Docker · K8s · AWS · GCP' },
+              {
+                id: 'docker-handbook',
+                label: 'Docker Handbook & Process Lab',
+                shortLabel: 'Docker Lab',
+              },
+            ],
           },
           {
-            id: 'networking-lan-wan-vpn',
-            label: 'Networking · LAN · WAN · VPN',
+            id: 'delivery-rollouts',
+            label: 'Delivery & Rollouts',
+            shortLabel: 'Delivery',
+            items: [
+              { id: 'sdlc-pipeline', label: 'SDLC Pipeline', count: 6 },
+              { id: 'rollouts-envs', label: 'Environments & Rollouts' },
+              { id: 'cloud-vs-onprem', label: 'Cloud vs In-House' },
+            ],
           },
-          { id: 'dev-tutorials', label: 'Docker · K8s · AWS · GCP' },
-          { id: 'docker-handbook', label: 'Docker Handbook & Process/Thread Lab' },
           {
-            id: 'deep-visual-gaps',
-            label: `Cloud & K8s Deep Visual Lab (${DEVOPS_CLOUD_DEEP_TOPICS.length})`,
+            id: 'visuals-dfds',
+            label: 'Visuals & DFDs',
+            shortLabel: 'DFDs',
+            items: [
+              { id: 'master-dfds', label: 'Master DFDs & Engine' },
+              {
+                id: 'deep-visual-gaps',
+                label: 'Cloud & K8s Deep Visual Lab',
+                count: DEVOPS_CLOUD_DEEP_TOPICS.length,
+              },
+            ],
           },
-          { id: 'playground', label: 'Virtual Playground' },
-          { id: 'simulators', label: '5 Live Simulators & CLI' },
-          { id: 'sdlc-pipeline', label: 'Sec 1: SDLC Pipeline (6)' },
-          { id: 'rollouts-envs', label: 'Sec 2-3: Envs & Rollouts' },
-          { id: 'cloud-vs-onprem', label: 'Sec 4: Cloud vs In-House' },
-          { id: 'master-dfds', label: 'Sec 5-6: DFDs & Engine' },
+          {
+            id: 'interactive-labs',
+            label: 'Interactive Labs',
+            shortLabel: 'Labs',
+            items: [
+              { id: 'playground', label: 'Virtual Playground' },
+              { id: 'simulators', label: '5 Live Simulators & CLI' },
+            ],
+          },
         ]}
       />
 

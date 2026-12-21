@@ -741,15 +741,14 @@ export default function App() {
                     <>
                       <SegmentedTabBar
                         ariaLabel="Topic Bank sheets"
-                        activeTab={bankSubTab}
+                        activeTab={bankSubTab === 'skilltree' ? null : bankSubTab}
                         onChange={setBankSubTab}
                         tabs={[
-                          { id: 'patterns28', label: '28-Pattern Roadmap' },
-                          { id: 'product-master', label: 'Product Co. 75 & Master 95' },
-                          { id: 'bigtech48', label: 'Topic & Company Bank (48)' },
-                          { id: 'highroi45', label: '45 High-ROI Sheet' },
-                          { id: 'skilltree', label: 'Noob-to-Pro Skill Tree' },
-                          { id: 'senior-guide', label: 'Complete Mastery Guide (20+450)' },
+                          { id: 'patterns28', label: '28-Pattern Roadmap', shortLabel: '28 Patterns' },
+                          { id: 'product-master', label: 'Product 75 & Master 95', shortLabel: 'Master 95' },
+                          { id: 'bigtech48', label: 'Topic & Company (48)', shortLabel: 'Company 48' },
+                          { id: 'highroi45', label: '45 High-ROI Sheet', shortLabel: 'High-ROI 45' },
+                          { id: 'senior-guide', label: 'Mastery Guide (20+450)', shortLabel: 'Guide 450' },
                         ]}
                       />
                       {bankSubTab === 'patterns28' && (

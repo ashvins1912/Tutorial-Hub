@@ -9,7 +9,6 @@ import {
   Database,
   GitBranch,
   Layers,
-  Lock,
   PlayCircle,
   Scale,
   ShieldAlert,
@@ -37,7 +36,7 @@ import { DB_NAMED_ALGORITHMS } from '../../data/dbNamedAlgorithmsArchitectureDat
 import { DB_DEEP_GAP_VISUAL_TOPICS } from '../../data/dbDeepGapVisualTopicsData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { withStudioBoundary } from '../hoc';
-import { SegmentedTabBar } from '../ui';
+import { GroupedTabNavigator } from '../shared/GroupedTabNavigator';
 import { DbNamedAlgorithmsMermaidLab } from './DbNamedAlgorithmsMermaidLab';
 import { DbDeepGapsVisualLab } from './DbDeepGapsVisualLab';
 import { DataEngAndAiDatabasesLab } from './DataEngAndAiDatabasesLab';
@@ -405,137 +404,169 @@ export function DatabaseInternalsStudio() {
         )}
 
         <div className="pt-1">
-          <SegmentedTabBar<DbStudioTab>
-            ariaLabel="Database Internals Studio workspaces"
+          <GroupedTabNavigator<DbStudioTab>
+            ariaLabel="Database Internals Studio categories"
             activeTab={activeTab}
             onChange={setActiveTab}
-            wrap
-            tabs={[
+            groups={[
               {
-                id: 'db-algorithms-mermaid',
-                label: 'Named Algorithms & Mermaid Flows',
-                shortLabel: 'DB Algos & Mermaid',
-                count: DB_NAMED_ALGORITHMS.length,
-                icon: GitBranch,
-              },
-              {
-                id: 'db-deep-gaps',
-                label: 'Production Deep Gaps & Animations',
-                shortLabel: 'DB Deep Gaps',
-                count: DB_DEEP_GAP_VISUAL_TOPICS.length,
-                icon: PlayCircle,
-              },
-              {
-                id: 'vector-search',
-                label: 'Vector Search (HNSW & IVF)',
-                shortLabel: 'HNSW / IVF',
-                icon: Target,
-              },
-              {
-                id: 'locking-sim',
-                label: 'Optimistic vs Pessimistic Locks',
-                shortLabel: 'Locking Sim',
-                icon: Lock,
-              },
-              {
-                id: 'arch-comparison',
-                label: 'Architecture Comparison',
-                shortLabel: 'OLTP vs OLAP',
-                icon: Scale,
-              },
-              {
-                id: 'data-eng-ai-db',
-                label: 'Cursors, Data Eng & AI DBs',
-                shortLabel: 'DE & AI DBs',
-                count: DATA_ENG_AI_DB_TOPICS.length,
-                icon: Brain,
-              },
-              {
-                id: 'db-complete-academy',
-                label: 'Views, Triggers, NoSQL & Schema Design',
-                shortLabel: 'DB & Schema',
-                count:
-                  DB_OBJECT_AND_ASSOC_MODULES.length +
-                  SQL_PROGRESSIVE_SCENARIOS.length +
-                  DB_SCHEMA_DESIGN_TECHNIQUES.length,
-                icon: Layers,
-              },
-              {
-                id: 'visual-dfd',
-                label: 'Visual DFD & Animations',
-                shortLabel: 'Visual DFD',
-                count: VISUAL_FLOW_SCENARIOS.length,
-                icon: PlayCircle,
-              },
-              {
-                id: 'sql-basics',
-                label: 'SQL Basics & Syntax Lab',
-                shortLabel: 'SQL Basics',
+                id: 'sql-playbook',
+                label: 'SQL & Playbook',
+                shortLabel: 'SQL',
                 icon: Database,
+                items: [
+                  {
+                    id: 'sql-basics',
+                    label: 'SQL Basics & Syntax Lab',
+                    shortLabel: 'Basics',
+                    icon: Database,
+                  },
+                  {
+                    id: 'sql-intelligence',
+                    label: 'SQL Joins, Fns & Optimizer',
+                    shortLabel: 'Joins & Fns',
+                    icon: Cpu,
+                  },
+                  {
+                    id: 'explain',
+                    label: 'EXPLAIN & NoSQL',
+                    shortLabel: 'EXPLAIN',
+                    icon: Terminal,
+                  },
+                  {
+                    id: 'taxonomy-sql',
+                    label: 'Taxonomy, SQL & Sharding',
+                    shortLabel: 'Sharding',
+                    icon: Compass,
+                  },
+                  {
+                    id: 'db-sql-playbook',
+                    label: '10-Yr SQL Playbook',
+                    shortLabel: 'Playbook',
+                    count: 29,
+                    icon: BookOpen,
+                  },
+                ],
               },
               {
-                id: 'sql-intelligence',
-                label: 'SQL Joins, Fns & Optimizer',
-                shortLabel: 'SQL Intel',
-                icon: Cpu,
-              },
-              {
-                id: 'live-labs',
-                label: 'Deadlock, PITR & RLS',
-                shortLabel: 'Deadlock/PITR/RLS',
+                id: 'storage-algos',
+                label: 'Storage & Algorithms',
+                shortLabel: 'Algorithms',
                 icon: GitBranch,
+                items: [
+                  {
+                    id: 'db-algorithms-mermaid',
+                    label: 'Named Algorithms & Mermaid',
+                    shortLabel: 'DB Algos',
+                    count: DB_NAMED_ALGORITHMS.length,
+                    icon: GitBranch,
+                  },
+                  {
+                    id: 'vector-search',
+                    label: 'Vector Search (HNSW & IVF)',
+                    shortLabel: 'HNSW / IVF',
+                    icon: Target,
+                  },
+                  {
+                    id: 'visual-dfd',
+                    label: 'Visual DFD & Animations',
+                    shortLabel: 'Visual DFD',
+                    count: VISUAL_FLOW_SCENARIOS.length,
+                    icon: PlayCircle,
+                  },
+                  {
+                    id: 'concepts',
+                    label: 'Concepts & Algorithms',
+                    shortLabel: 'Concepts',
+                    count: ARCHITECT_CONCEPTS.length,
+                    icon: BookOpen,
+                  },
+                ],
               },
               {
-                id: 'taxonomy-sql',
-                label: 'Taxonomy, SQL & Sharding',
-                shortLabel: 'SQL & Tax.',
-                icon: Compass,
+                id: 'architecture',
+                label: 'Architecture & Schema',
+                shortLabel: 'Schema',
+                icon: Layers,
+                items: [
+                  {
+                    id: 'arch-comparison',
+                    label: 'OLTP vs OLAP',
+                    icon: Scale,
+                  },
+                  {
+                    id: 'db-complete-academy',
+                    label: 'Views, Triggers & Schema',
+                    shortLabel: 'DB & Schema',
+                    count:
+                      DB_OBJECT_AND_ASSOC_MODULES.length +
+                      SQL_PROGRESSIVE_SCENARIOS.length +
+                      DB_SCHEMA_DESIGN_TECHNIQUES.length,
+                    icon: Layers,
+                  },
+                  {
+                    id: 'data-eng-ai-db',
+                    label: 'Cursors, Data Eng & AI DBs',
+                    shortLabel: 'DE & AI DBs',
+                    count: DATA_ENG_AI_DB_TOPICS.length,
+                    icon: Brain,
+                  },
+                ],
               },
               {
-                id: 'concepts',
-                label: 'Concepts & Algorithms',
-                shortLabel: 'Concepts',
-                count: ARCHITECT_CONCEPTS.length,
-                icon: BookOpen,
-              },
-              {
-                id: 'practice',
-                label: 'Practice Lab',
-                shortLabel: 'Practice',
-                count: completedPracticeIds.length,
+                id: 'labs',
+                label: 'Hands-On Labs',
+                shortLabel: 'Labs',
                 icon: Code2,
+                items: [
+                  {
+                    id: 'live-labs',
+                    label: 'Deadlock, PITR & RLS',
+                    shortLabel: 'Deadlock/PITR',
+                    icon: GitBranch,
+                  },
+                  {
+                    id: 'engine',
+                    label: 'SQL Optimizer & Engine',
+                    shortLabel: 'Optimizer',
+                    icon: Cpu,
+                  },
+                  {
+                    id: 'practice',
+                    label: 'Practice Lab',
+                    shortLabel: 'Practice',
+                    count: completedPracticeIds.length,
+                    icon: Code2,
+                  },
+                  {
+                    id: 'db-deep-gaps',
+                    label: 'Production Deep Gaps',
+                    shortLabel: 'Deep Gaps',
+                    count: DB_DEEP_GAP_VISUAL_TOPICS.length,
+                    icon: PlayCircle,
+                  },
+                ],
               },
               {
-                id: 'engine',
-                label: 'SQL Optimizer & Engine',
-                shortLabel: 'Optimizer',
-                icon: Cpu,
-              },
-              {
-                id: 'explain',
-                label: 'EXPLAIN & NoSQL',
-                shortLabel: 'EXPLAIN',
-                icon: Terminal,
-              },
-              {
-                id: 'production',
-                label: 'Capacity, RLS & CDC',
-                shortLabel: 'Capacity',
-                icon: Sliders,
-              },
-              {
-                id: 'chaos-quiz',
-                label: 'Chaos Drill & Quiz',
-                shortLabel: 'Quiz',
-                count: solvedQuizIds.length + solvedOutageIds.length,
+                id: 'ops-drills',
+                label: 'Ops & Drills',
+                shortLabel: 'Ops',
                 icon: ShieldAlert,
-              },
-              {
-                id: 'db-sql-playbook',
-                label: 'DB & SQL 10-Yr Playbook',
-                shortLabel: 'SQL Playbook',
-                count: 29,
-                icon: BookOpen,
+                items: [
+                  {
+                    id: 'production',
+                    label: 'Capacity, RLS & CDC',
+                    shortLabel: 'Capacity',
+                    icon: Sliders,
+                  },
+                  {
+                    id: 'chaos-quiz',
+                    label: 'Chaos Drill & Quiz',
+                    shortLabel: 'Quiz',
+                    count: solvedQuizIds.length + solvedOutageIds.length,
+                    icon: ShieldAlert,
+                  },
+                ],
               },
             ]}
           />

@@ -19,7 +19,7 @@ import {
 import { SYSTEM_INTERNAL_BLUEPRINTS } from '../../data/runtimeAndInfraInternalsData';
 import { useAccountState } from '../../hooks/useAccountState';
 import { withStudioBoundary } from '../hoc';
-import { SegmentedTabBar } from '../ui';
+import { GroupedTabNavigator } from '../shared/GroupedTabNavigator';
 import { RuntimeAndInfraInternalsLab } from './RuntimeAndInfraInternalsLab';
 import { FullStackStoryboardAnimator } from './FullStackStoryboardAnimator';
 import { FrameworkRuntimeMatrixLab } from './FrameworkRuntimeMatrixLab';
@@ -205,77 +205,99 @@ export function FullStackSystemsStudio() {
         </div>
 
         <div className="pt-1">
-          <SegmentedTabBar<FullStackTab>
-            ariaLabel="Full-Stack Systems Studio workspaces"
+          <GroupedTabNavigator<FullStackTab>
+            ariaLabel="Full-Stack Systems Studio categories"
             activeTab={activeTab}
             onChange={setActiveTab}
-            wrap
-            tabs={[
+            groups={[
               {
-                id: 'spring-ai-2',
-                label: 'Spring AI 2.x · Boot 4 Simulator',
-                shortLabel: 'Spring AI 2.x',
-                count: 10,
-                icon: Code2,
-              },
-              {
-                id: 'networking-lan-wan-vpn',
-                label: 'Networking · LAN · WAN · VPN',
-                shortLabel: 'LAN · WAN · VPN',
-                count: 8,
+                id: 'network-request',
+                label: 'Request & Networking',
+                shortLabel: 'Network',
                 icon: Network,
+                items: [
+                  {
+                    id: 'networking-lan-wan-vpn',
+                    label: 'LAN, WAN & VPN',
+                    count: 8,
+                    icon: Network,
+                  },
+                  {
+                    id: 'internet-to-pixels',
+                    label: 'Internet to Pixels',
+                    count: 5,
+                    icon: Globe,
+                  },
+                  {
+                    id: 'storyboard',
+                    label: 'Storyboard & DFDs',
+                    shortLabel: 'Storyboard',
+                    icon: PlayCircle,
+                  },
+                ],
               },
               {
-                id: 'internet-to-pixels',
-                label: 'Internet · AI Search · Browser CRP',
-                shortLabel: 'Internet → Pixels',
-                count: 5,
-                icon: Globe,
-              },
-              {
-                id: 'internals-sim',
-                label: 'Compilers, VMs & Infra Sim',
-                shortLabel: 'Internals Sim',
-                count: SYSTEM_INTERNAL_BLUEPRINTS.length,
-                icon: Boxes,
-              },
-              {
-                id: 'jpa-node-docker',
-                label: 'JPA · Node.js · Docker · Process/Thread',
-                shortLabel: 'JPA & Runtime',
-                icon: Layers,
-              },
-              {
-                id: 'storyboard',
-                label: 'Storyboard & DFDs',
-                shortLabel: 'Storyboard',
-                icon: PlayCircle,
-              },
-              {
-                id: 'frameworks',
-                label: '10 Frameworks & VMs',
-                shortLabel: 'Frameworks',
-                count: BACKEND_FRAMEWORKS.length,
+                id: 'frameworks-runtimes',
+                label: 'Frameworks & Runtimes',
+                shortLabel: 'Runtimes',
                 icon: Server,
+                items: [
+                  {
+                    id: 'frameworks',
+                    label: '10 Frameworks & VMs',
+                    shortLabel: 'Frameworks',
+                    count: BACKEND_FRAMEWORKS.length,
+                    icon: Server,
+                  },
+                  {
+                    id: 'jpa-node-docker',
+                    label: 'JPA, Node.js & Docker',
+                    shortLabel: 'JPA & Node',
+                    icon: Layers,
+                  },
+                  {
+                    id: 'internals-sim',
+                    label: 'Compilers, VMs & Infra Sim',
+                    shortLabel: 'Internals Sim',
+                    count: SYSTEM_INTERNAL_BLUEPRINTS.length,
+                    icon: Boxes,
+                  },
+                ],
               },
               {
-                id: 'ai-gpu',
-                label: 'LLM Engines & GPU Physics',
-                shortLabel: 'LLM & GPU',
+                id: 'polyglot-gpu',
+                label: 'Polyglot & AI GPU',
+                shortLabel: 'Code & GPU',
                 icon: Cpu,
-              },
-              {
-                id: 'polyglot',
-                label: '5-Paradigm Code',
-                shortLabel: 'Polyglot',
-                icon: Code2,
+                items: [
+                  {
+                    id: 'polyglot',
+                    label: '5-Paradigm Code',
+                    shortLabel: 'Polyglot',
+                    icon: Code2,
+                  },
+                  {
+                    id: 'ai-gpu',
+                    label: 'LLM Engines & GPU Physics',
+                    shortLabel: 'LLM & GPU',
+                    icon: Cpu,
+                  },
+                ],
               },
               {
                 id: 'storage-ops',
-                label: 'Storage & SRE Diagnostics',
-                shortLabel: 'Diagnostics',
-                count: FAILURE_MODE_RUNBOOKS.length,
+                label: 'Storage & Ops',
+                shortLabel: 'Ops',
                 icon: Database,
+                items: [
+                  {
+                    id: 'storage-ops',
+                    label: 'Storage & SRE Diagnostics',
+                    shortLabel: 'Diagnostics',
+                    count: FAILURE_MODE_RUNBOOKS.length,
+                    icon: Database,
+                  },
+                ],
               },
             ]}
           />
