@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Database,
@@ -52,17 +52,29 @@ export function MultiPassIntelligencePanel({
   masterySnapshot,
   onOpenAction,
 }: MultiPassIntelligencePanelProps) {
+  const overlaySignature = useMemo(
+    () =>
+      JSON.stringify({
+        customConcepts: customConcepts.map((c) => `${c.id}:${c.title}:${c.invariantRule}`),
+        masterySnapshot,
+      }),
+    [customConcepts, masterySnapshot]
+  );
+  const lastOverlaySigRef = useRef<string>(overlaySignature);
+
   const [engine, setEngine] = useState<GenericIntelligenceEngine<GlobalSearchAction>>(() =>
     buildAppIntelligenceEngine({ customConcepts, masterySnapshot })
   );
   const [engineRevision, setEngineRevision] = useState(0);
 
-  // Re-sync engine whenever Concept Engine custom blueprints or mastery snapshot change
+  // Re-sync engine only when overlay content actually changes after initial mount
   useEffect(() => {
+    if (lastOverlaySigRef.current === overlaySignature) return;
+    lastOverlaySigRef.current = overlaySignature;
     const rebuilt = buildAppIntelligenceEngine({ customConcepts, masterySnapshot });
     setEngine(rebuilt);
     setEngineRevision((r) => r + 1);
-  }, [customConcepts, masterySnapshot]);
+  }, [overlaySignature, customConcepts, masterySnapshot]);
 
   const [queryInput, setQueryInput] = useState('double payment idempotent');
   const [activeQuery, setActiveQuery] = useState('double payment idempotent');
@@ -205,16 +217,16 @@ export function MultiPassIntelligencePanel({
               Combines NLP transforms, CAG context cache, BM25/TF-IDF + N-Gram fuzzy search, Knowledge Graph PageRank/PPR, KAG grounding, and RRF reliability fusion — zero LLM or external model.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-slate-600 tabular-nums dark:text-slate-300">
-            <span>{telemetry.nodeCount.toLocaleString()} nodes</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-            <span>{telemetry.edgeCount.toLocaleString()} edges</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-            <span>{telemetry.clusterCount} clusters</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-            <span>Cache {telemetry.cacheHitRatePct}%</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-            <span>{runResult.totalDurationMs.toFixed(1)} ms</span>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-slate-600 tabular-nums dark:text-slate-300">
+            <span className="whitespace-nowrap">{telemetry.nodeCount.toLocaleString()} nodes</span>
+            <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
+            <span className="whitespace-nowrap">{telemetry.edgeCount.toLocaleString()} edges</span>
+            <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
+            <span className="whitespace-nowrap">{telemetry.clusterCount} clusters</span>
+            <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
+            <span className="whitespace-nowrap">Cache {telemetry.cacheHitRatePct}%</span>
+            <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
+            <span className="whitespace-nowrap">{runResult.totalDurationMs.toFixed(1)} ms</span>
           </div>
         </div>
 
@@ -427,9 +439,16 @@ export function MultiPassIntelligencePanel({
             </p>
 
             {runResult.synthesis.coverageNotes.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                 {runResult.synthesis.coverageNotes.map((note, idx) => (
-                  <span key={idx}>{note}</span>
+                  <span key={idx} className="inline-flex items-center gap-2">
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                        ·
+                      </span>
+                    )}
+                    <span>{note}</span>
+                  </span>
                 ))}
               </div>
             )}

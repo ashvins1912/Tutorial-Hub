@@ -39,7 +39,8 @@ export class ContextAugmentedCache {
     tokenSignature: string[],
     trigrams: string[],
     corpusVersion: number,
-    enabled = true
+    enabled = true,
+    passMask?: string
   ): CagLookupResult {
     if (!enabled) {
       return {
@@ -77,6 +78,10 @@ export class ContextAugmentedCache {
 
     for (const entry of this.entries.values()) {
       if (entry.corpusVersion !== corpusVersion || entry.domain !== domain) continue;
+      if (passMask !== undefined) {
+        const entryMask = entry.passMask ?? entry.canonicalKey.split('::')[1];
+        if (entryMask !== passMask) continue;
+      }
       const triSim = jaccardSimilarity(qTriSet, new Set(entry.trigrams));
       const tokSim = jaccardSimilarity(qTokSet, new Set(entry.tokenSignature));
       const combined = Math.max(triSim, tokSim * 0.96, triSim * 0.6 + tokSim * 0.4);

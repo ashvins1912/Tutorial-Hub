@@ -215,28 +215,30 @@ export function IntelligentEngineStudio({
 
         {/* Workspace Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950">
+          <div className="flex w-full sm:w-fit items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950">
             <button
               type="button"
               onClick={() => setWorkspaceMode('intelligence')}
-              className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`flex-1 sm:flex-initial whitespace-nowrap shrink-0 rounded-md px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 workspaceMode === 'intelligence'
                   ? 'bg-white text-slate-950 shadow-xs dark:bg-slate-800 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              Multi-Pass Intelligence Engine
+              <span className="sm:hidden">Multi-Pass Engine</span>
+              <span className="hidden sm:inline">Multi-Pass Intelligence Engine</span>
             </button>
             <button
               type="button"
               onClick={() => setWorkspaceMode('concepts')}
-              className={`whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`flex-1 sm:flex-initial whitespace-nowrap shrink-0 rounded-md px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 workspaceMode === 'concepts'
                   ? 'bg-white text-slate-950 shadow-xs dark:bg-slate-800 dark:text-white'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              Visual Diagrams &amp; Drills ({engine.listAllConcepts().length})
+              <span className="sm:hidden">Diagrams &amp; Drills ({engine.listAllConcepts().length})</span>
+              <span className="hidden sm:inline">Visual Diagrams &amp; Drills ({engine.listAllConcepts().length})</span>
             </button>
           </div>
           {standaloneNotice && (

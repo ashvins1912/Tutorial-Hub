@@ -74,7 +74,7 @@ function shortLabel(title: string, maxLen = 20): string {
  */
 export function KnowledgeGraphSvg({ subgraph, onSelectNode }: KnowledgeGraphSvgProps) {
   const width = 560;
-  const height = 400;
+  const height = 440;
   const cx = width / 2;
   const cy = height / 2;
 
@@ -93,8 +93,8 @@ export function KnowledgeGraphSvg({ subgraph, onSelectNode }: KnowledgeGraphSvgP
   const positions = new Map<string, { x: number; y: number }>();
   positions.set(centerNode.id, { x: cx, y: cy });
 
-  const r1x = 190;
-  const r1y = 114;
+  const r1x = 148;
+  const r1y = 108;
   const hop1Angles: number[] = [];
   hop1Nodes.forEach((node, idx) => {
     const angle = (idx / Math.max(1, hop1Nodes.length)) * Math.PI * 2 - Math.PI / 2;
@@ -106,7 +106,7 @@ export function KnowledgeGraphSvg({ subgraph, onSelectNode }: KnowledgeGraphSvgP
   });
 
   const r2x = 224;
-  const r2y = 166;
+  const r2y = 178;
   // Find widest angular midpoints between consecutive hop-1 nodes so hop-2 boxes never cover hop-1 boxes
   const hop2AngleSlots: number[] = [];
   if (hop1Angles.length >= 2) {
@@ -127,6 +127,54 @@ export function KnowledgeGraphSvg({ subgraph, onSelectNode }: KnowledgeGraphSvgP
       y: cy + Math.sin(angle) * r2y,
     });
   });
+
+  // Deterministic box-overlap relaxation so outer rectangles never cover each other or the center
+  const getBoxSize = (id: string) => (id === centerNode.id ? { w: 132, h: 42 } : { w: 98, h: 30 });
+  const movableIds = subgraph.nodes.map((n) => n.id).filter((id) => id !== centerNode.id);
+  const gapX = 10;
+  const gapY = 8;
+  for (let pass = 0; pass < 10; pass++) {
+    for (let i = 0; i < subgraph.nodes.length; i++) {
+      for (let j = i + 1; j < subgraph.nodes.length; j++) {
+        const idA = subgraph.nodes[i].id;
+        const idB = subgraph.nodes[j].id;
+        const pA = positions.get(idA);
+        const pB = positions.get(idB);
+        if (!pA || !pB) continue;
+        const sA = getBoxSize(idA);
+        const sB = getBoxSize(idB);
+        const dx = pB.x - pA.x;
+        const dy = pB.y - pA.y;
+        const minX = (sA.w + sB.w) / 2 + gapX;
+        const minY = (sA.h + sB.h) / 2 + gapY;
+        const overlapX = minX - Math.abs(dx);
+        const overlapY = minY - Math.abs(dy);
+        if (overlapX > 0 && overlapY > 0) {
+          const pushX = overlapX < overlapY ? (dx >= 0 ? overlapX : -overlapX) * 0.55 : 0;
+          const pushY = overlapX >= overlapY ? (dy >= 0 ? overlapY : -overlapY) * 0.55 : 0;
+          if (idA !== centerNode.id && idB !== centerNode.id) {
+            pA.x -= pushX;
+            pA.y -= pushY;
+            pB.x += pushX;
+            pB.y += pushY;
+          } else if (idA === centerNode.id) {
+            pB.x += pushX * 1.8;
+            pB.y += pushY * 1.8;
+          } else {
+            pA.x -= pushX * 1.8;
+            pA.y -= pushY * 1.8;
+          }
+        }
+      }
+    }
+    for (const id of movableIds) {
+      const p = positions.get(id);
+      if (!p) continue;
+      const s = getBoxSize(id);
+      p.x = Math.max(s.w / 2 + 6, Math.min(width - s.w / 2 - 6, p.x));
+      p.y = Math.max(s.h / 2 + 6, Math.min(height - s.h / 2 - 6, p.y));
+    }
+  }
 
   return (
     <div className="space-y-2.5">
@@ -208,8 +256,7 @@ export function KnowledgeGraphSvg({ subgraph, onSelectNode }: KnowledgeGraphSvgP
             if (!pos) return null;
             const style = ROLE_STYLE[node.role];
             const isCenter = node.id === centerNode.id;
-            const boxW = isCenter ? 140 : 108;
-            const boxH = isCenter ? 44 : 34;
+            const { w: boxW, h: boxH } = getBoxSize(node.id);
             const x = Math.max(6, Math.min(width - boxW - 6, pos.x - boxW / 2));
             const y = Math.max(6, Math.min(height - boxH - 6, pos.y - boxH / 2));
 
@@ -240,15 +287,15 @@ export function KnowledgeGraphSvg({ subgraph, onSelectNode }: KnowledgeGraphSvgP
                 />
                 <text
                   x={x + boxW / 2}
-                  y={y + (isCenter ? 19 : 15)}
+                  y={y + (isCenter ? 18 : 13)}
                   textAnchor="middle"
-                  className={`${style.text} ${isCenter ? 'text-[10.5px] font-semibold' : 'text-[9px] font-medium'}`}
+                  className={`${style.text} ${isCenter ? 'text-[10.5px] font-semibold' : 'text-[8.5px] font-medium'}`}
                 >
-                  {shortLabel(node.title, isCenter ? 20 : 15)}
+                  {shortLabel(node.title, isCenter ? 19 : 14)}
                 </text>
                 <text
                   x={x + boxW / 2}
-                  y={y + (isCenter ? 34 : 27)}
+                  y={y + (isCenter ? 33 : 24)}
                   textAnchor="middle"
                   className={
                     isCenter

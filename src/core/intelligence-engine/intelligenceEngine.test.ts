@@ -239,3 +239,126 @@ test('buildAppIntelligenceEngine integrates all real app catalogs, typed edges, 
   const bpRes = engine.query('consistent hashing ring');
   assert.ok(bpRes.results.some((r) => r.node.sourceLabel === 'Concept Engine Blueprint'));
 });
+
+test('CAG L2 near-hit isolates entries by passMask so disabled passes never receive stale priors', () => {
+  const cache = new ContextAugmentedCache({ maxEntries: 10, nearHitThreshold: 0.6 });
+  cache.store({
+    canonicalKey: 'all::NCLGKRM::double|idempoten|payment',
+    domain: 'all',
+    passMask: 'NCLGKRM',
+    originalQuery: 'double payment idempotent',
+    tokenSignature: ['double', 'idempoten', 'payment'],
+    trigrams: ['dou', 'oub', 'pay', 'aym', 'ide', 'dem'],
+    topNodeIds: ['n1'],
+    priorScores: { n1: 90 },
+    anchorSummary: 'cached',
+    corpusVersion: 1,
+  });
+
+  // Same passMask -> NEAR_HIT allowed
+  const sameMask = cache.lookup(
+    'all::NCLGKRM::idempoten|payment|double',
+    'all',
+    ['idempoten', 'payment', 'double'],
+    ['dou', 'oub', 'pay', 'aym', 'ide', 'dem'],
+    1,
+    true,
+    'NCLGKRM'
+  );
+  assert.equal(sameMask.status, 'NEAR_HIT');
+
+  // Different passMask (P4 disabled) -> must MISS instead of leaking graph-ranked priors
+  const diffMask = cache.lookup(
+    'all::NCL-KRM::idempoten|payment|double',
+    'all',
+    ['idempoten', 'payment', 'double'],
+    ['dou', 'oub', 'pay', 'aym', 'ide', 'dem'],
+    1,
+    true,
+    'NCL-KRM'
+  );
+  assert.equal(diffMask.status, 'MISS');
+});
+
+test('empty query authority overview respects disabled NLP pass count and domain-scoped authority', () => {
+  const engine = new GenericIntelligenceEngine();
+  engine.registerNodes([
+    { id: 'a1', title: 'Alpha Hub', summary: 'Core node', domain: 'alpha', sourceLabel: 'S', tags: ['alpha'], baseAuthority: 10 },
+    { id: 'a2', title: 'Alpha Leaf', summary: 'Leaf node', domain: 'alpha', sourceLabel: 'S', tags: ['alpha'], baseAuthority: 2 },
+    { id: 'b1', title: 'Beta Leaf', summary: 'Isolated domain node', domain: 'beta', sourceLabel: 'S', tags: ['beta'], baseAuthority: 1 },
+  ]);
+  engine.registerEdge({ source: 'a2', target: 'a1', relation: 'links_to', weight: 4 });
+  engine.rebuildIndex();
+
+  const overview = engine.query('', {
+    domain: 'beta',
+    passes: { nlp: false, cag: false, lexicalNgram: false, knowledgeGraph: true, kag: true, reliabilityFusion: true },
+  });
+  assert.equal(overview.activePassCount, 3, 'Only enabled passes (KG, KAG, Fusion) should count as active');
+  assert.equal(overview.results.length, 1);
+  assert.equal(overview.results[0].breakdown.globalAuthorityScore, 100, 'Domain-filtered leader should normalize to 100');
+});
+
+test('VisualDiagramSynthesizer sanitizes Mermaid syntax, guards empty processes, and connects extra DFD stores', async () => {
+  const { VisualDiagramSynthesizer } = await import('../intelligent-engine/VisualDiagramSynthesizer');
+  const synth = new VisualDiagramSynthesizer();
+  const concept = {
+    id: 'test-colons',
+    title: 'Redis: LRU; Cache',
+    category: 'Systems',
+    tags: ['redis'],
+    coreMentalModel: 'Fast key:value store',
+    invariantRule: 'Keep hot keys: O(1)\nEvict oldest; always',
+    complexity: { time: 'O(1)', space: 'O(N)' },
+    visualSpec: {
+      inputs: ['get:key'],
+      processes: [],
+      dataStores: ['HashMap: idx', 'DoublyLinkedList; lru'],
+      outputs: ['val:out'],
+      decisionBranches: [{ condition: 'cache:hit', truePath: 'promote; head', falsePath: 'fetch:db' }],
+    },
+    problemGenerators: [],
+  };
+
+  const sm = synth.generateStateMachine(concept);
+  assert.equal(sm.mermaidCode.includes('Phase1'), false, 'Should not emit dangling Phase1 when processes empty');
+  assert.equal(sm.mermaidCode.includes('AdjustState --> InitState'), true);
+
+  const seq = synth.generateDataStructureTrace(concept);
+  assert.equal(seq.mermaidCode.includes('participant Store as HashMap - idx'), true);
+  assert.equal(seq.mermaidCode.includes('\nEvict'), false, 'Newlines must be stripped from Mermaid labels');
+
+  const withOneProc = { ...concept, visualSpec: { ...concept.visualSpec, processes: ['Lookup'] } };
+  const dfd = synth.generateDataFlowDiagram(withOneProc);
+  assert.equal(dfd.mermaidCode.includes('P0 <-->|Read/Write State| DS1'), true, 'Extra data store must connect to last process');
+});
+
+test('IntelligentLearningEngine removes stale trigrams when upgrading an existing concept', async () => {
+  const { createSeededLearningEngine } = await import('../intelligent-engine/IntelligentLearningEngine');
+  const eng = createSeededLearningEngine();
+  eng.registerCustomConceptFromSpec({
+    id: 'custom-upgradable',
+    title: 'Zephyr Quantum Router',
+    category: 'Custom',
+    tags: ['zephyrqx'],
+    coreMentalModel: 'Old text zephyrqx',
+    invariantRule: 'Old invariant',
+    complexity: { time: 'O(1)', space: 'O(1)' },
+    visualSpec: { inputs: ['a'], processes: ['b'], dataStores: ['c'], outputs: ['d'], decisionBranches: [] },
+  });
+  assert.ok(eng.findConcepts('zephyrqx').some((c) => c.id === 'custom-upgradable'));
+
+  eng.registerCustomConceptFromSpec({
+    id: 'custom-upgradable',
+    title: 'Boreal Graph Planner',
+    category: 'Custom',
+    tags: ['borealgr'],
+    coreMentalModel: 'New text borealgr',
+    invariantRule: 'New invariant',
+    complexity: { time: 'O(V+E)', space: 'O(V)' },
+    visualSpec: { inputs: ['a'], processes: ['b'], dataStores: ['c'], outputs: ['d'], decisionBranches: [] },
+  });
+  assert.equal(eng.findConcepts('zephyrqx').some((c) => c.id === 'custom-upgradable'), false, 'Old trigrams must be cleaned on upgrade');
+  assert.equal(eng.findConcepts('borealgr').some((c) => c.id === 'custom-upgradable'), true);
+});
+

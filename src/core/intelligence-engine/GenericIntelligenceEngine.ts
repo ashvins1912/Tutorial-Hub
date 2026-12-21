@@ -613,7 +613,8 @@ export class GenericIntelligenceEngine<TAction = unknown> {
       nlp.stemmedTokens,
       nlp.charTrigrams,
       this.corpusVersion,
-      passConfig.cag
+      passConfig.cag,
+      passMask
     );
     const pass2Ms = round2(nowMs() - t2);
 
@@ -1279,6 +1280,7 @@ export class GenericIntelligenceEngine<TAction = unknown> {
       this.cache.store({
         canonicalKey,
         domain,
+        passMask,
         originalQuery: rawQuery.trim(),
         tokenSignature: nlp.stemmedTokens,
         trigrams: nlp.charTrigrams,
@@ -1332,9 +1334,14 @@ export class GenericIntelligenceEngine<TAction = unknown> {
     traces: PassExecutionTrace[],
     overallStart: number
   ): IntelligenceQueryResult<TAction> {
-    const maxPr = Math.max(1e-9, ...this.graph.globalPageRank.values());
-    const ranked = Array.from(this.nodes.values())
-      .filter((n) => domain === 'all' || n.domain === domain)
+    const filteredNodes = Array.from(this.nodes.values()).filter(
+      (n) => domain === 'all' || n.domain === domain
+    );
+    const maxPr = Math.max(
+      1e-9,
+      ...filteredNodes.map((n) => this.graph.globalPageRank.get(n.id) ?? 0)
+    );
+    const ranked = filteredNodes
       .map((node) => {
         const pr = this.graph.globalPageRank.get(node.id) ?? 0;
         const auth = Math.min(100, (pr / maxPr) * 100);
@@ -1458,7 +1465,8 @@ export class GenericIntelligenceEngine<TAction = unknown> {
       results,
       subgraph,
       synthesis,
-      activePassCount: traces.length + restPasses.filter((t) => t.enabled).length,
+      activePassCount:
+        traces.filter((t) => t.enabled).length + restPasses.filter((t) => t.enabled).length,
       candidateCount: ranked.length,
     };
   }

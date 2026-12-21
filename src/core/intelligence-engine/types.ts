@@ -106,6 +106,7 @@ export type CagLookupStatus = 'EXACT_HIT' | 'NEAR_HIT' | 'MISS' | 'BYPASSED';
 export interface CagEntry {
   canonicalKey: string;
   domain: string;
+  passMask?: string;
   originalQuery: string;
   tokenSignature: string[];
   trigrams: string[];

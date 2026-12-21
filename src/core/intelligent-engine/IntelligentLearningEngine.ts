@@ -144,6 +144,7 @@ export function buildConceptNodeFromCustomSpec(spec: CustomConceptInput): Concep
 export class IntelligentLearningEngine {
   private conceptRegistry: Map<string, ConceptNode> = new Map();
   private trigramIndex: Map<string, Set<string>> = new Map();
+  private conceptTrigrams: Map<string, Set<string>> = new Map();
   private diagramSynthesizer = new VisualDiagramSynthesizer();
   private userMastery: Map<string, number> = new Map();
 
@@ -162,10 +163,22 @@ export class IntelligentLearningEngine {
   }
 
   private rebuildTrigramIndexForConcept(concept: ConceptNode): void {
+    const prevGrams = this.conceptTrigrams.get(concept.id);
+    if (prevGrams) {
+      for (const gram of prevGrams) {
+        const bucket = this.trigramIndex.get(gram);
+        if (!bucket) continue;
+        bucket.delete(concept.id);
+        if (bucket.size === 0) this.trigramIndex.delete(gram);
+      }
+    }
+
+    const nextGrams = new Set<string>();
     const searchableText = `${concept.id} ${concept.title} ${concept.category} ${concept.tags.join(' ')} ${concept.coreMentalModel} ${concept.invariantRule}`.toLowerCase();
     const padded = `  ${searchableText}  `;
     for (let i = 0; i <= padded.length - 3; i++) {
       const gram = padded.slice(i, i + 3);
+      nextGrams.add(gram);
       let bucket = this.trigramIndex.get(gram);
       if (!bucket) {
         bucket = new Set<string>();
@@ -173,6 +186,7 @@ export class IntelligentLearningEngine {
       }
       bucket.add(concept.id);
     }
+    this.conceptTrigrams.set(concept.id, nextGrams);
   }
 
   public listAllConcepts(): ConceptNode[] {

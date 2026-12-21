@@ -1,7 +1,13 @@
 import type { ConceptNode, SynthesizedDiagram } from './intelligent-engine.types';
 
 function sanitizeMermaidLabel(text: string): string {
-  return text.replace(/"/g, "'").replace(/[[\]{}]/g, (m) => `(${m})`).trim();
+  return text
+    .replace(/\r?\n/g, ' ')
+    .replace(/"/g, "'")
+    .replace(/[[\]{}]/g, (m) => `(${m})`)
+    .replace(/[;:]/g, ' -')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export class VisualDiagramSynthesizer {
@@ -108,8 +114,15 @@ export class VisualDiagramSynthesizer {
     });
 
     const lastProcIdx = Math.max(0, concept.visualSpec.processes.length - 1);
+    concept.visualSpec.dataStores.forEach((_, i) => {
+      if (i >= concept.visualSpec.processes.length && concept.visualSpec.processes.length > 0) {
+        lines.push(`  P${lastProcIdx} <-->|Read/Write State| DS${i}`);
+      }
+    });
     concept.visualSpec.outputs.forEach((_, i) => {
-      lines.push(`  P${lastProcIdx} -->|Verified Result| ExtOut${i}`);
+      if (concept.visualSpec.processes.length > 0) {
+        lines.push(`  P${lastProcIdx} -->|Verified Result| ExtOut${i}`);
+      }
     });
 
     return {
@@ -140,10 +153,11 @@ export class VisualDiagramSynthesizer {
 
     const primaryBranch = concept.visualSpec.decisionBranches[0];
     if (primaryBranch) {
+      const loopTarget = concept.visualSpec.processes.length > 0 ? 'Phase1' : 'InitState';
       lines.push(`  ${prev} --> InvariantCheck: Evaluate ${sanitizeMermaidLabel(primaryBranch.condition)}`);
       lines.push(`  InvariantCheck --> EmitResult: True (${sanitizeMermaidLabel(primaryBranch.truePath)})`);
       lines.push(`  InvariantCheck --> AdjustState: False (${sanitizeMermaidLabel(primaryBranch.falsePath)})`);
-      lines.push(`  AdjustState --> Phase1: Loop / Next iteration`);
+      lines.push(`  AdjustState --> ${loopTarget}: Loop / Next iteration`);
       lines.push(`  EmitResult --> [*]: ${sanitizeMermaidLabel(concept.visualSpec.outputs[0] ?? 'Done')}`);
     } else {
       lines.push(`  ${prev} --> [*]: Emit ${sanitizeMermaidLabel(concept.visualSpec.outputs[0] ?? 'Result')}`);
