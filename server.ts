@@ -30,6 +30,7 @@ import codeExecutionRoutes from './server/routes/codeExecutionRoutes';
 import contentBootstrapRoutes from './server/routes/contentBootstrapRoutes';
 import universalSolverRoutes from './server/routes/universalSolverRoutes';
 import systemDesignAiRoutes from './server/routes/systemDesignAiRoutes';
+import brainDrillRoutes from './server/routes/brainDrillRoutes';
 import dsaGamesAiRoutes from './server/routes/dsaGamesAiRoutes';
 import { seedPlatformContentOnStartup } from './server/db/seedPlatformContent';
 import { attachPairWebSocketServer } from './server/ws/pairRoomServer';
@@ -84,6 +85,7 @@ async function startServer() {
   app.use('/api/system-design', systemDesignAiRoutes);
 
   // AlgoForge DSA Games — Web Problem Converter & Solution Research (Google Search Grounding)
+  app.use('/api/dsa-games/brain', brainDrillRoutes);
   app.use('/api/dsa-games', dsaGamesAiRoutes);
 
   // 14-Day Company-Specific Sprint Generator & War-Room API

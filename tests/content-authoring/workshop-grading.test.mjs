@@ -1,3 +1,4 @@
+import brainRouter from '../../server/routes/brainDrillRoutes.ts';
 import { strict as assert } from 'node:assert';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
@@ -83,6 +84,7 @@ test(
       res.json({ id: req.headers.authorization.slice(7) });
     });
     app.use('/api/learning', router);
+    app.use('/api/dsa-games/brain', brainRouter);
     const server = app.listen(0, '127.0.0.1');
     t.after(() => server.close());
     await once(server, 'listening');
@@ -95,6 +97,45 @@ test(
       assert.ok(await connectMongo());
       t.after(() => mongoose.disconnect());
     }
+    const drill = (body, user = 'first') =>
+      fetch(base + '/api/dsa-games/brain', {
+        method: body ? 'POST' : 'GET',
+        headers: { Authorization: 'Bearer ' + user, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    assert.equal((await drill(undefined, 'expired')).status, 401);
+    const fresh = await (await drill()).json();
+    assert.equal(fresh.state.revision, 0);
+    const start = { revision: 0, action: { type: 'start', id: 'receipts', timed: false }, xp: 9999 };
+    const race = await Promise.all([drill(start), drill(start)]);
+    assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+    assert.equal((await drill({ revision: 1, action: { type: 'next' } })).status, 400);
+    const grade = await (
+      await drill({ revision: 1, action: { type: 'answer', values: [], ok: true } })
+    ).json();
+    assert.equal(grade.state.run.feedback.ok, false);
+    assert.equal(grade.state.xp, 0);
+    const other = await (await drill(undefined, 'second')).json();
+    assert.notEqual(other.alias, fresh.alias);
+    assert.equal(other.state.revision, 0);
+    assert.equal((await (await drill()).json()).state.revision, 2);
+    // Exercise server scoring and the public projection independently of the browser.
+    let revision = 2;
+    async function act(action) {
+      const response = await drill({ revision, action, xp: 9999 });
+      assert.equal(response.status, 200);
+      revision++;
+      return (await response.json()).state;
+    }
+    await act({ type: 'exit' });
+    await act({ type: 'start', id: 'receipts', timed: true });
+    for (const values of [[1, 3, 5], [0], [0, 1, 2, 3], [2]]) {
+      await act({ type: 'answer', values });
+      await act({ type: 'next' });
+    }
+    const board = await (await drill(undefined, 'second')).json();
+    assert.deepEqual(board.leaders, [{ alias: fresh.alias, xp: 40, streak: 1 }]);
+    assert.equal(board.state.xp, 0);
     const call = async (id, body, user = 'first') => {
       const r = await fetch(base + '/api/learning/workshops/' + id + '/' + (body ? 'grade' : 'open'), {
         method: 'POST',

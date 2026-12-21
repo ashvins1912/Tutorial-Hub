@@ -265,10 +265,10 @@
         "Bi-directional content and game deep-links"
       ],
       "knownEvidence": {
-        "mappedComponents": 16,
-        "mappedDataSources": 30,
-        "mappedApiRoutes": 1,
-        "mappedTestFiles": 6
+        "mappedComponents": 17,
+        "mappedDataSources": 32,
+        "mappedApiRoutes": 2,
+        "mappedTestFiles": 8
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",

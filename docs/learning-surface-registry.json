@@ -292,7 +292,8 @@
         "src/features/dsa-games/components/Coach.tsx",
         "src/features/dsa-games/components/MasteryMatrixView.tsx",
         "src/features/dsa-games/components/AdvancedLab.tsx",
-        "src/features/dsa-games/components/InterviewGames.tsx"
+        "src/features/dsa-games/components/InterviewGames.tsx",
+        "src/features/dsa-games/components/BrainDrill.tsx"
       ],
       "dataSources": [
         "src/features/dsa-games/data/challenges.ts",
@@ -324,10 +325,13 @@
         "src/features/dsa-games/engine/sqlExecution.ts",
         "src/features/dsa-games/engine/sql.worker.ts",
         "src/features/dsa-games/data/interviewDeck.ts",
-        "src/features/dsa-games/engine/interviewGames.ts"
+        "src/features/dsa-games/engine/interviewGames.ts",
+        "shared/brainProblems.ts",
+        "shared/brainDrill.ts"
       ],
       "apiRoutes": [
-        "server/routes/dsaGamesAiRoutes.ts"
+        "server/routes/dsaGamesAiRoutes.ts",
+        "server/routes/brainDrillRoutes.ts"
       ],
       "testFiles": [
         "src/features/dsa-games/engine/dsaGames.test.ts",
@@ -335,7 +339,9 @@
         "src/features/dsa-games/engine/coach.test.ts",
         "tests/game-coach/browser.mjs",
         "src/features/dsa-games/engine/truth.test.ts",
-        "src/features/dsa-games/engine/interviewGames.test.ts"
+        "src/features/dsa-games/engine/interviewGames.test.ts",
+        "src/features/dsa-games/engine/brainDrill.test.ts",
+        "tests/content-authoring/workshop-grading.test.mjs"
       ]
     },
     {

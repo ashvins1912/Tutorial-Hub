@@ -1,3 +1,5 @@
+import { problems } from '../../shared/brainProblems.ts';
+import { target } from '../../shared/brainDrill.ts';
 import { round } from '../../src/features/dsa-games/engine/interviewGames.ts';
 import { labs, sample } from '../../src/features/dsa-games/engine/advanced.ts';
 import { quizFor } from '../../src/features/dsa-games/engine/coach.ts';
@@ -195,11 +197,41 @@ try {
   await click(round(7, 0).cases.find((c) => c.faulty !== c.expected).input);
   await click('Review in coach');
   assert.equal(await p.getByLabel('Coach topic').inputValue(), 'algo:dijkstra-shortest-path');
+  await click('Brain Drill');
+  await click('Receipt pairs');
+  const first = problems[0];
+  for (const i of target(first)) await click(first.clue_tokens[i].text);
+  await click('Check clues');
+  await click('Next stage');
+  await click('Hash map');
+  await click('Next stage');
+  const rows = p.locator('[draggable=true]');
+  for (const [i, step] of first.logic_blocks.entries()) {
+    let pos = (await rows.allTextContents()).findIndex((t) => t.includes(step));
+    assert.ok(pos >= i);
+    while (pos > i) await click('Move step ' + (pos-- + 1) + ' up');
+  }
+  await click('Validate logic');
+  await click('Next stage');
+  await click('Forward');
+  await click('Back');
+  await click(first.bug + 1 + '. ' + first.fault);
+  await p.getByText(/Receipt pairs · 4\/4/).waitFor();
+  assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+  await click('Return to skill tree');
+  await p.reload();
+  await click('Brain Drill');
+  await p.getByRole('button', { name: '✓ Receipt pairs' }).waitFor();
+  await click('Learning Coach');
   await p.clock.install();
   await click(/Mock interview/);
   await p.clock.fastForward(301000);
   await p.getByText(/Time up/).waitFor();
   await click('Save interview');
+  await click('Brain Drill');
+  await click('5-minute warmup');
+  await p.clock.fastForward(301000);
+  await p.getByRole('button', { name: 'Start drill', exact: true }).waitFor();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
