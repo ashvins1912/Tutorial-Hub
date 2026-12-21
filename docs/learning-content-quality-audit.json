@@ -266,7 +266,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 17,
-        "mappedDataSources": 32,
+        "mappedDataSources": 34,
         "mappedApiRoutes": 2,
         "mappedTestFiles": 8
       },

@@ -1,3 +1,4 @@
+import { catalog, catalogByNode } from './brainCatalog';
 import { nodes, problems, type Problem } from './brainProblems';
 import { SPACED_REVISION_INTERVALS } from './masteryEngine';
 
@@ -58,10 +59,15 @@ export type Action =
   | { type: 'next' }
   | { type: 'exit' }
   | { type: 'boss'; node: number; pick: number };
-export const unlocked = (s: Progress, node: number) => node === 0 || s.bosses.includes(node - 1);
+export const unlocked = (s: Progress, node: number) =>
+  catalogByNode.has(node) || node === 0 || s.bosses.includes(node - 1);
 export const ready = (s: Progress, node: number) =>
-  unlocked(s, node) && problems.filter((p) => p.node === node).every((p) => s.passed.includes(p.id));
-export const lookup = (id: string) => problems.find((p) => p.id === id);
+  !!nodes[node] &&
+  unlocked(s, node) &&
+  problems.filter((p) => p.node === node).every((p) => s.passed.includes(p.id));
+const all = [...problems, ...catalog];
+const index = new Map(all.map((p) => [p.id, p]));
+export const lookup = (id: string) => index.get(id);
 export const target = (p: Problem) => p.clue_tokens.flatMap((c, i) => (c.kind === 'neutral' ? [] : [i]));
 export const firstBreak = (order: number[]) => order.findIndex((v, i) => v !== i);
 export function shuffled(length: number, seed: number) {
@@ -124,7 +130,7 @@ export function dueProblem(s: Progress, now: number) {
     .filter((r) => r.due <= now)
     .sort((a, b) => a.due - b.due)) {
     const node = lookup(r.source)?.node;
-    const family = problems.filter((p) => p.node === node && p.id !== r.source);
+    const family = all.filter((p) => p.node === node && p.id !== r.source);
     if (family.length) return family[r.step % family.length];
   }
 }
@@ -132,6 +138,8 @@ export function recommend(s: Progress, now: number, weakness: Record<string, num
   const due = dueProblem(s, now);
   if (due) return due;
   const available = problems.filter((p) => unlocked(s, p.node));
+  if (problems.every((p) => s.passed.includes(p.id)))
+    available.push(...catalog.filter((p) => !p.repairs || s.passed.includes(p.topic + '-case')));
   const priority = (p: Problem) => {
     const row = s.stats[p.id];
     const score = row ? row.hits.reduce((a, b) => a + b, 0) / (4 * row.count) : 0;
@@ -245,7 +253,7 @@ export function transition(prev: Progress, action: Action, now: number): Progres
   const values = action.values;
   requireValid(
     Array.isArray(values) &&
-      values.length <= p.clue_tokens.length &&
+      values.length <= Math.max(p.clue_tokens.length, p.logic_blocks.length) &&
       values.every(Number.isInteger) &&
       new Set(values).size === values.length,
   );
@@ -279,12 +287,15 @@ export function transition(prev: Progress, action: Action, now: number): Progres
         (values.length === p.logic_blocks.length && values.every((v) => v >= 0 && v < p.logic_blocks.length)),
     );
     const pos = firstBreak(values);
+    const library = catalogByNode.has(p.node);
     ok = pos === -1;
     detail = expired
       ? 'Study the corrected order before continuing.'
       : ok
-        ? 'Every dependency is satisfied.'
-        : 'First broken dependency at step ' +
+        ? library
+          ? 'Walkthrough reconstructed.'
+          : 'Every dependency is satisfied.'
+        : (library ? 'First difference from the walkthrough at step ' : 'First broken dependency at step ') +
           (pos + 1) +
           '. Expected “' +
           p.logic_blocks[pos] +
@@ -292,9 +303,15 @@ export function transition(prev: Progress, action: Action, now: number): Progres
           p.logic_blocks[values[pos]] +
           '”.';
   } else {
-    requireValid(expired || (values.length === 1 && values[0] >= 0 && values[0] < p.logic_blocks.length));
+    requireValid(
+      expired || (values.length === 1 && values[0] >= 0 && values[0] < (p.repairs ?? p.logic_blocks).length),
+    );
     ok = values[0] === p.bug;
-    detail = 'Line ' + (p.bug + 1) + ' · ' + p.repair;
+    detail =
+      (p.repairs ? 'Repair ' : catalogByNode.has(p.node) ? 'Faulty claim ' : 'Line ') +
+      (p.bug + 1) +
+      ' · ' +
+      p.repair;
   }
   ok = ok && !expired;
   run.marks.push(ok);

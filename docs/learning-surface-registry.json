@@ -327,7 +327,9 @@
         "src/features/dsa-games/data/interviewDeck.ts",
         "src/features/dsa-games/engine/interviewGames.ts",
         "shared/brainProblems.ts",
-        "shared/brainDrill.ts"
+        "shared/brainDrill.ts",
+        "shared/brainCases.ts",
+        "shared/brainCatalog.ts"
       ],
       "apiRoutes": [
         "server/routes/dsaGamesAiRoutes.ts",

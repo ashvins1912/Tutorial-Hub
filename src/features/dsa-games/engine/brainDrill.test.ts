@@ -1,3 +1,7 @@
+import { catalog, catalogTopics } from '../../../../shared/brainCatalog';
+import { cases } from '../../../../shared/brainCases';
+import { lookup } from '../../../../shared/brainDrill';
+import { buildRounds } from './reasoning';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -17,7 +21,7 @@ import { topics, extension } from './coach';
 const first = problems[0];
 function play(state: Progress, p: Problem, now: number, match = p.node, timed = true) {
   let s = transition(state, { type: 'start', id: p.id, timed }, now);
-  for (const values of [target(p), [match], [0, 1, 2, 3], [p.bug]]) {
+  for (const values of [target(p), [match], p.logic_blocks.map((_, i) => i), [p.bug]]) {
     s = transition(s, { type: 'answer', values }, now);
     s = transition(s, { type: 'next' }, now);
   }
@@ -94,4 +98,54 @@ test('practice is unranked and repeating a daily best does not farm points', () 
   s = play(s, first, day);
   assert.equal(s.dailyXP, 40);
   assert.equal(s.streak, 2);
+});
+
+test('library covers the exact coach catalog and every registered core exercise', () => {
+  const ids = topics
+    .filter((t) => t.track === 'DSA')
+    .map((t) => t.id)
+    .sort();
+  assert.deepEqual(catalogTopics.map((t) => t.topic).sort(), ids);
+  assert.deepEqual(Object.keys(cases).sort(), ids);
+  assert.equal(new Set(catalogTopics.map((t) => t.node)).size, 136);
+  assert.equal(catalog.length, 272);
+  const links = catalogTopics.flatMap((t) => t.links);
+  assert.equal(links.length, 168);
+  for (const t of catalogTopics) {
+    for (const link of t.links) {
+      assert.equal('pattern:' + link.patternId, t.topic);
+      assert.equal(link.url, 'https://leetcode.com/problems/' + link.slug + '/');
+    }
+    const variants = catalog.filter((p) => p.topic === t.topic);
+    assert.equal(variants.length, 2);
+    assert.notDeepEqual(variants[0].logic_blocks, variants[1].logic_blocks, t.topic);
+    const follow = extension(t.topic, 1, 50).find((f) => f.id === t.topic) ?? buildRounds(t.topic, 1)[3];
+    assert.ok(follow.answer && follow.prompt, t.topic);
+  }
+});
+test('every case and transfer can be played, graded and reviewed without campaign credit', () => {
+  for (const p of catalog) {
+    assert.equal(lookup(p.id), p);
+    assert.equal(target(p).length, 2);
+    assert.equal(new Set(p.pattern_options.map((o) => o.label)).size, 4, p.id);
+    assert.equal(new Set(p.logic_blocks).size, p.logic_blocks.length, p.id);
+    assert.ok(
+      p.visualizer_frames.length >= 2 && p.visualizer_frames.every((f) => f.caption && f.state),
+      p.id,
+    );
+    if (p.repairs) {
+      assert.equal(new Set(p.repairs).size, 4);
+      assert.equal(p.repairs[p.bug], p.repair);
+    } else assert.ok(p.logic_blocks[p.bug] && !p.logic_blocks.includes(p.fault));
+    const s = play(initial(), p, 0);
+    assert.deepEqual(s.passed, [p.id]);
+    assert.equal(s.xp, 40);
+    assert.equal(ready(s, p.node), false);
+    const miss = play(initial(), p, 0, p.pattern_options[1].id);
+    assert.equal(miss.passed.length, 0);
+    const review = recommend(miss, day);
+    assert.equal(review.topic, p.topic);
+    assert.notEqual(review.id, p.id);
+    assert.equal(play(miss, review, day).reviews[p.node].due, 3 * day);
+  }
 });

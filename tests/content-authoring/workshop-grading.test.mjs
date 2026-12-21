@@ -1,3 +1,5 @@
+import { catalog } from '../../shared/brainCatalog.ts';
+import { target } from '../../shared/brainDrill.ts';
 import brainRouter from '../../server/routes/brainDrillRoutes.ts';
 import { strict as assert } from 'node:assert';
 import { once } from 'node:events';
@@ -136,6 +138,21 @@ test(
     const board = await (await drill(undefined, 'second')).json();
     assert.deepEqual(board.leaders, [{ alias: fresh.alias, xp: 40, streak: 1 }]);
     assert.equal(board.state.xp, 0);
+    const advanced = catalog.find((p) => p.id === 'algo:fenwick-tree-bit-review');
+    await act({ type: 'start', id: advanced.id, timed: false });
+    for (const values of [
+      target(advanced),
+      [advanced.node],
+      advanced.logic_blocks.map((_, i) => i),
+      [advanced.bug],
+    ]) {
+      await act({ type: 'answer', values });
+      await act({ type: 'next' });
+    }
+    const saved = await (await drill()).json();
+    assert.deepEqual(saved.state.stats[advanced.id].hits, [1, 1, 1, 1]);
+    assert.equal(saved.state.xp, 40);
+    assert.deepEqual(saved.state.passed, ['receipts', advanced.id]);
     const call = async (id, body, user = 'first') => {
       const r = await fetch(base + '/api/learning/workshops/' + id + '/' + (body ? 'grade' : 'open'), {
         method: 'POST',

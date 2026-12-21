@@ -1,3 +1,4 @@
+import { catalog } from '../../shared/brainCatalog.ts';
 import { problems } from '../../shared/brainProblems.ts';
 import { target } from '../../shared/brainDrill.ts';
 import { round } from '../../src/features/dsa-games/engine/interviewGames.ts';
@@ -198,27 +199,40 @@ try {
   await click('Review in coach');
   assert.equal(await p.getByLabel('Coach topic').inputValue(), 'algo:dijkstra-shortest-path');
   await click('Brain Drill');
-  await click('Receipt pairs');
-  const first = problems[0];
-  for (const i of target(first)) await click(first.clue_tokens[i].text);
-  await click('Check clues');
-  await click('Next stage');
-  await click('Hash map');
-  await click('Next stage');
-  const rows = p.locator('[draggable=true]');
-  for (const [i, step] of first.logic_blocks.entries()) {
-    let pos = (await rows.allTextContents()).findIndex((t) => t.includes(step));
-    assert.ok(pos >= i);
-    while (pos > i) await click('Move step ' + (pos-- + 1) + ' up');
+  async function complete(first) {
+    for (const i of target(first)) await click(first.clue_tokens[i].text);
+    await click('Check clues');
+    await click('Next stage');
+    await click(first.pattern_options[0].label);
+    await click('Next stage');
+    const rows = p.locator('[draggable=true]');
+    for (const [i, step] of first.logic_blocks.entries()) {
+      let pos = (await rows.allTextContents()).findIndex((t) => t.includes(step));
+      assert.ok(pos >= i);
+      while (pos > i) await click('Move step ' + (pos-- + 1) + ' up');
+    }
+    await click('Validate logic');
+    await click('Next stage');
+    await click('Forward');
+    await click('Back');
+    await click(first.bug + 1 + '. ' + (first.repairs?.[first.bug] ?? first.fault));
+    await p.getByText(first.problem_meta.title + ' · 4/4').waitFor();
+    assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+    await click(first === problems[0] ? 'Return to skill tree' : 'Return to practice');
   }
-  await click('Validate logic');
-  await click('Next stage');
-  await click('Forward');
-  await click('Back');
-  await click(first.bug + 1 + '. ' + first.fault);
-  await p.getByText(/Receipt pairs · 4\/4/).waitFor();
-  assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
-  await click('Return to skill tree');
+  await click('Receipt pairs');
+  await complete(problems[0]);
+  await p.getByText('DSA practice library · 136 topics', { exact: true }).click();
+  await p.getByLabel('Search drill library').fill('Fenwick');
+  await click('Case · Fenwick Tree (BIT)');
+  await complete(catalog.find((t) => t.id === 'algo:fenwick-tree-bit-case'));
+  await p.getByText('DSA practice library · 136 topics', { exact: true }).click();
+  await p.getByLabel('Search drill library').fill('Fenwick');
+  await click('Transfer · Fenwick Tree (BIT)');
+  await complete(catalog.find((t) => t.id === 'algo:fenwick-tree-bit-review'));
+  await p.getByText('DSA practice library · 136 topics', { exact: true }).click();
+  await p.getByText(/2 \/ 272 library rounds passed/).waitFor();
+  await p.getByText('Skill tree · 1 / 15', { exact: true }).waitFor();
   await p.reload();
   await click('Brain Drill');
   await p.getByRole('button', { name: '✓ Receipt pairs' }).waitFor();

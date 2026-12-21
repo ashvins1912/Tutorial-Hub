@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 398,
+    "contentSourcePathCount": 400,
     "testSourcePathCount": 50,
-    "allRegisteredPathCount": 448
+    "allRegisteredPathCount": 450
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -752,6 +752,34 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "shared/brainCases.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "shared/brainCatalog.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
     },
     {
       "path": "shared/brainDrill.ts",
@@ -7055,9 +7083,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 398,
+    "registeredContentPathCount": 400,
     "testPathCount": 50,
-    "allPathCount": 448,
+    "allPathCount": 450,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

@@ -1,3 +1,4 @@
+import { catalog, catalogTopics, catalogByNode } from '../../../../shared/brainCatalog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Lock, Check, GripVertical } from 'lucide-react';
 import { apiFetchWithFreshSession } from '../../../lib/apiFetch';
@@ -254,6 +255,162 @@ export function BrainDrill({ accountId, profile, record, review }: Props) {
     </section>
   );
 }
+function PracticeCatalog({
+  s,
+  start,
+  now,
+  weakness,
+}: {
+  s: Progress;
+  start: (id: string) => void;
+  now: number;
+  weakness: Record<string, number>;
+}) {
+  const [search, setSearch] = useState('');
+  const [group, setGroup] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [limit, setLimit] = useState(8);
+  const passed = new Set(s.passed);
+  const entries = catalogTopics.map((t) => {
+    const ids = [t.topic + '-case', t.topic + '-review'];
+    const done = ids.filter((id) => passed.has(id)).length;
+    const review = s.reviews[t.node];
+    const due = review && review.due <= now;
+    const id = due
+      ? ids.find((k) => k !== review.source)!
+      : (ids.find((k) => !passed.has(k)) ??
+        ids[Number((s.stats[ids[0]]?.last ?? 0) > (s.stats[ids[1]]?.last ?? 0))]);
+    const stats = ids.map((k) => s.stats[k]).filter(Boolean);
+    const count = stats.reduce((sum, r) => sum + r.count, 0);
+    const score = count
+      ? Math.round((25 * stats.reduce((sum, r) => sum + r.hits.reduce((v, n) => v + n, 0), 0)) / count)
+      : null;
+    return { ...t, id, done, due, review, score };
+  });
+  const matches = entries.filter(
+    (t) =>
+      (!group || t.group === group) &&
+      (filter === 'all' || (filter === 'due' ? t.due : t.done < 2)) &&
+      [t.label, t.search, t.topic, ...t.links.map((l) => l.title)]
+        .join(' ')
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
+  function mixed() {
+    const priority = (t: (typeof entries)[number]) =>
+      (t.due ? -1000 : 0) + t.done * 200 + (t.score ?? 0) - (weakness[t.topic] ?? 0) / 2;
+    const sorted = [...matches].sort((a, b) => priority(a) - priority(b));
+    const candidates = sorted.filter((t) => priority(t) === priority(sorted[0]));
+    if (candidates.length) start(candidates[Math.floor(Math.random() * candidates.length)].id);
+  }
+  return (
+    <section className={panel + ' space-y-3'}>
+      <h3 className="text-lg font-bold">
+        DSA practice library · {entries.filter((t) => t.done).length} / {entries.length} topics passed
+      </h3>
+      <p className="text-sm">
+        Pass one round to cover a topic. Pass both to complete it. Mixed practice hides the topic and
+        prioritizes due reviews and weaker skills.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <input
+          className={btn + ' min-w-0 max-w-full bg-transparent'}
+          aria-label="Search drill library"
+          placeholder="Topic or coding problem"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setLimit(8);
+          }}
+        />
+        <select
+          aria-label="Drill category"
+          className={btn + ' max-w-full dark:bg-slate-900'}
+          value={group}
+          onChange={(e) => {
+            setGroup(e.target.value);
+            setLimit(8);
+          }}
+        >
+          <option value="">All categories</option>
+          {[...new Set(entries.map((t) => t.group))].map((g) => (
+            <option key={g}>{g}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Drill status"
+          className={btn + ' dark:bg-slate-900'}
+          value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setLimit(8);
+          }}
+        >
+          <option value="all">All topics</option>
+          <option value="todo">Incomplete</option>
+          <option value="due">Due now</option>
+        </select>
+        <button className={primary} disabled={!matches.length} onClick={mixed}>
+          Mixed practice
+        </button>
+      </div>
+      <p role="status">
+        {matches.length} topics · {entries.reduce((n, t) => n + t.done, 0)} / {catalog.length} library rounds
+        passed
+      </p>
+      <div className="grid gap-2 md:grid-cols-2">
+        {matches.slice(0, limit).map((t) => (
+          <div className={panel + ' min-w-0 space-y-2'} key={t.topic}>
+            <p className="text-xs">
+              {t.group} · {t.done}/2 {t.score !== null ? ' · ' + t.score + '% accuracy' : ''}
+            </p>
+            <h4 className="font-bold">{t.search}</h4>
+            {t.review && (
+              <p className="text-sm">
+                {t.due ? 'Review due' : 'Review ' + new Date(t.review.due).toLocaleDateString()} · Last miss ·{' '}
+                {catalogByNode.get(t.review.chosen)?.label ?? 'Timed out'}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {['-case', '-review'].map((suffix) => {
+                const id = t.topic + suffix;
+                return (
+                  <button key={id} className={btn} onClick={() => start(id)}>
+                    {passed.has(id) ? '✓ ' : ''}
+                    {suffix === '-review' ? 'Transfer' : 'Case'} · {t.label}
+                    {t.due && id === t.id ? ' · due' : ''}
+                  </button>
+                );
+              })}
+            </div>
+            {!!t.links.length && (
+              <details>
+                <summary className="cursor-pointer text-sm">Coding problems · {t.links.length}</summary>
+                {t.links.map((l) => (
+                  <a
+                    key={l.id}
+                    className="block py-1 underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={l.url}
+                  >
+                    {l.title} · {l.difficulty}
+                  </a>
+                ))}
+              </details>
+            )}
+          </div>
+        ))}
+      </div>
+      {matches.length > limit && (
+        <button className={btn} onClick={() => setLimit(limit + 8)}>
+          Show more topics
+        </button>
+      )}
+    </section>
+  );
+}
+
 function Lobby({ s, profile, send, now }: { s: Progress; profile: Profile; send: Send; now: number }) {
   const [timed, setTimed] = useState(true);
   const weakness = Object.fromEntries(
@@ -268,7 +425,9 @@ function Lobby({ s, profile, send, now }: { s: Progress; profile: Profile; send:
         <p className="text-xs font-semibold uppercase tracking-widest">
           {dueProblem(s, now) ? 'Spaced review due' : 'Recommended practice'}
         </p>
-        <h3 className="my-2 text-xl font-bold">{next.problem_meta.title}</h3>
+        <h3 className="my-2 text-xl font-bold">
+          {catalogByNode.has(next.node) ? 'Mixed DSA challenge' : next.problem_meta.title}
+        </h3>
         <p className="mb-4 text-sm">
           Find the clues, match a pattern, assemble the steps and debug the trace. Pass with a correct match
           and at least 3 of 4 stages.
@@ -300,9 +459,17 @@ function Lobby({ s, profile, send, now }: { s: Progress; profile: Profile; send:
         Timed stages give 10 XP per hit. Match in 8 seconds to build a combo worth up to 3× on the match. Only
         improvements to your daily best per problem earn more XP. Untimed stages earn no XP.
       </p>
+      <details className="group">
+        <summary className={btn + ' cursor-pointer'}>
+          DSA practice library · {catalogTopics.length} topics
+        </summary>
+        <PracticeCatalog s={s} start={start} now={now} weakness={weakness} />
+      </details>
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <div className="space-y-3">
-          <h3 className="font-bold">Skill tree · {s.passed.length} / 15</h3>
+          <h3 className="font-bold">
+            Skill tree · {problems.filter((p) => s.passed.includes(p.id)).length} / {problems.length}
+          </h3>
           {nodes.map((name, i) => {
             const open = unlocked(s, i),
               cleared = s.bosses.includes(i),
@@ -409,7 +576,7 @@ function Radar({ state }: { state: Progress }) {
         </p>
       ))}
       <p className="mt-3 text-xs">
-        All completed rounds, including practice. A dash means unattempted. Missed patterns return with new
+        Skill tree rounds only, including practice. A dash means unattempted. Missed patterns return with new
         wording on days 1, 3 and 7.
       </p>
     </div>
@@ -551,6 +718,7 @@ function Stage({
     a.splice(to, 0, item);
     setOrder(a);
   };
+  const library = catalogByNode.get(p.node);
   const hit = run.marks.filter(Boolean).length;
   const picked = feedback?.answer ?? selected;
   return (
@@ -586,8 +754,9 @@ function Stage({
       {stage === 0 ? (
         <>
           <p>
-            Select all phrases that determine the approach or constrain a valid solution. Ignore the setting
-            and output instructions.
+            {library
+              ? 'Select both technical clues. Ignore the setting and reporting requests.'
+              : 'Select all phrases that determine the approach or constrain a valid solution. Ignore the setting and output instructions.'}
           </p>
           <div className="flex flex-wrap gap-2">
             {p.clue_tokens.map(({ text }, i) => (
@@ -623,7 +792,12 @@ function Stage({
           )}
         </>
       ) : (
-        <p className={panel}>{p.clue_tokens.map((t) => t.text).join(' ')}</p>
+        <p className={panel}>
+          {p.clue_tokens
+            .filter((t) => !library || t.kind !== 'neutral')
+            .map((t) => t.text)
+            .join(library ? ' · ' : ' ')}
+        </p>
       )}
       {stage === 1 && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -648,8 +822,10 @@ function Stage({
       {stage === 2 && (
         <>
           <p>
-            Drag to reorder, or use the arrows. Put setup before its first use and updates after the
-            calculations they depend on.
+            Drag to reorder, or use the arrows.{' '}
+            {library
+              ? 'Reconstruct the lesson walkthrough in its reference order. Start with the setup, then follow the example or operations through to the result.'
+              : 'Put setup before its first use and updates after the calculations they depend on.'}
           </p>
           {(feedback ? feedback.answer : order).map((id, i) => (
             <div
@@ -703,7 +879,9 @@ function Stage({
           )}
           {feedback && !feedback.ok && (
             <div>
-              <h4 className="font-bold">Repaired sequence for the simulator</h4>
+              <h4 className="font-bold">
+                {library ? 'Reference walkthrough' : 'Repaired sequence for the simulator'}
+              </h4>
               <ol className="list-decimal pl-6">
                 {p.logic_blocks.map((v) => (
                   <li key={v}>{v}</li>
@@ -716,19 +894,22 @@ function Stage({
       {stage === 3 && (
         <>
           <p>
-            One line of the corrected sequence has been changed. Step through the faulty run, then select the
-            line responsible.
+            {p.repairs
+              ? 'Which correction addresses this claim? ' + p.fault
+              : library
+                ? 'Study the reference trace. Which numbered claim below would break the method?'
+                : 'One line of the corrected sequence has been changed. Step through the faulty run, then select the line responsible.'}
           </p>
           <Trace p={p} />
           <div className="grid gap-2">
-            {p.logic_blocks.map((v, i) => (
+            {(p.repairs ?? p.logic_blocks).map((v, i) => (
               <button
                 key={i}
                 className={btn + ' text-left ' + (feedback && i === p.bug ? 'ring-2 ring-emerald-500' : '')}
                 disabled={!!feedback}
                 onClick={() => answer([i])}
               >
-                {i + 1}. {i === p.bug ? p.fault : v}
+                {i + 1}. {!p.repairs && i === p.bug ? p.fault : v}
               </button>
             ))}
           </div>
@@ -747,6 +928,11 @@ function Stage({
                 {p.problem_meta.title} · {hit}/4 · {hit >= 3 && run.marks[1] ? 'Passed' : 'Try again'} ·{' '}
                 {p.problem_meta.complexity}
               </p>
+              {library && (
+                <p>
+                  {library.search} · {p.problem_meta.tier}
+                </p>
+              )}
               <Debrief
                 p={p}
                 score={hit * 25}
@@ -757,7 +943,7 @@ function Stage({
             </>
           )}
           <button className={primary} onClick={() => send({ type: 'next' })}>
-            {stage === 3 ? 'Return to skill tree' : 'Next stage'}
+            {stage === 3 ? (library ? 'Return to practice' : 'Return to skill tree') : 'Next stage'}
           </button>
         </div>
       )}

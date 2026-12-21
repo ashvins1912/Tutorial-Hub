@@ -60,7 +60,7 @@ function build(s: Spec) {
     visualizer_frames: s.frames.map(([state, active, caption]) => ({ state, active, caption })),
   };
 }
-export type Problem = ReturnType<typeof build>;
+export type Problem = ReturnType<typeof build> & {repairs?:string[]};
 const hash = 'pattern:hashmap-hashset-lookup',
   pair = 'pattern:two-pointers-opposite-ends',
   windowTopic = 'pattern:dynamic-sliding-window',
