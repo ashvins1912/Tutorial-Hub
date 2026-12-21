@@ -11,14 +11,15 @@ import {
   type Evidence,
   type Task,
 } from '../engine/coach';
-import { drills } from '../engine/coachDrills';
+import { switchBank, switchLevels } from '../data/patternDrills';
+import { drills, switchTasks } from '../engine/coachDrills';
 import { ReasoningLab } from './ReasoningLab';
 
 const btn =
   'rounded-lg border border-indigo-400 px-3 py-2 text-sm font-bold hover:bg-indigo-100 dark:hover:bg-indigo-950';
 const primary = 'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700';
 type RecordResult = (id: string, scores: Evidence) => void;
-type Run = { id: string; n: number; kind: 'reason' | 'drill' | 'interview'; tasks: Task[] };
+type Run = { id: string; n: number; kind: 'reason' | 'drill' | 'interview' | 'switch'; tasks: Task[] };
 export function Coach({
   profile,
   record,
@@ -36,6 +37,12 @@ export function Coach({
   const [hits, setHits] = useState<typeof topics>([]);
   const [searched, setSearched] = useState(false);
   const [run, setRun] = useState<Run>();
+  const [level, setLevel] = useState(0);
+  const [batch, setBatch] = useState(0);
+  const [turn, setTurn] = useState(0);
+  const band = switchLevels[level];
+  const start = band.start + batch * 4;
+  const examples = switchBank.slice(start, start + 4);
   const [summary, setSummary] = useState('');
   const row = profile[id];
   const n = row?.sessions ?? 0;
@@ -78,11 +85,18 @@ export function Coach({
       ) : run ? (
         <Exercise
           tasks={run.tasks}
+          examples={run.kind === 'switch' ? examples : undefined}
           timed={run.kind === 'interview'}
           finish={(results, report) => {
             for (const [key, scores] of Object.entries(results)) record(key, scores);
             setRun(undefined);
             setSummary(report);
+            if (run.kind === 'switch') {
+              const missed = run.tasks.find(t => results[t.id]?.[t.skill] === 0);
+              setId((missed ?? run.tasks[0]).id);
+              setSummary(report + (missed ? ' · Review ' + title(missed.id) : ' · Set complete'));
+              if (!missed) setBatch((batch + 1) % band.sets);
+            }
             if (run.kind === 'drill') launch(id, run.n);
           }}
         />
@@ -179,6 +193,29 @@ export function Coach({
               Practise linked game
             </button>
           </div>
+          <section className="space-y-3 rounded-xl border border-indigo-300 p-4">
+            <h3 className="font-bold">DSA · Constraint Switch</h3>
+            <p className="text-sm">Choose a strategy and predict the result for each of four problems.
+              Save to update Comparison and Application on each linked topic. A miss selects the first topic to review.</p>
+            <div className="flex flex-wrap gap-2">
+              <select aria-label="DSA difficulty" className="rounded-lg border bg-transparent p-2 dark:bg-slate-900"
+                value={level} onChange={e => { setLevel(Number(e.target.value)); setBatch(0); }}>
+                {switchLevels.map((b,i) => <option key={b.name} value={i}>{b.name}</option>)}
+              </select>
+              <select aria-label="Practice set" className="rounded-lg border bg-transparent p-2 dark:bg-slate-900"
+                value={batch} onChange={e => setBatch(Number(e.target.value))}>
+                {Array.from({length: band.sets}, (_,i) => <option value={i} key={i}>Set {i+1} of {band.sets}</option>)}
+              </select>
+              <button className={primary} onClick={() => {
+                setRun({id, n, kind:'switch', tasks:switchTasks(level,batch,turn)});
+                setTurn(turn+1);
+              }}>Play Constraint Switch</button>
+            </div>
+            <details>
+              <summary className="cursor-pointer text-sm">Coding practice · LeetCode links for this set</summary>
+              {examples.map(c => <a className="block py-1 underline" key={c.number} href={c.url} target="_blank" rel="noreferrer">{c.number} · {c.title}</a>)}
+            </details>
+          </section>
           {row && recommended && (
             <button
               className={btn}
@@ -209,10 +246,12 @@ export function Coach({
 function Exercise({
   tasks,
   timed,
+  examples,
   finish,
 }: {
   tasks: Task[];
   timed: boolean;
+  examples?: typeof switchBank;
   finish: (r: Record<string, Evidence>, report: string) => void;
 }) {
   const [end] = useState(() => Date.now() + 300000);
@@ -269,7 +308,7 @@ function Exercise({
           </details>
         ))}
         <button className={primary} onClick={save}>
-          {timed ? 'Save interview' : 'Continue to linked game'}
+          {timed ? 'Save interview' : examples ? 'Save decisions' : 'Continue to linked game'}
         </button>
       </div>
     );
@@ -311,6 +350,11 @@ function Exercise({
         <div role="status">
           <p>{answers[index] === t.answer ? 'Correct' : 'Expected · ' + t.answer}</p>
           <p>{t.why}</p>
+          {examples && index % 2 === 1 && (
+            <a className="block py-2 underline" href={examples[Math.floor(index/2)].url} target="_blank" rel="noreferrer">
+              Implement on LeetCode · {examples[Math.floor(index/2)].title}
+            </a>
+          )}
           <button className={primary} onClick={() => setIndex(index + 1)}>
             Continue
           </button>

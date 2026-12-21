@@ -1,3 +1,4 @@
+import { ALGORITHM_TUTOR_GUIDES } from '../../../data/algorithmTutorGuides';
 import {answerIndex} from './fullContentGameBuilder';
 import { subjectDrills } from '../data/subjectDrills';
 import { DSA28_PATTERNS } from '../../../data/dsa28Patterns';
@@ -14,7 +15,7 @@ import { EXTENDED_GOF_PATTERNS } from '../../../data/ood/extendedPatternsData';
 import { AI_ENGINEERING_PHASES } from '../../../data/aiEngineeringData';
 import { DESI_MENTAL_MODEL_TOPICS } from '../../../data/desiMentalModelsData';
 import { FDE_PHASES } from '../../fde-academy/fdeCurriculum';
-import { patternDrills } from '../data/patternDrills';
+import { patternDrills, patternTrace } from '../data/patternDrills';
 
 export type Round = { prompt: string; answer: string; options: string[]; why: string; rule: string };
 type Profile = {
@@ -52,7 +53,7 @@ function profiles(variant: number) {
   if(hit)return hit
   const rows: Profile[] = [];
   for (const p of DSA28_PATTERNS) {
-    const [principle, prompt, n, why] = patternDrills[p.id];
+    const [principle] = patternDrills[p.id];
     const problem = p.problems[variant % p.problems.length];
     rows.push({
       id: 'pattern:' + p.id,
@@ -63,7 +64,7 @@ function profiles(variant: number) {
       action: problem.keyIdea,
       scenario: problem.title,
       review: p.mentalModel + ' Target time ' + problem.timeComplexity + ', space ' + problem.spaceComplexity,
-      trace: [prompt, n, why],
+      trace: patternTrace(p.id, variant),
     });
   }
   for (const a of ALGORITHMS_CATALOG) {
@@ -343,19 +344,25 @@ export function buildRounds(id: string, variant = 0): Round[] {
     const [prompt, n, why] = p.trace;
     fourth = { prompt, answer: String(n), options: [], why, rule: rules[3] };
   }
+  const guide = group === 'algo' ? ALGORITHM_TUTOR_GUIDES[id.slice(5)] : undefined;
+  const twists = guide?.followUpTwists;
+  const twist = twists?.[variant % twists.length];
   return [
     first,
     second,
     third,
     fourth,
     {
-      prompt:
-        (p.scenario || p.clue) +
+      prompt: twist
+        ? p.name + ' · ' + twist.question + ' Explain the invariant, trace an example and justify time and space.'
+        : (p.scenario || p.clue) +
         ' — Explain the approach to a teammate. Change one constraint, predict the outcome and give a test that would prove you wrong.',
       options: [],
       answer: '',
       rule: rules[4],
-      why: [...new Set([p.principle, p.action, p.review])].join('\n\n'),
+      why: twist && guide
+        ? [guide.simpleAnalogy, twist.invariantShift, twist.complexityImpact].join('\n\n')
+        : [...new Set([p.principle, p.action, p.review])].join('\n\n'),
     },
   ];
 }

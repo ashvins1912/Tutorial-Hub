@@ -96,8 +96,8 @@ export function ReasoningLab({
           onStart={(v) => setRun({ ...run, v })}
           onMixed={pool.length ? startBlind : undefined}
           onComplete={onComplete}
-          onSave={(score, scores) => {
-            onResult?.(run.id, scores);
+          onSave={(score, evidence) => {
+            onResult?.(run.id, evidence);
             const updated = { ...scores, [scoreKey(run.id, run.v)]: score };
             setScores(updated);
             try {
@@ -308,7 +308,7 @@ function Session({
               className={primary}
               onClick={() => onStart((variant + 1) % (patterns.get(id)?.problems.length || 1000))}
             >
-              {problem ? 'Next problem' : 'Replay with shuffled choices'}
+              {problem ? 'Next problem' : id.startsWith('algo:') ? 'Next walkthrough' : 'Replay with shuffled choices'}
             </button>
             {onMixed && (
               <button className={button} onClick={onMixed}>

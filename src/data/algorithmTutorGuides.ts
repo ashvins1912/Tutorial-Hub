@@ -20,7 +20,7 @@ export const ALGORITHM_TUTOR_GUIDES: Record<string, AlgorithmTutorGuide> = {
   'prefix-sum-hash': {
     algorithmId: 'prefix-sum-hash',
     simpleAnalogy:
-      'Like checking a car odometer at Mile 2 and Mile 7: subtracting two running totals tells you the exact distance between them in one subtraction—even when the road goes downhill (negative numbers).',
+      'Subtract the opening bank balance from the closing balance to find the net change. Deposits add and withdrawals subtract, so the balance can fall as well as rise.',
     interviewScript30s:
       '"Because elements can be negative, sliding window monotonicity breaks. I rewrite sum(L..R) = K as prefix[R] - prefix[L-1] = K, seed {0: 1} in a HashMap, and count matching prior prefixes in O(N) time and O(N) space."',
     chooseWhen: 'Static range sums, subarray sum == K with negatives, or batch offline range additions.',
@@ -218,7 +218,7 @@ export const ALGORITHM_TUTOR_GUIDES: Record<string, AlgorithmTutorGuide> = {
       {
         question: 'What if you must find the shortest path using AT MOST K stops?',
         invariantShift: 'Track state as `(node, stopsUsed)` in Dijkstra or run K + 1 Bellman-Ford rounds over a cloned distance snapshot.',
-        complexityImpact: 'O(K · E) Bellman-Ford or O(K · E log(K · V)) state Dijkstra.',
+        complexityImpact: 'With H = K + 1 permitted edges, copying distances and scanning edges costs O(H · (V + E)) time and O(V) extra space. For nonnegative costs, indexed-heap Dijkstra on layered states takes O(H · (V + E) log(H · V + 1)) time.',
       },
       {
         question: 'How do you count the NUMBER of distinct shortest paths modulo 10^9+7?',
@@ -449,7 +449,7 @@ export const ALGORITHM_TUTOR_GUIDES: Record<string, AlgorithmTutorGuide> = {
       {
         question: 'Why must Cheapest Flights Within K Stops copy `prev = [...dist]` every round?',
         invariantShift: 'In-place updates allow a relaxed edge to chain multiple hops inside the same round, violating the <= K stops cap.',
-        complexityImpact: 'O(K · E) time, O(V) space.',
+        complexityImpact: 'K + 1 rounds each copy V distances and scan E edges. Allow O((K + 1) · (V + E)) time and O(V) extra space.',
       },
       {
         question: 'How can you terminate Bellman-Ford early in practice?',
