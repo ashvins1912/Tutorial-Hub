@@ -131,7 +131,7 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       id: 'studio:dsa-games',
       title: 'AlgoForge Games Arcade (DSA · System Design · SQL · Quiz)',
       subtitle: 'Drag-and-Drop Puzzles · 1M RPS & FDE Crisis Sims · SQL Arena · 24 Badges',
-      summary: 'Multi-mode learning game engine with 10 DSA missions, 2D/3D visualizer, web problem import, sandboxed JS Big-O judge, 15 System Design & FDE Crisis sims, 6 SQL Arena challenges, Quiz Blitz across 11 domains, scores, and 24 unlockable badges.',
+      summary: 'Multi-mode learning game engine with 300 DSA missions, 2D/3D visualizer, web problem import, sandboxed JS Big-O judge, 16 System Design & FDE Crisis sims, 6 SQL Arena challenges, Quiz Blitz across 11 domains, scores, and 24 unlockable badges.',
       studioLabel: 'Games Arcade',
       keywords: ['dsa games', 'arcade', 'puzzle', 'drag and drop', 'game', 'badge', 'score', 'code judge', 'time complexity', 'space complexity', '1m rps', 'system design crisis', 'sql arena', 'quiz blitz', 'ddl', 'dml', 'window function'],
       action: { type: 'view', view: 'dsa-games' },
@@ -150,7 +150,7 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     {
       id: 'studio:ood',
       title: 'OOPs, SOLID & Design Patterns Studio',
-      subtitle: '4 OOP Pillars, SOLID & 23 GoF Patterns',
+      subtitle: '4 OOP Pillars, SOLID & 20 GoF Patterns',
       summary: 'Interactive object-graph animations comparing anti-patterns against clean SOLID and Gang of Four design patterns.',
       studioLabel: 'OOPs & OOD',
       keywords: ['ood', 'oop', 'solid', 'gof', 'design patterns', 'lld', 'uml', 'classes', 'interfaces'],
@@ -260,10 +260,10 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     {
       id: 'studio:roadmap',
       title: 'Topic & Pattern Problem Bank',
-      subtitle: '28 Patterns, Product Co. 75, Big-Tech 48 & High-ROI 45',
+      subtitle: '28 Patterns, Product Co. 44 / Master 92, Big-Tech 48 & High-ROI 50',
       summary: 'Curated interview problem sheets organized by 28 coding patterns, top product companies, and Noob-to-Pro skill progression.',
       studioLabel: 'Topic Bank',
-      keywords: ['topic bank', 'problem bank', '28 patterns', 'blind 75', 'high roi 45', 'leetcode', 'interview sheet'],
+      keywords: ['topic bank', 'problem bank', '28 patterns', 'blind 75', 'high roi 45', 'high roi 50', 'leetcode', 'interview sheet'],
       action: { type: 'roadmap-tab', tab: 'patterns28' },
       priority: 10,
     },
@@ -309,7 +309,7 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     });
   }
 
-  // 2. Algorithms Catalog (94 Algorithms)
+  // 2. Algorithms Catalog (108 Algorithms)
   for (const algo of ALGORITHMS_CATALOG) {
     docs.push({
       id: `algo:${algo.id}`,
@@ -382,14 +382,14 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     });
   }
 
-  // 6. High-ROI 45 Problems
+  // 6. High-ROI 50 Problems (legacy export: HIGH_ROI_45_PROBLEMS)
   for (const prob of HIGH_ROI_45_PROBLEMS) {
     docs.push({
       id: `roi45:${prob.number}`,
       title: `${prob.title} (High-ROI #${prob.number})`,
       subtitle: `${prob.difficulty} · ${prob.primaryPattern} · ${prob.secondaryStructure}`,
       summary: `${prob.ahaInsight} Optimal: ${prob.optimalApproach}`,
-      studioLabel: '45 High-ROI Sheet',
+      studioLabel: 'High-ROI 50 Sheet',
       category: 'dsa',
       keywords: [...prob.signalPhrases, prob.primaryPattern, prob.secondaryStructure, ...prob.collections],
       action: prob.labProblemId
@@ -941,7 +941,7 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
     });
   }
 
-  // 17. AlgoForge Games Arcade items (10 DSA Missions, 4 System Design Crisis Sims, 6 SQL Missions, 3 Quiz Blitz Domains)
+  // 17. AlgoForge Games Arcade items (300 DSA Missions, 16 System Design Crisis Sims, 6 SQL Missions, 4 Quiz Blitz Domains)
   for (const ch of DSA_GAME_CHALLENGES) {
     docs.push({
       id: `game-dsa:${ch.id}`,
@@ -1217,7 +1217,7 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       studioLabel: 'System Design · 15 Real-World Apps',
       category: 'system-design',
       keywords: [app.name, app.domain, app.difficulty, 'system design', 'architecture', 'real world'],
-      action: { type: 'view', view: 'system-design', subSection: 'senior-15-apps' },
+      action: { type: 'view', view: 'system-design', subSection: `senior-15-apps:${app.id}` },
       priority: 7,
     });
   }

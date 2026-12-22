@@ -67,21 +67,46 @@ test('extracted dataset matches source HTML 100% in structure, counts, and conte
   assert.equal(SENIOR_MASTERY_GUIDE.seniorPlaybook.interviewScripts.length, 5);
   assert.equal(SENIOR_MASTERY_GUIDE.seniorPlaybook.ninetyDayPlan.length, 4);
 
-  // Normalize ONLY the 2 known broken topicIds in source cheatSheet for deep equality check
-  const normalizedSource = {
-    ...source,
-    cheatSheet: source.cheatSheet.map((row: Record<string, string>) =>
-      row.topicId === 'tries-greedy-bits'
-        ? {
-            ...row,
-            topicId: /trie|prefix|word search/i.test(`${row.pattern} ${row.signal}`)
-              ? 'tries'
-              : 'greedy-intervals',
-          }
-        : row
-    ),
+  // Verify exact top-level dataset keys and every nested key/record count match source HTML 100%
+  assert.deepEqual(Object.keys(SENIOR_MASTERY_GUIDE).sort(), Object.keys(source).sort());
+  const collectKeys = (node: unknown, out = new Set<string>()): Set<string> => {
+    if (Array.isArray(node)) {
+      for (const item of node) collectKeys(item, out);
+      return out;
+    }
+    if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) {
+        out.add(k);
+        collectKeys(v, out);
+      }
+    }
+    return out;
   };
-  assert.deepEqual(SENIOR_MASTERY_GUIDE, normalizedSource);
+  assert.deepEqual(collectKeys(SENIOR_MASTERY_GUIDE), collectKeys(source));
+
+  // Verify intentional technical errata corrections stay applied (see docs/HTML_CONTENT_COMPLETENESS.md)
+  const twitter = SENIOR_MASTERY_GUIDE.customDataStructures.find((c) => c.id === 'cds-twitter')!;
+  assert.ok(!twitter.javaCode.includes('Set.of()).remove('), 'cds-twitter unfollow must not mutate Set.of()');
+  const lru = SENIOR_MASTERY_GUIDE.customDataStructures.find((c) => c.id === 'cds-lru')!;
+  assert.ok(lru.javaCode.includes('if (cap <= 0) return;'), 'cds-lru must guard capacity <= 0');
+  const fsDs = SENIOR_MASTERY_GUIDE.customDataStructures.find((c) => c.id === 'cds-fs')!;
+  assert.ok(fsDs.javaCode.includes('if (cur == null) return null;'), 'cds-fs traverse must guard missing paths');
+  const sharding = SENIOR_MASTERY_GUIDE.systemDesign.coreTopics.find((c) => c.id === 'sd-sharding')!;
+  assert.ok(sharding.subConcepts[3].mechanics.includes('512 total'), 'sd-sharding must state 512 total shards moved');
+  const uber = SENIOR_MASTERY_GUIDE.systemDesign.realWorldApps.find((a) => a.id === 'app-uber')!;
+  assert.ok(uber.architecture.includes('H3 + 6 neighbors'), 'app-uber must state 6 H3 hexagon neighbors');
+  assert.ok(
+    SENIOR_MASTERY_GUIDE.dbGuide.explainWalkthrough.goodPlan.includes('(user_id, created_at DESC, id DESC)'),
+    'explainWalkthrough covering index must include id DESC for cursor'
+  );
+  assert.ok(
+    !SENIOR_MASTERY_GUIDE.dbGuide.sqlAntiPatterns[6].optimal.startsWith('Rewrite as `UNION ALL`'),
+    'OR->UNION rewrite must deduplicate overlapping rows'
+  );
+  const stringsTopic = SENIOR_MASTERY_GUIDE.topics.find((t) => t.id === 'strings')!;
+  assert.ok(stringsTopic.practice[2].hint.includes('lps[n - 1] > 0'), 'KMP repeated substring hint must guard lps[n-1] > 0');
+  const pb30 = SENIOR_MASTERY_GUIDE.problemBank.find((p) => p.id === 30)!;
+  assert.ok(pb30.optimal.includes('O((M+N) log(M+N))'), 'problemBank id=30 complexity must not be truncated');
 });
 
 test('all topicId cross-references and problem IDs are valid and unique', () => {

@@ -33,7 +33,7 @@ For the checkout project, download **checkout.py** under **Build a checkout with
 
 ## First exercises
 
-Choose **First exercises** in guided study, or expand **First exercise** in any of the 24 original studios. Start with **Review first** to read the prerequisite without losing the current screen. Read the question, write a prediction, and expand **Compare your reasoning**. Try the changed condition before following the reading prompt. These exercises also appear in the offline workbook.
+Choose **First exercises** in guided study, or expand **First exercise** in any of the 26 original studios. Start with **Review first** to read the prerequisite without losing the current screen. Read the question, write a prediction, and expand **Compare your reasoning**. Try the changed condition before following the reading prompt. These exercises also appear in the offline workbook.
 
 ## Pattern workshops
 
@@ -76,11 +76,11 @@ Edit [the program data](../src/features/start/interviewPrograms.json) by slug. U
 | Location | Included | Review still required |
 |---|---|---|
 | Start here | 14 foundation lessons and 10 applied lessons with examples, prerequisite links, practice, target readings and 48 checks | Independent technical and teaching review of each version, followed by beginner trials |
-| Existing studios | A first exercise, variation, reference and prerequisite help for each of the other 24 views, dedicated examples and readings for 23 DSA modules and 13 AI phases | Review individual legacy lessons and exercises, including runtime variants and linked claims |
+| Existing studios | A first exercise, variation, reference and prerequisite help for each of the other 26 views, dedicated examples and readings for 23 DSA modules and 13 AI phases | Review individual legacy lessons and exercises, including runtime variants and linked claims |
 | Pattern Forge | 28 scored workshops with 168 input variants, guided traces, debugging prompts, transfer tasks and programs in Python 3.12, Java 21 and JavaScript on Node 22 | The three existing reference pilots retain their status. Confirm larger problem constraints, boundary tests, trace agreement and grading before promoting another topic. |
 | Interview catalog | 293 practice entries across 22 topics with hints, Python examples, time costs and trace replays | Each official seed entry remains a draft. Verify source statements, constraints, judge compatibility and rubrics before promotion. Live records require a separate review. |
 | Four masterbooks | Searchable reading notes for 79 physical pages with links into the original files | Compare every diagram and page with the source and supply accessible equivalents. The summaries omit some details. |
-| Inventory | 25 views and all TypeScript curriculum files under source data folders are registered | Inspect the unclassified files in the detailed report for additional learner text. Utilities also appear in that list. |
+| Inventory | 27 views and all TypeScript curriculum files under source data folders are registered | Inspect the unclassified files in the detailed report for additional learner text. Utilities also appear in that list. |
 
 ## Correction log
 

@@ -104,7 +104,7 @@ export function DsaTopicsRoadmapSection({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Topic Dependency Roadmap (20 Topics · 24 Prerequisites)
+              Topic Dependency Roadmap ({topics.length} Topics · {edges.length} Prerequisites)
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Select any node to jump directly to its patterns, dry run, Java solution, and practice ladder.
@@ -193,7 +193,7 @@ export function DsaTopicsRoadmapSection({
                   role="button"
                   tabIndex={0}
                   aria-label={`${topic.order}. ${topic.title}${isDone ? ' (Mastered)' : ''}`}
-                  className="cursor-pointer focus:outline-none"
+                  className="cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-sky-500 focus-visible:outline-offset-2"
                 >
                   <rect
                     width={roadmapLayout.nodeW}

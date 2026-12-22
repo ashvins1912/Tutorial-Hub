@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 406,
+    "contentSourcePathCount": 409,
     "testSourcePathCount": 51,
-    "allRegisteredPathCount": 457
+    "allRegisteredPathCount": 460
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -3036,6 +3036,20 @@
       ]
     },
     {
+      "path": "src/data/dsaTaxonomy.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
       "path": "src/data/eventDrivenAnd30ConceptsData.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -3568,6 +3582,34 @@
       "dispositionedUnitCount": 0,
       "findings": [],
       "evidence": []
+    },
+    {
+      "path": "src/data/seniorGuideCrossLinks.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
+    },
+    {
+      "path": "src/data/seniorMasteryGuide.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
+      ]
     },
     {
       "path": "src/data/sharedTopicAcademy.ts",
@@ -7182,9 +7224,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 406,
+    "registeredContentPathCount": 409,
     "testPathCount": 51,
-    "allPathCount": 457,
+    "allPathCount": 460,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

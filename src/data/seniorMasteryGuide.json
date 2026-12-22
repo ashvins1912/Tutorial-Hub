@@ -117,7 +117,7 @@
         "'Number of subarrays with sum equal to K' (with negative numbers!) -> Prefix Sum + HashMap (Sliding Window fails with negatives).",
         "'Longest subarray with sum K' or 'subarray sum divisible by K' -> Store earliest index / remainder frequency in HashMap.",
         "Range increment updates [L, R] += val -> Difference Array.",
-        "'Maximum sum contiguous subarray' -> Kadane's Algorithm O(N) (reset runningSum to 0 when < 0).",
+        "'Maximum sum contiguous subarray' -> Kadane's Algorithm O(N) (update best = max(best, runningSum) BEFORE resetting runningSum to 0 when < 0, initializing best = nums[0] so all-negative arrays work).",
         "'Element appearing > N/2 times' in O(1) space -> Boyer-Moore Majority Voting.",
         "'Numbers in range [1..N] or [0..N], find missing/duplicate' in O(1) space -> Cyclic Sort / Index Negation.",
         "'Rotate 2D matrix 90 deg' -> Transpose + Reverse each row; 'Spiral order' -> 4 shrinking boundaries (top, bottom, left, right)."
@@ -364,7 +364,7 @@
             "5",
             "'c'",
             "3",
-            "No -> fallback len=lps[2]=1 -> 0",
+            "No -> fallback len=lps[2]=1 -> lps[0]=0",
             "0",
             "0"
           ]
@@ -399,7 +399,7 @@
         {
           "name": "Repeated Substring Pattern",
           "difficulty": "Easy",
-          "hint": "n % (n - lps[n-1]) == 0"
+          "hint": "lps[n - 1] > 0 && n % (n - lps[n - 1]) == 0"
         },
         {
           "name": "Shortest Palindrome (LC 214)",
@@ -635,7 +635,7 @@
           "idea": "Track each character's last seen index in an int[128] array (or HashMap). Expand R one by one; jump L to max(L, lastSeen[c] + 1).",
           "time": "O(N)",
           "space": "O(1) (fixed 128 ASCII)",
-          "code": "public int lengthOfLongestSubstringOptimal(String s) {\n    int[] lastSeen = new int[128];\n    Arrays.fill(lastSeen, -1);\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        left = Math.max(left, lastSeen[c] + 1);\n        lastSeen[c] = right;\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}"
+          "code": "public int lengthOfLongestSubstringOptimal(String s) {\n    int[] lastSeen = new int[128]; // ASCII only; use HashMap<Character,Integer> for full Unicode\n    Arrays.fill(lastSeen, -1);\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        left = Math.max(left, lastSeen[c] + 1);\n        lastSeen[c] = right;\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}"
         }
       },
       "templateTitle": "Variable Sliding Window Java Template",
@@ -760,7 +760,7 @@
           "idea": "Try every speed k = 1, 2, ..., max(piles) and return the first k that finishes within h hours.",
           "time": "O(N * max(P))",
           "space": "O(1)",
-          "code": "public int minEatingSpeedBrute(int[] piles, int h) {\n    int maxPile = 0;\n    for (int p : piles) maxPile = Math.max(maxPile, p);\n    for (int k = 1; k <= maxPile; k++) {\n        long hours = 0;\n        for (int p : piles) hours += (p + k - 1L) / k;\n        if (hours <= h) return k;\n    }\n    return maxPile;\n}"
+          "code": "public int minEatingSpeedBrute(int[] piles, int h) {\n    int maxPile = 0;\n    for (int p : piles) maxPile = Math.max(maxPile, p);\n    for (int k = 1; k <= maxPile; k++) {\n        long hours = 0;\n        for (int p : piles) hours += ((long) p + k - 1) / k;\n        if (hours <= h) return k;\n    }\n    return maxPile;\n}"
         },
         "bottleneck": "Testing k linearly from 1 to 10^9 takes up to 10^9 * N operations. Because higher speed NEVER takes more hours, the feasibility function is monotonic and can be binary-searched.",
         "optimal": {
@@ -1210,7 +1210,7 @@
         "Hierarchical data / 'path', 'height', 'diameter', 'balanced', 'LCA' -> Post-Order Bottom-Up DFS.",
         "'Level by level', 'right side view', 'minimum depth' -> Level-Order BFS with Queue.",
         "Binary Search Tree (BST): 'Kth smallest', 'validate BST', 'range sum' -> In-Order Traversal yields sorted order!",
-        "'Top View / Bottom View / Vertical Order' -> BFS with horizontal distance (hd) + TreeMap<hd, val>.",
+        "'Top View / Bottom View / Vertical Order' -> BFS with horizontal distance (hd) + TreeMap<hd, val> (LC 987 Vertical Order requires TreeMap<col, TreeMap<row, PriorityQueue<val>>>).",
         "'Construct tree from Preorder + Inorder' -> Preorder gives root, HashMap on Inorder splits left/right subtrees in O(1).",
         "'Nodes at distance K' or 'Time to burn binary tree' -> Build parent map via BFS/DFS, then run undirected BFS from target.",
         "'Inorder traversal in O(1) space' -> Morris Traversal (thread predecessor.right -> curr temporarily)."
@@ -1375,7 +1375,7 @@
         {
           "name": "Controlled Iterative In-Order",
           "when": "Kth Smallest, BST Iterator, Two Sum IV in BST",
-          "time": "O(H + K)",
+          "time": "O(H + K) (Two Sum IV: O(N); Iterator next(): O(1) amortized)",
           "space": "O(H)"
         },
         {
@@ -1571,7 +1571,7 @@
           "idea": "Maintain a Min-Heap of size at most K. Push each element; whenever size > K, poll the smallest. At the end, peek() is the Kth largest.",
           "time": "O(N log K)",
           "space": "O(K)",
-          "code": "public int findKthLargestOptimal(int[] nums, int k) {\n    PriorityQueue<Integer> minHeap = new PriorityQueue<>();\n    for (int num : nums) {\n        minHeap.offer(num);\n        if (minHeap.size() > k) {\n            minHeap.poll();\n        }\n    }\n    return minHeap.peek();\n}"
+          "code": "public int findKthLargestOptimal(int[] nums, int k) {\n    PriorityQueue<Integer> minHeap = new PriorityQueue<>();\n    for (int num : nums) {\n        minHeap.offer(num);\n        if (minHeap.size() > k) {\n            minHeap.poll();\n        }\n    }\n    return minHeap.peek(); // precondition: 1 <= k <= nums.length\n}"
         }
       },
       "templateTitle": "Java PriorityQueue Safe Comparators",
@@ -1689,7 +1689,7 @@
           "idea": "Compute nums[i] ^ nums[j] for every pair (i, j) with nested loops.",
           "time": "O(N^2)",
           "space": "O(1)",
-          "code": "public int findMaximumXORBrute(int[] nums) {\n    int best = 0;\n    for (int i = 0; i < nums.length; i++) {\n        for (int j = i + 1; j < nums.length; j++) {\n            best = Math.max(best, nums[i] ^ nums[j]);\n        }\n    }\n    return best;\n}"
+          "code": "public int findMaximumXORBrute(int[] nums) {\n    int best = 0;\n    for (int i = 0; i < nums.length; i++) {\n        for (int j = i; j < nums.length; j++) {\n            best = Math.max(best, nums[i] ^ nums[j]);\n        }\n    }\n    return best;\n}"
         },
         "bottleneck": "Checking all N^2 pairs times out when N = 2 * 10^5. A Bitwise Trie lets us greedily pick the opposite bit from MSB to LSB in O(31) = O(1) time per number.",
         "optimal": {
@@ -1871,7 +1871,7 @@
         {
           "name": "Disjoint Set Union (DSU)",
           "when": "Dynamic union/connected queries, Kruskal's MST",
-          "time": "O(alpha(N)) per op",
+          "time": "O(alpha(N)) amortized per op",
           "space": "O(N)"
         },
         {
@@ -2295,10 +2295,10 @@
           "space": "O(H)"
         },
         {
-          "name": "Digit / Bitmask DP",
-          "when": "TSP, Partition K Equal Subsets, count numbers <= N with property",
-          "time": "O(N * 2^N)",
-          "space": "O(2^N)"
+          "name": "Digit DP (vs. Bitmask DP)",
+          "when": "Count numbers <= N satisfying digit constraint (Bitmask DP: TSP, Partition K subsets)",
+          "time": "O(digits * state * 10) [TSP Bitmask: O(N^2 * 2^N)]",
+          "space": "O(digits * state) [TSP Bitmask: O(N * 2^N)]"
         }
       ],
       "problem": {
@@ -2412,7 +2412,7 @@
           "name": "Sort by End (Activity Selection)",
           "when": "Non-overlapping Intervals, Min Arrows, N Meetings in One Room",
           "time": "O(N log N)",
-          "space": "O(1)"
+          "space": "O(N) TimSort (O(log N) primitives)"
         },
         {
           "name": "Sweep Line / Min-Heap",
@@ -2435,7 +2435,7 @@
           "Zero at index 0 with n > 1 like [0, 2] -> immediately stuck -> false.",
           "Early exit as soon as farthest >= n - 1."
         ],
-        "dryRunTitle": "Dry Run: nums = [2, 3, 1, 1, 4] vs [3, 2, 1, 0, 4]",
+        "dryRunTitle": "Dry Run: nums = [3, 2, 1, 0, 4] (failure trace)",
         "dryRunColumns": [
           "i",
           "nums[i]",
@@ -2527,7 +2527,7 @@
       "level": "Advanced",
       "week": "Week 8",
       "analogy": "A Fenwick/Segment Tree is like a company reporting hierarchy: when one store updates its sales, only its ~log(N) regional managers update their totals instead of recalculating all N stores.",
-      "mentalModel": "Static Range Sum -> Prefix Sum: query O(1), update O(N)\nDynamic Range Sum + Point Update -> Fenwick Tree (BIT): query O(log N), update O(log N)\nDynamic Range Min/Max + Range Update -> Segment Tree (+ Lazy Prop): O(log N)\n\nEssential Bit Tricks:\nx ^ x == 0          (cancel duplicates)\nx & (x - 1)         (clear lowest set bit -> power of 2 check, popcount)\nx & -x              (isolate lowest set bit -> BIT index jump!)\n(x >> k) & 1        (check k-th bit)",
+      "mentalModel": "Static Range Sum -> Prefix Sum: query O(1), update O(N)\nDynamic Range Sum + Point Update -> Fenwick Tree (BIT): query O(log N), update O(log N)\nDynamic Range Min/Max + Range Update -> Segment Tree (+ Lazy Prop): O(log N)\n\nEssential Bit Tricks:\nx ^ x == 0          (cancel duplicates)\nx & (x - 1)         (clear lowest set bit -> power of 2: x > 0 && (x & (x - 1)) == 0, popcount)\nx & -x              (isolate lowest set bit -> BIT index jump!)\n(x >> k) & 1        (check k-th bit)",
       "indications": [
         "'Range sum/min/max queries WITH updates' (CodeChef / Hard LC) -> Fenwick Tree (BIT) or Segment Tree.",
         "'Count of smaller numbers after self' / 'Count inversions' -> Merge Sort or Fenwick Tree + Coordinate Compression.",
@@ -2610,11 +2610,11 @@
           "idea": "Maintain a 1-indexed Fenwick Tree bit[]. Update walks upward with i += (i & -i); prefix query walks downward with i -= (i & -i).",
           "time": "O(log N) update & query",
           "space": "O(N)",
-          "code": "class NumArray {\n    int[] nums, bit;\n    int n;\n    public NumArray(int[] nums) {\n        this.n = nums.length;\n        this.nums = new int[n];\n        this.bit = new int[n + 1];\n        for (int i = 0; i < n; i++) update(i, nums[i]);\n    }\n    public void update(int index, int val) {\n        int delta = val - nums[index];\n        nums[index] = val;\n        for (int i = index + 1; i <= n; i += i & -i) bit[i] += delta;\n    }\n    private int prefix(int i) {\n        int sum = 0;\n        for (; i > 0; i -= i & -i) sum += bit[i];\n        return sum;\n    }\n    public int sumRange(int left, int right) {\n        return prefix(right + 1) - prefix(left);\n    }\n}"
+          "code": "class NumArray {\n    int[] nums, bit; // use long[] if sums exceed 32-bit int; build via update() is O(N log N)\n    int n;\n    public NumArray(int[] nums) {\n        this.n = nums.length;\n        this.nums = new int[n];\n        this.bit = new int[n + 1];\n        for (int i = 0; i < n; i++) update(i, nums[i]);\n    }\n    public void update(int index, int val) {\n        int delta = val - nums[index];\n        nums[index] = val;\n        for (int i = index + 1; i <= n; i += i & -i) bit[i] += delta;\n    }\n    private int prefix(int i) {\n        int sum = 0;\n        for (; i > 0; i -= i & -i) sum += bit[i];\n        return sum;\n    }\n    public int sumRange(int left, int right) {\n        return prefix(right + 1) - prefix(left);\n    }\n}"
         }
       },
       "templateTitle": "Fast Modular Exponentiation (Binary Power) Java Template",
-      "templateCode": "long modPow(long base, long exp, long mod) {\n    long res = 1;\n    base %= mod;\n    while (exp > 0) {\n        if ((exp & 1) == 1) res = (res * base) % mod;\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return res;\n}",
+      "templateCode": "long modPow(long base, long exp, long mod) {\n    long res = 1 % mod;\n    base = ((base % mod) + mod) % mod; // requires mod <= ~3e9 to avoid long overflow\n    while (exp > 0) {\n        if ((exp & 1) == 1) res = (res * base) % mod;\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return res;\n}",
       "practice": [
         {
           "name": "Single Number / Counting Bits",
@@ -2742,7 +2742,7 @@
       "signal": "Sorted array + find pair / triplet / palindrome",
       "pattern": "Two Pointers",
       "time": "O(N) / O(N^2)",
-      "space": "O(1)",
+      "space": "O(log N) primitives / O(N) objects (TimSort)",
       "java": "int L, R; Arrays.sort()",
       "topicId": "two-pointers"
     },
@@ -2813,8 +2813,8 @@
     {
       "signal": "Top K / Kth largest / Merge K sorted / Running median",
       "pattern": "Heap / Two Heaps",
-      "time": "O(N log K)",
-      "space": "O(K)",
+      "time": "O(N log K) Top-K / O(log N) per add (Median)",
+      "space": "O(K) Top-K / O(N) Median",
       "java": "PriorityQueue<>",
       "topicId": "heaps"
     },
@@ -2837,7 +2837,7 @@
     {
       "signal": "Dynamic group merging / undirected cycle / connected components",
       "pattern": "Union-Find (DSU)",
-      "time": "O(alpha(N))",
+      "time": "O(alpha(N)) amortized",
       "space": "O(N)",
       "java": "int[] parent, rank",
       "topicId": "topo-dsu"
@@ -2878,7 +2878,7 @@
       "signal": "Overlapping intervals / scheduling / farthest reach",
       "pattern": "Sort + Greedy",
       "time": "O(N log N)",
-      "space": "O(1)",
+      "space": "O(log N) primitives / O(N) objects (TimSort)",
       "java": "Arrays.sort comparator",
       "topicId": "greedy-intervals"
     }
@@ -2984,7 +2984,7 @@
       "ds": "Stack & Queue",
       "java": "Deque<Integer> dq = new ArrayDeque<>();",
       "ops": "push/pop (stack) & offer/poll (queue) O(1)",
-      "pitfall": "Always use ArrayDeque instead of legacy synchronized Stack or LinkedList."
+      "pitfall": "Prefer ArrayDeque over legacy synchronized Stack or LinkedList (note: ArrayDeque forbids null elements and is not thread-safe)."
     },
     {
       "ds": "Heap (PriorityQueue)",
@@ -2996,7 +2996,7 @@
       "ds": "Balanced BST",
       "java": "TreeMap<K, V> / TreeSet<K>",
       "ops": "floorKey, ceilingKey, higherKey, lowerKey in O(log N)",
-      "pitfall": "Great for interval overlap checks and ordered sliding windows."
+      "pitfall": "Great for interval checks and ordered sliding windows. Pitfall: TreeSet deduplicates when compareTo == 0 and forbids null under natural ordering."
     },
     {
       "ds": "String Building",
@@ -3121,7 +3121,7 @@
     {
       "keyword": "'Maximum subarray sum' (contiguous)",
       "pattern": "Kadane's Algorithm",
-      "why": "Negative prefix can never help a future subarray -> reset to 0.",
+      "why": "Negative prefix cannot help a future subarray -> update best = max(best, cur) first, then reset to 0 (or use cur = max(x, cur + x)) for all-negative arrays.",
       "example": "Maximum Subarray (LC 53)"
     },
     {
@@ -3139,13 +3139,13 @@
     {
       "keyword": "'Minimize the maximum ...' or 'Maximize the minimum ...'",
       "pattern": "Binary Search on Answer",
-      "why": "Feasibility predicate flips monotonically from False to True.",
+      "why": "Feasibility predicate flips monotonically from False to True (min feasible) or True to False (maximize the minimum).",
       "example": "Koko Bananas, Allocate Books (GFG), Aggressive Cows"
     },
     {
       "keyword": "'Rotated sorted array' or 'O(log N)' search",
       "pattern": "Modified Binary Search",
-      "why": "At least one half [lo..mid] or [mid..hi] is always strictly sorted.",
+      "why": "With distinct elements, at least one half [lo..mid] or [mid..hi] is sorted (non-decreasing). With duplicates, nums[lo]==nums[mid]==nums[hi] forces lo++; hi--; (O(N) worst case).",
       "example": "Search in Rotated Sorted Array (LC 33)"
     },
     {
@@ -3604,7 +3604,7 @@
       "difficulty": "Hard",
       "keyword": "merge 2 arrays without extra space",
       "brute": "O(M+N) space",
-      "optimal": "Gap Method (Shell Sort) O((M+N) log)"
+      "optimal": "Gap Method (Shell Sort) O((M+N) log(M+N))"
     },
     {
       "id": 31,
@@ -7443,7 +7443,7 @@
       "difficulty": "Medium",
       "keyword": "2 strings longest shared subseq",
       "brute": "O(2^(M+N))",
-      "optimal": "2D Prefix DP O(MN)/O(N)"
+      "optimal": "2D Prefix DP O(MN)/O(min(M, N))"
     },
     {
       "id": 380,
@@ -8191,7 +8191,7 @@
       "difficulty": "Medium",
       "keyword": "combinatorics mod prime P",
       "brute": "Overflow",
-      "optimal": "Fermat's Little Theorem: inv(a) = a^(P-2) % P"
+      "optimal": "Fermat's Little Theorem: inv(a) = a^(P-2) % P (requires prime P and a % P != 0)"
     },
     {
       "id": 448,
@@ -8274,7 +8274,7 @@
       },
       {
         "metric": "Seconds in 1 month / year",
-        "value": "2.5M / 31.5M (~3*10^7)",
+        "value": "2.6M / 31.5M (~3*10^7)",
         "usage": "Annual storage & traffic sizing"
       },
       {
@@ -8285,12 +8285,12 @@
       {
         "metric": "L1 Cache / RAM access",
         "value": "1 ns / 100 ns",
-        "usage": "In-memory ops are ~100,000x faster than disk"
+        "usage": "RAM is ~100,000x faster than HDD seek (10 ms) and ~1,000x faster than SSD read (0.1 ms)"
       },
       {
         "metric": "SSD random read / HDD seek",
         "value": "0.1 ms / 10 ms",
-        "usage": "SSD handles ~10k IOPS; HDD ~100 IOPS"
+        "usage": "Single-queue SSD ~10k IOPS (parallel NVMe: 100k-1M+); HDD ~100 IOPS"
       },
       {
         "metric": "Same-DC network round-trip",
@@ -8304,7 +8304,7 @@
       },
       {
         "metric": "Single PostgreSQL / MySQL node",
-        "value": "~5k-10k write QPS, ~20k-50k read QPS",
+        "value": "~10k-20k write TPS, ~20k-50k read QPS",
         "usage": "When to add read replicas or shard"
       },
       {
@@ -8433,7 +8433,7 @@
           "CDN (Cloudflare, CloudFront, Akamai): caches images, JS/CSS, and HLS video segments at 200+ global edge PoPs, cutting origin load by 90%+.",
           "Pull CDN (fetches from origin on first miss + TTL) vs Push CDN (you upload content proactively for large/low-traffic files).",
           "REST (JSON/HTTP) for external APIs; gRPC (Protobuf/HTTP2) for low-latency internal microservices; GraphQL to prevent mobile over-fetching.",
-          "WebSockets keep persistent TCP connections (~65k ports per IP -> scale with dedicated WebSocket Gateway fleet + Redis Pub/Sub)."
+          "WebSockets keep persistent TCP connections (500k-1M+ inbound conns per server IP via 4-tuple & ulimit tuning; outbound ephemeral ports to one target IP:port cap near 65k -> scale with dedicated WS Gateway fleet + Redis Pub/Sub)."
         ],
         "realWorld": "Netflix Open Connect places custom CDN servers directly inside ISPs; ChatGPT uses SSE for token streaming; WhatsApp/Slack use persistent WebSockets.",
         "whatIs": "The transport and edge delivery stack moving bytes from user devices to your origin: DNS (domain -> IP), CDN (global edge PoP caching), HTTP/2 (multiplexed TCP) & HTTP/3 (QUIC over UDP), SSE (server->client push), WebSockets (full-duplex persistent TCP), and gRPC (Protobuf over HTTP/2).",
@@ -8547,7 +8547,7 @@
         ],
         "realWorld": "Meta uses TAO + Memcached for social graph reads; Twitter/X uses Redis clusters for pre-computed home timelines; DoorDash uses Redis Sorted Sets for live leaderboards.",
         "whatIs": "In-memory key-value storage (Redis / Memcached / local Caffeine) placed in front of slower disk-backed databases or expensive computations to serve reads in <1ms instead of 10-100ms.",
-        "whyUsed": "RAM is ~100x faster than SSD and ~10,000x faster than cross-network SQL joins. Caching absorbs 90-99% of read traffic (especially Zipfian 80/20 workloads where 1% of keys get 80% of hits), slashing DB CPU and cloud bills by 10x.",
+        "whyUsed": "RAM (100 ns) is ~1,000x faster than SSD (0.1 ms); a network Redis call (~0.5 ms) is typically ~20x faster than a 10 ms SQL join. Caching absorbs 90-99% of read traffic (especially Zipfian 80/20 workloads where 1% of keys get 80% of hits), slashing DB CPU and cloud bills by 10x.",
         "whenToUse": "USE when read:write ratio is high (>= 5:1), data is tolerably stale for seconds/minutes, or computation is expensive. DO NOT cache rapidly mutating financial balances or data with near-zero reuse (cache churn wastes RAM and adds latency).",
         "howItWorks": "Cache-Aside (Lazy): App checks Redis -> miss -> reads DB -> writes Redis with TTL + jitter. Write-Through: App writes Cache + DB synchronously (stronger freshness, slower writes). Write-Back: App writes Cache only, async flushes to DB (fastest writes, data-loss risk on crash). Eviction: LRU (recency), LFU / W-TinyLFU (frequency + recency).",
         "reasoning": "Always explain Cache Invalidation: on DB update, DELETE the cache key (don't blindly SET it) — concurrent updates can interleave and leave stale data forever in cache (`Write A -> Write B -> Cache B -> Cache A`!). For ultra-strict consistency, pair DB commit with CDC/Debezium invalidation.",
@@ -8603,7 +8603,7 @@
         "realWorld": "Uber moved trip storage to Schemaless/Docstore; Discord moved trillions of messages from MongoDB -> Cassandra -> ScyllaDB (LSM-Tree); Stripe relies heavily on sharded PostgreSQL for ACID ledgers.",
         "whatIs": "Durable storage engines organized into Relational/SQL (PostgreSQL, MySQL — ACID, joins, strict schemas, B+Tree) and NoSQL families: Key-Value (DynamoDB, Redis), Wide-Column (Cassandra, ScyllaDB — LSM-Tree), Document (MongoDB), Graph (Neo4j), and Time-Series (ClickHouse, TimescaleDB).",
         "whyUsed": "No single storage engine optimizes every access pattern simultaneously. B+Trees excel at ACID transactions and low-latency point/range reads; LSM-Trees excel at massive sequential append-only write throughput (chat messages, telemetry, clickstreams).",
-        "whenToUse": "Default to PostgreSQL/MySQL for 80% of systems (users, orders, payments, inventory, SaaS). Move to Wide-Column/LSM (Cassandra/DynamoDB) when write throughput exceeds single-primary limits (>50k writes/sec) and access patterns are fixed by partition key. Move to ClickHouse/BigQuery for OLAP analytics over billions of rows.",
+        "whenToUse": "Default to PostgreSQL/MySQL for 80% of systems (users, orders, payments, inventory, SaaS). Move to Wide-Column/LSM (Cassandra/DynamoDB) when write throughput exceeds single-primary limits (>10k-20k write TPS on a single OLTP node) and access patterns are fixed by partition key. Move to ClickHouse/BigQuery for OLAP analytics over billions of rows.",
         "howItWorks": "B+Tree stores sorted keys in fixed 8KB/16KB disk pages; updates overwrite pages in-place (causing random I/O & WAL logging). LSM-Tree appends writes sequentially to Commit Log + in-memory MemTable (Red-Black/SkipList), flushes immutable sorted SSTables to disk, and merges them via background Compaction. Reads check MemTable -> Bloom Filters -> SSTables.",
         "reasoning": "Never say 'SQL doesn't scale' or 'NoSQL is faster' — that's a junior red flag! Instead say: 'PostgreSQL scales vertically to 10k+ TPS and horizontally via read replicas + Citus/Vitess sharding; we pick DynamoDB/Cassandra specifically when we want predictable single-digit-ms writes at 200k+ TPS with simple partition-key lookups and no cross-entity joins.'",
         "failureModes": "1) Using MongoDB/DynamoDB for highly relational data -> app-level joins, inconsistent denormalized copies, painful ad-hoc queries. 2) LSM compaction storms spiking p99 read latency on SSDs. 3) Unbounded JSONB columns in Postgres causing TOAST bloat and slow sequential scans.",
@@ -8665,7 +8665,7 @@
         "subConcepts": [
           {
             "name": "Replication Topologies & Lag",
-            "mechanics": "Single-Leader (Async = fast, lag/loss risk; Semi-Sync = 1 replica ACK, zero loss; Sync = high latency). Multi-Leader (multi-region writes, requires conflict resolution/CRDTs). Leaderless (Dynamo/Cassandra quorum).",
+            "mechanics": "Single-Leader (Async = fast, lag/loss risk; Semi-Sync = 1 replica ACK, protects against single-node loss; Sync = high latency). Multi-Leader (multi-region writes, requires conflict resolution/CRDTs). Leaderless (Dynamo/Cassandra quorum).",
             "ruleOfThumb": "Fix read-your-writes lag by routing a user's reads to primary for 2s post-write or passing WAL LSN token."
           },
           {
@@ -8680,7 +8680,7 @@
           },
           {
             "name": "Logical Shards (Virtual Buckets) Strategy",
-            "mechanics": "Create 1,024 logical shards (schemas/tables) mapped onto 8 physical DB hosts initially. To scale to 16 hosts, simply replicate & move 64 logical shards — zero key-rehash needed!",
+            "mechanics": "Create 1,024 logical shards (schemas/tables) mapped onto 8 physical DB hosts initially. To scale to 16 hosts, simply replicate & move 64 logical shards off each of the 8 existing hosts (512 total) — zero key-rehash needed!",
             "ruleOfThumb": "Instagram famously scaled PostgreSQL to billions of rows with thousands of logical shards."
           }
         ],
@@ -8703,7 +8703,7 @@
         "shortTitle": "CAP & Consistency",
         "category": "Distributed Systems",
         "summary": "In any distributed system, network partitions (P) WILL happen. You must choose between Consistency (CP: reject stale reads/writes) and Availability (AP: serve potentially stale data).",
-        "diagram": "CAP during a Network Partition:\n- CP (Postgres/ZooKeeper/etcd/Spanner): Refuse writes on minority side -> zero inconsistency.\n- AP (Cassandra/DynamoDB/DNS):          Accept writes on both sides -> resolve conflicts later.\n\nPACELC (Even when NO partition):\n- Tradeoff between Latency (L) and Consistency (C) on normal requests!\n\nQuorum Formula (Leaderless Replication, N replicas):\n  W + R > N  ==>  Strong consistency (read overlaps with latest write!)\n  Example: N=3, W=2, R=2 (balanced) | W=1, R=3 (fast writes) | W=3, R=1 (fast reads)",
+        "diagram": "CAP during a Network Partition:\n- CP (Sync-replicated Postgres/ZooKeeper/etcd/Spanner): Refuse writes on minority side -> zero inconsistency.\n- AP / tunable (Cassandra, DNS; DynamoDB offers PA/EL & PC/EC):          Accept writes on both sides -> resolve conflicts later.\n\nPACELC (Even when NO partition):\n- Tradeoff between Latency (L) and Consistency (C) on normal requests!\n\nQuorum Formula (Leaderless Replication, N replicas):\n  W + R > N  ==>  Strong consistency (read overlaps with latest write!)\n  Example: N=3, W=2, R=2 (balanced) | W=1, R=3 (fast writes) | W=3, R=1 (fast reads)",
         "keyPoints": [
           "Consistency spectrum: Linearizable (strongest, slowest) -> Sequential -> Causal -> Read-Your-Writes -> Eventual (fastest, highest availability).",
           "Distributed Consensus (Raft / Paxos): elects a single leader and replicates a committed log via majority quorum (2f+1 nodes tolerate f failures). Used in etcd, ZooKeeper, CockroachDB.",
@@ -8768,14 +8768,14 @@
         "whatIs": "Asynchronous communication via Message Queues (SQS, RabbitMQ — point-to-point task work) and Distributed Event Logs (Apache Kafka, Pulsar — partitioned, durable, replayable pub/sub streams) paired with Idempotent Consumers and the Transactional Outbox pattern.",
         "whyUsed": "Decouples slow or flaky downstream work (emails, video transcoding, analytics, billing webhooks) from the user's synchronous HTTP path, absorbs 10x traffic spikes without crashing databases (load leveling), and lets multiple independent services react to the same business event.",
         "whenToUse": "USE Kafka when you need high throughput (>100k msg/s), strict per-key ordering (`partition_key = order_id`), event replay, or multiple consumer groups. USE SQS/RabbitMQ for simple background job queues with per-message ACK/NACK and delayed retries. DO NOT use async messaging when the caller needs an immediate synchronous answer.",
-        "howItWorks": "Kafka splits a topic into P partitions (append-only commit logs on disk, sequential I/O + zero-copy `sendfile`). Producers hash `key % P` so all events for the same `user_id`/`order_id` land in the same partition in order. Each Consumer Group tracks its own offset. To prevent Dual-Write bugs (DB commits, Kafka publish fails!), write both domain row + `outbox_events` row in ONE local ACID DB transaction, then relay outbox -> Kafka via Debezium CDC.",
+        "howItWorks": "Kafka splits a topic into P partitions (append-only commit logs on disk, sequential I/O + zero-copy `sendfile`). Producers hash `murmur2(key) % P` (Sticky Partitioner for null keys) so all events for the same `user_id`/`order_id` land in the same partition in order. Each Consumer Group tracks its own offset. To prevent Dual-Write bugs (DB commits, Kafka publish fails!), write both domain row + `outbox_events` row in ONE local ACID DB transaction, then relay outbox -> Kafka via Debezium CDC.",
         "reasoning": "Exact-once delivery across a network is impossible without coordination; real production systems achieve **Effective Exactly-Once** via **At-Least-Once Delivery + Idempotent Consumers** (consumer stores `processed_event_id` in a UNIQUE table or uses conditional state transitions `WHERE status='PENDING'`).",
         "failureModes": "1) Poison Pill message crashes consumer in an infinite retry loop, blocking the entire partition (Fix: max retries -> Dead Letter Queue + alert). 2) Consumer lag explosion during downstream slowdown (Fix: scale partitions, batch processing, backpressure). 3) Out-of-order processing when retrying a failed message asynchronously.",
         "subConcepts": [
           {
             "name": "Kafka Storage & Zero-Copy Performance",
             "mechanics": "Topics split into ordered Partitions (segmented append-only files). Sequential disk I/O + OS Page Cache + `sendfile()` zero-copy transfers bytes from disk page cache directly to NIC socket without copying into JVM heap!",
-            "ruleOfThumb": "A single Kafka broker saturates a 10 Gbps NIC (~1M msgs/sec) on cheap spinning/SSD disks."
+            "ruleOfThumb": "A single Kafka broker saturates a 10 Gbps NIC (~100k-500k msg/sec (~1 GB/s)) on cheap spinning/SSD disks."
           },
           {
             "name": "Durability Triad: acks=all + ISR + min.insync.replicas",
@@ -8790,7 +8790,7 @@
           {
             "name": "Partition Ordering vs Parallelism & DLQ",
             "mechanics": "Max active consumers in a Consumer Group = number of partitions P. Ordering holds ONLY within a single partition (`key = order_id`). Failed poison messages move after N jittered retries to a Dead Letter Topic (DLQ).",
-            "ruleOfThumb": "Over-partition slightly upfront (e.g., 12 or 32 partitions) because increasing P later changes `hash(key) % P` routing!"
+            "ruleOfThumb": "Over-partition slightly upfront (e.g., 12 or 32 partitions) because increasing P later changes `murmur2(key) % P` routing!"
           }
         ],
         "workedExample": "Zero-Loss Payment Event Pipeline:\n  1. POST /pay (Idempotency-Key: uuid-99)\n  2. BEGIN TX (Postgres):\n       INSERT INTO payments (id, idempotency_key, status) VALUES (...);\n       INSERT INTO outbox_events (id, aggregate_id, topic, payload) VALUES (...);\n     COMMIT;   -- Atomic! Either BOTH succeed or NEITHER exists.\n  3. Debezium reads Postgres WAL -> publishes to Kafka `payment.events` (partition key = `user_id`, `acks=all`).\n  4. Notification & Analytics Consumer Groups consume independently -> each tracks `processed_events(event_id PK)` for strict idempotency!",
@@ -9132,7 +9132,7 @@
         "difficulty": "Senior Classic",
         "requirements": "Drivers stream GPS every 4s; riders see nearby drivers, request a ride, get matched to best driver, track live trip ETA & route. Strong consistency so 1 driver isn't double-booked!",
         "estimation": "5M active drivers updating every 4s = 1.25M location writes/sec! 10M rides/day (~120 match req/s).",
-        "architecture": "Driver App -> Location Service -> Redis Cluster (GEO / H3 Hex Index, in-memory!) + Kafka -> Trip Analytics\nRider App  -> Trip Service -> Dispatch/Matching Engine -> Query nearby drivers (Redis GEO / H3 + 8 neighbors)\n                           -> ETA Service (Routing Graph) -> Rank drivers -> Offer Ride (Distributed Lock on driver_id, 15s TTL)",
+        "architecture": "Driver App -> Location Service -> Redis Cluster (GEO / H3 Hex Index, in-memory!) + Kafka -> Trip Analytics\nRider App  -> Trip Service -> Dispatch/Matching Engine -> Query nearby drivers (Redis GEO / H3 + 6 neighbors)\n                           -> ETA Service (Routing Graph) -> Rank drivers -> Offer Ride (Distributed Lock on driver_id, 15s TTL)",
         "dataModel": "Redis: driver_loc (GEO/H3 cell -> driver_ids) with TTL; Postgres/Spanner: trips(trip_id, rider_id, driver_id, status, pickup, dropoff, fare) for ACID state machine.",
         "deepDive": [
           "Why NOT write 1.25M GPS pings/sec to SQL? Location is ephemeral! Keep live coordinates in Redis/in-memory H3 shards; batch-persist trip breadcrumbs to Cassandra/S3 asynchronously.",
@@ -9263,9 +9263,9 @@
         "requirements": "Browse events/seats, hold selected seats for 10 minutes while paying, confirm booking. ZERO double-booking even when 500k users rush 10k Taylor Swift seats at 10:00:00 AM!",
         "estimation": "Normal: 500 QPS. Flash-sale spike: 500k concurrent users hitting 1 event -> Virtual Waiting Room + Read Cache mandatory.",
         "architecture": "500k Users -> Virtual Waiting Room (Queue Token / Cloudflare) -> Admits 2k/sec\n           -> Seat Map Read (Redis + SSE live updates)\n           -> Hold Seat: Booking Service -> DB Optimistic Lock / SELECT FOR UPDATE (status: AVAILABLE -> HELD, hold_until=now+10m)\n           -> Payment Service (Stripe) -> Confirm (HELD -> BOOKED) | Expiry Job releases expired HELD seats",
-        "dataModel": "seats(event_id, seat_id PK, status ENUM(AVAILABLE, HELD, BOOKED), held_by, hold_until, version INT) in PostgreSQL.",
+        "dataModel": "seats(event_id, seat_id, PRIMARY KEY(event_id, seat_id), status ENUM(AVAILABLE, HELD, BOOKED), held_by, hold_until, version INT) in PostgreSQL.",
         "deepDive": [
-          "Prevent Double-Booking: Redis lock alone is NOT enough — enforce at DB level with atomic UPDATE seats SET status='HELD', held_by=?, hold_until=? WHERE seat_id=? AND (status='AVAILABLE' OR (status='HELD' AND hold_until < NOW())).",
+          "Prevent Double-Booking: Redis lock alone is NOT enough — enforce at DB level with atomic UPDATE seats SET status='HELD', held_by=?, hold_until=? WHERE event_id=? AND seat_id=? AND (status='AVAILABLE' OR (status='HELD' AND hold_until < NOW())).",
           "Virtual Waiting Room: protects the DB from 500k simultaneous clicks by queuing users at the edge with FIFO tokens.",
           "Seat Expiry: either check hold_until < NOW() lazily during reads/updates + run a background sweeper every 30s to broadcast freed seats."
         ],
@@ -9425,7 +9425,7 @@
       {
         "metric": "5-Year Storage",
         "formula": "Writes/day * Avg_Row_Size * 365 * 5 * Replication_Factor(3) * Index_Overhead(1.3)",
-        "example": "10M writes/day * 1 KB = 10 GB/day -> 3.65 TB/yr -> ~18 TB raw (55 TB replicated)"
+        "example": "10M writes/day * 1 KB = 10 GB/day -> 3.65 TB/yr -> ~18.25 TB raw -> ~55 TB replicated -> ~71 TB with 1.3x index overhead"
       },
       {
         "metric": "Network Bandwidth",
@@ -9526,7 +9526,7 @@
       {
         "step": "5. WINDOW (OVER)",
         "what": "Compute ROW_NUMBER, RANK, LAG/LEAD, running totals over partitions.",
-        "perfTip": "Share identical PARTITION BY / ORDER BY clauses to avoid redundant sorts."
+        "perfTip": "Share identical PARTITION BY / ORDER BY clauses to avoid redundant sorts; cannot reference SELECT aliases inside WINDOW."
       },
       {
         "step": "6. SELECT & DISTINCT",
@@ -9566,7 +9566,7 @@
         "diagram": "ROW_NUMBER() : 1, 2, 3, 4   (unique, arbitrary tie-break)\nRANK()       : 1, 2, 2, 4   (gaps after ties)\nDENSE_RANK() : 1, 2, 2, 3   (NO gaps -> use for 'Nth highest salary'!)\n\nSliding Frame:\nROWS BETWEEN 6 PRECEDING AND CURRENT ROW   (7-row moving window)\nRANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW (7-day calendar window)",
         "optimalSql": "-- 1. Top 3 highest-paid employees per department (including ties)\nWITH ranked AS (\n    SELECT dept_id, name, salary,\n           DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk\n    FROM employees\n)\nSELECT dept_id, name, salary FROM ranked WHERE rnk <= 3;\n\n-- 2. Gaps & Islands: Find 3+ consecutive login days per user\nWITH dedup AS (\n    SELECT DISTINCT user_id, login_date FROM logins\n),\ngrouped AS (\n    SELECT user_id, login_date,\n           login_date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date))::int AS grp\n    FROM dedup\n)\nSELECT user_id, MIN(login_date) AS start_dt, MAX(login_date) AS end_dt, COUNT(*) AS streak\nFROM grouped\nGROUP BY user_id, grp\nHAVING COUNT(*) >= 3;",
         "keyPoints": [
-          "Gaps & Islands trick: subtract ROW_NUMBER() from an increasing date/integer. Consecutive values yield the SAME constant group key!",
+          "Gaps & Islands trick: subtract ROW_NUMBER() from an increasing date/integer. Consecutive values yield the SAME constant group key! (PostgreSQL syntax; cast TIMESTAMP/TIMESTAMPTZ to `::date` before subtracting integer ROW_NUMBER().)",
           "Use LAG(val, 1) / LEAD(val, 1) for month-over-month growth, sessionization (gap > 30 min = new session), and detecting state transitions.",
           "Remember ROWS vs RANGE: default frame with ORDER BY is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW (ties get summed together!). Use ROWS for strict row-by-row running totals."
         ]
@@ -9579,7 +9579,7 @@
         "diagram": "OFFSET Pagination (BAD at scale):\n  LIMIT 20 OFFSET 1000000  --> DB reads 1,000,020 rows, throws away 1,000,000! O(offset)\n\nKeyset / Cursor Pagination (OPTIMAL):\n  WHERE (created_at, id) < ('2026-01-10', 98421)\n  ORDER BY created_at DESC, id DESC LIMIT 20  --> Index seek! O(log N + 20)",
         "optimalSql": "-- 1. Recursive CTE: Full org subtree under manager_id = 10\nWITH RECURSIVE org AS (\n    SELECT id, name, manager_id, 0 AS depth\n    FROM employees WHERE id = 10\n    UNION ALL\n    SELECT e.id, e.name, e.manager_id, o.depth + 1\n    FROM employees e\n    JOIN org o ON e.manager_id = o.id\n    WHERE o.depth < 10 -- cycle/depth guard!\n)\nSELECT * FROM org;\n\n-- 2. Single-pass Conditional Aggregation (avoid 3 separate scans!)\nSELECT\n    DATE_TRUNC('day', created_at) AS day,\n    COUNT(*) FILTER (WHERE status = 'PAID')     AS paid_cnt,\n    COUNT(*) FILTER (WHERE status = 'FAILED')   AS failed_cnt,\n    SUM(CASE WHEN status = 'PAID' THEN amount ELSE 0 END) AS revenue\nFROM orders\nWHERE created_at >= CURRENT_DATE - INTERVAL '30 days'\nGROUP BY 1;",
         "keyPoints": [
-          "Always add a depth guard or visited-path array in Recursive CTEs to prevent infinite loops on cyclic data.",
+          "Always add a depth guard (bounds length) AND a `CYCLE` clause (PG 14+) or visited-path array in Recursive CTEs to prevent infinite loops on cyclic data.",
           "Keyset pagination requires a deterministic tie-breaker column (e.g., `(created_at, id)`) plus a matching composite index `(created_at DESC, id DESC)`.",
           "Use `FILTER (WHERE ...)` (Postgres) or `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` (MySQL/Standard) to compute multiple KPIs in ONE table scan."
         ]
@@ -9608,7 +9608,8 @@
         "keyPoints": [
           "MVCC (Multi-Version Concurrency Control): readers never block writers and writers never block readers; each row version carries transaction IDs (`xmin`/`xmax` in Postgres, undo log in InnoDB).",
           "Write Skew (e.g., two doctors on-call both check `count >= 2` simultaneously and both go off-call): NOT prevented by Snapshot Isolation! Fix via `SELECT ... FOR UPDATE`, `SERIALIZABLE` (with retry loop), or DB exclusion constraint.",
-          "Deadlock Prevention: (1) Lock rows in consistent ascending PK order, (2) Keep transactions short (NEVER make HTTP/RPC calls inside a DB transaction!), (3) Use optimistic locking (`WHERE version = $old_ver`) for low-contention updates."
+          "Deadlock Prevention: (1) Lock rows in consistent ascending PK order, (2) Keep transactions short (NEVER make HTTP/RPC calls inside a DB transaction!), (3) Use optimistic locking (`WHERE version = $old_ver`) for low-contention updates.",
+          "*Footnote: ANSI SQL-92 allows phantoms at Repeatable Read. PostgreSQL implements Snapshot Isolation (no phantoms, allows Write Skew); MySQL InnoDB uses MVCC + gap/next-key locks for locking reads."
         ]
       },
       {
@@ -9659,7 +9660,7 @@
       {
         "bad": "WHERE a = 1 OR b = 2 (on separate indexes)",
         "why": "Often degrades to Seq Scan or expensive BitmapOr.",
-        "optimal": "Rewrite as `UNION ALL` (or `UNION`) of two indexed queries when selectivity is high."
+        "optimal": "Rewrite as `UNION` (deduplicates overlap) — or `UNION ALL` adding `AND (a <> 1 OR a IS NULL)` (Postgres: `IS DISTINCT FROM 1`) on the second branch."
       },
       {
         "bad": "Holding DB transaction open during external Stripe/HTTP API call",
@@ -9696,7 +9697,7 @@
       {
         "q": "6. Design a Multi-Tenant B2B SaaS database schema (10,000 companies, strict data isolation).",
         "naive": "Create 10,000 separate databases immediately (operational nightmare for migrations & connection pooling).",
-        "optimal": "Start with Shared DB + `tenant_id` on every table + Composite PK/Indexes leading with `(tenant_id, ...)` + PostgreSQL Row-Level Security (`CREATE POLICY tenant_isolation USING (tenant_id = current_setting('app.tenant_id')::uuid)`). Offer dedicated DB/cell tier only for top-1% enterprise compliance tenants."
+        "optimal": "Start with Shared DB + `tenant_id` on every table + Composite PK/Indexes leading with `(tenant_id, ...)` + PostgreSQL Row-Level Security (`ALTER TABLE orders ENABLE ROW LEVEL SECURITY; ALTER TABLE orders FORCE ROW LEVEL SECURITY; CREATE POLICY tenant_isolation ON orders USING (tenant_id = current_setting('app.tenant_id', true)::uuid)`). Offer dedicated DB/cell tier only for top-1% enterprise compliance tenants."
       },
       {
         "q": "7. Why did `COUNT(*)` on a 200M-row PostgreSQL table take 30 seconds, and how do you fix it?",
@@ -9716,12 +9717,12 @@
       {
         "q": "10. Write SQL to compute 7-day rolling active users (DAU/WAU) and Day-7 Cohort Retention.",
         "naive": "Run 30 separate queries from application code.",
-        "optimal": "Cohort retention: CTE `first_seen` gets `MIN(dt)` per user -> join back to `activity` -> `GROUP BY cohort_dt` -> `COUNT(DISTINCT CASE WHEN act.dt = cohort_dt + 7 THEN user_id END) * 100.0 / COUNT(DISTINCT user_id)`."
+        "optimal": "DAU/WAU: per day `d`, compute `COUNT(DISTINCT user_id)` over `[d - 6 days, d]` for WAU (or self-join daily active dates) and divide `DAU / WAU` for stickiness. Cohort retention: CTE `first_seen` gets `MIN(dt)` per user -> join back to `activity` -> `GROUP BY cohort_dt` -> `COUNT(DISTINCT CASE WHEN act.dt = cohort_dt + 7 THEN user_id END) * 100.0 / COUNT(DISTINCT user_id)`."
       },
       {
         "q": "11. Explain PostgreSQL VACUUM & Transaction ID Wraparound — why does it matter at 10-year scale?",
         "naive": "Never heard of VACUUM or think DELETE immediately frees disk space.",
-        "optimal": "MVCC `UPDATE`/`DELETE` leaves dead row versions (dead tuples) on heap pages. Autovacuum marks that space reusable and updates the Visibility Map (required for Index-Only Scans!). Without timely VACUUM on high-churn tables: table bloat degrades cache hit ratio, and 32-bit XID wraparound forces emergency read-only freeze."
+        "optimal": "MVCC `UPDATE`/`DELETE` leaves dead row versions (dead tuples) on heap pages. Autovacuum marks that space reusable and updates the Visibility Map (required for Index-Only Scans!). Without timely VACUUM on high-churn tables: table bloat degrades cache hit ratio, and 32-bit XID wraparound forces halts accepting new commands to prevent data loss (requires single-user mode `VACUUM FREEZE`)."
       },
       {
         "q": "12. How do you choose a Sharding Key for a 10TB Orders table, and what if you need to query by a non-shard key?",
@@ -9736,7 +9737,7 @@
       {
         "q": "14. Deduplicate a table keeping only the most recent record per `(email)`.",
         "naive": "Export to Python/Java, deduplicate in memory, re-import.",
-        "optimal": "CTE with `ROW_NUMBER() OVER (PARTITION BY email ORDER BY updated_at DESC, id DESC) AS rn`, then `DELETE FROM users WHERE id IN (SELECT id FROM cte WHERE rn > 1);` (and add a `UNIQUE INDEX` afterward so duplicates never return!)."
+        "optimal": "CTE with `ROW_NUMBER() OVER (PARTITION BY email ORDER BY updated_at DESC, id DESC) AS rn`, then in PostgreSQL `DELETE FROM users WHERE id IN (SELECT id FROM cte WHERE rn > 1);` with a unique non-null PK `id` (in MySQL, use a JOIN delete to avoid Error 1093) (and add a `UNIQUE INDEX` afterward so duplicates never return!)."
       },
       {
         "q": "15. When should you use Connection Pooling (PgBouncer / HikariCP) and how do you size it?",
@@ -9756,9 +9757,9 @@
         "sql": "WITH cohorts AS (\n    SELECT user_id, MIN(DATE(event_time)) AS cohort_day\n    FROM user_activity\n    GROUP BY user_id\n),\ndaily_act AS (\n    SELECT DISTINCT user_id, DATE(event_time) AS act_day\n    FROM user_activity\n)\nSELECT\n    c.cohort_day,\n    COUNT(DISTINCT c.user_id) AS cohort_size,\n    ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.act_day = c.cohort_day + 1  THEN c.user_id END)\n          / COUNT(DISTINCT c.user_id), 2) AS d1_pct,\n    ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.act_day = c.cohort_day + 7  THEN c.user_id END)\n          / COUNT(DISTINCT c.user_id), 2) AS d7_pct,\n    ROUND(100.0 * COUNT(DISTINCT CASE WHEN a.act_day = c.cohort_day + 30 THEN c.user_id END)\n          / COUNT(DISTINCT c.user_id), 2) AS d30_pct\nFROM cohorts c\nLEFT JOIN daily_act a ON a.user_id = c.user_id\nGROUP BY c.cohort_day\nORDER BY c.cohort_day DESC;"
       },
       {
-        "title": "3. 7-Day Rolling Moving Average Revenue & Day-over-Day Growth %",
+        "title": "3. 7-Day Rolling Moving Average Revenue & Day-over-Day Growth % (PostgreSQL)",
         "whyOptimal": "Uses `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW` so missing calendar days don't skew the 7-day window (unlike `ROWS BETWEEN 6 PRECEDING`!).",
-        "sql": "WITH daily_rev AS (\n    SELECT DATE(created_at) AS dt, SUM(amount) AS rev\n    FROM orders\n    WHERE status = 'PAID'\n    GROUP BY 1\n)\nSELECT\n    dt,\n    rev,\n    ROUND(AVG(rev) OVER (\n        ORDER BY dt\n        RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW\n    ), 2) AS rolling_7d_avg,\n    ROUND(100.0 * (rev - LAG(rev) OVER (ORDER BY dt))\n          / NULLIF(LAG(rev) OVER (ORDER BY dt), 0), 2) AS dod_growth_pct\nFROM daily_rev\nORDER BY dt DESC;"
+        "sql": "WITH daily_rev AS (\n    SELECT DATE(created_at) AS dt, SUM(amount) AS rev\n    FROM orders\n    WHERE status = 'PAID'\n    GROUP BY 1\n)\nSELECT\n    dt,\n    rev,\n    ROUND((AVG(rev) OVER (\n        ORDER BY dt::timestamp\n        RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW\n    ))::numeric, 2) AS rolling_7d_avg,\n    ROUND(100.0 * (rev - LAG(rev) OVER (ORDER BY dt))\n          / NULLIF(LAG(rev) OVER (ORDER BY dt), 0), 2) AS dod_growth_pct\nFROM daily_rev\nORDER BY dt DESC;"
       },
       {
         "title": "4. Exact Median & P95 Latency (With AND Without Built-in PERCENTILE_CONT)",
@@ -9781,15 +9782,15 @@
         "sql": "WITH per_user AS (\n    SELECT\n        user_id,\n        MAX(CASE WHEN event = 'SIGNUP'   THEN 1 ELSE 0 END) AS s1_signup,\n        MAX(CASE WHEN event = 'CART'     THEN 1 ELSE 0 END) AS s2_cart,\n        MAX(CASE WHEN event = 'CHECKOUT' THEN 1 ELSE 0 END) AS s3_checkout,\n        MAX(CASE WHEN event = 'PAID'     THEN 1 ELSE 0 END) AS s4_paid\n    FROM funnel_events\n    WHERE event_time >= CURRENT_DATE - INTERVAL '30 days'\n    GROUP BY user_id\n)\nSELECT\n    SUM(s1_signup) AS signups,\n    SUM(s2_cart) AS added_to_cart,\n    SUM(s3_checkout) AS started_checkout,\n    SUM(s4_paid) AS paid_users,\n    ROUND(100.0 * SUM(s4_paid) / NULLIF(SUM(s1_signup), 0), 2) AS overall_conv_pct\nFROM per_user;"
       },
       {
-        "title": "8. Safe Deduplication Keeping Latest Row (Production-Ready)",
+        "title": "8. Safe Deduplication Keeping Latest Row (PostgreSQL)",
         "whyOptimal": "Uses `ROW_NUMBER()` with deterministic tie-breaker `(updated_at DESC, id DESC)` and deletes only `rn > 1`. Wrap in batched CTEs for 10M+ rows.",
-        "sql": "WITH ranked AS (\n    SELECT id,\n           ROW_NUMBER() OVER (\n               PARTITION BY email\n               ORDER BY updated_at DESC, id DESC\n           ) AS rn\n    FROM users\n)\nDELETE FROM users\nWHERE id IN (SELECT id FROM ranked WHERE rn > 1);\n-- Follow immediately with: CREATE UNIQUE INDEX CONCURRENTLY uniq_users_email ON users(email);"
+        "sql": "WITH ranked AS (\n    SELECT id,\n           ROW_NUMBER() OVER (\n               PARTITION BY email\n               ORDER BY updated_at DESC, id DESC\n           ) AS rn\n    FROM users\n)\n-- PostgreSQL (MySQL raises Error 1093; use a JOIN delete there). Requires unique non-null PK id.\nDELETE FROM users\nWHERE id IN (SELECT id FROM ranked WHERE rn > 1);\n-- Follow immediately with: CREATE UNIQUE INDEX CONCURRENTLY uniq_users_email ON users(email);"
       }
     ],
     "explainWalkthrough": {
       "title": "How to Read EXPLAIN (ANALYZE, BUFFERS) Like a 10-Year Staff Engineer",
-      "badPlan": "-- SLOW QUERY (11,420 ms!): Non-SARGable function + OFFSET + SELECT *\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM orders\nWHERE EXTRACT(YEAR FROM created_at) = 2026 AND user_id = 42\nORDER BY created_at DESC LIMIT 20 OFFSET 50000;\n\nLimit  (actual time=11418.2..11419.9 rows=20 loops=1)\n  -> Sort  (Sort Method: external merge  Disk: 48200kB)     <-- RED FLAG 1: Spilled sort to DISK!\n       -> Seq Scan on orders  (rows=5200000)                <-- RED FLAG 2: Full table scan!\n            Filter: (user_id = 42 AND EXTRACT(...) = 2026)\n            Rows Removed by Filter: 5148000                 <-- RED FLAG 3: 5.1M rows wasted!\n            Buffers: shared read=142800                     <-- RED FLAG 4: 1.1 GB read from disk!",
-      "goodPlan": "-- OPTIMAL FIX (0.8 ms — 14,000x faster!):\n-- 1) Composite Covering Index: (user_id, created_at DESC) INCLUDE (total_amount, status)\n-- 2) SARGable range predicate + Keyset Cursor + Explicit columns (no SELECT *)\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, created_at, total_amount, status\nFROM orders\nWHERE user_id = 42\n  AND created_at >= '2026-01-01' AND created_at < '2027-01-01'\n  AND (created_at, id) < ('2026-06-15 10:00:00+00', 881234)\nORDER BY created_at DESC, id DESC\nLIMIT 20;\n\nLimit  (actual time=0.09..0.14 rows=20 loops=1)\n  -> Index Only Scan using idx_orders_u_dt_cov on orders    <-- GREEN: 0 table heap fetches!\n       Index Cond: (user_id = 42 AND created_at < '2026-06-15...')\n       Heap Fetches: 0                                      <-- GREEN: Visibility map clean!\n       Buffers: shared hit=4                                <-- GREEN: 32 KB from RAM cache!"
+      "badPlan": "-- SLOW QUERY (11,420 ms!): Non-SARGable function + OFFSET + SELECT *\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM orders\nWHERE EXTRACT(YEAR FROM created_at) = 2026 AND user_id = 42\nORDER BY created_at DESC LIMIT 20 OFFSET 50000;\n\nLimit  (actual time=11418.2..11419.9 rows=20 loops=1)\n  -> Sort  (Sort Method: external merge  Disk: 48200kB)     <-- RED FLAG 1: Spilled sort to DISK!\n       -> Seq Scan on orders  (rows=52000)                <-- RED FLAG 2: Full table scan!\n            Filter: (user_id = 42 AND EXTRACT(...) = 2026)\n            Rows Removed by Filter: 5148000                 <-- RED FLAG 3: 5.1M rows wasted!\n            Buffers: shared read=142800                     <-- RED FLAG 4: 1.1 GB read from disk!",
+      "goodPlan": "-- OPTIMAL FIX (0.14 ms execution / ~0.8 ms incl. planning — ~14,000x total, ~81,500x exec):\n-- 1) Composite Covering Index: (user_id, created_at DESC, id DESC) INCLUDE (total_amount, status)\n-- 2) SARGable range predicate + Keyset Cursor + Explicit columns (no SELECT *)\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, created_at, total_amount, status\nFROM orders\nWHERE user_id = 42\n  AND created_at >= '2026-01-01' AND created_at < '2027-01-01'\n  AND (created_at, id) < ('2026-06-15 10:00:00+00', 881234)\nORDER BY created_at DESC, id DESC\nLIMIT 20;\n\nLimit  (actual time=0.09..0.14 rows=20 loops=1)\n  -> Index Only Scan using idx_orders_u_dt_cov on orders    <-- GREEN: 0 table heap fetches!\n       Index Cond: (user_id = 42 AND created_at >= '2026-01-01' AND (created_at, id) < ('2026-06-15 10:00:00+00', 881234))\n       Heap Fetches: 0                                      <-- GREEN: Visibility map clean!\n       Buffers: shared hit=4                                <-- GREEN: 32 KB from RAM cache!"
     }
   },
   "customDataStructures": [
@@ -9801,7 +9802,7 @@
       "signal": "Fixed capacity cache, O(1) get & put, evict least recently accessed key.",
       "complexity": "get: O(1) | put: O(1) | Space: O(capacity)",
       "architecture": "HashMap<Key, Node>  (O(1) lookup)\n   |\n   v\n[HEAD] <-> [MRU: k3] <-> [k1] <-> [LRU: k2] <-> [TAIL]\n (dummy)    ^ insert here           ^ evict here  (dummy)",
-      "javaCode": "class LRUCache {\n    private static class Node {\n        int key, val;\n        Node prev, next;\n        Node(int k, int v) { key = k; val = v; }\n    }\n    private final int cap;\n    private final Map<Integer, Node> map = new HashMap<>();\n    private final Node head = new Node(0, 0), tail = new Node(0, 0);\n\n    public LRUCache(int capacity) {\n        this.cap = capacity;\n        head.next = tail; tail.prev = head;\n    }\n\n    public int get(int key) {\n        Node n = map.get(key);\n        if (n == null) return -1;\n        remove(n); insertFront(n);\n        return n.val;\n    }\n\n    public void put(int key, int value) {\n        if (map.containsKey(key)) {\n            Node n = map.get(key);\n            n.val = value;\n            remove(n); insertFront(n);\n            return;\n        }\n        if (map.size() == cap) {\n            Node lru = tail.prev;\n            remove(lru);\n            map.remove(lru.key);\n        }\n        Node fresh = new Node(key, value);\n        insertFront(fresh);\n        map.put(key, fresh);\n    }\n\n    private void remove(Node n) { n.prev.next = n.next; n.next.prev = n.prev; }\n    private void insertFront(Node n) {\n        n.next = head.next; n.prev = head;\n        head.next.prev = n; head.next = n;\n    }\n}",
+      "javaCode": "class LRUCache {\n    private static class Node {\n        int key, val;\n        Node prev, next;\n        Node(int k, int v) { key = k; val = v; }\n    }\n    private final int cap;\n    private final Map<Integer, Node> map = new HashMap<>();\n    private final Node head = new Node(0, 0), tail = new Node(0, 0);\n\n    public LRUCache(int capacity) {\n        this.cap = capacity;\n        head.next = tail; tail.prev = head;\n    }\n\n    public int get(int key) {\n        Node n = map.get(key);\n        if (n == null) return -1;\n        remove(n); insertFront(n);\n        return n.val;\n    }\n\n    public void put(int key, int value) {\n        if (cap <= 0) return;\n        if (map.containsKey(key)) {\n            Node n = map.get(key);\n            n.val = value;\n            remove(n); insertFront(n);\n            return;\n        }\n        if (map.size() == cap) {\n            Node lru = tail.prev;\n            remove(lru);\n            map.remove(lru.key);\n        }\n        Node fresh = new Node(key, value);\n        insertFront(fresh);\n        map.put(key, fresh);\n    }\n\n    private void remove(Node n) { n.prev.next = n.next; n.next.prev = n.prev; }\n    private void insertFront(Node n) {\n        n.next = head.next; n.prev = head;\n        head.next.prev = n; head.next = n;\n    }\n}",
       "seniorFollowUp": "10-Yr Follow-up: 'Make it thread-safe at 100k QPS!' -> A single `synchronized` lock serializes even `get()` because `get()` mutates the DLL! Answer: Partition into N shards (striped locking by `hash(key) % N`), or use Caffeine's Ring-Buffer async promotion + W-TinyLFU eviction."
     },
     {
@@ -9812,7 +9813,7 @@
       "signal": "Evict lowest access frequency; break ties by LRU — both get & put in O(1).",
       "complexity": "get: O(1) | put: O(1) | Space: O(capacity)",
       "architecture": "keyToNode: HashMap<Key, Node(key, val, freq)>\nfreqToList: HashMap<Freq, DoublyLinkedList>\nminFreq: int (tracks smallest non-empty frequency bucket!)\n\nfreq 1: [k4] <-> [k2 (evict!)]\nfreq 2: [k1]\nfreq 5: [k3]",
-      "javaCode": "class LFUCache {\n    private static class Node {\n        int key, val, freq = 1;\n        Node prev, next;\n        Node(int k, int v) { key = k; val = v; }\n    }\n    private static class DLList {\n        Node head = new Node(0, 0), tail = new Node(0, 0);\n        int size = 0;\n        DLList() { head.next = tail; tail.prev = head; }\n        void addFirst(Node n) {\n            n.next = head.next; n.prev = head;\n            head.next.prev = n; head.next = n; size++;\n        }\n        void remove(Node n) { n.prev.next = n.next; n.next.prev = n.prev; size--; }\n        Node removeLast() { Node last = tail.prev; remove(last); return last; }\n    }\n\n    private final int cap;\n    private int minFreq = 0;\n    private final Map<Integer, Node> keyMap = new HashMap<>();\n    private final Map<Integer, DLList> freqMap = new HashMap<>();\n\n    public LFUCache(int capacity) { this.cap = capacity; }\n\n    public int get(int key) {\n        Node n = keyMap.get(key);\n        if (n == null) return -1;\n        touch(n);\n        return n.val;\n    }\n\n    public void put(int key, int value) {\n        if (cap == 0) return;\n        if (keyMap.containsKey(key)) {\n            Node n = keyMap.get(key);\n            n.val = value;\n            touch(n);\n            return;\n        }\n        if (keyMap.size() == cap) {\n            Node evict = freqMap.get(minFreq).removeLast();\n            keyMap.remove(evict.key);\n        }\n        Node fresh = new Node(key, value);\n        keyMap.put(key, fresh);\n        freqMap.computeIfAbsent(1, k -> new DLList()).addFirst(fresh);\n        minFreq = 1;\n    }\n\n    private void touch(Node n) {\n        DLList oldList = freqMap.get(n.freq);\n        oldList.remove(n);\n        if (n.freq == minFreq && oldList.size == 0) minFreq++;\n        n.freq++;\n        freqMap.computeIfAbsent(n.freq, k -> new DLList()).addFirst(n);\n    }\n}",
+      "javaCode": "class LFUCache {\n    private static class Node {\n        int key, val, freq = 1;\n        Node prev, next;\n        Node(int k, int v) { key = k; val = v; }\n    }\n    private static class DLList {\n        Node head = new Node(0, 0), tail = new Node(0, 0);\n        int size = 0;\n        DLList() { head.next = tail; tail.prev = head; }\n        void addFirst(Node n) {\n            n.next = head.next; n.prev = head;\n            head.next.prev = n; head.next = n; size++;\n        }\n        void remove(Node n) { n.prev.next = n.next; n.next.prev = n.prev; size--; }\n        Node removeLast() { Node last = tail.prev; remove(last); return last; }\n    }\n\n    private final int cap;\n    private int minFreq = 0;\n    private final Map<Integer, Node> keyMap = new HashMap<>();\n    private final Map<Integer, DLList> freqMap = new HashMap<>();\n\n    public LFUCache(int capacity) { this.cap = capacity; }\n\n    public int get(int key) {\n        Node n = keyMap.get(key);\n        if (n == null) return -1;\n        touch(n);\n        return n.val;\n    }\n\n    public void put(int key, int value) {\n        if (cap == 0) return;\n        if (keyMap.containsKey(key)) {\n            Node n = keyMap.get(key);\n            n.val = value;\n            touch(n);\n            return;\n        }\n        if (keyMap.size() == cap) {\n            Node evict = freqMap.get(minFreq).removeLast();\n            keyMap.remove(evict.key);\n        }\n        Node fresh = new Node(key, value);\n        keyMap.put(key, fresh);\n        freqMap.computeIfAbsent(1, k -> new DLList()).addFirst(fresh);\n        minFreq = 1;\n    }\n\n    private void touch(Node n) {\n        DLList oldList = freqMap.get(n.freq);\n        oldList.remove(n);\n        if (oldList.size == 0) { freqMap.remove(n.freq); if (n.freq == minFreq) minFreq++; }\n        n.freq++;\n        freqMap.computeIfAbsent(n.freq, k -> new DLList()).addFirst(n);\n    }\n}",
       "seniorFollowUp": "10-Yr Follow-up: 'What if a key was hot 3 days ago and now sits forever with freq=1,000,000?' -> Frequency aging / decay (halve counters periodically) or W-TinyLFU (Count-Min Sketch window)."
     },
     {
@@ -9854,9 +9855,9 @@
       "name": "6. In-Memory File System (Trie with Sorted Children)",
       "frequency": "High (Amazon / Airbnb / Databricks)",
       "signal": "`ls`, `mkdir`, `addContentToFile`, `readContentFromFile` on Unix paths.",
-      "complexity": "All ops: O(path depth + log(children))",
+      "complexity": "mkdir/add: O(D * log C) · ls: O(D * log C + K) (D=depth, C=children, K=entries)",
       "architecture": "Node(\"/\")\n └── \"a\" (dir, TreeMap children -> sorted ls!)\n      └── \"b\" (dir)\n           └── \"c.txt\" (isFile=true, StringBuilder content)",
-      "javaCode": "class FileSystem {\n    private static class Node {\n        boolean isFile = false;\n        StringBuilder content = new StringBuilder();\n        TreeMap<String, Node> children = new TreeMap<>();\n    }\n    private final Node root = new Node();\n\n    private Node traverse(String path, boolean create) {\n        Node cur = root;\n        if (path.equals(\"/\")) return cur;\n        for (String part : path.split(\"/\")) {\n            if (part.isEmpty()) continue;\n            if (create) cur = cur.children.computeIfAbsent(part, k -> new Node());\n            else cur = cur.children.get(part);\n        }\n        return cur;\n    }\n\n    public List<String> ls(String path) {\n        Node n = traverse(path, false);\n        if (n.isFile) {\n            String[] parts = path.split(\"/\");\n            return List.of(parts[parts.length - 1]);\n        }\n        return new ArrayList<>(n.children.keySet());\n    }\n    public void mkdir(String path) { traverse(path, true); }\n    public void addContentToFile(String path, String content) {\n        Node n = traverse(path, true);\n        n.isFile = true;\n        n.content.append(content);\n    }\n    public String readContentFromFile(String path) { return traverse(path, false).content.toString(); }\n}",
+      "javaCode": "class FileSystem {\n    private static class Node {\n        boolean isFile = false;\n        StringBuilder content = new StringBuilder();\n        TreeMap<String, Node> children = new TreeMap<>();\n    }\n    private final Node root = new Node();\n\n    private Node traverse(String path, boolean create) {\n        Node cur = root;\n        if (path.equals(\"/\")) return cur;\n        for (String part : path.split(\"/\")) {\n            if (part.isEmpty()) continue;\n            if (create) cur = cur.children.computeIfAbsent(part, k -> new Node());\n            else { cur = cur.children.get(part); if (cur == null) return null; }\n        }\n        return cur;\n    }\n\n    public List<String> ls(String path) {\n        Node n = traverse(path, false);\n        if (n == null) return List.of();\n        if (n.isFile) {\n            String[] parts = path.split(\"/\");\n            return List.of(parts[parts.length - 1]);\n        }\n        return new ArrayList<>(n.children.keySet());\n    }\n    public void mkdir(String path) { traverse(path, true); }\n    public void addContentToFile(String path, String content) {\n        Node n = traverse(path, true);\n        n.isFile = true;\n        n.content.append(content);\n    }\n    public String readContentFromFile(String path) { Node n = traverse(path, false); return n == null ? \"\" : n.content.toString(); }\n}",
       "seniorFollowUp": "10-Yr Follow-up: Support concurrent reads/writes -> `ReadWriteLock` per directory node (lock coupling / hand-over-hand locking along the path) to allow parallel operations in different subtrees!"
     },
     {
@@ -9877,8 +9878,8 @@
       "frequency": "Very High (Dropbox / Stripe / Uber)",
       "signal": "Count hits in last 300 seconds in O(1) space, or enforce N req/sec.",
       "complexity": "hit: O(1) | getHits: O(300) = O(1) | Space: O(300)",
-      "architecture": "Circular Buffer of size 300:\n  times[t % 300]  = timestamp t\n  hits[t % 300]   = count at timestamp t\nIf times[idx] != t -> reset hits[idx] = 1, times[idx] = t\nElse               -> hits[idx]++",
-      "javaCode": "class HitCounter {\n    private static final int WINDOW = 300;\n    private final int[] times = new int[WINDOW];\n    private final int[] hits = new int[WINDOW];\n\n    public void hit(int timestamp) {\n        int idx = timestamp % WINDOW;\n        if (times[idx] != timestamp) {\n            times[idx] = timestamp;\n            hits[idx] = 1;\n        } else {\n            hits[idx]++;\n        }\n    }\n\n    public int getHits(int timestamp) {\n        int total = 0;\n        for (int i = 0; i < WINDOW; i++) {\n            if (timestamp - times[i] < WINDOW) total += hits[i];\n        }\n        return total;\n    }\n}",
+      "architecture": "Circular Buffer of size 300:\n  times[t % 300]  = timestamp t\n  hits[t % 300]   = count at timestamp t\nIf times[idx] != t -> reset hits[idx] = 1, times[idx] = t\nElse               -> hits[idx]++ (Assumes non-decreasing timestamps.)",
+      "javaCode": "class HitCounter {\n    private static final int WINDOW = 300;\n    private final int[] times = new int[WINDOW];\n    private final int[] hits = new int[WINDOW];\n\n    public void hit(int timestamp) {\n        int idx = timestamp % WINDOW;\n        if (times[idx] != timestamp) {\n            times[idx] = timestamp;\n            hits[idx] = 1;\n        } else {\n            hits[idx]++;\n        }\n    }\n\n    public int getHits(int timestamp) {\n        int total = 0;\n        for (int i = 0; i < WINDOW; i++) {\n            if (timestamp >= times[i] && timestamp - times[i] < WINDOW) total += hits[i];\n        }\n        return total;\n    }\n}",
       "seniorFollowUp": "10-Yr Follow-up: 'What if 10,000 hits/sec arrive concurrently?' -> Use `AtomicLongArray` or `LongAdder` per bucket, and for distributed rate limiting across pods, move to Redis Lua script (Token Bucket / Sliding Window Counter)."
     },
     {
@@ -9900,7 +9901,7 @@
       "signal": "Route keys to dynamic server pool with minimal key movement when nodes join/leave.",
       "complexity": "addNode: O(V log(NV)) | getNode: O(log(NV))",
       "architecture": "Hash Ring [0 .. 2^64-1] stored in TreeMap<Long, String>:\n  each physical server gets V=100 virtual nodes (e.g., \"nodeA#0\"..\"nodeA#99\")\n  getNode(key) -> ring.ceilingEntry(hash(key)) ?? ring.firstEntry() (wrap around!)",
-      "javaCode": "class ConsistentHashRing {\n    private final TreeMap<Long, String> ring = new TreeMap<>();\n    private final int vnodes;\n\n    public ConsistentHashRing(int vnodes) { this.vnodes = vnodes; }\n\n    private long hash(String key) {\n        // Production: use MurmurHash3 / xxHash / MD5 64-bit slice\n        long h = 1125899906842597L;\n        for (int i = 0; i < key.length(); i++) h = 31 * h + key.charAt(i);\n        return h;\n    }\n\n    public void addNode(String node) {\n        for (int i = 0; i < vnodes; i++) ring.put(hash(node + \"#\" + i), node);\n    }\n\n    public void removeNode(String node) {\n        for (int i = 0; i < vnodes; i++) ring.remove(hash(node + \"#\" + i));\n    }\n\n    public String getNode(String key) {\n        if (ring.isEmpty()) return null;\n        Map.Entry<Long, String> e = ring.ceilingEntry(hash(key));\n        return (e != null ? e : ring.firstEntry()).getValue();\n    }\n}",
+      "javaCode": "class ConsistentHashRing {\n    private final TreeMap<Long, String> ring = new TreeMap<>();\n    private final int vnodes;\n\n    public ConsistentHashRing(int vnodes) { this.vnodes = vnodes; }\n\n    private long hash(String key) {\n        // SplitMix64 mixer avoids vnode clustering; production: MurmurHash3 / xxHash\n        long h = 1125899906842597L;\n        for (int i = 0; i < key.length(); i++) h = 31 * h + key.charAt(i);\n        h = (h ^ (h >>> 30)) * 0xbf58476d1ce4e5b9L;\n        h = (h ^ (h >>> 27)) * 0x94d049bb133111ebL;\n        return h ^ (h >>> 31);\n    }\n\n    public void addNode(String node) {\n        for (int i = 0; i < vnodes; i++) ring.put(hash(node + \"#\" + i), node);\n    }\n\n    public void removeNode(String node) {\n        for (int i = 0; i < vnodes; i++) ring.remove(hash(node + \"#\" + i));\n    }\n\n    public String getNode(String key) {\n        if (ring.isEmpty()) return null;\n        Map.Entry<Long, String> e = ring.ceilingEntry(hash(key));\n        return (e != null ? e : ring.firstEntry()).getValue();\n    }\n}",
       "seniorFollowUp": "10-Yr Bonus: Mention **Bounded-Load Consistent Hashing** (Google) to prevent a single hot key/node from overloading its assigned server."
     },
     {
@@ -9911,7 +9912,7 @@
       "signal": "Check 'is key definitely NOT in 1B-item set?' in O(k) time & tiny RAM.",
       "complexity": "add: O(k) | mightContain: O(k) | Space: ~10 bits/element for 1% FP",
       "architecture": "BitSet[m]: [0, 1, 0, 0, 1, 0, 1, 0, ...]\nadd(\"foo\"): set bits at h1(\"foo\")%m, h2(\"foo\")%m, ..., hk(\"foo\")%m\nQuery:\n  Any bit == 0  --> DEFINITELY NOT PRESENT (0% false negatives!)\n  All bits == 1 --> PROBABLY PRESENT (tunable false-positive rate p)",
-      "javaCode": "class BloomFilter {\n    private final BitSet bits;\n    private final int m, k;\n\n    public BloomFilter(int expectedElements, double fpRate) {\n        this.m = (int) Math.ceil(-(expectedElements * Math.log(fpRate)) / (Math.log(2) * Math.log(2)));\n        this.k = Math.max(1, (int) Math.round(((double) m / expectedElements) * Math.log(2)));\n        this.bits = new BitSet(m);\n    }\n\n    public void add(String key) {\n        int h1 = key.hashCode(), h2 = Integer.rotateLeft(h1, 16) ^ 0x5bd1e995;\n        for (int i = 0; i < k; i++) {\n            int idx = Math.floorMod(h1 + i * h2, m); // Kirsch-Mitzenmacher double hashing\n            bits.set(idx);\n        }\n    }\n\n    public boolean mightContain(String key) {\n        int h1 = key.hashCode(), h2 = Integer.rotateLeft(h1, 16) ^ 0x5bd1e995;\n        for (int i = 0; i < k; i++) {\n            if (!bits.get(Math.floorMod(h1 + i * h2, m))) return false;\n        }\n        return true;\n    }\n}",
+      "javaCode": "class BloomFilter {\n    private final BitSet bits;\n    private final int m, k;\n\n    public BloomFilter(int expectedElements, double fpRate) {\n        if (expectedElements <= 0 || fpRate <= 0.0 || fpRate >= 1.0) throw new IllegalArgumentException(\"Invalid Bloom filter params\");\n        long bits = (long) Math.ceil(-(expectedElements * Math.log(fpRate)) / (Math.log(2) * Math.log(2)));\n        this.m = (int) Math.min(bits, Integer.MAX_VALUE); // >~220M elements at 1% FP needs long-indexed BitSet\n        this.k = Math.max(1, (int) Math.round(((double) m / expectedElements) * Math.log(2)));\n        this.bits = new BitSet(m);\n    }\n\n    public void add(String key) {\n        int h1 = key.hashCode(), h2 = Integer.rotateLeft(h1, 16) ^ 0x5bd1e995;\n        if (h2 == 0) h2 = 1;\n        for (int i = 0; i < k; i++) {\n            int idx = Math.floorMod(h1 + i * h2, m); // Kirsch-Mitzenmacher double hashing\n            bits.set(idx);\n        }\n    }\n\n    public boolean mightContain(String key) {\n        int h1 = key.hashCode(), h2 = Integer.rotateLeft(h1, 16) ^ 0x5bd1e995;\n        if (h2 == 0) h2 = 1;\n        for (int i = 0; i < k; i++) {\n            if (!bits.get(Math.floorMod(h1 + i * h2, m))) return false;\n        }\n        return true;\n    }\n}",
       "seniorFollowUp": "10-Yr Bonus: Standard Bloom Filters don't support deletion (clearing a bit breaks other keys) -> use a **Counting Bloom Filter** or **Cuckoo Filter** if deletes are required."
     },
     {
@@ -9922,7 +9923,7 @@
       "signal": "`postTweet`, `follow`, `unfollow`, `getNewsFeed(userId)` (10 most recent across followees).",
       "complexity": "post/follow: O(1) | getNewsFeed: O(F log F + 10 log F)",
       "architecture": "userTweets: Map<UserId, List<Tweet(id, time)>> (each list already sorted by time!)\nfollowees:  Map<UserId, Set<UserId>>\ngetNewsFeed -> Max-Heap of latest tweet pointer from each followee -> pop top 10!",
-      "javaCode": "class Twitter {\n    private record Tweet(int id, int time) {}\n    private int clock = 0;\n    private final Map<Integer, List<Tweet>> tweets = new HashMap<>();\n    private final Map<Integer, Set<Integer>> follows = new HashMap<>();\n\n    public void postTweet(int userId, int tweetId) {\n        tweets.computeIfAbsent(userId, k -> new ArrayList<>()).add(new Tweet(tweetId, ++clock));\n    }\n    public void follow(int followerId, int followeeId) {\n        if (followerId != followeeId) follows.computeIfAbsent(followerId, k -> new HashSet<>()).add(followeeId);\n    }\n    public void unfollow(int followerId, int followeeId) {\n        follows.getOrDefault(followerId, Set.of()).remove(followeeId);\n    }\n    public List<Integer> getNewsFeed(int userId) {\n        // Heap holds [userId, indexInList, time]\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(b[2], a[2]));\n        Set<Integer> sources = new HashSet<>(follows.getOrDefault(userId, Set.of()));\n        sources.add(userId);\n        for (int u : sources) {\n            List<Tweet> list = tweets.get(u);\n            if (list != null && !list.isEmpty()) {\n                int idx = list.size() - 1;\n                pq.offer(new int[]{u, idx, list.get(idx).time});\n            }\n        }\n        List<Integer> res = new ArrayList<>(10);\n        while (!pq.isEmpty() && res.size() < 10) {\n            int[] top = pq.poll();\n            List<Tweet> list = tweets.get(top[0]);\n            res.add(list.get(top[1]).id);\n            if (top[1] > 0) pq.offer(new int[]{top[0], top[1] - 1, list.get(top[1] - 1).time});\n        }\n        return res;\n    }\n}",
+      "javaCode": "class Twitter {\n    private record Tweet(int id, int time) {}\n    private int clock = 0;\n    private final Map<Integer, List<Tweet>> tweets = new HashMap<>();\n    private final Map<Integer, Set<Integer>> follows = new HashMap<>();\n\n    public void postTweet(int userId, int tweetId) {\n        tweets.computeIfAbsent(userId, k -> new ArrayList<>()).add(new Tweet(tweetId, ++clock));\n    }\n    public void follow(int followerId, int followeeId) {\n        if (followerId != followeeId) follows.computeIfAbsent(followerId, k -> new HashSet<>()).add(followeeId);\n    }\n    public void unfollow(int followerId, int followeeId) {\n        Set<Integer> set = follows.get(followerId); if (set != null) set.remove(followeeId);\n    }\n    public List<Integer> getNewsFeed(int userId) {\n        // Heap holds [userId, indexInList, time]\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(b[2], a[2]));\n        Set<Integer> sources = new HashSet<>(follows.getOrDefault(userId, Set.of()));\n        sources.add(userId);\n        for (int u : sources) {\n            List<Tweet> list = tweets.get(u);\n            if (list != null && !list.isEmpty()) {\n                int idx = list.size() - 1;\n                pq.offer(new int[]{u, idx, list.get(idx).time});\n            }\n        }\n        List<Integer> res = new ArrayList<>(10);\n        while (!pq.isEmpty() && res.size() < 10) {\n            int[] top = pq.poll();\n            List<Tweet> list = tweets.get(top[0]);\n            res.add(list.get(top[1]).id);\n            if (top[1] > 0) pq.offer(new int[]{top[0], top[1] - 1, list.get(top[1] - 1).time});\n        }\n        return res;\n    }\n}",
       "seniorFollowUp": "Connect directly to System Design: in-memory Merge-K works for pull-mode celebrities; at 500M users, pair with Redis fan-out-on-write for ordinary users (Hybrid Fan-Out)."
     }
   ],
@@ -10001,7 +10002,7 @@
         "round": "3. System Design (HLD) Round (45-60 Min)",
         "opening": "\"To make the best use of our 45 minutes, I'll spend 5 minutes aligning on requirements and scale, 5 minutes on quick capacity math and APIs, 15 minutes on the high-level read/write architecture, and 15-20 minutes diving deep into the hardest bottlenecks and failure modes. Sound good?\"",
         "clarify": "\"Let's narrow scope to the top 3-4 core user flows. What DAU and read:write ratio are we targeting? For this feature, if a network partition happens, do we prefer strong consistency (rejecting writes rather than double-booking/overspending) or high availability with eventual consistency?\"",
-        "reasoning": "\"With 50M DAU and 100:1 read/write ratio, we're looking at ~50k read QPS and ~500 write QPS. I'll use PostgreSQL as our system of record for ACID guarantees, Redis Cache-Aside to absorb 95% of reads, and Kafka + Transactional Outbox to decouple async fan-out/notifications. I'm choosing Hybrid Fan-Out (push to Redis timelines for normal users, pull-on-read for celebrities >100k followers) because pure push melts workers on a 50M-follower post while pure pull is too slow for ordinary users.\"",
+        "reasoning": "\"With 50M DAU (~100 reads/user/day) and 100:1 read/write ratio, we're looking at ~58k avg read QPS and ~500 write QPS. I'll use PostgreSQL as our system of record for ACID guarantees, Redis Cache-Aside to absorb 95% of reads, and Kafka + Transactional Outbox to decouple async fan-out/notifications. I'm choosing Hybrid Fan-Out (push to Redis timelines for normal users, pull-on-read for celebrities >100k followers) because pure push melts workers on a 50M-follower post while pure pull is too slow for ordinary users.\"",
         "pushback": "\"Good catch on that single-shard bottleneck! If one celebrity key gets 80k QPS, a single Redis shard saturates its NIC. I'd add a 5-second L1 in-JVM Caffeine cache on the stateless API pods or salt the key across 10 shards (`key#0..9`) to spread the load.\"",
         "closing": "\"To make this production-ready at 10-year scale: every mutating API enforces an `Idempotency-Key`, failed Kafka events route to a DLQ after jittered retries, downstream calls have timeouts + circuit breakers, and we track SLIs (p99 latency < 150ms, 5xx < 0.1%) with automated canary rollbacks.\""
       },
@@ -10009,9 +10010,9 @@
         "round": "4. Database Design & SQL Optimization Round (45 Min)",
         "opening": "\"Before rewriting the query or adding indexes, I want to understand the table size, cardinality, read/write ratio, and look at the actual `EXPLAIN (ANALYZE, BUFFERS)` plan so we optimize with data instead of guessing.\"",
         "clarify": "\"How many rows are in `orders` today and what's the yearly growth? Is this query on a hot OLTP user path (<50ms SLA) or an internal analytics dashboard? Can we tolerate slight replica lag (200ms) so we can offload it to a read replica?\"",
-        "reasoning": "\"I see three immediate bottlenecks: (1) `WHERE YEAR(created_at) = 2026` is non-SARGable — wrapping an indexed column in a function forces a full Seq Scan; rewriting to a range `>= '2026-01-01' AND < '2027-01-01'` unlocks the B+Tree. (2) `OFFSET 50000` scans and discards 50k rows — switching to Keyset pagination `(created_at, id) < ($ts, $id)` makes deep pages O(log N). (3) Applying the Equality-Before-Range rule, a covering index `(user_id, created_at DESC) INCLUDE (total_amount, status)` turns this into a zero-heap-fetch Index-Only Scan.\"",
+        "reasoning": "\"I see three immediate bottlenecks: (1) `WHERE YEAR(created_at) = 2026` is non-SARGable — wrapping an indexed column in a function forces a full Seq Scan; rewriting to a range `>= '2026-01-01' AND < '2027-01-01'` unlocks the B+Tree. (2) `OFFSET 50000` scans and discards 50k rows — switching to Keyset pagination `(created_at, id) < ($ts, $id)` makes deep pages O(log N). (3) Applying the Equality-Before-Range rule, a covering index `(user_id, created_at DESC, id DESC) INCLUDE (total_amount, status)` turns this into a zero-heap-fetch Index-Only Scan.\"",
         "pushback": "\"Adding an index does add ~5-10% write overhead and RAM footprint. Because `status = 'PENDING'` is only 2% of rows, I'd use a **Partial Index** (`WHERE status = 'PENDING'`) so the index stays tiny in RAM and never slows down updates on completed historical orders. And I'll create it with `CREATE INDEX CONCURRENTLY` so we never block live writes.\"",
-        "closing": "\"For long-term growth past 500M rows, I'd add monthly Range Partitioning on `created_at` so archiving old data is an instant metadata `DROP TABLE` instead of a WAL-heavy `DELETE`, and enforce zero-downtime schema changes via Expand-and-Contract.\""
+        "closing": "\"For long-term growth past 500M rows, I'd add monthly Range Partitioning on `created_at` so archiving old data is a fast metadata `DROP TABLE` (subject to brief lock acquisition) instead of a WAL-heavy `DELETE`, and enforce zero-downtime schema changes via Expand-and-Contract.\""
       },
       {
         "round": "5. Senior / Staff Behavioral & Leadership Round (STAR + Impact)",
@@ -10035,7 +10036,7 @@
       },
       {
         "phase": "Days 46 - 70 (Weeks 7-10)",
-        "focus": "All 10 DP Families + System Design Core & Apps",
+        "focus": "Core DP Families (1D, Knapsack, Grid, LIS/LCS, Interval, Bitmask, Digit) + System Design Core & Apps",
         "daily": "2 hr/day: 1-2 DP/Greedy problems/day + 2 Core SD topics/week + 3 Real-World SD whiteboard drills/week (TinyURL, Rate Limiter, Feed, Chat, Uber, Payments, Ticketmaster)."
       },
       {

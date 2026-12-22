@@ -51,7 +51,7 @@ export function SystemDesignMasterySection({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                15 Real-World System Design Architectures ({filteredApps.length} / {sd.realWorldApps.length})
+                {sd.realWorldApps.length} Real-World System Design Architectures ({filteredApps.length} / {sd.realWorldApps.length})
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Requirements, back-of-the-envelope estimates, architecture diagrams, data models, deep dives, and interview Q&amp;As.
@@ -151,7 +151,7 @@ export function SystemDesignMasterySection({
             <GuideCodeBlock
               code={activeApp.dataModel}
               label="Data Model & Partitioning"
-              language="sql"
+              language={/\b(SELECT|CREATE|TABLE|INDEX|PRIMARY KEY|PostgreSQL|MySQL|SQL|ENUM)\b/i.test(activeApp.dataModel) ? 'sql' : 'text'}
             />
 
             <div className="space-y-2">
@@ -267,7 +267,7 @@ export function SystemDesignMasterySection({
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 min-w-0">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            12 Core System Design Building Blocks
+            {sd.coreTopics.length} Core System Design Building Blocks
           </h3>
           <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             {Object.values(masteredSdTopics).filter(Boolean).length} / {sd.coreTopics.length} mastered

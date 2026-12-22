@@ -71,14 +71,15 @@ The runner is `scripts/verify-verified-content.py`. It needs `python3`, `javac` 
 - `hashing`: 4 problems verified: Longest Consecutive Sequence, Isomorphic Strings, Word Pattern, Intersection of Two Arrays.
 - `sorting`: 8 problems verified: Bubble Sort, Selection Sort, Insertion Sort, Quick Sort, Heap Sort, Counting Sort, Radix Sort, Sort an Array (merge sort). Kth Largest Element is in `heaps`.
 
-- `graphs`: 11 problems verified: Number of Islands, Number of Connected Components, Graph Valid Tree, Redundant Connection, Rotting Oranges, Network Delay Time, Course Schedule, Word Ladder, Path With Minimum Effort, Cheapest Flights Within K Stops, Min Cost to Connect All Points.
-
-Total: 157 verified problems in this folder, out of 293 in the master inventory.
+- `graphs`: 17 problems verified in this folder (including Clone Graph, Course Schedule II, Alien Dictionary, Reconstruct Itinerary, Accounts Merge, Pacific Atlantic, and Flood Fill alongside the initial 11).
 - `binary-trees`: 17 problems verified: Maximum Depth, Same Tree, Symmetric Tree, Diameter, Balanced Tree, Level Order, Zigzag Level Order, Right Side View, Lowest Common Ancestor, Maximum Path Sum, Construct from Preorder and Inorder, Serialize and Deserialize, Vertical Order, Boundary Traversal, Path Sum II, Flatten to Linked List, Invert Binary Tree.
 - `bst`: 9 problems verified: Search, Insert, Delete, Validate, Kth Smallest, Lowest Common Ancestor, Sorted Array to BST, BST Iterator (design), Recover BST.
 - `linked-lists`: 15 problems verified: Reverse, Middle, Cycle, Cycle II, Merge Two Sorted, Remove Nth From End, Add Two Numbers, Reorder, Reverse Nodes in K Group, Copy Random Pointer, Intersection of Two Lists, Palindrome, Sort List, Rotate List, LRU Cache (design).
 - `backtracking`: 14 problems verified: Subsets, Subsets II, Permutations, Permutations II, Combination Sum, Combination Sum II, Letter Combinations, Generate Parentheses, Word Search, N-Queens (count), Sudoku Solver, Palindrome Partitioning, Rat in a Maze (count), M-Coloring.
 - `intervals`: 9 problems verified: Merge, Insert, Non-overlapping Removals, Meeting Rooms, Meeting Rooms II, Minimum Arrows, Minimum Interval to Include Each Query, My Calendar I, My Calendar II. Employee Free Time is not yet written: the verifier has no nested-list input kind.
 - `trie`: 7 problems verified: Implement Trie, Add and Search Word, Word Search II, Replace Words, Longest Word in Dictionary, Maximum XOR, Search Suggestions System.
-- `stack-queue`: MinStack is verified in `stack-queue-min-stack`.
-- Not yet written: graph leftovers (Clone Graph, Course Schedule II, Alien Dictionary, Reconstruct Itinerary, Accounts Merge, Pacific Atlantic, Flood Fill), heap leftovers (K Closest Points, Find K Pairs, Merge K Sorted Lists, Find Median from Data Stream), stack leftovers (Next Greater Element I, Evaluate RPN, Simplify Path, Basic Calculator, Queue Using Stacks, Stack Using Queues), bit leftovers (Single Number II and III, Subsets via bitmask, Reverse Bits, Sum of Two Integers, XOR Queries of a Subarray), and advanced design problems. Insert Delete GetRandom O(1) is non-deterministic and is skipped.
+- `heaps` (additional): 8 total verified problems in folder.
+- `stack-queue` (additional): 11 total verified problems in folder (including `stack-queue-min-stack`).
+
+**Total on disk:** 245 verified problem directories (`problem.json` files) in `content/verified/` (out of 293 in the master inventory; run `npm run audit:verified` with `python3`, `javac`, and `java` to verify all implementations).
+- Not yet written: remaining inventory problems (including bit-manipulation leftovers such as Single Number II/III, Subsets via bitmask, Reverse Bits, Sum of Two Integers, XOR Queries of a Subarray, Employee Free Time, and advanced design problems). `Insert Delete GetRandom O(1)` is non-deterministic and is skipped.

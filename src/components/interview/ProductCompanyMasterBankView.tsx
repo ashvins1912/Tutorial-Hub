@@ -248,7 +248,7 @@ export const ProductCompanyMasterBankView: React.FC<ProductCompanyMasterBankView
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-              Product Company High-Yield & Master 95 DSA Sheet
+              Product Company High-Yield &amp; Master {totalMasterCount} DSA Sheet
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 max-w-3xl">
               Grouped by company focus areas (Google, Amazon, Meta, Microsoft, Uber, Atlassian, Flipkart, Razorpay, Swiggy, Adobe) and ordered across 13 foundational-to-system DSA topics. Launch any question directly into the Universal Logic Solver or its visual curriculum lab.

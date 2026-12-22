@@ -138,7 +138,7 @@ export function DbSqlMasterySection() {
           />
           <GuideCodeBlock
             code={db.explainWalkthrough.goodPlan}
-            label="After: Optimal Plan (0.8 ms)"
+            label="After: Optimal Plan (0.14 ms exec / ~0.8 ms total)"
             language="sql"
           />
         </div>

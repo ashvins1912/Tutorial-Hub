@@ -52,7 +52,7 @@ Look for one of three kinds of waste:
 
 Write one sentence that is always true for your data structure between steps. Examples:
 
-- "The stack holds indexes whose values are increasing, and every index not on the stack already has its answer."
+- "The stack holds indexes whose values are non-increasing (for next-greater) or strictly increasing (for histogram boundaries), and every popped index already has its answer."
 - "Every node in the heap is no larger than its children."
 - "Each node's stored total equals the sum of its children's totals" (a segment tree).
 
@@ -140,7 +140,7 @@ def largest_rectangle(heights):
     return best
 ```
 
-**Pitfalls:** decide whether equal values pop (`<` vs `<=`), because that changes "strictly" versus "non-strictly" greater. Width is `i - left`, not `i - top`.
+**Pitfalls:** requires non-negative bar heights (`heights[i] >= 0`) so sentinel `0` flushes every bar. Decide whether equal values pop (`<` vs `<=`), because that changes "strictly" versus "non-strictly" greater. Width is `i - left`, not `i - top`.
 
 **Complexity:** O(n) time, O(n) space.
 
@@ -159,7 +159,7 @@ def largest_rectangle(heights):
 from collections import deque
 
 def max_window(nums, k):
-    """Maximum of each window nums[i : i + k], in order."""
+    """Maximum of each window nums[i : i + k], in order (requires k >= 1)."""
     dq = deque()  # indexes; their values decrease from front to back
     out = []
     for i, value in enumerate(nums):
@@ -173,7 +173,7 @@ def max_window(nums, k):
     return out
 ```
 
-**Pitfalls:** store indexes, not values, so you can tell when the front leaves the window. The window check uses `dq[0] <= i - k`.
+**Pitfalls:** requires `k >= 1` (if `k <= 0`, `i >= k - 1` triggers on every element). Store indexes, not values, so you can tell when the front leaves the window. The window check uses `dq[0] <= i - k`.
 
 **Complexity:** O(n) time, O(k) space.
 
@@ -237,7 +237,7 @@ def kruskal(n, edges):
 import heapq
 
 def dijkstra(n, edges, src):
-    """Shortest distances from src over directed edges (u, v, w) with w >= 0.
+    """Shortest distances from src (0 <= src < n) over directed edges (u, v, w) with integer w >= 0.
     Unreachable nodes get -1."""
     graph = [[] for _ in range(n)]
     for u, v, w in edges:
@@ -543,8 +543,8 @@ class Trie:
 ```python
 # algo: bitmask-dp
 def min_cycle_tour(dist):
-    """Shortest tour that starts at city 0, visits every city once, and returns to 0.
-    dist[i][j] is the cost of the directed edge i -> j. O(2^n * n^2) time."""
+    """Shortest tour that starts at city 0, visits every city once, and returns to 0 (requires n >= 1).
+    dist[i][j] is the cost of the directed edge i -> j; returns inf if no cycle exists. O(2^n * n^2) time."""
     n = len(dist)
     if n == 1:
         return 0
@@ -591,12 +591,22 @@ def build_lca(parent):
     for _ in range(1, levels):
         prev = up[-1]
         up.append([prev[prev[v]] for v in range(n)])
-    depth = [0] * n
+    depth = [-1] * n
     for v in range(n):
+        if depth[v] != -1:
+            continue
+        path = []
         x = v
-        while parent[x] != x:  # simple walk up; fine for teaching, O(n * depth) overall
+        while depth[x] == -1:
+            if parent[x] == x:
+                depth[x] = 0
+                break
+            path.append(x)
             x = parent[x]
-            depth[v] += 1
+        d = depth[x]
+        for node in reversed(path):
+            d += 1
+            depth[node] = d
 
     def lca(u, v):
         if depth[u] < depth[v]:
@@ -661,4 +671,4 @@ def build_sparse(values):
 
 - Java versions of these algorithms. The verified-content pipeline (`content/verified/`) covers Java for problems with a single pure function. Stateful structures (sections G, H, K) and graph inputs need a different harness first.
 - Suffix arrays, suffix automata, heavy-light decomposition, Mo's algorithm, network flow, and string hashing with rolling windows. These are good next additions.
-- The 255 inventory problems that are still unverified. This guide teaches the techniques; it does not replace the per-problem work in `content/verified/`.
+- The remaining inventory problems not yet covered in `content/verified/` (245 problem directories currently exist on disk out of 293 in the master inventory; run `npm run audit:verified` to execute all implementations). This guide teaches the techniques; it does not replace the per-problem work in `content/verified/`.

@@ -745,9 +745,9 @@ export default function App() {
                         onChange={setBankSubTab}
                         tabs={[
                           { id: 'patterns28', label: '28-Pattern Roadmap', shortLabel: '28 Patterns' },
-                          { id: 'product-master', label: 'Product 75 & Master 95', shortLabel: 'Master 95' },
+                          { id: 'product-master', label: 'Product 44 & Master 92', shortLabel: 'Master 92' },
                           { id: 'bigtech48', label: 'Topic & Company (48)', shortLabel: 'Company 48' },
-                          { id: 'highroi45', label: '45 High-ROI Sheet', shortLabel: 'High-ROI 45' },
+                          { id: 'highroi45', label: 'High-ROI 50 Sheet', shortLabel: 'High-ROI 50' },
                           { id: 'senior-guide', label: 'Mastery Guide (20+450)', shortLabel: 'Guide 450' },
                         ]}
                       />

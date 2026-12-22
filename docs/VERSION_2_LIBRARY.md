@@ -17,13 +17,13 @@ The earlier new-version route opened 24 introductory lessons. Its coverage check
 
 | Subject | Original studios | Collections | Indexed entries | Examples |
 | --- | ---: | ---: | ---: | --- |
-| Data structures & algorithms | 6 | 62 | 2,119 | 23 course lessons, 55 roadmap topics, 22 workbench topics, 94 algorithms, 28 patterns, 293 Python questions, recursion traces |
-| System design | 3 | 44 | 599 | 103 academy topics, 30 cases, 30 backend days, 29 microservices lessons, architecture and database diagrams |
+| Data structures & algorithms | 7 | 65 | 2,649 | 23 course lessons, 55 roadmap topics, 22 workbench topics, 108 algorithms, 28 patterns, 20 Senior Mastery Guide topics + 450 problems, 293 Python questions, recursion traces |
+| System design | 3 | 51 | 668 | 103 academy topics, 30 cases, 30 backend days, 29 microservices lessons, 15 Senior SD apps + 12 core blocks, architecture and database diagrams |
 | AI engineering | 2 | 37 | 526 | 157 academy lessons across 13 phases, five studio phases, 20 agent chapters, 200 questions, Spring AI and four PDF companions |
-| Programming & web | 4 | 33 | 357 | Languages, object design, full-stack, concurrency and fuzzy search |
-| Systems & cloud | 4 | 37 | 283 | Networks, operating systems, database internals, SQL, deployment and incidents |
-| Revision & community | 5 | 4 | 152 | Beginner lessons, analogies and learning paths. Revision, community and progress open in their native studios. |
-| **Total** | **24** | **217** | **4,036** | Snapshot of checked-in content |
+| Programming & web | 5 | 35 | 375 | Languages, object design, full-stack, FDE academy (10 phases, 36 lessons), concurrency and fuzzy search |
+| Systems & cloud | 4 | 43 | 329 | Networks, operating systems, database internals, SQL playbook, deployment and incidents |
+| Revision & community | 5 | 13 | 226 | Beginner lessons, analogies, Senior Playbook & signals, and learning paths. Revision, community and progress open in their native studios. |
+| **Total** | **26** | **244** | **4,773** | Snapshot of checked-in content (`npm run audit:library`) |
 
 Entries can overlap across collections. A quiz, a reference table and a lesson each count as an entry. Nested examples and problems stay with their parent record. These counts measure discoverability. They do not certify technical correctness, a beginner rewrite of each source, all live database variants, or every interaction inside a studio.
 

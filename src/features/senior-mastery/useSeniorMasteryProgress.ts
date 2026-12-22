@@ -1,4 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SENIOR_MASTERY_GUIDE } from '../../data/seniorMasteryGuide';
+
+const VALID_TOPIC_IDS = new Set(SENIOR_MASTERY_GUIDE.topics.map((t) => t.id));
+const VALID_PROBLEM_IDS = new Set(SENIOR_MASTERY_GUIDE.problemBank.map((p) => String(p.id)));
+const VALID_SD_TOPIC_IDS = new Set(SENIOR_MASTERY_GUIDE.systemDesign.coreTopics.map((c) => c.id));
+const VALID_CUSTOM_DS_IDS = new Set(SENIOR_MASTERY_GUIDE.customDataStructures.map((c) => c.id));
+
+function countValid(map: Record<string, boolean>, validIds: ReadonlySet<string>): number {
+  let count = 0;
+  for (const [id, done] of Object.entries(map)) {
+    if (done && validIds.has(id)) count++;
+  }
+  return count;
+}
 
 export interface SeniorMasteryProgress {
   masteredTopics: Record<string, boolean>;
@@ -87,10 +101,10 @@ export function useSeniorMasteryProgress() {
 
   return {
     progress,
-    masteredTopicsCount: Object.values(progress.masteredTopics).filter(Boolean).length,
-    solvedProblemsCount: Object.values(progress.solvedProblems).filter(Boolean).length,
-    masteredSdTopicsCount: Object.values(progress.masteredSdTopics).filter(Boolean).length,
-    masteredCustomDsCount: Object.values(progress.masteredCustomDs).filter(Boolean).length,
+    masteredTopicsCount: countValid(progress.masteredTopics, VALID_TOPIC_IDS),
+    solvedProblemsCount: countValid(progress.solvedProblems, VALID_PROBLEM_IDS),
+    masteredSdTopicsCount: countValid(progress.masteredSdTopics, VALID_SD_TOPIC_IDS),
+    masteredCustomDsCount: countValid(progress.masteredCustomDs, VALID_CUSTOM_DS_IDS),
     toggleTopic,
     toggleProblem,
     toggleSdTopic,

@@ -8,9 +8,9 @@ The repository contains learning experiences for data structures and algorithms,
 
 ## Start here
 
-Select **New version** in the header to open the [Version 2 learning library](docs/VERSION_2_LIBRARY.md) in a fresh tab at `?version=2`. Browse six subjects, search the original collections, or open one of the 24 interactive studios. For a first programming lesson, choose **Guided study**. The original tab stays open. **Current app** loads the original home screen. You can also open **Start here** in the sidebar and choose a goal or follow the 24 lessons in order. Each lesson explains its prerequisites and includes a worked example, practice and a reading prompt. Try the five interactive labs and build a small checkout with Python and SQLite.
+Select **New version** in the header to open the [Version 2 learning library](docs/VERSION_2_LIBRARY.md) in a fresh tab at `?version=2`. Browse six subjects, search the original collections, or open one of the 26 interactive studios. For a first programming lesson, choose **Guided study**. The original tab stays open. **Current app** loads the original home screen. You can also open **Start here** in the sidebar and choose a goal or follow the 24 lessons in order. Each lesson explains its prerequisites and includes a worked example, practice and a reading prompt. Try the five interactive labs and build a small checkout with Python and SQLite.
 
-Each of the 24 existing studios has a **First exercise** with an explanation, a worked answer, a variation and a guided source. Open **First exercises** on the study page to try any of them.
+Each of the 26 existing studios has a **First exercise** with an explanation, a worked answer, a variation and a guided source. Open **First exercises** on the study page to try any of them.
 
 Open **Pattern workshops** to study 28 patterns. Step through three examples per topic, compare approaches, switch between Python, Java and JavaScript, then test boundary cases and debug a mistake. In **Master**, choose **Start scored practice** for a result prediction and a reasoning check. Each topic has six input variants. Scores and review dates stay separate from formal exam credit.
 
@@ -50,22 +50,42 @@ src/
   App.tsx                 Application shell and view navigation
   auth/                   Authentication context and gates
   components/             Studios, labs, visualizers and shared UI
-  core/                   Core learning/problem-solving logic
+  core/                   Core learning, intelligence and problem-solving logic
   data/                   Canonical curriculum and problem data
-  features/               Feature-oriented academies and engines
+  engine/                 Deterministic execution and analysis engines
+  features/               Feature-oriented academies, library and games
   hooks/                  Reusable application hooks
   lib/                    API and client utilities
+  shared/                 Shared frontend UI primitives
+  shell/                  Shell layout, navigation and micro-frontends
   store/                  Zustand state stores
+  types/                  Shared TypeScript domain types
+  utils/                  Algorithm, search, SQL and diagram helpers
 server/
-  routes/                 Express API route modules
+  data/                   Server-side seed/check fixtures
+  middleware/             Auth and request middleware
   models/                 Mongoose models
   modules/                Domain modules such as content authoring
-  services/               Server-side services
+  routes/                 Express API route modules
   seed/ and db/           Canonical seed and bootstrap logic
+  services/               Server-side services
+  ws/                     Pair-programming WebSocket server
+shared/                   Cross-client/server contracts and helpers
+content/verified/         245 Python + Java verified problem directories
+scripts/                  Audit, export, ledger and verifier scripts
+public/                   Static assets and reference archives
+infra/                    Deployment and container scaffolding
 tests/
   content-authoring/      Content, learning runtime and security tests
-  dsa/                    Verified DSA batch tests
+  deployment/             Deployment scaffold checks
+  dsa/                    Verified DSA batch and inventory tests
+  game-coach/             Browser game-coach test fixture
+  learning-engine/        Learning engine contract tests
+  pattern-forge/          Pattern Forge store tests
+  ai-academy-*.test.mjs   AI Academy lab and curriculum tests
 docs/                     Architecture, curriculum, audits and standards
+server.ts                 Express + Vite server entry point
+render.yaml               Render deployment blueprint
 ```
 
 See:
@@ -110,19 +130,24 @@ Use `.env.example` as the authoritative variable list. Important groups:
 - Content bootstrap flags: `ENABLE_DB_CONTENT_PUSH_ON_STARTUP`, `ENABLE_DB_CONTENT_PULL`, `VITE_ENABLE_DB_CONTENT_PULL`.
 - Problem catalog administration: `PROBLEM_CATALOG_ADMIN_TOKEN`.
 
-Do not paste secrets into issues, PRs, source files or client-side variables. Leave optional AI generation unconfigured unless the feature is explicitly needed and approved. The example file notes that learner code execution is intentionally disabled on Render Free; do not enable unsafe execution as a workaround.
+Do not paste secrets into issues, PRs, source files or client-side variables. Leave optional AI generation unconfigured unless the feature is explicitly needed and approved. Learner code execution is intentionally disabled on Render Free in `server/services/codeExecution.service.ts`; do not enable unsafe execution as a workaround.
 
 ## Available scripts
 
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start the server and Vite middleware for local development |
+| `npm start` | Start the production server (`NODE_ENV=production tsx server.ts`) |
 | `npm run build` | Build the frontend with Vite |
 | `npm run preview` | Preview the built frontend |
 | `npm run lint` | TypeScript check (`tsc --noEmit`) |
 | `npm run test:dsa:arrays:01` | Run verified DSA arrays batch 01 tests |
 | `npm run test:content-authoring` | Run content-authoring and learning-runtime tests |
 | `npm run audit:library -- --details` | List Version 2 collections and item URLs |
+| `npm run audit:solutions` | Execute JS solution records in `src/data/` against their test cases |
+| `npm run audit:advanced` | Verify Python algorithms in `docs/ADVANCED_ALGORITHMS_GUIDE.md` |
+| `npm run audit:probabilistic` | Verify Python structures in `docs/PROBABILISTIC_DATA_STRUCTURES_GUIDE.md` |
+| `npm run audit:verified` | Verify Python and Java implementations in `content/verified/` |
 | `npm run export:library` | Build the offline library, workbook and source PDFs in `build/library/` |
 | `npm run export:study` | Generate a script-free offline workbook at `build/Tutorial-Hub-workbook.html` |
 | `npm run audit:study-links` | Check reading URLs and section anchors over HTTPS using curl |
@@ -132,13 +157,21 @@ Do not paste secrets into issues, PRs, source files or client-side variables. Le
 | `npm run test:dsa:handwritten` | Validate source-aligned handwritten-notes DSA modules |
 | `npm run test:dsa:inventory` | Verify the 293-question inventory, unique topic IDs/slugs and honest blueprint evidence states |
 
-CI currently runs type-check, the arrays batch test, content-authoring tests, the DSA inventory integrity test, learning-surface inventory validation and production build. Do not assume that this proves all curriculum entries or all visualizers are verified.
+CI (see `.github/workflows/ci.yml`) runs type-check, production build, content-authoring and security tests, DSA inventory/batch/handwritten/completeness tests, AI Academy and learning-engine suites, content/surface/study audits, Agentic RAG scaffold syntax validation, and a dedicated `study-checks` job with MongoDB 8.0 and Chromium workflow tests. Passing CI does not prove that every curriculum entry or visualizer is fully verified.
 
 ## API overview
 
 The server exposes route groups for authentication, user state, profile, community, learning progress, AI Academy progress, code-execution boundary, cognitive practice, problems, interview problems, content authoring, cached problem lookup, content bootstrap, solver, system design and interview sprints.
 
 The health endpoint is `GET /api/health`. It reports application/database readiness and the pair-programming WebSocket path. In production, database readiness affects the health response.
+
+## Private profile archives
+
+Open **Profile → My files** to upload, refresh, download or permanently delete archives. Each signed-in user has ten slots of up to 12 MiB each. Use ZIP or uncompressed TAR for any file types. Duplicate names are allowed and each upload gets its own ID.
+
+The existing Supabase login and `MONGODB_URI` are required. The server keeps archive bytes and metadata in MongoDB's `profilearchives` collection. No temporary or public storage fallback is used. Allow 12 MiB request bodies at your reverse proxy. The server checks container markers without unpacking or virus scanning the contents.
+
+The authenticated `/api/profile/files` endpoint lists metadata on `GET` and accepts a raw `application/octet-stream` body on `POST` with a percent-encoded `X-Archive-Name` header. Use `GET` or `DELETE` on `/api/profile/files/{id}` for a single file.
 
 ## Safety and product boundaries
 
@@ -165,11 +198,3 @@ A complete topic should meet the [Perfect Learning Platform Standard](docs/PERFE
 ## License
 
 No license file was present in the inspected baseline. Until the repository owner selects and adds a license, do not assume that the code or learning content is open for reuse, redistribution or commercial use.
-
-### Private profile archives
-
-Open **Profile → My files** to upload, refresh, download or permanently delete archives. Each signed-in user has ten slots of up to 12 MiB each. Use ZIP or uncompressed TAR for any file types. Duplicate names are allowed and each upload gets its own ID.
-
-The existing Supabase login and MONGODB_URI are required. The server keeps archive bytes and metadata in MongoDB's profilearchives collection. No temporary or public storage fallback is used. Allow 12 MiB request bodies at your reverse proxy. The server checks container markers without unpacking or virus scanning the contents.
-
-The authenticated /api/profile/files endpoint lists metadata on GET and accepts a raw application/octet-stream body on POST with a percent-encoded X-Archive-Name header. Use GET or DELETE on /api/profile/files/{id} for a single file.

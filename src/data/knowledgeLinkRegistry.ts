@@ -61,7 +61,7 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
         targetSubSection: 'db-sql-playbook',
         label: 'DB & SQL 10-Yr Playbook',
         relationship: 'Deep Dive',
-        reason: 'Open 8 SQL patterns, 8 anti-patterns, EXPLAIN ANALYZE, and 15 senior DB Q&As.',
+        reason: 'Open 6 SQL query patterns, 8 anti-patterns, EXPLAIN ANALYZE, and 15 senior DB Q&As.',
       },
     ],
   },
@@ -405,7 +405,7 @@ export const STUDIO_KNOWLEDGE_PROFILES: Record<string, StudioKnowledgeProfile> =
     plainEnglishSummary:
       'Practice curated problem sheets organized by pattern, company tier, and difficulty—including the 20-topic Complete Mastery Guide and Top-450 Bank.',
     standardDefinition:
-      'Consolidates the 28-Pattern Roadmap, Product Co. 75, Big-Tech 48, High-ROI 45, and Senior Mastery Guide (20 DSA topics + 450 problems).',
+      'Consolidates the 28-Pattern Roadmap, Product Co. 44 / Master 92, Big-Tech 48, High-ROI 50, and Senior Mastery Guide (20 DSA topics + 450 problems).',
     practiceTip:
       'Filter by pattern rather than random difficulty, and mark each problem solved only after writing it without hints.',
     links: [

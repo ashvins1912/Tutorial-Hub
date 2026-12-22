@@ -62,7 +62,7 @@ class BloomFilter:
         return (1 - math.exp(-k * n / m)) ** k
 ```
 
-**Pitfalls:** a Bloom filter cannot delete items (clearing a bit could erase another item's evidence). Use a counting Bloom filter if you need deletes. Check the false-positive rate with the formula, not by feel. Hash quality matters: the code uses SHA-256 for clear, well-spread bits.
+**Pitfalls:** requires `m_bits > 0` and `k_hashes > 0`. Because `_positions` converts items via `str(item)`, distinct types with the same string representation (e.g., `1` and `"1"`) share the same hash. A Bloom filter cannot delete items (clearing a bit could erase another item's evidence). Use a counting Bloom filter if you need deletes. Check the false-positive rate with the formula, not by feel. Hash quality matters: the code uses SHA-256 for clear, well-spread bits.
 
 **Complexity:** O(k) time per operation, m bits of memory regardless of how many items are stored.
 
@@ -111,7 +111,7 @@ class CountMinSketch:
         return math.ceil(math.e / eps), math.ceil(math.log(1 / delta))
 ```
 
-**Pitfalls:** the guarantee is about the error *relative to the total count N*, not the item's own count. A rare item in a busy stream can look large. Use the width and depth from `dimensions`, not arbitrary numbers.
+**Pitfalls:** requires `count >= 0` (negative updates break the non-undercounting guarantee). The guarantee is about the error *relative to the total count N*, not the item's own count. A rare item in a busy stream can look large. Use the width and depth from `dimensions`, not arbitrary numbers.
 
 **Complexity:** O(d) time per update and query, O(w·d) memory.
 
@@ -126,7 +126,7 @@ class CountMinSketch:
 2. Use the first p bits to choose one of m = 2^p registers.
 3. In that register, keep the largest "rank" seen: the position of the first 1-bit in the remaining bits. A rank of r is evidence that about 2^r distinct items were hashed there.
 4. Combine the registers with a harmonic mean, which is robust to a few unusually large ranks. For small counts, fall back to linear counting over the empty registers.
-5. The standard error is about 1.04 / sqrt(m). With p = 10 (1024 registers, about 1 KB), that is about 3.3%.
+5. The standard error is about 1.04 / sqrt(m). With p = 10 (1024 compact 1-byte/6-bit registers, about 1 KB; Python's `list` of `int` objects uses more RAM), that is about 3.3%. The asymptotic `alpha` constant shown below assumes `7 <= p < 64` (smaller `m = 16/32/64` use fixed constants `0.673/0.697/0.709`).
 
 ```python
 # algo: hyperloglog
@@ -215,7 +215,7 @@ import random
 class SkipList:
     """Ordered set of distinct values with expected O(log n) insert, delete and search."""
 
-    MAX_LEVEL = 16
+    MAX_LEVEL = 16  # supports expected O(log n) up to ~2^16 (65,536) elements before top lane saturates
     P = 0.5
 
     class _Node:

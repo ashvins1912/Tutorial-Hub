@@ -179,7 +179,8 @@
         "src/features/start/studioActivities.ts",
         "src/data/algorithmsFrontierMeta.ts",
         "src/data/algorithmsFrontierPartA.ts",
-        "src/data/algorithmsFrontierPartB.ts"
+        "src/data/algorithmsFrontierPartB.ts",
+        "src/data/dsaTaxonomy.ts"
       ],
       "apiRoutes": [],
       "testFiles": [
@@ -700,7 +701,9 @@
         "src/features/topics/data/curatedInterviewBank.ts",
         "shared/masterInterviewInventory.ts",
         "shared/interviewHints.ts",
-        "src/features/start/studioActivities.ts"
+        "src/features/start/studioActivities.ts",
+        "src/data/seniorGuideCrossLinks.ts",
+        "src/data/seniorMasteryGuide.ts"
       ],
       "apiRoutes": [
         "server/routes/interviewProblemRoutes.ts"

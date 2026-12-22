@@ -203,19 +203,19 @@ export function SeniorMasteryStudySuite({
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400 tabular-nums border-t border-slate-100 dark:border-slate-800 pt-2.5">
           <span>
-            Topics mastered: <strong className="text-slate-900 dark:text-slate-100">{masteredTopicsCount}</strong>/20
+            Topics mastered: <strong className="text-slate-900 dark:text-slate-100">{masteredTopicsCount}</strong>/{SENIOR_MASTERY_GUIDE.topics.length}
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            Problems solved: <strong className="text-slate-900 dark:text-slate-100">{solvedProblemsCount}</strong>/450
+            Problems solved: <strong className="text-slate-900 dark:text-slate-100">{solvedProblemsCount}</strong>/{SENIOR_MASTERY_GUIDE.problemBank.length}
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            Custom DS: <strong className="text-slate-900 dark:text-slate-100">{masteredCustomDsCount}</strong>/12
+            Custom DS: <strong className="text-slate-900 dark:text-slate-100">{masteredCustomDsCount}</strong>/{SENIOR_MASTERY_GUIDE.customDataStructures.length}
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            SD building blocks: <strong className="text-slate-900 dark:text-slate-100">{masteredSdTopicsCount}</strong>/12
+            SD building blocks: <strong className="text-slate-900 dark:text-slate-100">{masteredSdTopicsCount}</strong>/{SENIOR_MASTERY_GUIDE.systemDesign.coreTopics.length}
           </span>
         </div>
       </div>

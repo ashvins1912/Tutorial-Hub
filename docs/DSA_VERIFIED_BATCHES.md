@@ -44,7 +44,7 @@ The Arrays reference lesson now includes matching Java 21 and Python 3 differenc
 
 ### Difference-array initial-state correction
 
-A follow-up regression review caught that initializing `diff[i]` with `values[i]` only works for a zero-based initial array. The implementation now derives the initial difference representation (`diff[0] = values[0]`; `diff[i] = values[i] - values[i-1]`) before applying update boundary deltas. Java uses a widened subtraction to avoid 32-bit overflow when adjacent input values are far apart. Executable tests cover overlapping updates, final-index sentinel handling, no updates, and empty input. The earlier CI failure was caused by this initial-state defect; the corrected change is being revalidated.
+A follow-up regression review caught that initializing `diff[i]` with `values[i]` only works for a zero-based initial array. The implementation now derives the initial difference representation (`diff[0] = values[0]`; `diff[i] = values[i] - values[i-1]`) before applying update boundary deltas. Java uses a widened subtraction to avoid 32-bit overflow when adjacent input values are far apart. Executable tests cover overlapping updates, final-index sentinel handling, no updates, and empty input.
 
 
 ### JavaScript difference-array parity

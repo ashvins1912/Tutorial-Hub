@@ -35,6 +35,8 @@ import {
 import { useAccountState } from '../../hooks/useAccountState';
 import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import { SeniorGuideSystemAppBanner } from '../shared/SeniorGuideEnhancementBanner';
+import { getGuideAppForCaseStudy } from '../../data/seniorGuideCrossLinks';
 
 type WorkspaceMode = 'explorer' | 'fundamentals' | 'qa-drill' | 'revision';
 type UpiDeepTab = 'flow' | 'schema-apis' | 'resilience-security' | 'stack-recon';
@@ -571,6 +573,11 @@ export function CaseStudies30MasterbookView({
                   </div>
                 ))}
               </div>
+
+              {(() => {
+                const matchedApp = getGuideAppForCaseStudy(activeCase.id);
+                return matchedApp ? <SeniorGuideSystemAppBanner app={matchedApp} /> : null;
+              })()}
             </section>
 
             {/* High-Level Architecture Diagram + Services & Data Stores */}

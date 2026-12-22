@@ -57,8 +57,8 @@ Note on inline script inside the source HTML (`Script 5`, `DSRun(...)`): scanned
 | 28-Pattern Problem Rows (`Patterns28RoadmapView.tsx`) | **95 / 168** exact title matches | Inline `Top-450 Match` label plus HTML `keyword` clue and `optimal` approach shown right inside each matching row. |
 | Interactive Labs (`PROBLEMS`) | **17 / 23** exact title matches | Resolvable via `findGuideProblemByTitle()` in `src/data/seniorGuideCrossLinks.ts`. |
 | High-ROI 45 Sheet (`HIGH_ROI_45_PROBLEMS`) | **37 / 50** exact title matches | Resolvable via `findGuideProblemByTitle()` in `src/data/seniorGuideCrossLinks.ts`. |
-| Real-World SD Blueprints (`RealWorldArchitecturesAndInterviewLab.tsx`) | **9 / 17** blueprints linked | Inline `SeniorGuideSystemAppBanner` shows estimation summary, deep-dive/Q&A counts, and 1-click deep-link to `system-design → senior-15-apps:<appId>`. |
-| 30 Case Studies (`THIRTY_CASE_STUDIES`) | **11 / 30** mapped | Mapped in `CASE_STUDY_TO_GUIDE_APP` (`upi`, `netflix`, `irctc`, `whatsapp`, `uber`, `instagram`, `youtube`, `amazon`, `google-drive`, `bookmyshow`, `twitter-x`). |
+| Real-World SD Blueprints (`RealWorldArchitecturesAndInterviewLab.tsx`) | **10 / 17** blueprints linked | Inline `SeniorGuideSystemAppBanner` shows estimation summary, deep-dive/Q&A counts, and 1-click deep-link to `system-design → senior-15-apps:<appId>` (added `irctc-tatkal`). |
+| 30 Case Studies (`CaseStudies30MasterbookView.tsx`) | **15 / 30** mapped & wired inline | Mapped in `CASE_STUDY_TO_GUIDE_APP` (added `slack`, `google-search`, `stripe`, `bitly`) and rendered inline via `SeniorGuideSystemAppBanner`. |
 | Database Internals (`DatabaseInternalsStudio.tsx`) | Inline on SQL/EXPLAIN tabs | 1-click bridge bar on `sql-basics`, `sql-intelligence`, `taxonomy-sql`, and `explain` jumping straight to `db-sql-playbook`. |
 | Languages Studio (`LanguagesTutorialStudio.tsx`) | Inline on `oop-custom-ds` | 1-click bridge bar jumping straight to `java-toolkit-custom-ds`. |
 | Quick Revision Hub (`QuickRevisionHub.tsx`) | Full bi-directional | `senior-playbook` links out to all 5 companion chapters; all 18 Cheat Sheet rows jump directly to `roadmap → senior-guide:<topicId>`. |
@@ -66,7 +66,18 @@ Note on inline script inside the source HTML (`Script 5`, `DSRun(...)`): scanned
 
 ---
 
-## 3. Standalone Automated Verification
+## 3. Verified Technical Corrections (Errata Over Source HTML Archive)
+
+The archived HTML snapshot (`public/assets/aistudio/dsa-java-complete-guide__1__4f33b753.html`) is preserved unmodified for provenance. All 28 datasets, 211 nested schema keys, and 719 total records remain intact in `src/data/seniorMasteryGuide.json`, with targeted technical accuracy fixes verified in `src/features/senior-mastery/seniorMasteryGuide.test.ts`:
+
+- **Runtime Java bugs fixed:** `cds-twitter.unfollow()` (`UnsupportedOperationException` on `Set.of().remove()`), `cds-lru.put()` (`cap <= 0` guard), `cds-fs.traverse()`/`ls()`/`readContentFromFile()` (missing-path `NullPointerException`), `cds-lfu` (evicting empty frequency buckets), `cds-hit` (non-decreasing / future timestamp guard), `cds-conshash` (SplitMix64 finalizer preventing vnode clustering), `cds-bloom` (parameter validation, `h2 == 0` guard, overflow note), `binary-search` brute-force integer overflow (`(long) p + k - 1`), `seg-bit-math` `modPow` (`1 % mod` + negative normalization), `strings` KMP repeated-substring hint (`lps[n - 1] > 0`), and `tries` brute-force loop bound.
+- **SQL & PostgreSQL accuracy:** Added `id DESC` to `explainWalkthrough.goodPlan` covering index (and aligned `0.14 ms exec / ~0.8 ms total`), fixed `badPlan` post-filter `rows=52000`, changed `OR` rewrite from duplicate-producing `UNION ALL` to deduplicating `UNION`, added Repeatable Read `*` footnote (ANSI vs PG Snapshot vs InnoDB), fixed RLS `ENABLE`/`FORCE` + `missing_ok`, added missing DAU/WAU answer in Q10, clarified PG wraparound shutdown in Q11, labeled PostgreSQL dialect & MySQL 1093 caveats, and clarified `WINDOW` alias rule.
+- **System Design & arithmetic:** Fixed `sd-sharding` shard migration (`512 total`, not `64`), `app-uber` H3 neighbor count (`6`, not `8`), `estimationFormulas[2]` (`~71 TB` with `1.3x` index overhead), `estimationNumbers` (`2.6M` sec/30d, RAM vs HDD/SSD ratios, single-queue SSD vs parallel NVMe, standardized PG write TPS), `sd-network` inbound WebSocket 4-tuple vs ephemeral outbound ports, `sd-db` HOT condition, `sd-cap` DynamoDB/Postgres nuance, `sd-messaging` Kafka `murmur2(key) % P`, and `app-ticketmaster` composite PK `(event_id, seat_id)`.
+- **Complexity & playbook accuracy:** Fixed `cheatSheet` sorting space (`O(log N)` primitives / `O(N)` TimSort), Two Heaps running-median complexity, DSU `amortized`, `cds-fs` complexity, `dp-2d-advanced` Digit vs Bitmask DP, `bst` Two Sum IV complexity, `problemBank` `id=30` (`O((M+N) log(M+N))`), `id=379` (`O(min(M, N))`), `id=447` (prime precondition), `javaToolkit` (`ArrayDeque` non-null & `TreeSet` `compareTo == 0` pitfalls), `keywordDecoder` (Kadane all-negative, True→False BS direction, rotated-array duplicates), and `seniorPlaybook` (`interviewScripts` & `ninetyDayPlan`).
+
+---
+
+## 4. Standalone Automated Verification
 
 Run the automated completeness & parity checks anytime:
 

@@ -76,6 +76,7 @@ export const PATTERN28_TO_GUIDE_TOPIC: Record<string, string> = {
 
 export const BLUEPRINT_TO_GUIDE_APP: Record<string, string> = {
   'bookmyshow-ticketing': 'app-ticketmaster',
+  'irctc-tatkal': 'app-ticketmaster',
   'instagram-social': 'app-newsfeed',
   'whatsapp-messaging': 'app-chat',
   'uber-geospatial': 'app-uber',
@@ -88,16 +89,20 @@ export const BLUEPRINT_TO_GUIDE_APP: Record<string, string> = {
 
 export const CASE_STUDY_TO_GUIDE_APP: Record<string, string> = {
   upi: 'app-payments',
+  stripe: 'app-payments',
   netflix: 'app-youtube',
   irctc: 'app-ticketmaster',
   whatsapp: 'app-chat',
+  slack: 'app-chat',
   uber: 'app-uber',
   instagram: 'app-newsfeed',
   youtube: 'app-youtube',
   amazon: 'app-ecommerce',
   'google-drive': 'app-dropbox',
+  'google-search': 'app-crawler',
   bookmyshow: 'app-ticketmaster',
   'twitter-x': 'app-newsfeed',
+  bitly: 'app-tinyurl',
 };
 
 const topicById = new Map<string, GuideTopic>(GUIDE_TOPICS.map((t) => [t.id, t]));
