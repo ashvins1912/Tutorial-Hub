@@ -38,6 +38,13 @@ const LazyAIEngineeringAcademy = withLazyStudio(
     })),
   { studioName: 'AI Engineering Academy & Playground' }
 );
+const LazyCurriculumWorkbench = withLazyStudio(
+  () =>
+    import('../features/topics/components/CurriculumWorkbench').then((m) => ({
+      default: m.CurriculumWorkbench,
+    })),
+  { studioName: 'DSA Curriculum Workbench' }
+);
 
 const PENDING_INVITE_STORAGE_KEY = 'pf_pending_invite_code';
 
@@ -84,12 +91,16 @@ export function AuthGate() {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('view') === 'ai-academy';
   });
+  const [localWorkspaceOpen, setLocalWorkspaceOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('view') === 'workspace';
+  });
 
   useEffect(() => {
-    if ((localFdeOpen || localAiAcademyOpen) && pendingGameLaunch) {
+    if ((localFdeOpen || localAiAcademyOpen || localWorkspaceOpen) && pendingGameLaunch) {
       setLocalArcadeOpen(true);
     }
-  }, [localFdeOpen, localAiAcademyOpen, pendingGameLaunch]);
+  }, [localFdeOpen, localAiAcademyOpen, localWorkspaceOpen, pendingGameLaunch]);
 
   // Capture any ?invite=CODE query param before login/signup redirects
   useEffect(() => {
@@ -232,6 +243,25 @@ export function AuthGate() {
           onBack={() => setLocalAiAcademyOpen(false)}
         >
           <LazyAIEngineeringAcademy standaloneMode />
+        </StandaloneShell>
+      );
+    }
+    if (localWorkspaceOpen) {
+      return (
+        <StandaloneShell
+          modeLabel="Local Curriculum Workbench · saved in browser"
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onBack={() => setLocalWorkspaceOpen(false)}
+        >
+          <LazyCurriculumWorkbench
+            onOpenAlgorithmMatcher={() => setLocalEngineOpen(true)}
+            onOpenClassicLab={() => setLocalArcadeOpen(true)}
+            onLaunchGame={(target) => {
+              usePatternForgeStore.getState().openGame(target);
+              setLocalArcadeOpen(true);
+            }}
+          />
         </StandaloneShell>
       );
     }

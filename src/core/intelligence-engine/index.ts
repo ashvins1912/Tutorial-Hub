@@ -4,3 +4,6 @@ export * from './knowledgeGraph';
 export * from './cagCache';
 export * from './GenericIntelligenceEngine';
 export * from './appCorpusAdapter';
+export * from './topicConfidenceAudit';
+export * from './sevenStepCoach';
+export * from './dsaCodeIntelligence';

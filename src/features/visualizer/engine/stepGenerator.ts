@@ -201,15 +201,77 @@ function buildArrayPointerFrames(
     return frames;
   }
 
+  if (topicId === 'linked-lists') {
+    const vals = arr.slice(0, 5);
+    const listFrames: VisualizerFrame[] = [
+      {
+        step: 0,
+        title: 'Initialize prev = null, curr = head (10)',
+        explanation: `Reverse ${vals.join(' → ')} → null in-place using O(1) extra space. Hold prev=null as the growing reversed tail.`,
+        activeLine: 1,
+        invariantNote: 'Invariant: nodes before curr already point backward toward prev.',
+        arrayValues: vals.map((v) => `${v}`),
+        pointers: { curr: 0 },
+        highlightIndices: [0],
+        stackItems: ['prev: null', `rem: ${vals.join('→')}→null`],
+      },
+    ];
+    for (let i = 0; i < vals.length; i++) {
+      const prevLabel = i === 0 ? 'null' : `${vals[i - 1]}`;
+      const nxtLabel = i + 1 < vals.length ? `${vals[i + 1]}` : 'null';
+      const reversedPart = vals
+        .slice(0, i + 1)
+        .reverse()
+        .map((v) => `${v}`)
+        .join('→');
+      const remPart =
+        i + 1 < vals.length
+          ? `${vals.slice(i + 1).join('→')}→null`
+          : 'null';
+      listFrames.push({
+        step: listFrames.length,
+        title: `Rewire node ${vals[i]}: nxt=${nxtLabel}, ${vals[i]}.next = ${prevLabel}`,
+        explanation: `Save nxt=${nxtLabel} before flipping ${vals[i]}.next to ${prevLabel}, then advance prev=${vals[i]} and curr=${nxtLabel}.`,
+        activeLine: i % 2 === 0 ? 4 : 5,
+        invariantNote: `Reversed head is ${vals[i]} (${reversedPart}→null). Remaining: ${remPart}.`,
+        arrayValues: vals.map((v, idx) => (idx <= i ? `←${v}` : `${v}→`)),
+        pointers:
+          i === 0
+            ? { curr: i, ...(i + 1 < vals.length ? { nxt: i + 1 } : {}) }
+            : {
+                prev: i - 1,
+                curr: i,
+                ...(i + 1 < vals.length ? { nxt: i + 1 } : {}),
+              },
+        highlightIndices: [i],
+        windowRange: [0, i],
+        stackItems: [`rev: ${reversedPart}→null`, `rem: ${remPart}`],
+      });
+    }
+    listFrames.push({
+      step: listFrames.length,
+      title: `Loop Ends (curr = null) — Return prev (${vals[vals.length - 1]})`,
+      explanation: `Every next pointer flipped exactly once in O(N) time and O(1) auxiliary space.`,
+      activeLine: 6,
+      invariantNote: `Final list: ${[...vals].reverse().join(' → ')} → null.`,
+      arrayValues: [...vals].reverse().map((v) => `${v}`),
+      pointers: { head: 0 },
+      highlightIndices: [0],
+      windowRange: [0, vals.length - 1],
+      stackItems: [`return ${vals[vals.length - 1]}`, 'aux space: O(1)'],
+    });
+    return listFrames;
+  }
+
   if (topicId === 'binary-search') {
     let lo = 0;
     let hi = arr.length - 1;
     frames.push({
       step: 0,
-      title: `Initialize Search Space [0..${hi}]`,
-      explanation: `Search sorted array for target = ${target} by halving search space each step.`,
+      title: `Initialize Search Space [0..${hi}] for target=${target}`,
+      explanation: `Search sorted array [${arr.join(', ')}] by halving [lo, hi] each iteration. Safe mid prevents 32-bit overflow.`,
       activeLine: 1,
-      invariantNote: `Invariant: if target exists, it lies inside [lo=${lo}, hi=${hi}].`,
+      invariantNote: `Invariant: if ${target} exists, its index lies inside [lo=${lo}, hi=${hi}].`,
       arrayValues: arr,
       pointers: { lo, hi },
       windowRange: [lo, hi],
@@ -218,11 +280,22 @@ function buildArrayPointerFrames(
     while (lo <= hi) {
       const mid = lo + Math.floor((hi - lo) / 2);
       const val = arr[mid];
+      frames.push({
+        step: frames.length,
+        title: `Compute Safe mid = ${lo} + floor((${hi} - ${lo}) / 2) = ${mid}`,
+        explanation: `Peek midpoint arr[${mid}] = ${val} and compare against target ${target}. Active window has ${hi - lo + 1} element(s).`,
+        activeLine: 3,
+        invariantNote: `Safe midpoint formula avoids (lo + hi) integer overflow.`,
+        arrayValues: arr,
+        pointers: { lo, mid, hi },
+        highlightIndices: [mid],
+        windowRange: [lo, hi],
+      });
       if (val === target) {
         frames.push({
           step: frames.length,
           title: `Target Found at mid = ${mid} (${val})`,
-          explanation: `arr[${mid}] === ${target}. Terminate in O(log N) comparisons.`,
+          explanation: `arr[${mid}] === ${target}. Terminate early in O(log N) comparisons.`,
           activeLine: 4,
           invariantNote: `Exact match returned at index ${mid}.`,
           arrayValues: arr,
@@ -235,7 +308,7 @@ function buildArrayPointerFrames(
         frames.push({
           step: frames.length,
           title: `arr[${mid}] = ${val} < ${target} — Discard Left Half`,
-          explanation: `Everything <= mid is too small. Advance lo = ${mid + 1}.`,
+          explanation: `Since array is sorted, everything in [${lo}..${mid}] is strictly < ${target}. Move lo = ${mid + 1}.`,
           activeLine: 5,
           invariantNote: `Search space halved from ${hi - lo + 1} to ${Math.max(0, hi - mid)} elements.`,
           arrayValues: arr,
@@ -248,7 +321,7 @@ function buildArrayPointerFrames(
         frames.push({
           step: frames.length,
           title: `arr[${mid}] = ${val} > ${target} — Discard Right Half`,
-          explanation: `Everything >= mid is too large. Shrink hi = ${mid - 1}.`,
+          explanation: `Since array is sorted, everything in [${mid}..${hi}] is strictly > ${target}. Shrink hi = ${mid - 1}.`,
           activeLine: 6,
           invariantNote: `Search space halved to [${lo}..${mid - 1}].`,
           arrayValues: arr,
@@ -259,6 +332,16 @@ function buildArrayPointerFrames(
         hi = mid - 1;
       }
     }
+    frames.push({
+      step: frames.length,
+      title: `Search Complete — ${lo <= hi ? 'O(log N) Hit' : 'Target Absent (-1)'}`,
+      explanation: `Binary search inspected only ${Math.ceil(Math.log2(arr.length + 1))} midpoints instead of scanning all ${arr.length} items.`,
+      activeLine: lo <= hi ? 4 : 7,
+      invariantNote: 'Each comparison eliminates half of all remaining candidates.',
+      arrayValues: arr,
+      pointers: lo <= hi ? { found: lo + Math.floor((hi - lo) / 2) } : {},
+      highlightIndices: lo <= hi ? [lo + Math.floor((hi - lo) / 2)] : [],
+    });
     return frames;
   }
 
@@ -381,12 +464,27 @@ function buildHashMapFrames(arr: number[], target: number, topicId: string): Vis
   for (let i = 0; i < arr.length; i++) {
     const val = arr[i];
     const comp = target - val;
+    frames.push({
+      step: frames.length,
+      title: `Inspect i=${i} (val=${val}) → Compute need = ${target} - ${val} = ${comp}`,
+      explanation: `Check seen.has(${comp}) in O(1) before storing ${val}. Never store first or you risk pairing an element with itself.`,
+      activeLine: 3,
+      invariantNote: `Checking complement ${comp} against ${seen.size} previously seen value(s).`,
+      arrayValues: arr,
+      pointers: { i },
+      highlightIndices: [i],
+      mapEntries: Array.from(seen.entries()).map(([k, v]) => ({
+        key: `${k}`,
+        value: `idx ${v}`,
+        highlight: k === comp,
+      })),
+    });
     if (seen.has(comp)) {
       const j = seen.get(comp)!;
       frames.push({
         step: frames.length,
         title: `Complement Hit! ${comp} at idx ${j} + ${val} at idx ${i}`,
-        explanation: `Map contains ${comp} -> ${j}. Return [${j}, ${i}] immediately.`,
+        explanation: `Map contains ${comp} -> ${j}. Return [${j}, ${i}] immediately without scanning the rest of the array.`,
         activeLine: 4,
         invariantNote: 'O(1) hash lookup avoids O(N^2) nested pair loop.',
         arrayValues: arr,
@@ -403,10 +501,10 @@ function buildHashMapFrames(arr: number[], target: number, topicId: string): Vis
     seen.set(val, i);
     frames.push({
       step: frames.length,
-      title: `Store ${val} → idx ${i} (Need ${comp})`,
-      explanation: `${comp} not in map yet. Insert ${val}: ${i} and advance.`,
+      title: `Miss → Store ${val} → idx ${i}`,
+      explanation: `${comp} not in map yet. Insert ${val}: ${i} so a future partner (${comp}) can match it in O(1).`,
       activeLine: 5,
-      invariantNote: `Map size = ${seen.size}; invariant preserved.`,
+      invariantNote: `Map size = ${seen.size}; all earlier indices indexed cleanly.`,
       arrayValues: arr,
       pointers: { i },
       highlightIndices: [i],
@@ -715,7 +813,7 @@ function buildNGramPipelineFrames(
       step: 1,
       title: `2. O(1) Length Pruning Bounds [${minD} .. ${maxD}]`,
       explanation: `At Jaccard >= ${threshold}, any candidate with |D| < ${minD} or |D| > ${maxD} is mathematically impossible and rejected in O(1).`,
-      activeLine: 3,
+      activeLine: 2,
       invariantNote: `Formula: ceil(t*|Q|) <= |D| <= floor(|Q|/t) eliminates short/long noise immediately.`,
       ngramState: {
         query,
@@ -735,14 +833,36 @@ function buildNGramPipelineFrames(
     },
     {
       step: 2,
-      title: '3. Inverted Posting-List Overlap Accumulation',
+      title: '3. Order Rare Trigrams First (Short Posting Lists)',
+      explanation: `Sort query trigrams by ascending document frequency so the rarest grams intersect first, shrinking candidate IDs immediately.`,
+      activeLine: 3,
+      invariantNote: 'Intersecting smallest posting list first minimizes random memory jumps.',
+      ngramState: {
+        query,
+        queryGrams: qGrams,
+        activeGramIndex: Math.min(3, qGrams.length - 1),
+        candidates: analyzed.map((c) => ({
+          title: c.title,
+          gramCount: c.gramCount,
+          overlap: c.outOfBounds ? 0 : Math.max(0, Math.floor(c.overlap / 2)),
+          score: 0,
+          status: c.outOfBounds ? 'pruned' : 'scanning',
+          reason: c.outOfBounds
+            ? 'Skipped (length pruned)'
+            : `Scanning rare posting list (partial overlap=${Math.floor(c.overlap / 2)})`,
+        })),
+      },
+    },
+    {
+      step: 3,
+      title: '4. Accumulate Exact |Q ∩ D| Posting-List Overlaps',
       explanation: `Traverse posting lists only for query trigrams to count exact |Q ∩ D| intersections without scanning the full catalog.`,
       activeLine: 5,
       invariantNote: 'Only documents sharing >= 1 trigram are ever touched.',
       ngramState: {
         query,
         queryGrams: qGrams,
-        activeGramIndex: Math.min(4, qGrams.length - 1),
+        activeGramIndex: Math.min(5, qGrams.length - 1),
         candidates: analyzed.map((c) => ({
           title: c.title,
           gramCount: c.gramCount,
@@ -758,11 +878,34 @@ function buildNGramPipelineFrames(
       },
     },
     {
-      step: 3,
+      step: 4,
+      title: '5. Compute Exact Jaccard Score & Drop Below Threshold',
+      explanation: `Compute |Q ∩ D| / (|Q| + |D| - |Q ∩ D|). Discard weak overlaps before spending CPU on edit-distance DP.`,
+      activeLine: 6,
+      invariantNote: `Survivor count: ${analyzed.filter((c) => !c.outOfBounds && c.jaccard >= threshold).length}/${analyzed.length} documents.`,
+      ngramState: {
+        query,
+        queryGrams: qGrams,
+        activeGramIndex: Math.max(0, qGrams.length - 2),
+        candidates: analyzed.map((c) => ({
+          title: c.title,
+          gramCount: c.gramCount,
+          overlap: c.outOfBounds ? 0 : c.overlap,
+          score: c.outOfBounds ? 0 : Number(c.jaccard.toFixed(3)),
+          status: !c.outOfBounds && c.jaccard >= threshold ? 'kept' : 'pruned',
+          reason:
+            !c.outOfBounds && c.jaccard >= threshold
+              ? `Passed Stage 1 gate (${c.jaccard.toFixed(2)} >= ${threshold})`
+              : 'Filtered out below Jaccard threshold',
+        })),
+      },
+    },
+    {
+      step: 5,
       title:
         topicId === 'confident-fuzzy-reranking'
-          ? '4. Stage-2 Damerau-Levenshtein + Jaro-Winkler Rerank'
-          : '4. Emit High-Recall Candidate Set → Stage 2',
+          ? '6. Stage-2 Damerau-Levenshtein + Jaro-Winkler Rerank'
+          : '6. Emit High-Recall Candidate Set → Stage 2',
       explanation:
         'Top surviving candidates advance to banded edit-distance & prefix confidence reranking and Waterfall routing.',
       activeLine: 7,
@@ -790,13 +933,300 @@ function buildNGramPipelineFrames(
 }
 
 function buildTreeGraphFrames(topicId: string): VisualizerFrame[] {
-  const nodes =
-    topicId === 'segment-fenwick-trees'
-      ? ['[0..3]=18', '[0..1]=7', '[2..3]=11', '[0]=3', '[1]=4', '[2]=5', '[3]=6']
-      : topicId === 'tries-radix'
-        ? ['root', 'a', 'ap', 'app', 'appl', 'apple*']
-        : ['Node 0', 'Node 1', 'Node 2', 'Node 3', 'Node 4'];
+  if (topicId === 'trees-bst-nary') {
+    const labels = ['1 (root)', '2 (L)', '3 (R)', '4 (LL)', '5 (LR)'];
+    return [
+      {
+        step: 0,
+        title: 'Enter dfs(1) — Postorder Diameter & Height',
+        explanation: 'Push root node 1 onto the call stack. We cannot compute diameter at 1 until both subtrees report their heights.',
+        activeLine: 1,
+        invariantNote: 'Postorder computes children before parent: Left → Right → Combine.',
+        arrayValues: labels,
+        pointers: { node: 0 },
+        highlightIndices: [0],
+        stackItems: ['dfs(1)'],
+      },
+      {
+        step: 1,
+        title: 'Recurse Left: dfs(1) → dfs(2) → dfs(4)',
+        explanation: 'Descend left edge to leaf node 4. Its left/right null calls return 0.',
+        activeLine: 3,
+        invariantNote: 'Call stack depth = 3 (bounded by tree height H).',
+        arrayValues: labels,
+        pointers: { node: 3 },
+        highlightIndices: [0, 1, 3],
+        stackItems: ['dfs(1)', 'dfs(2)', 'dfs(4)'],
+      },
+      {
+        step: 2,
+        title: 'Base Case at Leaf 4 → best=0, return height 1',
+        explanation: 'At leaf 4: l=0, r=0 so best=max(0, 0)=0. Return 1 + max(0,0) = 1 to parent node 2.',
+        activeLine: 5,
+        invariantNote: 'Leaf height is 1; null child height is 0.',
+        arrayValues: ['1', '2 (l=1)', '3', '4 → 1', '5'],
+        pointers: { node: 3 },
+        highlightIndices: [3],
+        stackItems: ['dfs(1)', 'dfs(2) [l=1]'],
+        mapEntries: [{ key: 'best', value: '0' }, { key: 'h(4)', value: '1', highlight: true }],
+      },
+      {
+        step: 3,
+        title: 'Visit Right Child of 2: dfs(5) returns height 1',
+        explanation: 'Parent 2 explores leaf 5, which also returns height 1. Now node 2 has both l=1 and r=1.',
+        activeLine: 3,
+        invariantNote: 'Sibling subtree computed without mutating global height return.',
+        arrayValues: ['1', '2 (l=1,r=1)', '3', '4 → 1', '5 → 1'],
+        pointers: { node: 4 },
+        highlightIndices: [1, 4],
+        stackItems: ['dfs(1)', 'dfs(2) [l=1, r=1]'],
+        mapEntries: [{ key: 'h(4)', value: '1' }, { key: 'h(5)', value: '1', highlight: true }],
+      },
+      {
+        step: 4,
+        title: 'Combine at Node 2: best = max(0, 1+1) = 2, return 2',
+        explanation: 'Path 4→2→5 spans 2 edges (l+r=2). Update global best=2 and return height 1+max(1,1)=2 up to root.',
+        activeLine: 4,
+        invariantNote: 'Diameter splits into L+R; return value takes single branch 1+max(L,R).',
+        arrayValues: ['1 (l=2)', '2 → h=2', '3', '4 → 1', '5 → 1'],
+        pointers: { node: 1 },
+        highlightIndices: [1, 3, 4],
+        stackItems: ['dfs(1) [l=2]'],
+        mapEntries: [{ key: 'best', value: '2', highlight: true }, { key: 'h(2)', value: '2', highlight: true }],
+      },
+      {
+        step: 5,
+        title: 'Visit Right Child of Root: dfs(3) returns height 1',
+        explanation: 'Root descends to leaf 3 (l=0, r=0), returning height 1 to root node 1.',
+        activeLine: 3,
+        invariantNote: 'Every node visited exactly once -> O(N) total time.',
+        arrayValues: ['1 (l=2,r=1)', '2 → h=2', '3 → h=1', '4 → 1', '5 → 1'],
+        pointers: { node: 2 },
+        highlightIndices: [2],
+        stackItems: ['dfs(1) [l=2, r=1]'],
+        mapEntries: [{ key: 'best', value: '2' }, { key: 'h(3)', value: '1', highlight: true }],
+      },
+      {
+        step: 6,
+        title: 'Root Combine: best = max(2, 2+1) = 3 (Done!)',
+        explanation: 'Longest path is 4→2→1→3 with 3 edges (l+r = 2+1). Return height 3 and report diameter = 3.',
+        activeLine: 4,
+        invariantNote: 'Solved in O(N) time and O(H) recursion stack space.',
+        arrayValues: ['1 → best=3', '2 → h=2', '3 → h=1', '4 → 1', '5 → 1'],
+        pointers: { root: 0 },
+        highlightIndices: [0, 1, 2, 3],
+        stackItems: ['DONE · diameter = 3'],
+        mapEntries: [{ key: 'best', value: '3', highlight: true }, { key: 'h(1)', value: '3' }],
+      },
+    ];
+  }
 
+  if (topicId === 'tries-radix') {
+    const word = 'apple';
+    const path = ['root', 'a', 'ap', 'app', 'appl', 'apple*'];
+    const trieFrames: VisualizerFrame[] = [
+      {
+        step: 0,
+        title: `Start Insert("${word}") at root`,
+        explanation: 'Point cur = this.root. Shared prefixes reuse existing nodes in O(L) time independent of dictionary size N.',
+        activeLine: 1,
+        invariantNote: 'Node depth equals matched prefix length.',
+        arrayValues: path,
+        pointers: { cur: 0 },
+        highlightIndices: [0],
+        mapEntries: [],
+      },
+    ];
+    for (let i = 0; i < word.length; i++) {
+      const ch = word[i];
+      trieFrames.push({
+        step: trieFrames.length,
+        title: `Char '${ch}' — ${i < 2 ? 'Create Edge' : 'Allocate Next Prefix'} & Advance cur`,
+        explanation: `Check cur.next.has('${ch}'). Missing edge created and linked to node "${path[i + 1]}". Move cur downward.`,
+        activeLine: i % 2 === 0 ? 3 : 4,
+        invariantNote: `Path so far spells "${word.slice(0, i + 1)}" (${i + 1}/${word.length} chars).`,
+        arrayValues: path,
+        pointers: { cur: i + 1 },
+        highlightIndices: [i, i + 1],
+        windowRange: [0, i + 1],
+        mapEntries: Array.from({ length: i + 1 }, (_, k) => ({
+          key: `${path[k]}.next['${word[k]}']`,
+          value: `→ ${path[k + 1]}`,
+          highlight: k === i,
+        })),
+      });
+    }
+    trieFrames.push({
+      step: trieFrames.length,
+      title: 'Mark Terminal Flag: cur.end = true ("apple*")',
+      explanation: `Loop finishes at node "${word}". Set cur.end = true so searches distinguish full word "apple" from prefix "app".`,
+      activeLine: 6,
+      invariantNote: 'Insert/Search/StartsWith all run in O(L) time regardless of total words stored.',
+      arrayValues: path,
+      pointers: { end: 5 },
+      highlightIndices: [5],
+      windowRange: [0, 5],
+      mapEntries: [
+        { key: 'apple.end', value: 'true ✓', highlight: true },
+        { key: 'app.end', value: 'false (prefix only)' },
+      ],
+    });
+    return trieFrames;
+  }
+
+  if (topicId === 'graphs-traversal-dsu') {
+    // Kahn's topological sort on 5-node DAG: 0->2, 1->2, 1->3, 2->4, 3->4
+    return [
+      {
+        step: 0,
+        title: 'Seed Indegree=0 Queue: [0, 1]',
+        explanation: 'DAG edges: 0→2, 1→2, 1→3, 2→4, 3→4. Compute indegree[] = [0, 0, 2, 1, 2]. Push nodes 0 and 1.',
+        activeLine: 1,
+        invariantNote: 'Queue holds only nodes with all prerequisites already satisfied.',
+        arrayValues: ['0(in:0)', '1(in:0)', '2(in:2)', '3(in:1)', '4(in:2)'],
+        pointers: { qHead: 0 },
+        highlightIndices: [0, 1],
+        stackItems: ['q: [0, 1]', 'order: []'],
+      },
+      {
+        step: 1,
+        title: 'Pop u=0 → Relax 0→2 (indegree[2]: 2 → 1)',
+        explanation: 'Emit 0 to order. Decrement indegree[2] from 2 to 1; node 2 still waits for prerequisite 1.',
+        activeLine: 4,
+        invariantNote: 'Each edge is relaxed exactly once across the entire BFS.',
+        arrayValues: ['0 ✓', '1(in:0)', '2(in:1)', '3(in:1)', '4(in:2)'],
+        pointers: { u: 0, v: 2 },
+        highlightIndices: [0, 2],
+        stackItems: ['q: [1]', 'order: [0]'],
+      },
+      {
+        step: 2,
+        title: 'Pop u=1 → Relax 1→2 & 1→3 (Both hit 0!)',
+        explanation: 'Emit 1. Decrement indegree[2]→0 and indegree[3]→0; push both 2 and 3 onto the ready queue.',
+        activeLine: 4,
+        invariantNote: 'Unlocked frontier expands monotonically layer by layer.',
+        arrayValues: ['0 ✓', '1 ✓', '2(in:0)', '3(in:0)', '4(in:2)'],
+        pointers: { u: 1 },
+        highlightIndices: [1, 2, 3],
+        stackItems: ['q: [2, 3]', 'order: [0, 1]'],
+      },
+      {
+        step: 3,
+        title: 'Pop u=2 → Relax 2→4 (indegree[4]: 2 → 1)',
+        explanation: 'Emit 2. Decrement indegree[4] from 2 to 1; node 4 still awaits prerequisite 3.',
+        activeLine: 4,
+        invariantNote: 'Every prerequisite of 2 appeared strictly before 2 in order.',
+        arrayValues: ['0 ✓', '1 ✓', '2 ✓', '3(in:0)', '4(in:1)'],
+        pointers: { u: 2, v: 4 },
+        highlightIndices: [2, 4],
+        stackItems: ['q: [3]', 'order: [0, 1, 2]'],
+      },
+      {
+        step: 4,
+        title: 'Pop u=3 → Relax 3→4 (indegree[4]: 1 → 0)',
+        explanation: 'Emit 3. Decrement indegree[4]→0 and push final sink node 4 into the queue.',
+        activeLine: 4,
+        invariantNote: 'If a cycle existed, its members would never hit indegree 0.',
+        arrayValues: ['0 ✓', '1 ✓', '2 ✓', '3 ✓', '4(in:0)'],
+        pointers: { u: 3, v: 4 },
+        highlightIndices: [3, 4],
+        stackItems: ['q: [4]', 'order: [0, 1, 2, 3]'],
+      },
+      {
+        step: 5,
+        title: 'Pop u=4 & Verify order.length === n (5 === 5)',
+        explanation: 'Emit 4. Queue is empty and all 5 nodes were scheduled -> graph is a valid DAG with order [0, 1, 2, 3, 4].',
+        activeLine: 6,
+        invariantNote: 'O(V + E) time, O(V) queue & indegree space; cycle detected if length < n.',
+        arrayValues: ['0 ✓', '1 ✓', '2 ✓', '3 ✓', '4 ✓'],
+        pointers: { done: 4 },
+        highlightIndices: [0, 1, 2, 3, 4],
+        stackItems: ['q: []', 'order: [0, 1, 2, 3, 4] ✓'],
+      },
+    ];
+  }
+
+  if (topicId === 'segment-fenwick-trees') {
+    // Query sum over [ql=1, qr=3] on array [3, 4, 5, 6]
+    const tree = ['[0..3]=18', '[0..1]=7', '[2..3]=11', '[0]=3', '[1]=4', '[2]=5', '[3]=6'];
+    return [
+      {
+        step: 0,
+        title: 'Call query(node=1, [0..3], target=[1..3])',
+        explanation: 'Base array is [3, 4, 5, 6]. Root node covers [0..3]=18, which partially overlaps query [1..3] — split in half.',
+        activeLine: 4,
+        invariantNote: 'Every node stores the exact sum of its dyadic interval [l..r].',
+        arrayValues: tree,
+        pointers: { cur: 0 },
+        highlightIndices: [0],
+        stackItems: ['query([0..3])'],
+      },
+      {
+        step: 1,
+        title: 'Recurse Left Child: query(2, [0..1], [1..3])',
+        explanation: 'Left interval [0..1]=7 partially overlaps [1..3]. Split mid=0 into leaves [0..0] and [1..1].',
+        activeLine: 5,
+        invariantNote: 'Only boundary intervals ever split; interior intervals return immediately.',
+        arrayValues: tree,
+        pointers: { cur: 1 },
+        highlightIndices: [1],
+        stackItems: ['query([0..3])', 'query([0..1])'],
+      },
+      {
+        step: 2,
+        title: 'Leaf [0..0] Disjoint from [1..3] → Return 0',
+        explanation: 'Because qr < l or r < ql (0 < 1), skip branch completely in O(1) and return identity element 0.',
+        activeLine: 2,
+        invariantNote: 'Identity element (0 for sum, +∞ for min) leaves aggregate unchanged.',
+        arrayValues: tree,
+        pointers: { cur: 3 },
+        highlightIndices: [3],
+        stackItems: ['query([0..3])', 'query([0..1])', '[0] → 0'],
+        mapEntries: [{ key: '[0]', value: '0 (skip)', highlight: true }],
+      },
+      {
+        step: 3,
+        title: 'Leaf [1..1] Fully Covered → Return tree[5] = 4',
+        explanation: 'Because ql <= l && r <= qr (1 <= 1 <= 3), return cached leaf value 4 immediately.',
+        activeLine: 3,
+        invariantNote: 'Total visited nodes per level is at most 4 -> O(log N) query.',
+        arrayValues: tree,
+        pointers: { cur: 4 },
+        highlightIndices: [4],
+        stackItems: ['query([0..3])', 'query([0..1]) → 0+4=4'],
+        mapEntries: [{ key: '[0]', value: '0' }, { key: '[1]', value: '4 ✓', highlight: true }],
+      },
+      {
+        step: 4,
+        title: 'Right Child [2..3] Fully Covered → Return 11!',
+        explanation: 'No need to descend to [2] and [3]! Since 1 <= 2 and 3 <= 3, return cached sum tree[3] = 11 directly.',
+        activeLine: 3,
+        invariantNote: 'Precomputed node covers entire sub-range in O(1).',
+        arrayValues: tree,
+        pointers: { cur: 2 },
+        highlightIndices: [2],
+        stackItems: ['query([0..3]) [L=4, R=11]'],
+        mapEntries: [
+          { key: '[1]', value: '4' },
+          { key: '[2..3]', value: '11 ✓', highlight: true },
+        ],
+      },
+      {
+        step: 5,
+        title: 'Combine at Root: 4 + 11 = 15 (O(log N) Done!)',
+        explanation: 'Sum of arr[1..3] = 4 + 5 + 6 = 15 returned by combining just 2 covered nodes instead of scanning linearly.',
+        activeLine: 5,
+        invariantNote: 'Both point update and range query execute in O(log N) worst-case time.',
+        arrayValues: tree,
+        pointers: { cur: 0 },
+        highlightIndices: [0, 2, 4],
+        stackItems: ['RETURN 4 + 11 = 15 ✓'],
+        mapEntries: [{ key: 'sum[1..3]', value: '15 ✓', highlight: true }],
+      },
+    ];
+  }
+
+  const nodes = ['Node 0', 'Node 1', 'Node 2', 'Node 3', 'Node 4', 'Node 5'];
   return [
     {
       step: 0,
@@ -811,25 +1241,58 @@ function buildTreeGraphFrames(topicId: string): VisualizerFrame[] {
     },
     {
       step: 1,
-      title: 'Expand Immediate Children / Outgoing Edges',
-      explanation: 'Inspect active node neighbors and enqueue unvisited / overlapping partitions.',
+      title: 'Expand Immediate Neighbors of Node 0',
+      explanation: 'Inspect outgoing edges of Node 0 and push unvisited children onto the frontier.',
       activeLine: 3,
-      invariantNote: 'Frontier advances monotonically by level or tree height.',
+      invariantNote: 'Frontier advances monotonically by level.',
       arrayValues: nodes,
       pointers: { cur: 1 },
       highlightIndices: [0, 1, 2],
-      stackItems: nodes.slice(1, 3),
+      stackItems: [nodes[1], nodes[2]],
     },
     {
       step: 2,
-      title: 'Aggregate Subproblem / Mark Complete',
-      explanation: 'Combine child results or relax shortest path / range sum in logarithmic or linear steps.',
-      activeLine: 5,
-      invariantNote: 'Each node or edge processed cleanly within complexity budget.',
+      title: 'Process Node 1 & Discover Node 3',
+      explanation: 'Pop Node 1 from frontier, mark complete, and enqueue unvisited neighbor Node 3.',
+      activeLine: 4,
+      invariantNote: 'Every node enters the frontier at most once.',
       arrayValues: nodes,
-      pointers: { cur: Math.min(3, nodes.length - 1) },
-      highlightIndices: [1, 2, 3],
-      stackItems: nodes.slice(2, Math.min(5, nodes.length)),
+      pointers: { cur: 3 },
+      highlightIndices: [1, 3],
+      stackItems: [nodes[2], nodes[3]],
+    },
+    {
+      step: 3,
+      title: 'Process Node 2 & Discover Node 4',
+      explanation: 'Pop Node 2 and push its neighbor Node 4 onto the queue.',
+      activeLine: 4,
+      invariantNote: 'FIFO queue guarantees shortest hop distance in unweighted graphs.',
+      arrayValues: nodes,
+      pointers: { cur: 4 },
+      highlightIndices: [2, 4],
+      stackItems: [nodes[3], nodes[4]],
+    },
+    {
+      step: 4,
+      title: 'Process Node 3 & Discover Sink Node 5',
+      explanation: 'Advance to depth 2 and discover final reachable node.',
+      activeLine: 4,
+      invariantNote: 'No cycle can revisit already marked vertices.',
+      arrayValues: nodes,
+      pointers: { cur: 5 },
+      highlightIndices: [3, 5],
+      stackItems: [nodes[4], nodes[5]],
+    },
+    {
+      step: 5,
+      title: 'Frontier Empty — Traversal Complete',
+      explanation: 'All reachable vertices processed cleanly inside O(V + E) time budget.',
+      activeLine: 5,
+      invariantNote: 'Visited count equals reachable component size.',
+      arrayValues: nodes,
+      pointers: { done: 5 },
+      highlightIndices: [0, 1, 2, 3, 4, 5],
+      stackItems: ['DONE (6/6 visited)'],
     },
   ];
 }

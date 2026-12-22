@@ -10,6 +10,8 @@ import { useAuth } from '../auth/AuthContext';
  * - Only writes to the database after an explicit user state update (dirty tracking),
  *   so newly created accounts remain 100% empty until the user actually makes progress.
  */
+const LOCAL_SYNC_EVENT = 'patternforge:account-state-sync';
+
 export function useAccountState<T>(
   stateKey: string,
   fallback: T,
@@ -17,6 +19,7 @@ export function useAccountState<T>(
 ): [T, Dispatch<SetStateAction<T>>, boolean] {
   const { user } = useAuth();
   const userId = user?.id ?? null;
+  const scopeKey = `${userId ?? '__local__'}::${stateKey}`;
 
   const [value, setRawValue] = useState<T>(fallback);
   const [loaded, setLoaded] = useState(false);
@@ -24,11 +27,40 @@ export function useAccountState<T>(
   const fallbackRef = useRef(fallback);
   fallbackRef.current = fallback;
   const isDirtyRef = useRef(false);
+  const instanceIdRef = useRef<symbol>(Symbol('useAccountState'));
 
-  const setValue: Dispatch<SetStateAction<T>> = useCallback((next) => {
-    isDirtyRef.current = true;
-    setRawValue(next);
-  }, []);
+  const setValue: Dispatch<SetStateAction<T>> = useCallback(
+    (next) => {
+      isDirtyRef.current = true;
+      setRawValue((prev) => {
+        const resolved = typeof next === 'function' ? (next as (p: T) => T)(prev) : next;
+        if (typeof window !== 'undefined') {
+          // Defer cross-component broadcast to microtask so React never warns about updating another component during render
+          queueMicrotask(() => {
+            window.dispatchEvent(
+              new CustomEvent(LOCAL_SYNC_EVENT, {
+                detail: { scopeKey, value: resolved, source: instanceIdRef.current },
+              })
+            );
+          });
+        }
+        return resolved;
+      });
+    },
+    [scopeKey]
+  );
+
+  // Sync live updates between sibling hooks sharing the exact same account + stateKey
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<{ scopeKey: string; value: T; source: symbol }>).detail;
+      if (!detail || detail.scopeKey !== scopeKey || detail.source === instanceIdRef.current) return;
+      setRawValue(detail.value);
+    };
+    window.addEventListener(LOCAL_SYNC_EVENT, handler);
+    return () => window.removeEventListener(LOCAL_SYNC_EVENT, handler);
+  }, [scopeKey]);
 
   useEffect(() => {
     let active = true;

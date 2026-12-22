@@ -15,6 +15,7 @@ import {
   buildAppIntelligenceEngine,
   DEFAULT_PASS_CONFIG,
   formatRelation,
+  getDsaCorpusCoverageAudit,
   type GenericIntelligenceEngine,
   type IntelligenceQueryResult,
   type PassId,
@@ -109,6 +110,11 @@ export function MultiPassIntelligencePanel({
     void runCounter;
     return engine.getTelemetry();
   }, [engine, engineRevision, runCounter]);
+
+  const coverageAudit = useMemo(() => {
+    void engineRevision;
+    return getDsaCorpusCoverageAudit(engine);
+  }, [engine, engineRevision]);
 
   const cacheEntries = useMemo(() => {
     void engineRevision;
@@ -228,6 +234,37 @@ export function MultiPassIntelligencePanel({
             <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
             <span className="whitespace-nowrap">{runResult.totalDurationMs.toFixed(1)} ms</span>
           </div>
+        </div>
+
+        {/* Live DSA, Algorithm & Code Coverage Verification Strip */}
+        <div
+          aria-label="DSA, algorithm, and code intelligence coverage"
+          className="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 border-t border-slate-100 pt-3 dark:border-slate-800"
+        >
+          {coverageAudit.layers.map((layer) => (
+            <div
+              key={layer.key}
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-2.5 py-1.5 text-[11px] min-w-0"
+            >
+              <div className="flex items-center justify-between gap-1 font-mono">
+                <span className="truncate font-semibold text-slate-700 dark:text-slate-300">
+                  {layer.label.replace('DSA ', '').replace(' Catalog', '').replace(' Roadmap', '').replace(' Missions', '')}
+                </span>
+                <span
+                  className={
+                    layer.coveragePct === 100
+                      ? 'font-bold text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0'
+                      : 'font-bold text-amber-700 dark:text-amber-400 tabular-nums shrink-0'
+                  }
+                >
+                  {layer.coveragePct}%
+                </span>
+              </div>
+              <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+                {layer.linkedCount}/{layer.indexedCount} linked
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Query Bar */}

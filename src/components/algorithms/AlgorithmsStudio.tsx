@@ -69,6 +69,9 @@ import {
   DsaDomainId,
   getDomainForAlgorithmCategory,
 } from '../../data/dsaTaxonomy';
+import { getAlgorithmIntelligenceReport } from '../../core/intelligence-engine/dsaCodeIntelligence';
+import { setPendingGlobalSearchTarget } from '../../utils/globalSearchEngine';
+import { Network } from 'lucide-react';
 
 const ArchitectureVisualizer = withStudioBoundary(ArchitectureVisualizerBase, {
   studioName: 'Interactive Architecture Visualizer',
@@ -135,6 +138,7 @@ export function AlgorithmsStudio({
   const setActiveArchitectureId = usePatternForgeStore((s) => s.setActiveArchitectureId);
   const selectProblem = usePatternForgeStore((s) => s.selectProblem);
   const setCurrentStage = usePatternForgeStore((s) => s.setCurrentStage);
+  const openGame = usePatternForgeStore((s) => s.openGame);
 
   const setSelectedTopic = useSprintStore((s) => s.setSelectedTopic);
   const openTrainerForProblem = useSprintStore((s) => s.openTrainerForProblem);
@@ -255,6 +259,7 @@ export function AlgorithmsStudio({
 
   const tutorGuide = useMemo(() => getAlgorithmTutorGuide(algorithm.id), [algorithm.id]);
   const upgradeSpec = useMemo(() => getAlgorithmUpgradeSpec(algorithm), [algorithm]);
+  const algoIntel = useMemo(() => getAlgorithmIntelligenceReport(algorithm, 6), [algorithm]);
   const flowStages = useMemo(() => getAlgorithmFlowStages(algorithm), [algorithm]);
   const powerCombos = useMemo(() => getAlgorithmCombinations(algorithm), [algorithm]);
   const logicBoardEnrichment = useMemo(() => getAlgorithmLogicBoard(algorithm), [algorithm]);
@@ -1956,6 +1961,89 @@ export function AlgorithmsStudio({
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Multi-Pass Intelligence Engine Graph Connections (All 108 Algorithms) */}
+      <section
+        aria-label="Multi-Pass Intelligence Engine connections for this algorithm"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-sky-700 dark:text-sky-400">
+              <Network className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>MULTI-PASS INTELLIGENCE GRAPH LINKS</span>
+            </div>
+            <h2 className="text-sm font-display font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+              Connected Topics, Code Tiers, Patterns &amp; Practice Missions
+            </h2>
+          </div>
+          <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            {algoIntel.activePasses}/6 passes · {algoIntel.reliabilityLabel} · {algoIntel.latencyMs} ms
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {algoIntel.items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                const a = item.action;
+                if (a.type === 'algorithm') {
+                  setSelectedAlgoId(a.algorithmId);
+                  return;
+                }
+                if (a.type === 'game') {
+                  openGame(a.target);
+                  return;
+                }
+                if (a.type === 'curriculum-topic') {
+                  setPendingGlobalSearchTarget({
+                    view: 'workspace',
+                    subSection: a.topicId,
+                    docId: item.id,
+                    title: item.title,
+                  });
+                  setActiveView('workspace');
+                  return;
+                }
+                if (a.type === 'pattern28') {
+                  setPendingGlobalSearchTarget({
+                    view: 'roadmap',
+                    subSection: a.patternId,
+                    docId: item.id,
+                    title: item.title,
+                  });
+                  setActiveView('roadmap');
+                  return;
+                }
+                if (a.type === 'view') {
+                  setPendingGlobalSearchTarget({
+                    view: a.view,
+                    subSection: a.subSection,
+                    docId: item.id,
+                    title: item.title,
+                  });
+                  setActiveView(a.view);
+                }
+              }}
+              className="text-left rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-1 hover:border-sky-500 transition-colors min-w-0"
+            >
+              <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-sky-700 dark:text-sky-400">
+                <span className="truncate font-semibold">{item.relationLabel}</span>
+                <span className="tabular-nums shrink-0">{item.confidencePct}%</span>
+              </div>
+              <div className="flex items-start justify-between gap-1 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                <span className="line-clamp-2">{item.title}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-slate-400 mt-0.5" aria-hidden="true" />
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {item.subtitle}
+              </div>
+            </button>
+          ))}
         </div>
       </section>
 

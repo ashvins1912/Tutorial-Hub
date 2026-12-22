@@ -32,6 +32,7 @@ import { CreateTopicModal } from './CreateTopicModal';
 import { ContentAuthoringPanel } from './ContentAuthoringPanel';
 import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 import { MultiPassIntelligencePanel } from './MultiPassIntelligencePanel';
+import { SevenStepThinkingCoach } from './SevenStepThinkingCoach';
 import type { GlobalSearchAction } from '../../../utils/globalSearchEngine';
 
 const DIAGRAM_TABS: { type: DiagramType; label: string }[] = [
@@ -70,7 +71,7 @@ export function IntelligentEngineStudio({
     LEGACY_ENGINE_MASTERY_KEY,
   );
   const [registryVersion, setRegistryVersion] = useState(0);
-  const [workspaceMode, setWorkspaceMode] = useState<'intelligence' | 'concepts'>('intelligence');
+  const [workspaceMode, setWorkspaceMode] = useState<'intelligence' | 'thinker' | 'concepts'>('intelligence');
   const [standaloneNotice, setStandaloneNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -215,7 +216,7 @@ export function IntelligentEngineStudio({
 
         {/* Workspace Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <div className="flex w-full sm:w-fit items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950">
+          <div className="flex flex-wrap w-full sm:w-fit items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-950">
             <button
               type="button"
               onClick={() => setWorkspaceMode('intelligence')}
@@ -227,6 +228,18 @@ export function IntelligentEngineStudio({
             >
               <span className="sm:hidden">Multi-Pass Engine</span>
               <span className="hidden sm:inline">Multi-Pass Intelligence Engine</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setWorkspaceMode('thinker')}
+              className={`flex-1 sm:flex-initial whitespace-nowrap shrink-0 rounded-md px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                workspaceMode === 'thinker'
+                  ? 'bg-white text-slate-950 shadow-xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <span className="sm:hidden">7-Step Thinker</span>
+              <span className="hidden sm:inline">7-Step DSA Thinker</span>
             </button>
             <button
               type="button"
@@ -262,6 +275,8 @@ export function IntelligentEngineStudio({
           masterySnapshot={masterySnapshot}
           onOpenAction={handleOpenAction}
         />
+      ) : workspaceMode === 'thinker' ? (
+        <SevenStepThinkingCoach onOpenAction={handleOpenAction} />
       ) : (
       <>
       <InlineDesiMentalModelBanner

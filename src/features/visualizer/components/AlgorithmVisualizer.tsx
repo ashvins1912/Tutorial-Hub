@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, HelpCircle, Sparkles, XCircle } from 'lucide-react';
 import type { CurriculumTopic, VisualizerFrame } from '../../topics/types';
 import { generateVisualizerFrames } from '../engine/stepGenerator';
+import {
+  buildStepPredictionQuestion,
+  type StepPredictionOption,
+  type TopicVisualizerQuizStats,
+} from '../engine/stepQuiz';
 import { ComplexityDepthToggle } from './ComplexityDepthToggle';
 import { getTopicComplexityProfile } from '../data/complexityComparisonData';
 import { PlaybackControlBar } from '../../../components/ui';
 import { withMemoizedVisualizer } from '../../../components/hoc';
+import { useAccountState } from '../../../hooks/useAccountState';
 
 interface AlgorithmVisualizerProps {
   topic: CurriculumTopic;
@@ -21,17 +28,63 @@ function AlgorithmVisualizerBase({ topic }: AlgorithmVisualizerProps) {
   const [stepIdx, setStepIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState<number>(1200);
+  const [predictMode, setPredictMode] = useState(false);
+  const [pendingOption, setPendingOption] = useState<StepPredictionOption | null>(null);
+  const [awaitingPrediction, setAwaitingPrediction] = useState(false);
+
+  const [quizStatsMap, setQuizStatsMap] = useAccountState<
+    Record<string, TopicVisualizerQuizStats>
+  >('topic-visualizer-quiz-v1', {}, 'patternforge_topic_viz_quiz_v1');
+
+  const topicQuizStats = quizStatsMap[topic.id];
+  const activeQuestion = useMemo(
+    () => (awaitingPrediction ? buildStepPredictionQuestion(frames, Math.min(stepIdx, Math.max(0, frames.length - 1))) : null),
+    [awaitingPrediction, frames, stepIdx]
+  );
 
   // Reset playback whenever user switches topic
   useEffect(() => {
     setStepIdx(0);
     setIsPlaying(false);
+    setAwaitingPrediction(false);
+    setPendingOption(null);
   }, [topic.id]);
 
   const totalSteps = frames.length;
   const safeIdx = Math.min(stepIdx, Math.max(0, totalSteps - 1));
   const frame: VisualizerFrame = frames[safeIdx] ?? frames[0];
   const complexityProfile = useMemo(() => getTopicComplexityProfile(topic.id), [topic.id]);
+
+  const handleAnswerPrediction = (option: StepPredictionOption) => {
+    if (pendingOption) return;
+    setPendingOption(option);
+    setQuizStatsMap((prev) => {
+      const curr = prev[topic.id] ?? {
+        attempts: 0,
+        correct: 0,
+        bestStreak: 0,
+        currentStreak: 0,
+        lastUpdated: '',
+      };
+      const nextStreak = option.isCorrect ? curr.currentStreak + 1 : 0;
+      return {
+        ...prev,
+        [topic.id]: {
+          attempts: curr.attempts + 1,
+          correct: curr.correct + (option.isCorrect ? 1 : 0),
+          currentStreak: nextStreak,
+          bestStreak: Math.max(curr.bestStreak, nextStreak),
+          lastUpdated: new Date().toISOString().slice(0, 10),
+        },
+      };
+    });
+  };
+
+  const handleAdvanceAfterPrediction = () => {
+    setPendingOption(null);
+    setAwaitingPrediction(false);
+    setStepIdx((i) => Math.min(totalSteps - 1, i + 1));
+  };
   const liveRecursiveDepth =
     frame.stackItems && frame.stackItems.length > 0
       ? frame.stackItems.length
@@ -61,8 +114,39 @@ function AlgorithmVisualizerBase({ topic }: AlgorithmVisualizerProps) {
             Input: {topic.visualizer.inputSummary}
           </div>
         </div>
-        <div className="text-xs font-mono font-semibold text-sky-700 dark:text-sky-400 tabular-nums">
-          Step {safeIdx + 1} / {totalSteps}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={predictMode}
+            onClick={() => {
+              const next = !predictMode;
+              setPredictMode(next);
+              setIsPlaying(false);
+              if (next && safeIdx < totalSteps - 1) {
+                setPendingOption(null);
+                setAwaitingPrediction(true);
+              } else {
+                setAwaitingPrediction(false);
+                setPendingOption(null);
+              }
+            }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors whitespace-nowrap ${
+              predictMode
+                ? 'border-sky-600 bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            {predictMode ? 'Predict Mode: On' : 'Predict Next Step'}
+          </button>
+          <div className="text-xs font-mono font-semibold text-sky-700 dark:text-sky-400 tabular-nums whitespace-nowrap">
+            Step {safeIdx + 1} / {totalSteps}
+            {topicQuizStats && topicQuizStats.attempts > 0 && (
+              <span className="ml-2 text-emerald-700 dark:text-emerald-400">
+                · Quiz {topicQuizStats.correct}/{topicQuizStats.attempts}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -78,7 +162,7 @@ function AlgorithmVisualizerBase({ topic }: AlgorithmVisualizerProps) {
       {/* Visual State Canvas */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-4">
         {/* Step Title & Explanation */}
-        <div className="space-y-1">
+        <div className="space-y-1" aria-live="polite">
           <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {frame.title}
           </div>
@@ -109,9 +193,9 @@ function AlgorithmVisualizerBase({ topic }: AlgorithmVisualizerProps) {
                       </div>
                     )}
                     <div
-                      className={`min-w-[44px] px-2.5 h-11 rounded-lg border flex items-center justify-center font-mono text-xs font-bold tabular-nums transition-colors ${
+                      className={`min-w-[44px] px-2.5 h-11 rounded-lg border flex items-center justify-center font-mono text-xs font-bold tabular-nums transition-all duration-200 motion-reduce:transition-none ${
                         isHighlighted
-                          ? 'border-sky-600 bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                          ? 'border-sky-600 bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950 -translate-y-0.5'
                           : inWindow
                             ? 'border-sky-400 dark:border-sky-600 bg-sky-50 dark:bg-sky-950/50 text-sky-900 dark:text-sky-200'
                             : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200'
@@ -296,7 +380,7 @@ function AlgorithmVisualizerBase({ topic }: AlgorithmVisualizerProps) {
 
         {/* Loop Invariant Footer */}
         <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-xs font-mono text-emerald-800 dark:text-emerald-300">
-          Invariant: {frame.invariantNote}
+          Invariant: {frame.invariantNote.replace(/^Invariant:\s*/i, '')}
         </div>
       </div>
 
@@ -321,23 +405,111 @@ function AlgorithmVisualizerBase({ topic }: AlgorithmVisualizerProps) {
         })}
       </div>
 
+      {/* Interactive Predict-Next-Step Knowledge Check */}
+      {activeQuestion && (
+        <div
+          role="region"
+          aria-label="Predict next algorithm step"
+          className="rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30 p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-900 dark:text-sky-200">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Predict Next Step ({safeIdx + 1} → {safeIdx + 2})</span>
+            </div>
+            {topicQuizStats && (
+              <span className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                Streak: {topicQuizStats.currentStreak} · Best: {topicQuizStats.bestStreak}
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            {activeQuestion.prompt}
+          </p>
+          <div className="grid grid-cols-1 gap-2">
+            {activeQuestion.options.map((opt) => {
+              const chosen = pendingOption?.id === opt.id;
+              const revealed = pendingOption !== null;
+              const tone = !revealed
+                ? 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-sky-500'
+                : opt.isCorrect
+                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                  : chosen
+                    ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
+                    : 'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400';
+
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={revealed}
+                  onClick={() => handleAnswerPrediction(opt)}
+                  className={`w-full text-left px-3 py-2 rounded-lg border text-xs font-medium flex items-start gap-2 transition-colors ${tone}`}
+                >
+                  {revealed && opt.isCorrect && (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  )}
+                  {revealed && chosen && !opt.isCorrect && (
+                    <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  )}
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          {pendingOption && (
+            <div className="pt-2 border-t border-sky-200/70 dark:border-sky-800/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed flex-1 min-w-[200px]">
+                <strong className={pendingOption.isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}>
+                  {pendingOption.isCorrect ? 'Correct — ' : 'Not quite — '}
+                </strong>
+                {pendingOption.rationale}
+              </p>
+              <button
+                type="button"
+                onClick={handleAdvanceAfterPrediction}
+                className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-semibold whitespace-nowrap hover:opacity-90 transition-opacity"
+              >
+                Reveal Step {safeIdx + 2}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Playback Controls */}
       <PlaybackControlBar
         isPlaying={isPlaying}
         onTogglePlay={() => {
+          if (predictMode) {
+            setPredictMode(false);
+            setAwaitingPrediction(false);
+            setPendingOption(null);
+          }
           if (!isPlaying && safeIdx >= totalSteps - 1) setStepIdx(0);
           setIsPlaying((p) => !p);
         }}
         onStepBack={() => {
           setIsPlaying(false);
+          setAwaitingPrediction(false);
+          setPendingOption(null);
           setStepIdx((i) => Math.max(0, i - 1));
         }}
         onStepForward={() => {
           setIsPlaying(false);
+          if (predictMode && safeIdx < totalSteps - 1 && !awaitingPrediction) {
+            setPendingOption(null);
+            setAwaitingPrediction(true);
+            return;
+          }
+          setAwaitingPrediction(false);
+          setPendingOption(null);
           setStepIdx((i) => Math.min(totalSteps - 1, i + 1));
         }}
         onReset={() => {
           setIsPlaying(false);
+          setAwaitingPrediction(false);
+          setPendingOption(null);
           setStepIdx(0);
         }}
         currentStep={safeIdx}

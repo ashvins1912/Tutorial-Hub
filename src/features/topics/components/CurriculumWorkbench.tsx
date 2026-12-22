@@ -26,9 +26,13 @@ import { usePatternForgeStore } from '../../../store/usePatternForgeStore';
 import { useSprintStore } from '../../../store/useSprintStore';
 import { useAccountState } from '../../../hooks/useAccountState';
 import { InterviewProblemCatalogPanel } from './InterviewProblemCatalogPanel';
+import { TopicConfidenceAndPuzzlesPanel } from './TopicConfidenceAndPuzzlesPanel';
+import { SevenStepThinkingCoach } from '../../intelligent-engine/components/SevenStepThinkingCoach';
 import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
+import type { GameLaunchTarget } from '../../dsa-games/data/contentGameLinks';
+import { setPendingGlobalSearchTarget } from '../../../utils/globalSearchEngine';
 
-type PlaygroundTab = 'visualizer' | 'dfd' | 'recursion-lab' | 'logic-builder' | 'code' | 'matcher';
+type PlaygroundTab = 'visualizer' | 'dfd' | 'recursion-lab' | 'logic-builder' | 'code' | 'matcher' | 'thinker';
 type MobilePane = 'theory' | 'playground';
 
 interface CurriculumWorkbenchProps {
@@ -36,6 +40,7 @@ interface CurriculumWorkbenchProps {
   onConsumeExternalTopic?: () => void;
   onOpenAlgorithmMatcher: () => void;
   onOpenClassicLab: () => void;
+  onLaunchGame?: (target: GameLaunchTarget) => void;
 }
 
 export function CurriculumWorkbench({
@@ -43,6 +48,7 @@ export function CurriculumWorkbench({
   onConsumeExternalTopic,
   onOpenAlgorithmMatcher,
   onOpenClassicLab,
+  onLaunchGame,
 }: CurriculumWorkbenchProps) {
   const { data: CURRICULUM_TOPICS } = useAsyncCatalog('curriculum-topics');
   const [activeTopicId, setActiveTopicId] = useState<string>(CURRICULUM_TOPICS[0].id);
@@ -178,7 +184,7 @@ export function CurriculumWorkbench({
         />
         {/* Compact Workspace Utility Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
@@ -200,7 +206,7 @@ export function CurriculumWorkbench({
             )}
 
             {/* Mobile/Tablet Stacked Pane Switcher */}
-            <div className="xl:hidden flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div className="xl:hidden flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-full">
               <button
                 type="button"
                 onClick={() => setMobilePane('theory')}
@@ -306,6 +312,7 @@ export function CurriculumWorkbench({
                     { id: 'logic-builder' as const, label: 'Logic Builder', icon: Puzzle },
                     { id: 'code' as const, label: 'Brute → Optimal Code', icon: Code2 },
                     { id: 'matcher' as const, label: 'Algorithm Matcher', icon: Compass },
+                    { id: 'thinker' as const, label: '7-Step Thinker', icon: BookOpen },
                   ].map((tab) => {
                     const Icon = tab.icon;
                     const active = playgroundTab === tab.id;
@@ -360,6 +367,33 @@ export function CurriculumWorkbench({
                 <BruteToOptimalCodeViewer
                   topic={topic}
                   initialTier={codeDefaultTier}
+                  onOpenAction={(action, title, nodeId) => {
+                    if (action.type === 'curriculum-topic') {
+                      setActiveTopicId(action.topicId);
+                      setMobilePane('theory');
+                      return;
+                    }
+                    if (action.type === 'game' && onLaunchGame) {
+                      onLaunchGame(action.target);
+                      return;
+                    }
+                    if (action.type === 'algorithm') {
+                      openAlgorithm(action.algorithmId, 'mental');
+                      return;
+                    }
+                    if (action.type === 'classic-problem') {
+                      openTrainerForProblem(action.problemId);
+                      return;
+                    }
+                    setPendingGlobalSearchTarget({
+                      view: action.type === 'view' ? action.view : 'knowledge-engine',
+                      docId: nodeId,
+                      title,
+                    });
+                    if (action.type === 'view') {
+                      setActiveView(action.view);
+                    }
+                  }}
                 />
               )}
 
@@ -373,9 +407,57 @@ export function CurriculumWorkbench({
                   }}
                 />
               )}
+
+              {playgroundTab === 'thinker' && (
+                <SevenStepThinkingCoach
+                  embedded
+                  contextLabel={topic.title}
+                  initialPrompt={`${topic.title}: ${topic.problemLadder[0]?.title ?? topic.tagline} (N <= 10^5). ${topic.tagline}`}
+                  onOpenAction={(action, title, nodeId) => {
+                    if (action.type === 'curriculum-topic') {
+                      setActiveTopicId(action.topicId);
+                      setMobilePane('theory');
+                      return;
+                    }
+                    if (action.type === 'game' && onLaunchGame) {
+                      onLaunchGame(action.target);
+                      return;
+                    }
+                    if (action.type === 'algorithm') {
+                      openAlgorithm(action.algorithmId, 'mental');
+                      return;
+                    }
+                    if (action.type === 'classic-problem') {
+                      openTrainerForProblem(action.problemId);
+                      return;
+                    }
+                    setPendingGlobalSearchTarget({
+                      view: action.type === 'view' ? action.view : 'knowledge-engine',
+                      docId: nodeId,
+                      title,
+                    });
+                    if (action.type === 'view') {
+                      setActiveView(action.view);
+                    }
+                  }}
+                />
+              )}
             </section>
           </div>
         </div>
+        <TopicConfidenceAndPuzzlesPanel
+          topic={topic}
+          isMastered={isMastered}
+          onFocusPlaygroundTab={(tab) => {
+            setPlaygroundTab(tab);
+            setMobilePane('playground');
+          }}
+          onSelectTopic={(topicId) => {
+            setActiveTopicId(topicId);
+            setMobilePane('theory');
+          }}
+          onLaunchGame={onLaunchGame}
+        />
         <InterviewProblemCatalogPanel
           activeTopicId={topic.id}
           onSelectCurriculumTopic={(topicId) => {

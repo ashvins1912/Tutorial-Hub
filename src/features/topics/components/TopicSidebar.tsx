@@ -8,9 +8,14 @@ import {
   X,
 } from 'lucide-react';
 import { TOPIC_TIERS } from '../data/curriculumIndex';
+import { getTopicExpertiseGuide } from '../data/topicExpertisePlaybooks';
 import { useAsyncCatalog } from '../../../hooks/useAsyncCatalog';
+import { useAccountState } from '../../../hooks/useAccountState';
 import { fuzzySearchTopics } from '../utils/fuzzyTopicSearch';
 import type { TopicDifficultyTier } from '../types';
+import type { TopicVisualizerQuizStats } from '../../visualizer/engine/stepQuiz';
+import type { MasteryReviewEntry } from '../../../components/shared/MasteryReviewPanel';
+import { computeLearnerConfidence } from '../../../core/intelligence-engine/topicConfidenceAudit';
 
 interface TopicSidebarProps {
   activeTopicId: string;
@@ -41,6 +46,42 @@ export function TopicSidebar({
   const [collapsedTiers, setCollapsedTiers] = useState<Record<string, boolean>>({});
 
   const masteredSet = useMemo(() => new Set(masteredTopicIds), [masteredTopicIds]);
+  const [checkedMap] = useAccountState<Record<string, boolean[]>>(
+    'topic-expertise-checks',
+    {},
+    'patternforge_topic_checkpoints_v1'
+  );
+  const [quizStatsMap] = useAccountState<Record<string, TopicVisualizerQuizStats>>(
+    'topic-visualizer-quiz-v1',
+    {},
+    'patternforge_topic_viz_quiz_v1'
+  );
+  const [reviewsMap] = useAccountState<Record<string, MasteryReviewEntry>>(
+    'student-mastery-reviews-v1',
+    {},
+    'patternforge_student_reviews_v1'
+  );
+  const confidenceByTopic = useMemo(() => {
+    const out = new Map<string, number>();
+    for (const topic of CURRICULUM_TOPICS) {
+      const guide = getTopicExpertiseGuide(topic);
+      const checked = (checkedMap[topic.id] ?? []).filter(Boolean).length;
+      const rev = reviewsMap[`topic:${topic.id}`];
+      const vals = rev
+        ? [rev.readability, rev.visualDfd, rev.implementation, rev.challenges, rev.confidence].filter((v) => v > 0)
+        : [];
+      const selfAvg = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      const res = computeLearnerConfidence({
+        isMastered: masteredSet.has(topic.id),
+        checkpointsChecked: checked,
+        checkpointsTotal: guide.masteryCheckpoints.length,
+        visualizerQuiz: quizStatsMap[topic.id],
+        selfRatingAvg: selfAvg,
+      });
+      if (res.hasEvidence) out.set(topic.id, res.score);
+    }
+    return out;
+  }, [CURRICULUM_TOPICS, checkedMap, quizStatsMap, reviewsMap, masteredSet]);
   const searchResults = useMemo(
     () => fuzzySearchTopics(CURRICULUM_TOPICS, query),
     [CURRICULUM_TOPICS, query]
@@ -213,14 +254,23 @@ export function TopicSidebar({
                                 </span>
                               )}
                             </span>
-                            {done && (
+                            {done ? (
                               <CheckCircle2
                                 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
                                   active ? 'text-emerald-300' : 'text-emerald-600 dark:text-emerald-400'
                                 }`}
                                 aria-label="Mastered"
                               />
-                            )}
+                            ) : confidenceByTopic.has(topic.id) ? (
+                              <span
+                                className={`text-[10px] font-mono tabular-nums shrink-0 mt-0.5 ${
+                                  active ? 'text-sky-200' : 'text-sky-700 dark:text-sky-400'
+                                }`}
+                                title="Verified confidence score"
+                              >
+                                {confidenceByTopic.get(topic.id)}%
+                              </span>
+                            ) : null}
                           </button>
                         </li>
                       );

@@ -311,6 +311,14 @@ export class GenericIntelligenceEngine<TAction = unknown> {
     };
   }
 
+  public getGraphSnapshot(): { nodes: KnowledgeNode<TAction>[]; edges: KnowledgeEdge[] } {
+    this.ensureReady();
+    return {
+      nodes: Array.from(this.nodes.values()),
+      edges: this.explicitEdges.slice(),
+    };
+  }
+
   public ensureReady(): void {
     if (this.dirty) {
       this.rebuildIndex();

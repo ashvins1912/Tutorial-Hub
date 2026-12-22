@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
+  ArrowUpRight,
   BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Cpu,
   Table2,
 } from 'lucide-react';
 import type {
@@ -14,10 +17,13 @@ import type {
 } from '../../topics/types';
 import { CopyButton } from '../../../components/ui';
 import { findLineByLinePatternForTopicId } from '../../../data/dsaLineByLineMasteryData';
+import { getCodeLevelIntelligenceReport } from '../../../core/intelligence-engine/dsaCodeIntelligence';
+import type { GlobalSearchAction } from '../../../utils/globalSearchEngine';
 
 interface BruteToOptimalCodeViewerProps {
   topic: CurriculumTopic;
   initialTier?: SolutionTierKey;
+  onOpenAction?: (action: GlobalSearchAction, title: string, nodeId: string) => void;
 }
 
 const TIER_TABS: { id: SolutionTierKey; label: string }[] = [
@@ -35,6 +41,7 @@ const LANG_TABS: { id: SupportedLanguage; label: string }[] = [
 export function BruteToOptimalCodeViewer({
   topic,
   initialTier = 'optimal',
+  onOpenAction,
 }: BruteToOptimalCodeViewerProps) {
   const [tier, setTier] = useState<SolutionTierKey>(initialTier);
   const [language, setLanguage] = useState<SupportedLanguage>('python');
@@ -57,6 +64,16 @@ export function BruteToOptimalCodeViewer({
   const lines = spec.code[language];
   const safeLineIdx = Math.min(selectedLineIdx, Math.max(0, lines.length - 1));
   const activeLine = lines[safeLineIdx];
+
+  const codeIntel = useMemo(() => {
+    return getCodeLevelIntelligenceReport(
+      topic,
+      tier,
+      activeLine?.code ?? '',
+      activeLine?.annotation ?? '',
+      4
+    );
+  }, [topic, tier, activeLine?.code, activeLine?.annotation]);
 
   const stepLine = (delta: number) => {
     setSelectedLineIdx((prev) => Math.max(0, Math.min(lines.length - 1, prev + delta)));
@@ -285,6 +302,61 @@ export function BruteToOptimalCodeViewer({
           </div>
         </div>
       )}
+
+      {/* Multi-Pass Code-Level Intelligence Panel */}
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5 space-y-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-sky-700 dark:text-sky-400">
+            <Cpu className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>CODE-LINE INTELLIGENCE · {codeIntel.mechanismLabel.toUpperCase()}</span>
+          </div>
+          <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+            {codeIntel.activePasses}/6 passes · {codeIntel.reliabilityLabel} · {codeIntel.latencyMs} ms
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 space-y-0.5">
+            <div className="font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+              WHY THIS MECHANISM EXISTS
+            </div>
+            <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{codeIntel.whyItMatters}</p>
+          </div>
+          <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/25 p-2.5 space-y-0.5">
+            <div className="flex items-center gap-1 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+              <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>COMMON BUG RISK</span>
+            </div>
+            <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{codeIntel.bugRisk}</p>
+          </div>
+        </div>
+
+        {codeIntel.relatedItems.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+            {codeIntel.relatedItems.map((item) => {
+              const clickable = Boolean(onOpenAction);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={!clickable}
+                  onClick={() => onOpenAction?.(item.action, item.title, item.id)}
+                  className="text-left rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 hover:border-sky-500 disabled:hover:border-slate-200 disabled:cursor-default transition-colors min-w-0"
+                >
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-mono text-sky-700 dark:text-sky-400">
+                    <span className="truncate font-semibold">{item.relationLabel}</span>
+                    <span className="tabular-nums shrink-0">{item.confidencePct}%</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="truncate">{item.title}</span>
+                    {clickable && <ArrowUpRight className="w-3 h-3 shrink-0 text-slate-400" aria-hidden="true" />}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Collapsible Karumanchi Textbook Proof & Core Invariant */}
       {linkedBlueprint && (
