@@ -1,4 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+} from '../utils/globalSearchEngine';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -133,6 +137,20 @@ export function OodPrinciplesStudio() {
   const [copiedSide, setCopiedSide] = useState<'bad' | 'good' | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
   const [openQaIndex, setOpenQaIndex] = useState<number | null>(0);
+
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('ood');
+      if (!pending?.subSection) return;
+      if (ALL_OOD_CONCEPTS.some((c) => c.id === pending.subSection)) {
+        setSelectedTrack('all');
+        setActiveId(pending.subSection);
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, [ALL_OOD_CONCEPTS]);
 
   const masteredSet = useMemo(() => new Set(masteredIds), [masteredIds]);
 

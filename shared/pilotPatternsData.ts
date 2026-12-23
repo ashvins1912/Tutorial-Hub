@@ -2231,7 +2231,7 @@ public class Solution {
           question: 'How does BFS shortest path on amounts 0..amount compare to Bottom-Up DP?',
           options: [
             { id: 'a', label: 'Both are O(amount × k) worst-case; BFS can terminate early on small answers while DP has lower constant overhead', isCorrect: true, rationale: 'Each coin adds weight 1, so unweighted BFS from 0 to amount is a valid alternative.' },
-            { id: 'b', label: 'BFS cannot find minimum coin counts', isCorrect: false, explanation: '', rationale: 'Since every coin step has unit cost 1, BFS level equals coin count.' } as { id: string; label: string; isCorrect: boolean; rationale: string },
+            { id: 'b', label: 'BFS cannot find minimum coin counts', isCorrect: false, explanation: 'Unweighted BFS can find minimum coin counts because every coin step has unit cost 1, so BFS depth equals the number of coins.', rationale: 'Since every coin step has unit cost 1, BFS level equals coin count.' } as { id: string; label: string; isCorrect: boolean; explanation: string; rationale: string },
           ],
         },
       ],

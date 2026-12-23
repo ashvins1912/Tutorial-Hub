@@ -120,7 +120,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 4,
-        "mappedDataSources": 28,
+        "mappedDataSources": 29,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 1
       },
@@ -266,7 +266,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 17,
-        "mappedDataSources": 37,
+        "mappedDataSources": 38,
         "mappedApiRoutes": 2,
         "mappedTestFiles": 8
       },
@@ -653,7 +653,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 3,
-        "mappedDataSources": 2,
+        "mappedDataSources": 3,
         "mappedApiRoutes": 1,
         "mappedTestFiles": 0
       },
@@ -691,7 +691,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 6,
-        "mappedDataSources": 17,
+        "mappedDataSources": 19,
         "mappedApiRoutes": 1,
         "mappedTestFiles": 1
       },
@@ -906,7 +906,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 10,
-        "mappedDataSources": 29,
+        "mappedDataSources": 30,
         "mappedApiRoutes": 3,
         "mappedTestFiles": 14
       },

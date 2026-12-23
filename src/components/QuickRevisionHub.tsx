@@ -24,6 +24,7 @@ import {
   GLOBAL_SEARCH_NAVIGATE_EVENT,
   setPendingGlobalSearchTarget,
 } from '../utils/globalSearchEngine';
+import { getCurriculumTopicIdForGuideTopic } from '../data/dsaUnifiedChapterRegistry';
 
 const BoundedDesiMentalModelsStudio = withStudioBoundary(DesiMentalModelsStudio, {
   studioName: 'Desi Mental Models — All 7 Engineering Domains',
@@ -220,13 +221,14 @@ export function QuickRevisionHub() {
           </div>
           <BruteForceSignalsSection
             onJumpToTopic={(topicId) => {
+              const targetCurrId = getCurriculumTopicIdForGuideTopic(topicId);
               setPendingGlobalSearchTarget({
-                view: 'roadmap',
-                subSection: `senior-guide:${topicId}`,
+                view: 'workspace',
+                subSection: targetCurrId,
                 docId: `rev-topic:${topicId}`,
                 title: topicId,
               });
-              setActiveView('roadmap');
+              setActiveView('workspace');
               if (typeof window !== 'undefined') {
                 window.dispatchEvent(new CustomEvent(GLOBAL_SEARCH_NAVIGATE_EVENT));
               }

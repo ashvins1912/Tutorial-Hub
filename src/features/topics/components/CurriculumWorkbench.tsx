@@ -30,7 +30,11 @@ import { TopicConfidenceAndPuzzlesPanel } from './TopicConfidenceAndPuzzlesPanel
 import { SevenStepThinkingCoach } from '../../intelligent-engine/components/SevenStepThinkingCoach';
 import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 import type { GameLaunchTarget } from '../../dsa-games/data/contentGameLinks';
-import { setPendingGlobalSearchTarget } from '../../../utils/globalSearchEngine';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  setPendingGlobalSearchTarget,
+} from '../../../utils/globalSearchEngine';
 
 type PlaygroundTab = 'visualizer' | 'dfd' | 'recursion-lab' | 'logic-builder' | 'code' | 'matcher' | 'thinker';
 type MobilePane = 'theory' | 'playground';
@@ -74,6 +78,20 @@ export function CurriculumWorkbench({
       onConsumeExternalTopic?.();
     }
   }, [externalTopicId, onConsumeExternalTopic]);
+
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('workspace');
+      if (!pending?.subSection) return;
+      if (CURRICULUM_TOPICS.some((t) => t.id === pending.subSection)) {
+        setActiveTopicId(pending.subSection);
+        setMobilePane('theory');
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, [CURRICULUM_TOPICS]);
 
   const isRecursionOrBacktracking =
     activeTopicId === 'recursion-divide-conquer' || activeTopicId === 'backtracking';

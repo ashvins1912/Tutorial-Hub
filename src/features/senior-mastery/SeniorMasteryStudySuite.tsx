@@ -6,6 +6,7 @@ import {
   GLOBAL_SEARCH_NAVIGATE_EVENT,
   setPendingGlobalSearchTarget,
 } from '../../utils/globalSearchEngine';
+import { getCurriculumTopicIdForGuideTopic } from '../../data/dsaUnifiedChapterRegistry';
 import { useSeniorMasteryProgress } from './useSeniorMasteryProgress';
 import { DsaTopicsRoadmapSection } from './DsaTopicsRoadmapSection';
 import { BruteForceSignalsSection } from './BruteForceSignalsSection';
@@ -181,6 +182,20 @@ export function SeniorMasteryStudySuite({
 
         {embedded && (
           <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 dark:border-slate-800 pt-2.5">
+            <button
+              type="button"
+              onClick={() =>
+                handleOpenCanonicalCompanion(
+                  'workspace',
+                  getCurriculumTopicIdForGuideTopic(selectedTopicId),
+                  'Unified DSA Chapter'
+                )
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-sky-600 text-white text-[11px] font-semibold hover:bg-sky-500 transition-colors mr-1"
+            >
+              <span>Read Complete Chapter in One Place (Curriculum)</span>
+              <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+            </button>
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">
               Companion chapters (canonical homes):
             </span>

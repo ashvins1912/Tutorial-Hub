@@ -39,8 +39,9 @@ import { LineByLineCodeStudio } from '../../../components/shared/LineByLineCodeS
 import { usePatternForgeStore } from '../../../store/usePatternForgeStore';
 import { getGuideTopicForCurriculum } from '../../../data/seniorGuideCrossLinks';
 import { SeniorGuideTopicBanner } from '../../../components/shared/SeniorGuideEnhancementBanner';
+import { UnifiedDsaChapterExtras } from './UnifiedDsaChapterExtras';
 
-type ProgressiveTabId = 'intuition' | 'dryrun' | 'recall' | 'solutions';
+type ProgressiveTabId = 'full' | 'intuition' | 'dryrun' | 'recall' | 'solutions';
 
 const PROGRESSIVE_TABS: {
   id: ProgressiveTabId;
@@ -48,6 +49,7 @@ const PROGRESSIVE_TABS: {
   label: string;
   shortLabel: string;
 }[] = [
+  { id: 'full', step: '00', label: 'Complete Chapter (Single Page)', shortLabel: 'Full Read' },
   { id: 'intuition', step: '01', label: 'Intuition & Visual Map', shortLabel: 'Intuition' },
   { id: 'dryrun', step: '02', label: 'Dry-Run & State Lab', shortLabel: 'Dry-Run' },
   { id: 'recall', step: '03', label: 'Build the Logic', shortLabel: 'Build Logic' },
@@ -77,7 +79,7 @@ export function TheoryMentalModelPane({
   selectedDfdNodeId = null,
   onSelectDfdNode,
 }: TheoryMentalModelPaneProps) {
-  const [activeTab, setActiveTab] = useState<ProgressiveTabId>('intuition');
+  const [activeTab, setActiveTab] = useState<ProgressiveTabId>('full');
   const [selectedRecallProblemId, setSelectedRecallProblemId] = useState<string | null>(null);
 
   // Tab 2 Dry-Run interactive stepper state
@@ -99,7 +101,7 @@ export function TheoryMentalModelPane({
 
   // Reset stage state whenever user switches curriculum topic
   useEffect(() => {
-    setActiveTab('intuition');
+    setActiveTab('full');
     setSelectedRecallProblemId(null);
     setDryRunStep(0);
     setDryRunPlaying(false);
@@ -200,10 +202,10 @@ export function TheoryMentalModelPane({
           </div>
         </div>
 
-        {/* 4-Stage Progressive Disclosure Tab Bar */}
+        {/* 5-Mode Navigation: Single-Page Complete Chapter + 4 Interactive Stage Views */}
         <nav
           aria-label="Topic Mastery Stages"
-          className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800"
+          className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800"
         >
           {PROGRESSIVE_TABS.map((tab) => {
             const active = activeTab === tab.id;
@@ -225,6 +227,137 @@ export function TheoryMentalModelPane({
           })}
         </nav>
       </section>
+
+      {/* =================================================================== */}
+      {/* TAB 0: COMPLETE CHAPTER (SINGLE READABLE PLACE — NO TAB HOPPING)    */}
+      {/* =================================================================== */}
+      {activeTab === 'full' && (
+        <div className="space-y-5">
+          <div className="rounded-xl border border-sky-200 dark:border-sky-900/70 bg-sky-50/50 dark:bg-sky-950/20 px-4 py-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px]">
+            <span className="font-semibold text-sky-900 dark:text-sky-200 mr-1">
+              Single-page chapter:
+            </span>
+            {[
+              { href: '#chapter-overview', label: 'Mental Model' },
+              { href: '#chapter-course-foundations', label: 'Course Deep Dive' },
+              { href: '#chapter-senior-guide', label: 'Senior Guide & Java' },
+              { href: '#chapter-core-templates', label: 'Core Templates' },
+              { href: '#chapter-custom-ds', label: 'Custom DS' },
+              { href: '#chapter-practice-bank', label: 'Practice Bank' },
+              { href: '#chapter-bug-traps', label: 'Bug Traps' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-sky-800/70 text-slate-700 dark:text-slate-300 hover:border-sky-500 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <section
+            id="chapter-overview"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 scroll-mt-24"
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-sky-700 dark:text-sky-400">
+                <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>30-SECOND MENTAL MODEL &amp; CONSTRAINTS</span>
+              </div>
+              <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed max-w-[75ch]">
+                {deepTopic.intuition.realWorldAnalogy}
+              </p>
+              <div className="rounded-lg border border-sky-200 dark:border-sky-900/70 bg-sky-50/60 dark:bg-sky-950/30 p-3 text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+                <span className="font-mono font-bold text-sky-800 dark:text-sky-300">
+                  CORE RULE:{' '}
+                </span>
+                {deepTopic.intuition.oneSentenceRule}
+              </div>
+            </div>
+
+            {topic.mentalModelSteps.length > 0 && (
+              <ol className="list-decimal pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                {topic.mentalModelSteps.map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-1.5">
+                <div className="font-semibold text-emerald-800 dark:text-emerald-300">
+                  When to Use This Pattern
+                </div>
+                <ul className="space-y-1 text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {deepTopic.intuition.whenToUse.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-1.5">
+                      <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 shrink-0">✓</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-lg border border-rose-200 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20 p-3.5 space-y-1.5">
+                <div className="font-semibold text-rose-800 dark:text-rose-300">
+                  When NOT to Use
+                </div>
+                <ul className="space-y-1 text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {deepTopic.intuition.whenNotToUse.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-1.5">
+                      <span className="font-mono font-bold text-rose-700 dark:text-rose-400 shrink-0">✕</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <ConstraintDecoderWidget topicId={topic.id} guide={blueprint.constraintGuide} />
+          </section>
+
+          <UnifiedDsaChapterExtras curriculumTopicId={topic.id} />
+
+          {deepTopic.bugPreventionLab.length > 0 && (
+            <section
+              id="chapter-bug-traps"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 scroll-mt-24"
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                  Common Bug Traps &amp; Fixes ({deepTopic.bugPreventionLab.length})
+                </h2>
+              </div>
+              <div className="space-y-3">
+                {deepTopic.bugPreventionLab.map((entry) => (
+                  <div
+                    key={entry.trapTitle}
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 p-3.5 space-y-2"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      {entry.trapTitle}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono">
+                      <div className="rounded border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30 p-2">
+                        <div className="font-bold text-rose-800 dark:text-rose-300">✕ Broken</div>
+                        <code className="block text-rose-950 dark:text-rose-200 break-words">{entry.brokenLogic}</code>
+                      </div>
+                      <div className="rounded border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/70 dark:bg-emerald-950/30 p-2">
+                        <div className="font-bold text-emerald-800 dark:text-emerald-300">✓ Fixed</div>
+                        <code className="block text-emerald-950 dark:text-emerald-200 break-words">{entry.fixedLogic}</code>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {entry.explanation}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
 
       {/* =================================================================== */}
       {/* TAB 1: INTUITION & VISUAL MAP                                       */}

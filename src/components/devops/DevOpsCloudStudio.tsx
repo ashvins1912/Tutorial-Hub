@@ -571,6 +571,9 @@ const DevOpsCloudStudioInner: React.FC = () => {
         setActiveTab('dev-tutorials');
       } else if (pending.subSection === 'strategies') {
         setActiveTab('rollouts-envs');
+      } else if (SDLC_PIPELINE_MODULES.some((mod) => mod.id === pending.subSection)) {
+        setSelectedSdlcId(pending.subSection);
+        setActiveTab('sdlc-pipeline');
       }
     };
     applyPending();

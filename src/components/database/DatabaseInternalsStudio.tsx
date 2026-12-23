@@ -187,6 +187,16 @@ export function DatabaseInternalsStudio() {
       } else if (pending.subSection === 'live-labs' || pending.subSection === 'locking-sim') {
         setLiveLabSubTab('locking');
         setActiveTab('live-labs');
+      } else if (pending.subSection === 'query-pipeline') {
+        setActiveTab('explain');
+      } else if (pending.subSection === 'joins') {
+        setActiveTab('sql-basics');
+      } else if (pending.subSection === 'outage-lab') {
+        setActiveTab('chaos-quiz');
+      } else if (pending.subSection === 'db-algorithms-mermaid') {
+        setActiveTab('db-algorithms-mermaid');
+      } else {
+        setActiveTab('db-algorithms-mermaid');
       }
     };
     applyPending();

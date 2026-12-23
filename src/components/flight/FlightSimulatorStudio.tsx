@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+} from '../../utils/globalSearchEngine';
+import {
   Background,
   ConnectionMode,
   Controls,
@@ -154,6 +158,22 @@ const FlightSimulatorStudioInner: React.FC = () => {
   const [budget, setBudget] = useState<BudgetTier>('growth');
   const [targetLatencyMs, setTargetLatencyMs] = useState<number>(120);
   const [uxSteps, setUxSteps] = useState<UxJourneyStep[]>(DOMAIN_TEMPLATES[0].uxJourney);
+
+  useEffect(() => {
+    const applyPending = () => {
+      const pending = consumePendingGlobalSearchTarget('flight-simulator');
+      if (!pending?.subSection) return;
+      const tpl = DOMAIN_TEMPLATES.find((t) => t.id === pending.subSection);
+      if (tpl) {
+        setDomainId(tpl.id);
+        setUxSteps(tpl.uxJourney);
+        setStage(1);
+      }
+    };
+    applyPending();
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, applyPending);
+  }, []);
 
   // Stage 2: Architect Topology State
   const [paradigm, setParadigm] = useState<ArchitectureParadigm>('microservices');

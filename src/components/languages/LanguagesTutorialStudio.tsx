@@ -181,6 +181,8 @@ export function LanguagesTutorialStudio() {
         setActiveTab('java-toolkit-custom-ds');
       } else if (pending.subSection === 'docker-k8s-cloud') {
         setActiveTab('docker-k8s-cloud');
+      } else {
+        setActiveTab('concepts');
       }
     };
     applyPending();
