@@ -6,6 +6,7 @@ import {
   filterKeywordRules,
   type GuideBigOPoint,
 } from '../../data/seniorMasteryGuide';
+import { CoreArrayPatternsSection } from './CoreArrayPatternsSection';
 
 interface BruteForceSignalsSectionProps {
   onJumpToTopic?: (topicId: string) => void;
@@ -436,6 +437,9 @@ export function BruteForceSignalsSection({ onJumpToTopic }: BruteForceSignalsSec
           </table>
         </div>
       </section>
+
+      {/* Core Array Patterns & Boyer-Moore Reference */}
+      <CoreArrayPatternsSection onJumpToTopic={onJumpToTopic} />
     </div>
   );
 }

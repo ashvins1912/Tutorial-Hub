@@ -89,6 +89,7 @@ render.yaml               Render deployment blueprint
 ```
 
 See:
+- [Core Array Patterns & Boyer-Moore Reference (Java)](docs/CORE_ARRAY_PATTERNS_AND_BOYER_MOORE.md) — clue-to-pattern table, Boyer-Moore voting (`n/2`, `n/3`), string search contrast, 10 Java array templates, and 12 LeetCode practice problems.
 - [Self-Learning RAG Engineering Pathway](docs/SELF_LEARNING_RAG_ENGINEERING_PATHWAY.md) — a progressive, hands-on curriculum for building and operating a local-first reflection/consolidation RAG system.
 - [Repository feature inventory](docs/REPOSITORY_FEATURE_INVENTORY_AND_GAP_REGISTER.md)
 - [Perfect learning platform standard](docs/PERFECT_LEARNING_PLATFORM_STANDARD.md)

@@ -303,6 +303,7 @@
         "src/features/dsa-games/data/sqlChallenges.ts",
         "src/features/dsa-games/data/quizQuestions.ts",
         "src/features/dsa-games/data/contentGameLinks.ts",
+        "src/features/dsa-games/data/topicPuzzleLinks.ts",
         "src/features/dsa-games/engine/complexityJudge.ts",
         "src/features/dsa-games/engine/scoring.ts",
         "src/features/dsa-games/engine/codeSandboxRunner.ts",
@@ -661,7 +662,8 @@
       ],
       "dataSources": [
         "src/data/academyResources.ts",
-        "src/features/start/studioActivities.ts"
+        "src/features/start/studioActivities.ts",
+        "src/data/coreArrayPatternsGuide.ts"
       ],
       "apiRoutes": [
         "server/routes/cognitiveRoutes.ts"

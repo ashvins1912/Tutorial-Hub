@@ -278,6 +278,16 @@ function buildStaticDocuments(): GlobalSearchDocument[] {
       priority: 11,
     },
     {
+      id: 'guide:core-array-patterns',
+      title: 'Core Array Patterns & Boyer-Moore Reference (Java)',
+      subtitle: '11 Clues · Majority Vote (n/2, n/3) · String Search · 10 Templates · 12 LC Problems',
+      summary: 'Boyer-Moore voting dry run, bad-character string search contrast, two pointers, sliding window, prefix sum + HashMap, Kadane, binary search lower bound, Dutch national flag, cyclic sort, monotonic stack, and merge intervals.',
+      studioLabel: 'Quick Revision · Senior Playbook',
+      keywords: ['boyer-moore', 'majority vote', 'majority element', 'n/2', 'n/3', 'dutch national flag', 'cyclic sort', 'kadane', 'lower bound', 'monotonic stack', 'merge intervals', 'sliding window', 'two pointers', 'prefix sum'],
+      action: { type: 'view', view: 'revision', subSection: 'senior-playbook' },
+      priority: 11,
+    },
+    {
       id: 'studio:schemas',
       title: 'Database Schemas & REST API Contracts',
       subtitle: 'Mongoose Models, Indexes & Endpoint Specifications',

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 409,
+    "contentSourcePathCount": 411,
     "testSourcePathCount": 51,
-    "allRegisteredPathCount": 460
+    "allRegisteredPathCount": 462
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -2557,6 +2557,20 @@
       ]
     },
     {
+      "path": "src/data/coreArrayPatternsGuide.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "revision"
+      ]
+    },
+    {
       "path": "src/data/curriculum.ts",
       "roles": [
         "data"
@@ -4747,6 +4761,20 @@
     },
     {
       "path": "src/features/dsa-games/data/systemDesignScenarios.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "dsa-games"
+      ]
+    },
+    {
+      "path": "src/features/dsa-games/data/topicPuzzleLinks.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
       "dispositionedUnitCount": 0,
@@ -7224,9 +7252,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 409,
+    "registeredContentPathCount": 411,
     "testPathCount": 51,
-    "allPathCount": 460,
+    "allPathCount": 462,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,
