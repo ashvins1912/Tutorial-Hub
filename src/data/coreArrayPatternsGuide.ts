@@ -11,11 +11,19 @@ export interface BoyerMooreDryRunStep {
   count: number;
 }
 
+export interface CodeWalkthroughStep {
+  lines: string;
+  meaning: string;
+}
+
 export interface CoreArrayPatternEntry {
   id: string;
   title: string;
   group: 'boyer-moore' | 'core-array';
   summary: string;
+  plainWhy?: string;
+  example?: string;
+  lineByLine?: readonly CodeWalkthroughStep[];
   time: string;
   space: string;
   preconditions?: string;
@@ -125,7 +133,17 @@ export const BOYER_MOORE_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Boyer-Moore majority vote (> n/2)',
     group: 'boyer-moore',
     summary:
-      'Finds the element that appears more than n/2 times by pairing each occurrence of the candidate against a different element and cancelling both. A true majority cannot be fully cancelled.',
+      'Finds an item that appears strictly more than half the time (more than n/2 times). Every time you see a different item, cancel it out with one copy of your current candidate. A true majority always survives.',
+    plainWhy:
+      'A HashMap solves this easily but uses O(n) extra memory. Canceling mismatched pairs uses only two integers—O(1) extra space.',
+    example:
+      'Input: [2, 2, 1, 1, 1, 2, 2] (length 7, need > 3 copies). After canceling pairs, candidate = 2 survives. Verification counts 4 twos (> 3), so return 2.',
+    lineByLine: [
+      { lines: '2', meaning: 'Track the current surviving candidate and its net lead (count).' },
+      { lines: '4', meaning: 'When count drops to 0, previous items fully canceled each other—start fresh with x.' },
+      { lines: '5', meaning: 'Match adds 1 vote; mismatch cancels 1 vote.' },
+      { lines: '8–10', meaning: 'Second pass verifies the survivor truly appears more than n/2 times (required when a majority is not guaranteed).' },
+    ],
     time: 'O(n)',
     space: 'O(1)',
     preconditions: 'Second verification pass is required whenever a majority is not guaranteed to exist.',
@@ -148,7 +166,17 @@ export const BOYER_MOORE_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'More than n/3 times (two candidates)',
     group: 'boyer-moore',
     summary:
-      'At most two elements can appear strictly more than n/3 times, so maintain two candidates and two counters.',
+      'At most two values can appear strictly more than n/3 times (three values would need more than 100% of the array). Keep two candidate slots and cancel groups of three distinct items together.',
+    plainWhy:
+      'Checking matches BEFORE filling empty slots stops the same value from taking both c1 and c2 slots at once.',
+    example:
+      'Input: [3, 2, 3] (length 3, need > 1 copy). Both 3 and 2 survive pass 1. Pass 2 counts 3 twice (> 1) and 2 once (not > 1), so return [3].',
+    lineByLine: [
+      { lines: '4–5', meaning: 'If x already matches an active candidate, increase that candidate’s count first.' },
+      { lines: '6–7', meaning: 'Otherwise fill whichever candidate slot has dropped to 0.' },
+      { lines: '8', meaning: 'If x differs from both active candidates, cancel one vote from all three (decrement n1 and n2).' },
+      { lines: '10–15', meaning: 'Reset counts and recount real frequencies. Check distinct so a single repeated candidate is never added twice.' },
+    ],
     time: 'O(n)',
     space: 'O(1)',
     preconditions: 'Always verify both surviving candidates in a second pass. Checking distinct avoids double-counting when one slot never received a value.',
@@ -179,7 +207,17 @@ export const BOYER_MOORE_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Not the same: Boyer-Moore string search',
     group: 'boyer-moore',
     summary:
-      'Finds a pattern inside a text by comparing from the pattern’s right end and skipping ahead on a mismatch. This version uses only the bad-character rule; the full algorithm adds a good-suffix rule.',
+      'Same authors, completely different problem: finds a pattern string inside a longer text. It compares from the right end of the pattern so one mismatch can jump several characters forward.',
+    plainWhy:
+      'When the mismatched character in the text appears earlier (or not at all) in the pattern, sliding past it avoids useless one-step comparisons. Note: this snippet uses only the bad-character rule.',
+    example:
+      'text = "HERE IS A SIMPLE EXAMPLE", pat = "EXAMPLE". Comparing from right, a mismatch on a letter not in "EXAMPLE" jumps forward by the full pattern length (7).',
+    lineByLine: [
+      { lines: '2–4', meaning: 'Record the last index where each character appears inside pat (-1 if absent).' },
+      { lines: '6–8', meaning: 'Try shift s and match backward from the end of pat until mismatch or full match (j < 0).' },
+      { lines: '9', meaning: 'Full match found—return starting index s.' },
+      { lines: '10', meaning: 'Shift forward using bad-character distance, clamped to at least 1 so s always moves forward.' },
+    ],
     time: 'O(n·m) worst case (sublinear average)',
     space: 'O(Σ) (65,536 UTF-16 BMP chars)',
     preconditions: 'Handles Java char (BMP U+0000..U+FFFF); supplementary Unicode code points require a HashMap<Integer, Integer> or code-point table. Empty pattern returns 0.',
@@ -206,7 +244,16 @@ export const CORE_ARRAY_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Two pointers',
     group: 'core-array',
     summary:
-      'In a sorted array, a sum that is too small means move left up; too big means move right down. Widening to long prevents 32-bit int overflow on the addition.',
+      'Start one pointer at each end of a sorted array. If the sum is too small, move left up to make it bigger; if too big, move right down to make it smaller.',
+    plainWhy:
+      'Because the array is sorted, one comparison rules out an entire row or column of pairs at once—cutting O(n²) work down to O(n).',
+    example:
+      'a = [2, 7, 11, 15], target = 9. 2+15=17 (too big → r--), 2+11=13 (too big → r--), 2+7=9 (match! → return [0, 1]).',
+    lineByLine: [
+      { lines: '2–3', meaning: 'Place l at smallest element and r at largest; stop when they meet so no element pairs with itself.' },
+      { lines: '4', meaning: 'Cast to long before adding so two large ints cannot overflow 32 bits.' },
+      { lines: '5–6', meaning: 'Return matching indexes; otherwise shrink the side that moves the sum closer to target.' },
+    ],
     time: 'O(n)',
     space: 'O(1)',
     preconditions: 'Input array must be sorted in non-decreasing order.',
@@ -226,7 +273,15 @@ export const CORE_ARRAY_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Fixed sliding window',
     group: 'core-array',
     summary:
-      'Add the element entering the window and subtract the one leaving.',
+      'Keep a running sum for a window of fixed length k. When sliding one step right, add the new item entering and subtract the old item leaving.',
+    plainWhy:
+      'Consecutive windows share k − 1 identical elements. Reusing their sum turns O(n·k) repeated loops into one O(n) pass.',
+    example:
+      'a = [2, 1, 5, 1, 3, 2], k = 3. Window sums: [2,1,5]=8 → 8+1-2=7 → 7+3-1=9 → 9+2-5=6. Best = 9.',
+    lineByLine: [
+      { lines: '2–4', meaning: 'Sum the very first k items and seed best with that sum.' },
+      { lines: '5–7', meaning: 'For each new right index i, add a[i] (entering) and subtract a[i - k] (leaving), then update best.' },
+    ],
     time: 'O(n)',
     space: 'O(1)',
     preconditions: 'Assumes 1 <= k <= a.length. Use long for sum/best if totals may overflow int.',
@@ -247,7 +302,16 @@ export const CORE_ARRAY_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Variable sliding window',
     group: 'core-array',
     summary:
-      'Grow on the right, shrink from the left while the condition holds. Finds the shortest subarray with sum >= target.',
+      'Expand the right edge to include more items. As soon as the window sum reaches target, shrink from the left to see if a shorter valid window exists.',
+    plainWhy:
+      'With positive numbers, adding grows the sum and removing shrinks it predictably. Both pointers only march right, so total work stays linear.',
+    example:
+      'a = [2, 3, 1, 2, 4, 3], target = 7. Window [2,3,1,2] sums to 8 (len 4) → drop 2 → [3,1,2]=6. Later [4,3]=7 (len 2). Return 2.',
+    lineByLine: [
+      { lines: '3–4', meaning: 'Advance r one step at a time and add a[r] to the current window sum.' },
+      { lines: '5–8', meaning: 'While valid (sum >= target), record shorter length r - l + 1 and drop the leftmost value.' },
+      { lines: '10', meaning: 'Return 0 if no window ever reached target.' },
+    ],
     time: 'O(n) amortized',
     space: 'O(1)',
     preconditions: 'Requires positive values and target > 0 (negatives break monotonicity of shrinking).',
@@ -269,7 +333,16 @@ export const CORE_ARRAY_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Prefix sum + HashMap',
     group: 'core-array',
     summary:
-      'A subarray sums to k whenever an earlier prefix sum equals current - k. Works with negative numbers and zeros.',
+      'Counts subarrays whose sum equals k—even when negative numbers and zeros appear. If an earlier running total equaled (currentSum - k), the slice between them sums to k.',
+    plainWhy:
+      'Negatives break sliding windows because shrinking can increase the sum. Storing past running totals in a HashMap finds matching slices in expected O(1) time.',
+    example:
+      'a = [1, 1, 1], k = 2. Start seen={0:1}. Sums: 1 (need -1: 0), 2 (need 0: +1), 3 (need 1: +1). Total count = 2.',
+    lineByLine: [
+      { lines: '2–3', meaning: 'Seed prefix sum 0 with count 1 so subarrays starting at index 0 are counted.' },
+      { lines: '6–7', meaning: 'Update running sum, then add how many earlier prefixes equal sum - k.' },
+      { lines: '8', meaning: 'Record current sum AFTER querying so k = 0 never matches the current prefix with itself.' },
+    ],
     time: 'O(n) expected',
     space: 'O(n)',
     preconditions: 'Seed seen.put(0, 1) so subarrays starting at index 0 are counted.',
@@ -291,7 +364,16 @@ export const CORE_ARRAY_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Kadane',
     group: 'core-array',
     summary:
-      'At each element, either extend the previous subarray or start fresh. Handles all-negative arrays because cur and best start at a[0].',
+      'Finds the contiguous subarray with the largest sum. At each number, decide whether to extend the running streak or throw it away and start fresh here.',
+    plainWhy:
+      'If the previous streak sum is negative, carrying it forward only hurts the current number. Starting at a[0] handles all-negative arrays cleanly.',
+    example:
+      'a = [-2, 1, -3, 4, -1, 2, 1]. cur becomes: -2, 1, -2, 4, 3, 5, 6. best finishes at 6 (subarray [4, -1, 2, 1]).',
+    lineByLine: [
+      { lines: '2', meaning: 'Initialize cur and best to a[0] (never 0, or all-negative inputs would wrongly return 0).' },
+      { lines: '4', meaning: 'Either start a new subarray at a[i] or extend the best one ending at i - 1.' },
+      { lines: '5', meaning: 'Keep the highest streak seen anywhere so far.' },
+    ],
     time: 'O(n)',
     space: 'O(1)',
     preconditions: 'Assumes a non-empty array.',
@@ -310,7 +392,16 @@ export const CORE_ARRAY_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Binary search (lower bound)',
     group: 'core-array',
     summary:
-      'Returns the first index with a[i] >= target, or a.length if none exists, using half-open interval [lo, hi).',
+      'Finds the FIRST index where a[i] >= target (or a.length if every item is smaller). Uses the clean half-open range [lo, hi) so the loop always ends cleanly with lo == hi.',
+    plainWhy:
+      'Checking the midpoint throws away half the remaining search space every step—1,000,000 sorted items take at most 20 checks.',
+    example:
+      'a = [1, 3, 3, 5, 8], target = 3. Range shrinks [0,5) → [0,2) → [1,2) → [1,1). Returns 1 (the FIRST 3).',
+    lineByLine: [
+      { lines: '2', meaning: 'Set hi = a.length (exclusive) so “not found” naturally returns a.length.' },
+      { lines: '4', meaning: 'Overflow-safe midpoint calculation.' },
+      { lines: '5–6', meaning: 'If a[mid] is strictly too small, discard mid too (lo = mid + 1); otherwise keep mid as a candidate (hi = mid).' },
+    ],
     time: 'O(log n)',
     space: 'O(1)',
     preconditions: 'Input array must be sorted in non-decreasing order.',
@@ -330,7 +421,17 @@ export const CORE_ARRAY_PATTERNS: readonly CoreArrayPatternEntry[] = [
     title: 'Dutch national flag',
     group: 'core-array',
     summary:
-      'Sorts 0s, 1s, and 2s in one pass using three pointers. Invariant: [0..lo-1] are 0, [lo..mid-1] are 1, [mid..hi] are unknown, [hi+1..n-1] are 2.',
+      'Sorts an array containing only 0s, 1s, and 2s in a single pass with three pointers separating four zones: 0s, 1s, unknown items, and 2s.',
+    plainWhy:
+      'Avoids a general O(n log n) sort or a two-pass counting pass by snapping 0s to the front and 2s to the back immediately.',
+    example:
+      'a = [2, 0, 1]. Swap 2 with 1 → [1, 0, 2] (hi moves left, mid stays!). Read 1 → mid++. Swap 0 with 1 → [0, 1, 2].',
+    lineByLine: [
+      { lines: '2', meaning: 'Invariant: [0..lo-1]=0, [lo..mid-1]=1, [mid..hi]=unknown, [hi+1..n-1]=2.' },
+      { lines: '4', meaning: 'A 0 belongs at the left boundary—swap with lo and advance both lo and mid (incoming value from lo is known to be 1 or self).' },
+      { lines: '5', meaning: 'A 2 belongs at the right boundary—swap with hi and shrink hi only, because the swapped-in value has NOT been inspected yet.' },
+      { lines: '6', meaning: 'A 1 is already in the middle zone—just advance mid.' },
+    ],
     time: 'O(n)',
     space: 'O(1)',
     preconditions: 'Values must belong to {0, 1, 2}. Do not increment mid after swapping with hi because the incoming element is unexamined.',
@@ -352,7 +453,16 @@ static void swap(int[] a, int i, int j) {
     title: 'Cyclic sort',
     group: 'core-array',
     summary:
-      'Places each value v in [1..n] at index v - 1. The first index where a[i] != i + 1 is the smallest missing positive integer.',
+      'Moves each value v in the range 1..n into its “home” slot at index v - 1. Afterward, the first slot that does not hold i + 1 reveals the smallest missing positive integer.',
+    plainWhy:
+      'Every swap puts at least one number into its final home, so at most n swaps happen—finding missing positives in O(n) time and O(1) extra memory.',
+    example:
+      'a = [3, 4, -1, 1] → places 1 at idx 0, 3 at idx 2, 4 at idx 3 → [1, -1, 3, 4]. Index 1 holds -1 instead of 2 → return 2.',
+    lineByLine: [
+      { lines: '5', meaning: 'Swap only when v is in [1..n] AND its target slot does not already hold v (prevents infinite loops on duplicates).' },
+      { lines: '6', meaning: 'Move to the next index only when the current value cannot be placed further.' },
+      { lines: '8–10', meaning: 'First mismatch returns i + 1; if 1..n are all present, return n + 1.' },
+    ],
     time: 'O(n)',
     space: 'O(1) auxiliary (mutates input)',
     preconditions: 'Uses swap from Dutch national flag. The guard a[v - 1] != v prevents infinite loops on duplicates.',
@@ -374,7 +484,16 @@ static void swap(int[] a, int i, int j) {
     title: 'Monotonic stack',
     group: 'core-array',
     summary:
-      'Maintains a stack of indexes still waiting for a strictly greater element to their right.',
+      'Finds the next strictly larger value to the right of every element. The stack holds indexes of elements still waiting for a bigger number to appear.',
+    plainWhy:
+      'Each index is pushed once and popped at most once, replacing nested O(n²) right-side scans with one linear pass.',
+    example:
+      'a = [2, 1, 5, 3]. Push 0 (2), push 1 (1). Read 5 → pops 1 (ans 5) and pops 0 (ans 5), push 2 (5). Read 3 → push 3. Result: [5, 5, -1, -1].',
+    lineByLine: [
+      { lines: '2–3', meaning: 'Default every answer to -1 for items that never find a larger value to their right.' },
+      { lines: '6–7', meaning: 'While current a[i] beats the waiting top index, assign a[i] as its answer and pop it.' },
+      { lines: '8', meaning: 'Push index i so it can wait for its own next greater value.' },
+    ],
     time: 'O(n) amortized',
     space: 'O(n)',
     preconditions: 'Use <= instead of < if equal values should count as satisfying the condition.',
@@ -396,7 +515,16 @@ static void swap(int[] a, int i, int j) {
     title: 'Merge intervals',
     group: 'core-array',
     summary:
-      'Sorts intervals by start coordinate using overflow-safe Integer.compare, then extends the last merged interval whenever the next one overlaps. Clones inner arrays to avoid mutating caller state.',
+      'Sorts ranges by start time, then walks left to right. If the next range starts after the previous one ends, append it; otherwise stretch the previous range’s end.',
+    plainWhy:
+      'Sorting guarantees any interval that overlaps the current merged block must come immediately next—no need to compare distant intervals.',
+    example:
+      '[[1,3], [2,6], [8,10]] → [1,3] and [2,6] overlap (3 >= 2) → merge to [1,6]. [8,10] starts after 6 → append. Output: [[1,6], [8,10]].',
+    lineByLine: [
+      { lines: '2', meaning: 'Sort by start time using Integer.compare (safe against int subtraction overflow).' },
+      { lines: '5–6', meaning: 'No overlap (empty list or previous end < next start): clone and add so caller arrays stay untouched.' },
+      { lines: '8–9', meaning: 'Overlap exists: extend the previous merged end to the farther endpoint.' },
+    ],
     time: 'O(n log n)',
     space: 'O(n) output + O(n) TimSort auxiliary',
     preconditions: 'Assumes each interval is a 2-element [start, end] pair with start <= end.',

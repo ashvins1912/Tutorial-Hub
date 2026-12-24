@@ -869,6 +869,7 @@
       "dataSources": [
         "src/features/topics/data/curriculumIndex.ts",
         "src/data/dsaUnifiedChapterRegistry.ts",
+        "src/data/teachingReferenceLenses.ts",
         "src/data/completeDsaRoadmap.ts",
         "src/data/dsaCompleteLessons.ts",
         "src/data/curriculum.ts",

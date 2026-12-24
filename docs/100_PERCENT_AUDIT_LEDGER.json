@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 412,
+    "contentSourcePathCount": 413,
     "testSourcePathCount": 51,
-    "allRegisteredPathCount": 463
+    "allRegisteredPathCount": 464
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -3822,6 +3822,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/teachingReferenceLenses.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
       "path": "src/data/topInterview100.ts",
       "roles": [
         "data"
@@ -7266,9 +7280,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 412,
+    "registeredContentPathCount": 413,
     "testPathCount": 51,
-    "allPathCount": 463,
+    "allPathCount": 464,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

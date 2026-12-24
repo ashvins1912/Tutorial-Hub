@@ -261,7 +261,7 @@ export const DSA_COMPLETE_LESSONS: DsaLesson[] = [
       'Reversal invariant: prev is exactly the reversed prefix of the original list, curr is the first node of the untouched suffix, and no node is lost because next is saved before rewiring.',
       'Each reversal iteration moves exactly one node from the untouched suffix to the front of the reversed prefix. When curr becomes null, prev is the complete reversed list.',
       'Cycle detection: if a cycle has length L, fast gains one node per iteration relative to slow; the relative offset ranges modulo L and must eventually be zero.',
-      'Cycle-entry proof: after a meeting, the distance from head to entry and the distance from the meeting point to entry differ by a multiple of the cycle length; moving both pointers one step preserves alignment until entry.',
+      'Cycle-entry proof: once slow and fast meet, the distance from head to the cycle entry equals the distance from the meeting point to the entry (modulo the cycle length). Moving both pointers one step at a time keeps them aligned so they collide at the entry.',
       'Merge invariant: the output prefix is sorted and contains the smallest nodes among the prefixes consumed from both inputs; choosing the smaller head preserves sorted order.',
       'Sentinel invariant: the sentinel always precedes the logical result, so updating tail.next never requires a separate empty-result branch.'
     ],
@@ -2062,7 +2062,7 @@ static int countOccurrences(int[] values, int target) {
       'Bounds must be safe and justified. Shipping capacity cannot be below the heaviest package and never needs to exceed the sum of all weights if at least one day is available.',
       'The feasibility function should be deterministic and side-effect free. It should not sort or mutate shared input during each binary-search iteration.',
       'For shipping capacity, scan weights in original order, start a new day only when adding the next package exceeds capacity, and reject if days used exceed D.',
-      'The binary-search invariant for first true is that all values below low are false and all values at or above high are true; with a closed search over a proven feasible high, maintain low as infeasible and high as feasible.',
+      'For first-true binary search, everything below low is false and everything at or above high is true. When you use a closed range with a known valid high, keep low infeasible and high feasible until they meet.',
       'A safe midpoint is low+(high-low)/2. For first true, use mid and move high=mid when feasible, otherwise low=mid+1. The loop ends at the first feasible value.',
       'Ceiling division for positive a and b can be written a/b + (a%b==0 ? 0 : 1), avoiding a+b-1 overflow. Define behavior for zero and negative values separately.',
       'Total time is preprocessing plus O(log R) feasibility calls. If each call is O(n), total is O(n log R); if sorting is required once, add O(n log n).',
@@ -2070,7 +2070,7 @@ static int countOccurrences(int[] values, int target) {
       'If all candidates are feasible or none are feasible, boundary templates still need a documented contract. Ensure the derived high is feasible or return an explicit no-solution result.'
     ],
     correctness: [
-      'Shipping feasibility invariant: after processing each prefix of packages, daysUsed and currentLoad describe the greedy earliest packing of that prefix under capacity C; starting a new day exactly when the next package would overflow minimizes the number of days.',
+      'Shipping feasibility invariant: as you scan each prefix of packages, daysUsed and currentLoad track the earliest greedy packing for capacity C. Starting a new day only when the next package overflows uses the fewest possible days.',
       'Monotonicity proof: any packing valid at capacity C remains valid at every capacity C2>=C, so feasible answers form a suffix.',
       'First-true invariant: every candidate below low is known infeasible and every candidate at or above high is known feasible; choosing mid and retaining the appropriate half preserves the boundary.',
       'Termination: each iteration strictly decreases high-low; when low==high, the unique remaining boundary is the minimum feasible capacity.',

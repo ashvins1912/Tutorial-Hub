@@ -6,6 +6,11 @@ import {
   filterRealWorldApps,
 } from '../../data/seniorMasteryGuide';
 import { GuideCodeBlock } from './GuideCodeBlock';
+import {
+  PLAIN_SYSTEM_ACRONYMS,
+  SD_WRITER_LENSES,
+  getSystemDesignTopicLensNote,
+} from '../../data/teachingReferenceLenses';
 
 interface SystemDesignMasterySectionProps {
   mode: 'core' | 'apps';
@@ -23,6 +28,7 @@ export function SystemDesignMasterySection({
   const sd = SENIOR_MASTERY_GUIDE.systemDesign;
   const [selectedCoreId, setSelectedCoreId] = useState(sd.coreTopics[0]?.id ?? '');
   const [openCoreProbes, setOpenCoreProbes] = useState<Record<string, boolean>>({});
+  const [showAcronyms, setShowAcronyms] = useState(false);
   const [appQuery, setAppQuery] = useState('');
   const [selectedAppId, setSelectedAppId] = useState(sd.realWorldApps[0]?.id ?? '');
   const [openAppQA, setOpenAppQA] = useState<Record<string, boolean>>({});
@@ -341,6 +347,91 @@ export function SystemDesignMasterySection({
           </div>
 
           <GuideCodeBlock code={activeCore.diagram} label="Architecture Diagram" language="diagram" />
+
+          {(() => {
+            const sdLens = getSystemDesignTopicLensNote(activeCore.id);
+            if (!sdLens) return null;
+            return (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="space-y-1 max-w-[70ch]">
+                    <div className="text-xs font-mono font-semibold text-sky-700 dark:text-sky-400">
+                      PLAIN-ENGLISH SUMMARY &amp; 4-WRITER LENSES
+                    </div>
+                    <p className="text-sm text-slate-800 dark:text-slate-200 leading-7">
+                      {sdLens.plainTranslation}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAcronyms((v) => !v)}
+                    aria-expanded={showAcronyms}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-sky-500 transition-colors shrink-0"
+                  >
+                    {showAcronyms ? 'Hide Acronym Glossary' : 'Plain Acronym Glossary'}
+                    {showAcronyms ? (
+                      <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div className="border-l-2 border-slate-300 dark:border-slate-700 pl-3.5 space-y-0.5">
+                    <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
+                      Alex Xu · System Design Interview, Vol. 1
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300 leading-6">{sdLens.scopeAndFlow}</p>
+                  </div>
+                  <div className="border-l-2 border-slate-300 dark:border-slate-700 pl-3.5 space-y-0.5">
+                    <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
+                      Roberto Vitillo · Distributed Systems
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300 leading-6">{sdLens.failureAssumption}</p>
+                  </div>
+                  <div className="border-l-2 border-slate-300 dark:border-slate-700 pl-3.5 space-y-0.5">
+                    <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
+                      Martin Kleppmann · Data-Intensive Apps
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300 leading-6">{sdLens.dataGuarantee}</p>
+                  </div>
+                  <div className="border-l-2 border-slate-300 dark:border-slate-700 pl-3.5 space-y-0.5">
+                    <div className="text-xs font-medium text-sky-700 dark:text-sky-400">
+                      Gaurav Sen · Stepwise Design
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300 leading-6">{sdLens.interviewOrder}</p>
+                  </div>
+                </div>
+
+                {showAcronyms && (
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Common Acronyms in Simple Words ({SD_WRITER_LENSES.length} reference lenses · {PLAIN_SYSTEM_ACRONYMS.length} terms)
+                    </div>
+                    <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
+                      {PLAIN_SYSTEM_ACRONYMS.map((entry) => (
+                        <div key={entry.term} className="space-y-0.5">
+                          <dt className="font-semibold text-slate-900 dark:text-slate-100">
+                            {entry.term}{' '}
+                            <span className="font-normal text-slate-500 dark:text-slate-400">
+                              ({entry.fullName})
+                            </span>
+                          </dt>
+                          <dd className="text-slate-700 dark:text-slate-300 leading-5">
+                            {entry.plainMeaning}{' '}
+                            <span className="text-slate-500 dark:text-slate-400">
+                              Ex: {entry.simpleExample}
+                            </span>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-4 space-y-1">
