@@ -1,0 +1,115 @@
+{
+  "slug": "prefix-sum-corporate-flight-bookings",
+  "title": "Corporate Flight Bookings",
+  "output": "int_array",
+  "inputs": [
+    "matrix",
+    "int"
+  ],
+  "statement": "Given bookings [first, last, seats] (1-indexed inclusive; swapped if first > last) and n flights, return an array of total seats booked on each flight 1..n.",
+  "brute": "For every booking [l, r, s], loop over flights l..r and add s: O(b * n).",
+  "optimal": "Use a difference array: diff[l-1] += s and diff[r] -= s, then prefix-sum once: O(b + n).",
+  "pattern": "Difference array range additions",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            10
+          ],
+          [
+            2,
+            3,
+            20
+          ],
+          [
+            2,
+            5,
+            25
+          ]
+        ],
+        5
+      ],
+      "output": [
+        10,
+        55,
+        45,
+        25,
+        25
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            10
+          ],
+          [
+            2,
+            2,
+            15
+          ]
+        ],
+        2
+      ],
+      "output": [
+        10,
+        25
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1,
+            7
+          ]
+        ],
+        3
+      ],
+      "output": [
+        7,
+        0,
+        0
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          1,
+          4,
+          5
+        ]
+      ],
+      4
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "min_rows": 1,
+      "max_rows": 6,
+      "cols": 3,
+      "min": 1,
+      "max": 5
+    },
+    {
+      "kind": "int",
+      "min": 5,
+      "max": 8
+    }
+  ],
+  "random_cases": 200
+}

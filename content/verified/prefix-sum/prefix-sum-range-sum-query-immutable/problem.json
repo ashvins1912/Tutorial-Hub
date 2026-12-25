@@ -1,0 +1,69 @@
+{
+  "slug": "prefix-sum-range-sum-query-immutable",
+  "title": "Range Sum Query - Immutable",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "NumArray",
+  "statement": "Implement NumArray(nums) with sumRange(left, right) returning the inclusive sum nums[left..right].",
+  "brute": "Sum elements from left to right on each query: O(n) per query.",
+  "optimal": "Precompute prefix sums pref[i+1] = pref[i] + nums[i]; answer each query in O(1).",
+  "pattern": "1D prefix sum",
+  "examples": [
+    {
+      "input": [
+        [
+          "-2,0,3,-5,2,-1",
+          "sumRange 0 2",
+          "sumRange 2 5",
+          "sumRange 0 5"
+        ]
+      ],
+      "output": [
+        "1",
+        "-1",
+        "-3"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "5",
+        "sumRange 0 0"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [
+        {
+          "min_len": 6,
+          "max_len": 6,
+          "min": -10,
+          "max": 10
+        }
+      ],
+      "n": 12,
+      "ops": [
+        {
+          "name": "sumRange",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": 0,
+              "max": 5
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

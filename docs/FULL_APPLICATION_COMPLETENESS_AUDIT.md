@@ -63,10 +63,19 @@ A dedicated semantic audit across 9 DSA algorithm packs and 8 Systems/DB/OS/DevO
 
 ---
 
-## 4. Honest Remaining Backlog (Next Waves)
+## 4. Backlog Cleared & MIT 6.851 Advanced Data Structures Added
 
-1. **Swap demo JS `.sort()`/`.shift()` queues for binary heaps / index deques** inside selected illustrative snippets (`Dual Heaps`, `0-1 BFS`, `A*`, `Prim`, `Suffix Array` JS) and add a random pivot to Quickselect JS so code matches asymptotic bounds literally (not just conceptually).
-2. **Verified problem pack expansion:** 245 / 293 problem directories live in `content/verified/`; run `npm run audit:verified` per-topic in CI.
-3. **Problem Bank consolidation:** Merge the 5 overlapping tabs inside `roadmap` (`28-Pattern`, `Product 44 / Master 92`, `Big-Tech 48`, `High-ROI 50`, `Top-450`) into one deduplicated, filterable Problem Explorer.
-4. **Deep-link wiring:** Wire `GLOBAL_SEARCH_NAVIGATE_EVENT` `subSection` listeners in the remaining 3 studios (`NGramFuzzyStudio.tsx`, `AIEngineeringAcademy.tsx`, `FdeEngineeringAcademy.tsx`).
+All four backlog waves and all five MIT 6.851 reference topics are now implemented and verified:
 
+1. **Literal JS asymptotic bounds:** Upgraded `zero-one-bfs`, `dual-heaps-median`, `a-star-search`, `prims-mst`, `max-flow-edmonds-karp`, `aho-corasick`, and `huffman-coding` (both readable templates and interactive challenge `solutionCode`) from `.sort()`/`.shift()`/`.splice()` to `O(1)` `Int32Array`/index-pointer deques & queues and `O(log N)` binary heaps; switched `quickselect` JS template & challenge to a randomized pivot (`Math.random()`).
+2. **Verified problem packs expanded (`245 → 272` directories):** Authored and verified all **27 deterministic missing problems** across `two-pointers`, `greedy`, `bit-manipulation`, `bst`, `backtracking`, `prefix-sum`, `intervals`, `graphs`, `hashing`, `stack-queue`, and `advanced-data-structures` (including `MyHashMap`, `StockSpanner`, `LFUCache`, `Twitter`, `NumArray`, `NumMatrix`, `SegmentTree`, `FenwickTree`, `Skiplist`, `UndergroundSystem`, `AllOne`, `Employee Free Time`, and `Clone Graph`). Every new directory passes Python brute/optimal and Java brute/optimal via `scripts/verify-verified-content.py`. Only non-deterministic `Insert Delete GetRandom O(1)` remains intentionally skipped.
+3. **Problem Bank consolidation:** Created [`src/data/unifiedProblemExplorer.ts`](../src/data/unifiedProblemExplorer.ts) and [`src/components/interview/UnifiedProblemExplorer.tsx`](../src/components/interview/UnifiedProblemExplorer.tsx) merging all 5 overlapping roadmap sheets (`852` rows → **`557` unique problems**, `295` duplicates collapsed, `136` multi-sheet high-ROI problems flagged) as the default tab inside `roadmap` while preserving all legacy sheet deep-links and back-links.
+4. **Deep-link wiring complete:** Wired `GLOBAL_SEARCH_NAVIGATE_EVENT` + `consumePendingGlobalSearchTarget` listeners in [`NGramFuzzyStudio.tsx`](../src/components/fuzzy/NGramFuzzyStudio.tsx) (plus `initialModuleId` on [`FuzzyCurriculumTrack.tsx`](../src/components/fuzzy/FuzzyCurriculumTrack.tsx)), [`AIEngineeringAcademy.tsx`](../src/features/ai-academy/components/AIEngineeringAcademy.tsx), and [`FdeEngineeringAcademy.tsx`](../src/features/fde-academy/FdeEngineeringAcademy.tsx).
+5. **MIT 6.851 Advanced Data Structures (`108 → 113` catalog algorithms):** Added [`src/data/algorithmsMit6851Pack.ts`](../src/data/algorithmsMit6851Pack.ts) with complete runnable **Java, JavaScript, and Python** implementations, 3 animated frames each, tutor guides, upgrade ladders, and interactive JS practice challenges:
+   - `dynamic-lca` — inspired by `6851-2021/Dynamic-LCA` (online binary lifting + Gabow multilevel `O(1)` LCA / `O(log N)` amortized insert overview)
+   - `cache-oblivious-veb-layout` — inspired by `6851-2021/Cache-Oblivious-Data-Structures` (recursive van Emde Boas BST layout + cache-oblivious matrix walk)
+   - `dynamic-euler-tour-tree` — inspired by `arXiv:1810.10738` (Batch-Parallel Euler Tour Trees via join/split skip lists; fuzz-tested 300 ops Python & 250 ops Java against BFS)
+   - `xy-fast-trie` — inspired by `6851-2021/predecessor-java` (Willard `w`-bit X-Fast Trie + Y-Fast Trie `O(N)` space indirection)
+   - `range-tree-2d` — inspired by `6851-2021/range-trees-visualization` (2D Orthogonal Range Tree + fractional cascading upgrade)
+
+**Remaining explicit non-goals:** Secondary unassessed studios keep `verificationStatus: not_assessed` in `docs/learning-content-quality-audit.json`; `Insert Delete GetRandom O(1)` stays intentionally skipped in `content/verified/` because `getRandom` is non-deterministic.

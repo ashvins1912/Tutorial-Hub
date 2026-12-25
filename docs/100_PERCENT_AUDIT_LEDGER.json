@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 414,
+    "contentSourcePathCount": 416,
     "testSourcePathCount": 51,
-    "allRegisteredPathCount": 465
+    "allRegisteredPathCount": 467
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -2373,6 +2373,20 @@
       "evidence": []
     },
     {
+      "path": "src/data/algorithmsMit6851Pack.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "algorithms"
+      ]
+    },
+    {
       "path": "src/data/algorithmsPracticeExtras.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -3945,6 +3959,20 @@
       ],
       "surfaceIds": [
         "knowledge-engine"
+      ]
+    },
+    {
+      "path": "src/data/unifiedProblemExplorer.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "roadmap"
       ]
     },
     {
@@ -7294,9 +7322,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 414,
+    "registeredContentPathCount": 416,
     "testPathCount": 51,
-    "allPathCount": 465,
+    "allPathCount": 467,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

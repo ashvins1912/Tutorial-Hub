@@ -1,0 +1,99 @@
+{
+  "slug": "advanced-data-structures-fenwick-tree-binary-indexed-tree",
+  "title": "Fenwick Tree (Binary Indexed Tree)",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "FenwickTree",
+  "statement": "Implement a 0-indexed FenwickTree(n) supporting add(index, delta), prefixSum(index), and rangeSum(left, right) inclusive.",
+  "brute": "Store a flat array of length n and scan linearly on prefixSum/rangeSum: O(n).",
+  "optimal": "Use 1-based BIT with lowbit jumps (i & -i): O(log n) add, prefixSum, and rangeSum.",
+  "pattern": "Binary Indexed Tree lowbit jumps",
+  "examples": [
+    {
+      "input": [
+        [
+          "5",
+          "add 0 3",
+          "add 2 5",
+          "add 4 2",
+          "prefixSum 2",
+          "rangeSum 1 4",
+          "add 2 -3",
+          "rangeSum 1 4"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "null",
+        "8",
+        "7",
+        "null",
+        "4"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "3",
+      "prefixSum 2",
+      "add 0 -4",
+      "rangeSum 0 2"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [
+        [
+          6,
+          6
+        ]
+      ],
+      "n": 16,
+      "ops": [
+        {
+          "name": "add",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": -10,
+              "max": 10
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "prefixSum",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            }
+          ],
+          "weight": 1
+        },
+        {
+          "name": "rangeSum",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": 0,
+              "max": 5
+            }
+          ],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

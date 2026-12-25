@@ -17,6 +17,11 @@ import { FlightMermaidViewer } from '../flight/FlightMermaidViewer';
 import { LiveTrafficFlowSimulator } from '../shared/LiveTrafficFlowSimulator';
 import { TopicBridgeBar } from '../shared/TopicBridgeBar';
 import { InlineDesiMentalModelBanner } from '../shared/InlineDesiMentalModelBanner';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  type GlobalSearchAction,
+} from '../../utils/globalSearchEngine';
 
 const ProductSearchCaseStudy = withStudioBoundary(ProductSearchCaseStudyBase, {
   studioName: '10M Product Search Case Study',
@@ -43,7 +48,11 @@ const PRESETS = [
 
 export function NGramFuzzyStudio() {
   const {
-    data: { algorithms: NGRAM_ALGORITHMS, stages: NGRAM_STAGES },
+    data: {
+      algorithms: NGRAM_ALGORITHMS,
+      stages: NGRAM_STAGES,
+      curriculumModules: FUZZY_CURRICULUM_MODULES,
+    },
   } = useAsyncCatalog('ngram-fuzzy-catalog');
   const studioMode = usePatternForgeStore((s) => s.activeNGramMode);
   const setStudioMode = usePatternForgeStore((s) => s.setActiveNGramMode);
@@ -51,6 +60,7 @@ export function NGramFuzzyStudio() {
 
   const [stageId, setStageId] = useState<NGramStageId>('tokenization');
   const [selectedAlgoId, setSelectedAlgoId] = useState<string>(storeAlgoId || NGRAM_ALGORITHMS[0].id);
+  const [requestedModuleId, setRequestedModuleId] = useState<string | null>(null);
 
   useEffect(() => {
     const found = NGRAM_ALGORITHMS.find((a) => a.id === storeAlgoId);
@@ -61,6 +71,40 @@ export function NGramFuzzyStudio() {
       if (found.defaultB) setStringB(found.defaultB);
     }
   }, [storeAlgoId, NGRAM_ALGORITHMS]);
+
+  useEffect(() => {
+    const validModes = new Set(['curriculum', 'taxonomy', 'pruning-sim', 'case-study']);
+    const applySub = (sub?: string) => {
+      if (!sub) return;
+      if (validModes.has(sub)) {
+        setStudioMode(sub as typeof studioMode);
+        return;
+      }
+      if (FUZZY_CURRICULUM_MODULES.some((m) => m.id === sub)) {
+        setRequestedModuleId(sub);
+        setStudioMode('curriculum');
+        return;
+      }
+      const algo = NGRAM_ALGORITHMS.find((a) => a.id === sub);
+      if (algo) {
+        setStageId(algo.stage);
+        setSelectedAlgoId(algo.id);
+        if (algo.defaultA) setStringA(algo.defaultA);
+        if (algo.defaultB) setStringB(algo.defaultB);
+        setStudioMode('taxonomy');
+      }
+    };
+    const pending = consumePendingGlobalSearchTarget('fuzzy-search');
+    if (pending?.subSection) applySub(pending.subSection);
+    const onNav = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ action?: GlobalSearchAction }>).detail;
+      if (detail?.action?.type === 'view' && detail.action.view === 'fuzzy-search') {
+        applySub(detail.action.subSection);
+      }
+    };
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+  }, [FUZZY_CURRICULUM_MODULES, NGRAM_ALGORITHMS, setStudioMode]);
 
   // Live sandbox inputs
   const [stringA, setStringA] = useState('algorithm');
@@ -243,7 +287,7 @@ export function NGramFuzzyStudio() {
       </section>
 
       {studioMode === 'curriculum' ? (
-        <FuzzyCurriculumTrack />
+        <FuzzyCurriculumTrack initialModuleId={requestedModuleId} />
       ) : studioMode === 'case-study' ? (
         <ProductSearchCaseStudy onSelectNGramAlgo={handleJumpFromCaseStudy} />
       ) : studioMode === 'pruning-sim' ? (

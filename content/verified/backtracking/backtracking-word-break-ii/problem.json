@@ -1,0 +1,98 @@
+{
+  "slug": "backtracking-word-break-ii",
+  "title": "Word Break II",
+  "output": "string_array",
+  "inputs": [
+    "string",
+    "string_array"
+  ],
+  "statement": "Given string s and dictionary wordDict, return all possible sentences formed by adding spaces so every word is in wordDict, sorted lexicographically.",
+  "brute": "Backtrack over every split position without memoization and sort resulting sentences.",
+  "optimal": "Memoize suffixes dfs(i) -> list of valid sentences starting at index i, then return sorted(dfs(0)).",
+  "pattern": "Top-down memoized backtracking",
+  "examples": [
+    {
+      "input": [
+        "catsanddog",
+        [
+          "cat",
+          "cats",
+          "and",
+          "sand",
+          "dog"
+        ]
+      ],
+      "output": [
+        "cat sand dog",
+        "cats and dog"
+      ]
+    },
+    {
+      "input": [
+        "pineapplepenapple",
+        [
+          "apple",
+          "pen",
+          "applepen",
+          "pine",
+          "pineapple"
+        ]
+      ],
+      "output": [
+        "pine apple pen apple",
+        "pine applepen apple",
+        "pineapple pen apple"
+      ]
+    },
+    {
+      "input": [
+        "catsandog",
+        [
+          "cats",
+          "dog",
+          "sand",
+          "and",
+          "cat"
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      "ab",
+      [
+        "a",
+        "b",
+        "ab"
+      ]
+    ],
+    [
+      "aaa",
+      [
+        "a",
+        "aa"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "min_len": 1,
+      "max_len": 6,
+      "alphabet": "ab"
+    },
+    {
+      "kind": "string_array",
+      "min_count": 1,
+      "max_count": 4,
+      "element": {
+        "kind": "string",
+        "min_len": 1,
+        "max_len": 2,
+        "alphabet": "ab"
+      }
+    }
+  ],
+  "random_cases": 180
+}

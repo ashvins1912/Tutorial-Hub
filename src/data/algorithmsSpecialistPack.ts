@@ -173,14 +173,21 @@ def zero_one_bfs(n: int, adj: list[list[tuple[int, int]]], src: int) -> list[int
       js: `function zeroOneBfs(n, adj, src) {
   const dist = Array(n).fill(Infinity);
   dist[src] = 0;
-  const dq = [src];
-  while (dq.length) {
-    const u = dq.shift();
+  let edges = 0;
+  for (let i = 0; i < n; i++) edges += adj[i].length;
+  const dq = new Int32Array(2 * edges + 4);
+  let head = edges + 2, tail = edges + 2;
+  dq[tail++] = src;
+  const settled = new Uint8Array(n);
+  while (head < tail) {
+    const u = dq[head++];
+    if (settled[u]) continue;
+    settled[u] = 1;
     for (const [v, w] of adj[u]) {
       if (dist[u] + w < dist[v]) {
         dist[v] = dist[u] + w;
-        if (w === 0) dq.unshift(v);
-        else dq.push(v);
+        if (w === 0) dq[--head] = v;
+        else dq[tail++] = v;
       }
     }
   }
@@ -1078,15 +1085,38 @@ class MedianFinder:
         if len(self.lo) > len(self.hi):
             return float(-self.lo[0])
         return (-self.lo[0] + self.hi[0]) / 2.0`,
-      js: `// Running stream medians using balanced Max-Heap (lo) & Min-Heap (hi)
+      js: `// Running stream medians using binary Max-Heap (lo) & Min-Heap (hi)
 function streamingMedians(nums) {
+  const push = (h, x, cmp) => {
+    h.push(x);
+    for (let i = h.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (cmp(h[p], h[i]) <= 0) break;
+      [h[p], h[i]] = [h[i], h[p]];
+      i = p;
+    }
+  };
+  const pop = (h, cmp) => {
+    const top = h[0], last = h.pop();
+    if (h.length) {
+      h[0] = last;
+      for (let i = 0; ; ) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < h.length && cmp(h[l], h[s]) < 0) s = l;
+        if (r < h.length && cmp(h[r], h[s]) < 0) s = r;
+        if (s === i) break;
+        [h[i], h[s]] = [h[s], h[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+  const maxCmp = (a, b) => b - a, minCmp = (a, b) => a - b;
   const lo = [], hi = [], out = [];
-  const pushLo = (x) => { lo.push(x); lo.sort((a, b) => b - a); };
-  const pushHi = (x) => { hi.push(x); hi.sort((a, b) => a - b); };
   for (const x of nums) {
-    pushLo(x);
-    pushHi(lo.shift());
-    if (hi.length > lo.length) pushLo(hi.shift());
+    push(lo, x, maxCmp);
+    push(hi, pop(lo, maxCmp), minCmp);
+    if (hi.length > lo.length) push(lo, pop(hi, minCmp), maxCmp);
     out.push(lo.length > hi.length ? lo[0] : (lo[0] + hi[0]) / 2);
   }
   return out;
@@ -1427,7 +1457,7 @@ export const SPECIALIST_9_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
       { step: 'Return dist[target]', detail: 'Return -1 if dist[target] remains Infinity.' },
     ],
     starterCode: `function zeroOneShortestPath(n, edges, target) {\n  // TODO: 0-1 BFS using deque front/back push\n  return -1;\n}`,
-    solutionCode: `function zeroOneShortestPath(n, edges, target) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [u, v, w] of edges) adj[u].push([v, w]);\n  const dist = Array(n).fill(Infinity);\n  dist[0] = 0;\n  const dq = [0];\n  while (dq.length) {\n    const u = dq.shift();\n    for (const [v, w] of adj[u]) {\n      if (dist[u] + w < dist[v]) {\n        dist[v] = dist[u] + w;\n        if (w === 0) dq.unshift(v);\n        else dq.push(v);\n      }\n    }\n  }\n  return dist[target] === Infinity ? -1 : dist[target];\n}`,
+    solutionCode: `function zeroOneShortestPath(n, edges, target) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [u, v, w] of edges) adj[u].push([v, w]);\n  const dist = Array(n).fill(Infinity);\n  dist[0] = 0;\n  const dq = new Int32Array(2 * edges.length + 4);\n  let head = edges.length + 2, tail = edges.length + 2;\n  dq[tail++] = 0;\n  const settled = new Uint8Array(n);\n  while (head < tail) {\n    const u = dq[head++];\n    if (settled[u]) continue;\n    settled[u] = 1;\n    for (const [v, w] of adj[u]) {\n      if (dist[u] + w < dist[v]) {\n        dist[v] = dist[u] + w;\n        if (w === 0) dq[--head] = v;\n        else dq[tail++] = v;\n      }\n    }\n  }\n  return dist[target] === Infinity ? -1 : dist[target];\n}`,
     testCases: [
       { label: 'Free detour beats direct paid edge', args: [4, [[0, 1, 1], [0, 2, 0], [1, 3, 1], [2, 3, 0]], 3], expected: 0 },
       { label: 'Mixed 0/1 path', args: [4, [[0, 1, 1], [1, 2, 0], [2, 3, 1], [0, 3, 1]], 3], expected: 1 },
@@ -1537,7 +1567,7 @@ export const SPECIALIST_9_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
       { step: 'Read median O(1)', detail: 'Return lo[0] (odd) or (lo[0] + hi[0]) / 2 (even).' },
     ],
     starterCode: `function runningMedians(nums) {\n  // TODO: maintain balanced lower Max-Heap and upper Min-Heap\n  return [];\n}`,
-    solutionCode: `function runningMedians(nums) {\n  const lo = [], hi = [], out = [];\n  const pushLo = (x) => { lo.push(x); lo.sort((a, b) => b - a); };\n  const pushHi = (x) => { hi.push(x); hi.sort((a, b) => a - b); };\n  for (const x of nums) {\n    pushLo(x);\n    pushHi(lo.shift());\n    if (hi.length > lo.length) pushLo(hi.shift());\n    out.push(lo.length > hi.length ? lo[0] : (lo[0] + hi[0]) / 2);\n  }\n  return out;\n}`,
+    solutionCode: `function runningMedians(nums) {\n  const push = (h, x, cmp) => { h.push(x); for (let i = h.length - 1; i > 0; ) { const p = (i - 1) >> 1; if (cmp(h[p], h[i]) <= 0) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } };\n  const pop = (h, cmp) => { const top = h[0], last = h.pop(); if (h.length) { h[0] = last; for (let i = 0; ; ) { let s = i, l = 2 * i + 1, r = 2 * i + 2; if (l < h.length && cmp(h[l], h[s]) < 0) s = l; if (r < h.length && cmp(h[r], h[s]) < 0) s = r; if (s === i) break; [h[i], h[s]] = [h[s], h[i]]; i = s; } } return top; };\n  const maxCmp = (a, b) => b - a, minCmp = (a, b) => a - b;\n  const lo = [], hi = [], out = [];\n  for (const x of nums) {\n    push(lo, x, maxCmp);\n    push(hi, pop(lo, maxCmp), minCmp);\n    if (hi.length > lo.length) push(lo, pop(hi, minCmp), maxCmp);\n    out.push(lo.length > hi.length ? lo[0] : (lo[0] + hi[0]) / 2);\n  }\n  return out;\n}`,
     testCases: [
       { label: 'Stream [5, 15, 1, 3]', args: [[5, 15, 1, 3]], expected: [5, 10, 5, 4] },
       { label: 'Negative & duplicate values', args: [[-1, -2, -3, -4]], expected: [-1, -1.5, -2, -2.5] },

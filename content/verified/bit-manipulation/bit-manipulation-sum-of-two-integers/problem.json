@@ -1,0 +1,63 @@
+{
+  "slug": "bit-manipulation-sum-of-two-integers",
+  "title": "Sum of Two Integers",
+  "output": "int",
+  "inputs": [
+    "int",
+    "int"
+  ],
+  "statement": "Return the sum of two signed 32-bit integers a and b without using the + or - operators.",
+  "brute": "Simulate a 32-bit ripple-carry full adder bit by bit from bit 0 to bit 31.",
+  "optimal": "Repeatedly compute sum-without-carry (a ^ b) and carry ((a & b) << 1) masked to 32 bits until carry is zero: O(1) time.",
+  "pattern": "XOR + AND carry propagation",
+  "examples": [
+    {
+      "input": [
+        1,
+        2
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        2,
+        3
+      ],
+      "output": 5
+    },
+    {
+      "input": [
+        -1,
+        1
+      ],
+      "output": 0
+    }
+  ],
+  "fixed_cases": [
+    [
+      0,
+      0
+    ],
+    [
+      -5,
+      -7
+    ],
+    [
+      -10,
+      4
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "kind": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "random_cases": 300
+}

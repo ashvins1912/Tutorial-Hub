@@ -957,16 +957,39 @@ def huffman_total_bits(freqs: list[int]) -> int:
     return total_bits`,
       js: `function huffmanEncodedBits(freqs) {
   if (freqs.length <= 1) return freqs[0] || 0;
-  const heap = [...freqs].sort((a, b) => a - b);
+  const heap = [];
+  const push = (x) => {
+    heap.push(x);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p] <= heap[i]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heap.length && heap[l] < heap[s]) s = l;
+        if (r < heap.length && heap[r] < heap[s]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+  for (const f of freqs) push(f);
   let totalBits = 0;
   while (heap.length > 1) {
-    const a = heap.shift();
-    const b = heap.shift();
-    const merged = a + b;
+    const merged = pop() + pop();
     totalBits += merged;
-    let idx = heap.findIndex((x) => x > merged);
-    if (idx === -1) heap.push(merged);
-    else heap.splice(idx, 0, merged);
+    push(merged);
   }
   return totalBits;
 }`,
@@ -1409,7 +1432,7 @@ export const MASTER_CORE_11_PRACTICE: Record<string, AlgorithmPracticeSpec> = hy
       { step: '3. Re-Insert Merged Node', detail: 'Push merged back into the min-priority queue until 1 root remains.' },
     ],
     starterCode: `function huffmanEncodedBits(freqs) {\n  // TODO: return optimal Huffman encoded bit count\n  return 0;\n}`,
-    solutionCode: `function huffmanEncodedBits(freqs) {\n  if (freqs.length <= 1) return freqs[0] || 0;\n  const heap = [...freqs].sort((a, b) => a - b);\n  let totalBits = 0;\n  while (heap.length > 1) {\n    const a = heap.shift();\n    const b = heap.shift();\n    const merged = a + b;\n    totalBits += merged;\n    let idx = heap.findIndex((x) => x > merged);\n    if (idx === -1) heap.push(merged);\n    else heap.splice(idx, 0, merged);\n  }\n  return totalBits;\n}`,
+    solutionCode: `function huffmanEncodedBits(freqs) {\n  if (freqs.length <= 1) return freqs[0] || 0;\n  const heap = [];\n  const push = (x) => { heap.push(x); for (let i = heap.length - 1; i > 0; ) { const p = (i - 1) >> 1; if (heap[p] <= heap[i]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };\n  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; for (let i = 0; ; ) { let s = i, l = 2 * i + 1, r = 2 * i + 2; if (l < heap.length && heap[l] < heap[s]) s = l; if (r < heap.length && heap[r] < heap[s]) s = r; if (s === i) break; [heap[i], heap[s]] = [heap[s], heap[i]]; i = s; } } return top; };\n  for (const f of freqs) push(f);\n  let totalBits = 0;\n  while (heap.length > 1) {\n    const merged = pop() + pop();\n    totalBits += merged;\n    push(merged);\n  }\n  return totalBits;\n}`,
     testCases: [
       { label: 'CLRS classic 5-symbol set', args: [[45, 13, 12, 5, 9]], expected: 162 },
       { label: 'Equal frequencies (4 symbols)', args: [[10, 10, 10, 10]], expected: 80 },

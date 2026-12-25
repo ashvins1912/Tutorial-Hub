@@ -1,0 +1,149 @@
+{
+  "slug": "greedy-merge-triplets-to-form-target-triplet",
+  "title": "Merge Triplets to Form Target Triplet",
+  "output": "bool",
+  "inputs": [
+    "matrix",
+    "int_array"
+  ],
+  "statement": "Given triplets and target [x, y, z], you may replace any two triplets with their element-wise maximum. Return true if target can be formed.",
+  "brute": "Explore subsets of triplets that do not exceed target by checking their element-wise max (actually equivalent to keeping all non-exceeding triplets, verified via BFS over reachable tuples up to target): exact subset check.",
+  "optimal": "Ignore any triplet with a coordinate > target. Track whether each of the 3 target coordinates is matched by at least one valid triplet: O(n) time, O(1) space.",
+  "pattern": "Greedy safe-candidate filtering",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            1,
+            8,
+            4
+          ],
+          [
+            1,
+            7,
+            5
+          ]
+        ],
+        [
+          2,
+          7,
+          5
+        ]
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ],
+        [
+          3,
+          2,
+          5
+        ]
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            5,
+            2,
+            3
+          ]
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          1,
+          1
+        ]
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "min_rows": 1,
+      "max_rows": 8,
+      "cols": 3,
+      "min": 1,
+      "max": 5
+    },
+    {
+      "kind": "uniform",
+      "min_len": 3,
+      "max_len": 3,
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "random_cases": 250
+}

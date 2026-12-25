@@ -1,0 +1,86 @@
+{
+  "slug": "prefix-sum-range-sum-query-2d-immutable",
+  "title": "Range Sum Query 2D - Immutable",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "NumMatrix",
+  "statement": "Implement NumMatrix(rows, cols, flat) with sumRegion(r1, c1, r2, c2) returning the inclusive submatrix sum (endpoints normalized if inverted).",
+  "brute": "Iterate all cells inside [r1..r2] x [c1..c2] on each query: O(R * C) per query.",
+  "optimal": "Precompute 2D prefix sums with inclusion-exclusion; answer each query in O(1).",
+  "pattern": "2D prefix sum inclusion-exclusion",
+  "examples": [
+    {
+      "input": [
+        [
+          "2 3 1,2,3,4,5,6",
+          "sumRegion 0 0 1 2",
+          "sumRegion 0 1 1 2",
+          "sumRegion 1 1 1 1"
+        ]
+      ],
+      "output": [
+        "21",
+        "16",
+        "5"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "3 3 3,0,1,5,6,3,1,2,0",
+        "sumRegion 0 0 2 2",
+        "sumRegion 1 1 2 2"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        {
+          "min_len": 9,
+          "max_len": 9,
+          "min": -5,
+          "max": 9
+        }
+      ],
+      "n": 12,
+      "ops": [
+        {
+          "name": "sumRegion",
+          "args": [
+            {
+              "min": 0,
+              "max": 2
+            },
+            {
+              "min": 0,
+              "max": 2
+            },
+            {
+              "min": 0,
+              "max": 2
+            },
+            {
+              "min": 0,
+              "max": 2
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

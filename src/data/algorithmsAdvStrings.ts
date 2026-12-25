@@ -211,8 +211,8 @@ while q:
         fail[v] = nxt[f].get(ch, 0)
         out[v] += out[fail[v]]
         q.append(v)`,
-      js: `while (q.length) {
-  const u = q.shift();
+      js: `for (let head = 0; head < q.length; head++) {
+  const u = q[head];
   for (const [ch, v] of Object.entries(next[u])) {
     let f = fail[u];
     while (f && next[f][ch] === undefined) f = fail[f];
@@ -489,8 +489,8 @@ export const ADV_STRING_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
     out[u]++;
   }
   const q = Object.values(next[0]);
-  while (q.length) {
-    const u = q.shift();
+  for (let head = 0; head < q.length; head++) {
+    const u = q[head];
     for (const [ch, v] of Object.entries(next[u])) {
       let f = fail[u];
       while (f && next[f][ch] === undefined) f = fail[f];

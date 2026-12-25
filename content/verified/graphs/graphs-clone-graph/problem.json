@@ -1,0 +1,115 @@
+{
+  "slug": "graphs-clone-graph",
+  "title": "Clone Graph",
+  "output": "matrix",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Given a graph as an adjacency matrix of neighbor lists (row u lists neighbors of node u, normalized modulo n if generated values exceed bounds), deep-clone all nodes via graph traversal and return the cloned sorted neighbor lists.",
+  "brute": "Recursively deep-copy every node with a visited map (DFS), then serialize each cloned node neighbors sorted.",
+  "optimal": "Iteratively clone via BFS queue + old-to-new node map to avoid recursion stack overflow on deep graphs: O(V + E).",
+  "pattern": "Graph traversal (DFS/BFS) + old-to-new clone map",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      ],
+      "output": [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      "output": [
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            0
+          ]
+        ]
+      ],
+      "output": [
+        [
+          0
+        ]
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "min_rows": 1,
+      "max_rows": 6,
+      "max_cols": 3,
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "random_cases": 200
+}

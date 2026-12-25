@@ -96,7 +96,7 @@ test('Constraint Switch has 44 additional linked problems and covers every patte
 });
 
 test('Each algorithm defense uses the matching tutor and cost guidance',()=>{
-  assert.equal(ALGORITHMS_CATALOG.length,108);
+  assert.equal(ALGORITHMS_CATALOG.length,113);
   for(const a of ALGORITHMS_CATALOG){
     const g=ALGORITHM_TUTOR_GUIDES[a.id];
     assert.equal(g.algorithmId,a.id);

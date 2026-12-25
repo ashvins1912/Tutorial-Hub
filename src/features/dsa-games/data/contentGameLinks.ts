@@ -315,7 +315,7 @@ export const QUIZ_DOMAIN_CONTENT_LINKS: Record<'ALL' | QuizDomain, ContentLinkTa
   },
   DSA: {
     view: 'algorithms',
-    label: 'Algorithms Studio (108 Guides)',
+    label: 'Algorithms Studio (113 Guides)',
     summary: 'Refresh pattern triggers, complexity proofs, Levenshtein/FFT/Dinic/2-SAT, and mental models for DSA questions.',
   },
   'System Design': {

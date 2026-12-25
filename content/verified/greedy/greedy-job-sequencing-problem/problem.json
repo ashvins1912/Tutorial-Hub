@@ -1,0 +1,120 @@
+{
+  "slug": "greedy-job-sequencing-problem",
+  "title": "Job Sequencing Problem",
+  "output": "int",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Each job is [deadline, profit] (1-indexed slots; each job takes 1 unit time and must finish by its deadline). Return the maximum total profit.",
+  "brute": "Enumerate all valid schedules using backtracking over deadline slots: exponential.",
+  "optimal": "Sort jobs by profit descending and greedily assign each job to the latest free slot <= its deadline (using DSU parent pointers for near-O(n log n)).",
+  "pattern": "Greedy by profit + latest free slot (DSU)",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            4,
+            20
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            40
+          ],
+          [
+            1,
+            30
+          ]
+        ]
+      ],
+      "output": 60
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            100
+          ],
+          [
+            1,
+            19
+          ],
+          [
+            2,
+            27
+          ],
+          [
+            1,
+            25
+          ],
+          [
+            1,
+            15
+          ]
+        ]
+      ],
+      "output": 127
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            50
+          ]
+        ]
+      ],
+      "output": 50
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          20
+        ],
+        [
+          3,
+          30
+        ],
+        [
+          3,
+          40
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          9
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "matrix",
+      "min_rows": 1,
+      "max_rows": 7,
+      "cols": 2,
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "random_cases": 200
+}

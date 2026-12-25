@@ -94,7 +94,7 @@ export interface AppCorpusOverlay {
  * Connects ALL available application engines and knowledge sources as live inputs
  * into a single unified GenericIntelligenceEngine:
  *   - Full Global Search Catalog (studios, algorithms, curriculum, patterns, OS/DB, SD, AI, Cloud, Networking, Desi)
- *   - Deep DSA enrichment on curriculum:* (22 topics), algo:* (108 algorithms), pattern28:* (28 patterns)
+ *   - Deep DSA enrichment on curriculum:* (22 topics), algo:* (113 algorithms), pattern28:* (28 patterns)
  *   - Code-Level Blueprint Nodes code:${topicId}:brute|better|optimal (66 multi-language code tiers with line annotations)
  *   - Explicit cross-layer edges: curriculum <-> code (with brute->better->optimal progression), curriculum <-> algo, curriculum <-> pattern28
  *   - STUDIO_KNOWLEDGE_PROFILES & BEGINNER_TO_ADVANCED_PATH (typed prerequisite/deep-dive/applies-in edges)
@@ -297,7 +297,7 @@ export function buildAppIntelligenceEngine(
     }
   }
 
-  // Ensure every algorithm node also links to its matching 28-pattern card (so all 108 algo nodes are deeply integrated!)
+  // Ensure every algorithm node also links to its matching 28-pattern card (so all 113 algo nodes are deeply integrated!)
   for (const algo of ALGORITHMS_CATALOG) {
     const algNodeId = `algo:${algo.id}`;
     if (!docIds.has(algNodeId)) continue;

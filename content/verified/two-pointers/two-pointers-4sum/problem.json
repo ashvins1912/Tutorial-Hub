@@ -1,0 +1,122 @@
+{
+  "slug": "two-pointers-4sum",
+  "title": "4Sum",
+  "output": "matrix",
+  "checker": "unordered_rows",
+  "inputs": [
+    "int_array",
+    "int"
+  ],
+  "statement": "Given an integer array nums and an integer target, return all unique quadruplets [a, b, c, d] such that a + b + c + d == target.",
+  "brute": "Try all i < j < k < l combinations and deduplicate sorted quadruplets in a set: O(n^4).",
+  "optimal": "Sort nums, fix two indices (skipping duplicates), and sweep the remaining two with opposite-end two pointers using 64-bit sums: O(n^3).",
+  "pattern": "Sort + two fixed indices + two pointers",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          0,
+          -1,
+          0,
+          -2,
+          2
+        ],
+        0
+      ],
+      "output": [
+        [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        [
+          -2,
+          0,
+          0,
+          2
+        ],
+        [
+          -1,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        8
+      ],
+      "output": [
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        6
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      0
+    ],
+    [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      0
+    ],
+    [
+      [
+        -2,
+        -1,
+        -1,
+        1,
+        1,
+        2,
+        2
+      ],
+      0
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 0,
+      "max_len": 12,
+      "min": -5,
+      "max": 5
+    },
+    {
+      "kind": "int",
+      "min": -8,
+      "max": 8
+    }
+  ],
+  "random_cases": 200
+}

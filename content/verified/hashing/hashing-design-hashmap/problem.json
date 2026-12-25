@@ -1,0 +1,114 @@
+{
+  "slug": "hashing-design-hashmap",
+  "title": "Design HashMap",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "MyHashMap",
+  "statement": "Implement MyHashMap supporting put(key, value), get(key) (or -1 if absent), and remove(key) without built-in hash table libraries.",
+  "brute": "Store (key, value) pairs in a flat list and scan linearly on get/put/remove: O(n).",
+  "optimal": "Use separate chaining with prime bucket count and linked buckets: O(1) expected time.",
+  "pattern": "Separate chaining hash table",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "put 1 1",
+          "put 2 2",
+          "get 1",
+          "get 3",
+          "put 2 1",
+          "get 2",
+          "remove 2",
+          "get 2"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "1",
+        "-1",
+        "null",
+        "1",
+        "null",
+        "-1"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "get 0",
+          "put 0 9",
+          "get 0",
+          "remove 0",
+          "get 0"
+        ]
+      ],
+      "output": [
+        "-1",
+        "null",
+        "9",
+        "null",
+        "-1"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "_",
+      "put 10 5",
+      "put 1019 8",
+      "get 10",
+      "get 1019",
+      "remove 10",
+      "get 10"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 18,
+      "ops": [
+        {
+          "name": "put",
+          "args": [
+            {
+              "min": 0,
+              "max": 15
+            },
+            {
+              "min": 0,
+              "max": 99
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "get",
+          "args": [
+            {
+              "min": 0,
+              "max": 15
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "remove",
+          "args": [
+            {
+              "min": 0,
+              "max": 15
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

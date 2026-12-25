@@ -1,0 +1,133 @@
+{
+  "slug": "bit-manipulation-xor-queries-of-a-subarray",
+  "title": "XOR Queries of a Subarray",
+  "output": "int_array",
+  "inputs": [
+    "int_array",
+    "matrix"
+  ],
+  "statement": "Given arr and queries [l, r], return the XOR of arr[l..r] for each query.",
+  "brute": "Loop from l to r and XOR every element for each query: O(n * q).",
+  "optimal": "Precompute prefix XOR pref[i+1] = pref[i] ^ arr[i]; answer each query as pref[r+1] ^ pref[l] in O(1): O(n + q).",
+  "pattern": "Prefix XOR self-inverse cancellation",
+  "examples": [
+    {
+      "input": [
+        [
+          1,
+          3,
+          4,
+          8
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      ],
+      "output": [
+        2,
+        7,
+        14,
+        8
+      ]
+    },
+    {
+      "input": [
+        [
+          4,
+          8,
+          2,
+          10
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "output": [
+        8,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          5
+        ],
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "output": [
+        5
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "uniform",
+      "min_len": 8,
+      "max_len": 8,
+      "min": 0,
+      "max": 31
+    },
+    {
+      "kind": "index_pairs",
+      "max_rows": 6,
+      "max_n": 8
+    }
+  ],
+  "random_cases": 250
+}

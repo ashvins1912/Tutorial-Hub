@@ -1,0 +1,55 @@
+{
+  "slug": "two-pointers-valid-palindrome-ii",
+  "title": "Valid Palindrome II",
+  "output": "bool",
+  "inputs": [
+    "string"
+  ],
+  "statement": "Return true if string s can become a palindrome after deleting at most one character.",
+  "brute": "Check whether s is already a palindrome, or try removing each index i and checking the remaining string: O(n^2).",
+  "optimal": "Scan inward with two pointers. On the first mismatch s[l] != s[r], check whether skipping l OR skipping r yields a palindrome: O(n) time, O(1) space.",
+  "pattern": "Two pointers with one-branch deletion",
+  "examples": [
+    {
+      "input": [
+        "aba"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "abca"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "abc"
+      ],
+      "output": false
+    }
+  ],
+  "fixed_cases": [
+    [
+      ""
+    ],
+    [
+      "a"
+    ],
+    [
+      "deeee"
+    ],
+    [
+      "eedede"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "string",
+      "min_len": 0,
+      "max_len": 16,
+      "alphabet": "abcde"
+    }
+  ],
+  "random_cases": 300
+}

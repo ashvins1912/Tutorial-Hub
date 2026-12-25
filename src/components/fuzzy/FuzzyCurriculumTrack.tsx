@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   Briefcase,
@@ -27,7 +27,7 @@ interface TestOutcome {
 
 const MODULE_STORAGE_KEY = 'patternforge_fuzzy_modules_done_v1';
 
-export function FuzzyCurriculumTrack() {
+export function FuzzyCurriculumTrack({ initialModuleId }: { initialModuleId?: string | null } = {}) {
   const {
     data: { curriculumModules: FUZZY_CURRICULUM_MODULES },
   } = useAsyncCatalog('ngram-fuzzy-catalog');
@@ -37,7 +37,16 @@ export function FuzzyCurriculumTrack() {
   const openNGramAlgorithm = usePatternForgeStore((s) => s.openNGramAlgorithm);
   const openTrainerForProblem = useSprintStore((s) => s.openTrainerForProblem);
 
-  const [activeModId, setActiveModId] = useState<string>(FUZZY_CURRICULUM_MODULES[0].id);
+  const [activeModId, setActiveModId] = useState<string>(
+    initialModuleId && FUZZY_CURRICULUM_MODULES.some((m) => m.id === initialModuleId)
+      ? initialModuleId
+      : FUZZY_CURRICULUM_MODULES[0].id
+  );
+  useEffect(() => {
+    if (initialModuleId && FUZZY_CURRICULUM_MODULES.some((m) => m.id === initialModuleId)) {
+      setActiveModId(initialModuleId);
+    }
+  }, [initialModuleId, FUZZY_CURRICULUM_MODULES]);
   const [completedIds, setCompletedIds] = useAccountState<string[]>(
     'fuzzy-modules-completed',
     [],

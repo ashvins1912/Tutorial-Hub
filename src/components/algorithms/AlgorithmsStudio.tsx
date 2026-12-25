@@ -1964,7 +1964,7 @@ export function AlgorithmsStudio({
         </div>
       </section>
 
-      {/* Multi-Pass Intelligence Engine Graph Connections (All 108 Algorithms) */}
+      {/* Multi-Pass Intelligence Engine Graph Connections (All 113 Algorithms) */}
       <section
         aria-label="Multi-Pass Intelligence Engine connections for this algorithm"
         className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3"

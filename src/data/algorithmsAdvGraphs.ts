@@ -459,16 +459,43 @@ def a_star(grid):
   const h = (r, c) => (R - 1 - r) + (C - 1 - c);
   const gBest = Array.from({ length: R }, () => new Array(C).fill(Infinity));
   gBest[0][0] = 0;
-  const pq = [[h(0, 0), 0, 0, 0]];
-  while (pq.length) {
-    pq.sort((a, b) => a[0] - b[0]);
-    const [, g, r, c] = pq.shift();
+  const heap = [];
+  const push = (item) => {
+    heap.push(item);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p][0] <= heap[i][0]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heap.length && heap[l][0] < heap[s][0]) s = l;
+        if (r < heap.length && heap[r][0] < heap[s][0]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+  push([h(0, 0), 0, 0, 0]);
+  while (heap.length) {
+    const [, g, r, c] = pop();
     if (r === R - 1 && c === C - 1) return g;
     if (g > gBest[r][c]) continue;
     for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
       const nr = r + dr, nc = c + dc;
       if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] === 0 && g + 1 < gBest[nr][nc]) {
-        gBest[nr][nc] = g + 1; pq.push([g + 1 + h(nr, nc), g + 1, nr, nc]);
+        gBest[nr][nc] = g + 1;
+        push([g + 1 + h(nr, nc), g + 1, nr, nc]);
       }
     }
   }
@@ -574,9 +601,9 @@ def edmonds_karp(n, edges, s, t):
   let maxFlow = 0;
   while (true) {
     const parent = new Array(n).fill(-1); parent[s] = s;
-    const q = [[s, Infinity]]; let pushed = 0;
-    while (q.length && !pushed) {
-      const [u, f] = q.shift();
+    const q = [[s, Infinity]]; let head = 0, pushed = 0;
+    while (head < q.length && !pushed) {
+      const [u, f] = q[head++];
       for (let v = 0; v < n; v++) {
         if (parent[v] === -1 && cap[u][v] > 0) {
           parent[v] = u; const nf = Math.min(f, cap[u][v]);
@@ -698,14 +725,39 @@ def prim_mst(n, adj):
             if not vis[v]: heapq.heappush(pq, (c, v))
     return total if taken == n else -1`,
       js: `function primMST(n, adj) {
-  const vis = new Array(n).fill(false), pq = [[0, 0]];
+  const vis = new Array(n).fill(false);
+  const heap = [];
+  const push = (item) => {
+    heap.push(item);
+    for (let i = heap.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (heap[p][0] <= heap[i][0]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heap.length && heap[l][0] < heap[s][0]) s = l;
+        if (r < heap.length && heap[r][0] < heap[s][0]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+  push([0, 0]);
   let total = 0, taken = 0;
-  while (pq.length && taken < n) {
-    pq.sort((a, b) => a[0] - b[0]);
-    const [w, u] = pq.shift();
+  while (heap.length && taken < n) {
+    const [w, u] = pop();
     if (vis[u]) continue;
     vis[u] = true; total += w; taken++;
-    for (const [v, c] of adj[u]) if (!vis[v]) pq.push([c, v]);
+    for (const [v, c] of adj[u]) if (!vis[v]) push([c, v]);
   }
   return taken === n ? total : -1;
 }`,
@@ -930,16 +982,41 @@ export const ADV_GRAPH_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
   const h = (r, c) => (R - 1 - r) + (C - 1 - c);
   const gBest = Array.from({ length: R }, () => new Array(C).fill(Infinity));
   gBest[0][0] = 0;
-  const pq = [[h(0, 0), 0, 0, 0]];
-  while (pq.length) {
-    pq.sort((a, b) => a[0] - b[0]);
-    const [, g, r, c] = pq.shift();
+  const heap = [];
+  const push = (item) => {
+    heap.push(item);
+    for (let i = heap.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (heap[p][0] <= heap[i][0]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heap.length && heap[l][0] < heap[s][0]) s = l;
+        if (r < heap.length && heap[r][0] < heap[s][0]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+  push([h(0, 0), 0, 0, 0]);
+  while (heap.length) {
+    const [, g, r, c] = pop();
     if (r === R - 1 && c === C - 1) return g;
     if (g > gBest[r][c]) continue;
     for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nr = r + dr, nc = c + dc;
       if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] === 0 && g + 1 < gBest[nr][nc]) {
-        gBest[nr][nc] = g + 1; pq.push([g + 1 + h(nr, nc), g + 1, nr, nc]);
+        gBest[nr][nc] = g + 1;
+        push([g + 1 + h(nr, nc), g + 1, nr, nc]);
       }
     }
   }
@@ -978,9 +1055,9 @@ export const ADV_GRAPH_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
   let maxFlow = 0;
   while (true) {
     const parent = new Array(n).fill(-1); parent[s] = s;
-    const q = [[s, Infinity]]; let pushed = 0;
-    while (q.length && !pushed) {
-      const [u, f] = q.shift();
+    const q = [[s, Infinity]]; let head = 0, pushed = 0;
+    while (head < q.length && !pushed) {
+      const [u, f] = q[head++];
       for (let v = 0; v < n; v++) {
         if (parent[v] === -1 && cap[u][v] > 0) {
           parent[v] = u; const nf = Math.min(f, cap[u][v]);
@@ -1027,14 +1104,39 @@ export const ADV_GRAPH_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
     solutionCode: `function primMST(n, edges) {
   const adj = Array.from({ length: n }, () => []);
   for (const [u, v, w] of edges) { adj[u].push([v, w]); adj[v].push([u, w]); }
-  const vis = new Array(n).fill(false), pq = [[0, 0]];
+  const vis = new Array(n).fill(false);
+  const heap = [];
+  const push = (item) => {
+    heap.push(item);
+    for (let i = heap.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (heap[p][0] <= heap[i][0]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heap.length && heap[l][0] < heap[s][0]) s = l;
+        if (r < heap.length && heap[r][0] < heap[s][0]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+  push([0, 0]);
   let total = 0, taken = 0;
-  while (pq.length && taken < n) {
-    pq.sort((a, b) => a[0] - b[0]);
-    const [w, u] = pq.shift();
+  while (heap.length && taken < n) {
+    const [w, u] = pop();
     if (vis[u]) continue;
     vis[u] = true; total += w; taken++;
-    for (const [v, c] of adj[u]) if (!vis[v]) pq.push([c, v]);
+    for (const [v, c] of adj[u]) if (!vis[v]) push([c, v]);
   }
   return taken === n ? total : -1;
 }`,

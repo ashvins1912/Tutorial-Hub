@@ -55,6 +55,11 @@ import { CanonicalRedirectCard } from '../../../components/shared/CanonicalRedir
 import { InlineDesiMentalModelBanner } from '../../../components/shared/InlineDesiMentalModelBanner';
 import { AIInteractivePlayground } from '../playground/AIInteractivePlayground';
 import type { CoachRecord, CoachReview } from '../services/aiAcademyCoachPlan';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  type GlobalSearchAction,
+} from '../../../utils/globalSearchEngine';
 
 type Tab = 'learn' | 'visual' | 'code' | 'quiz' | 'project';
 type AcademyWorkspaceMode = 'playground' | 'curriculum' | 'spring-ai-2' | 'agentic-200';
@@ -94,6 +99,75 @@ export function AIEngineeringAcademy({
   const [answer, setAnswer] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const validModes = new Set<AcademyWorkspaceMode>([
+      'playground',
+      'curriculum',
+      'spring-ai-2',
+      'agentic-200',
+    ]);
+    const applySub = (sub?: string) => {
+      if (!sub) return;
+      if (validModes.has(sub as AcademyWorkspaceMode)) {
+        setAcademyMode(sub as AcademyWorkspaceMode);
+        return;
+      }
+      const phaseMatch = AI_ENGINEERING_CURRICULUM.find((p) => p.id === sub);
+      if (phaseMatch) {
+        const mod = phaseMatch.modules[0];
+        setPhaseId(phaseMatch.id);
+        if (mod) {
+          setExpandedModules((prev) => (prev.includes(mod.id) ? prev : [...prev, mod.id]));
+          if (mod.lessons[0]) setLessonId(mod.lessons[0].id);
+        }
+        setTab('learn');
+        setAcademyMode('curriculum');
+        setActiveStep(0);
+        setAnswer(null);
+        setSubmitted(false);
+        return;
+      }
+      for (const p of AI_ENGINEERING_CURRICULUM) {
+        const modMatch = p.modules.find((m) => m.id === sub);
+        if (modMatch) {
+          setPhaseId(p.id);
+          setExpandedModules((prev) => (prev.includes(modMatch.id) ? prev : [...prev, modMatch.id]));
+          if (modMatch.lessons[0]) setLessonId(modMatch.lessons[0].id);
+          setTab('learn');
+          setAcademyMode('curriculum');
+          setActiveStep(0);
+          setAnswer(null);
+          setSubmitted(false);
+          return;
+        }
+        for (const m of p.modules) {
+          const lessonMatch = m.lessons.find((l) => l.id === sub);
+          if (lessonMatch) {
+            setPhaseId(p.id);
+            setExpandedModules((prev) => (prev.includes(m.id) ? prev : [...prev, m.id]));
+            setLessonId(lessonMatch.id);
+            setTab('learn');
+            setAcademyMode('curriculum');
+            setActiveStep(0);
+            setAnswer(null);
+            setSubmitted(false);
+            return;
+          }
+        }
+      }
+    };
+    const pending = consumePendingGlobalSearchTarget('ai-academy');
+    if (pending?.subSection) applySub(pending.subSection);
+    const onNav = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ action?: GlobalSearchAction }>).detail;
+      if (detail?.action?.type === 'view' && detail.action.view === 'ai-academy') {
+        applySub(detail.action.subSection);
+      }
+    };
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+  }, []);
 
   useEffect(() => {
     if (standaloneMode) return;

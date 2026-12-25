@@ -1,0 +1,85 @@
+{
+  "slug": "advanced-data-structures-range-sum-query-mutable",
+  "title": "Range Sum Query - Mutable",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "NumArray",
+  "statement": "Implement mutable NumArray(nums) supporting update(index, val) and sumRange(left, right) inclusive.",
+  "brute": "Update array directly in O(1) and sum left..right linearly in O(n).",
+  "optimal": "Back NumArray with a Fenwick Tree (BIT) for O(log n) update and O(log n) sumRange.",
+  "pattern": "Fenwick Tree (Binary Indexed Tree)",
+  "examples": [
+    {
+      "input": [
+        [
+          "1,3,5",
+          "sumRange 0 2",
+          "update 1 2",
+          "sumRange 0 2"
+        ]
+      ],
+      "output": [
+        "9",
+        "null",
+        "8"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "-1",
+        "sumRange 0 0",
+        "update 0 4",
+        "sumRange 0 0"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [
+        {
+          "min_len": 6,
+          "max_len": 6,
+          "min": -10,
+          "max": 10
+        }
+      ],
+      "n": 16,
+      "ops": [
+        {
+          "name": "update",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": -10,
+              "max": 10
+            }
+          ],
+          "weight": 1
+        },
+        {
+          "name": "sumRange",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": 0,
+              "max": 5
+            }
+          ],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

@@ -1,0 +1,93 @@
+{
+  "slug": "advanced-data-structures-design-skiplist",
+  "title": "Design Skiplist",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "Skiplist",
+  "statement": "Implement a Skiplist (allowing duplicate values) supporting search(target), add(num), and erase(num) (removes one occurrence if present).",
+  "brute": "Maintain a plain list with linear scan on search/erase: O(n).",
+  "optimal": "Multi-level probabilistic forward pointers using a deterministic seeded RNG inside the optimal structure for reproducible verification: O(log n) expected.",
+  "pattern": "Multi-level forward-pointer skip list",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "add 1",
+          "add 2",
+          "add 3",
+          "search 0",
+          "add 4",
+          "search 1",
+          "erase 0",
+          "erase 1",
+          "search 1"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "null",
+        "false",
+        "null",
+        "true",
+        "false",
+        "true",
+        "false"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "_",
+      "add 5",
+      "add 5",
+      "erase 5",
+      "search 5",
+      "erase 5",
+      "search 5"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 20,
+      "ops": [
+        {
+          "name": "add",
+          "args": [
+            {
+              "min": 0,
+              "max": 10
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "search",
+          "args": [
+            {
+              "min": 0,
+              "max": 10
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "erase",
+          "args": [
+            {
+              "min": 0,
+              "max": 10
+            }
+          ],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

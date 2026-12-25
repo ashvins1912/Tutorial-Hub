@@ -1,0 +1,66 @@
+{
+  "slug": "stack-queue-online-stock-span",
+  "title": "Online Stock Span",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "StockSpanner",
+  "statement": "Implement StockSpanner.next(price) returning the count of consecutive days up to today with price <= today price.",
+  "brute": "Store all past prices and scan backward until finding a strictly greater price: O(n) per query.",
+  "optimal": "Maintain a monotonic decreasing stack of (price, aggregatedSpan) pairs: amortized O(1) per query.",
+  "pattern": "Monotonic stack with span aggregation",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "next 100",
+          "next 80",
+          "next 60",
+          "next 70",
+          "next 60",
+          "next 75",
+          "next 85"
+        ]
+      ],
+      "output": [
+        "1",
+        "1",
+        "1",
+        "2",
+        "1",
+        "4",
+        "6"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "_",
+      "next 10",
+      "next 10",
+      "next 10"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 16,
+      "ops": [
+        {
+          "name": "next",
+          "args": [
+            {
+              "min": 1,
+              "max": 20
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

@@ -1,0 +1,48 @@
+{
+  "slug": "bit-manipulation-reverse-bits",
+  "title": "Reverse Bits",
+  "output": "int",
+  "inputs": [
+    "int"
+  ],
+  "statement": "Reverse the 32 bits of a given non-negative unsigned 32-bit integer and return the resulting unsigned 32-bit integer value.",
+  "brute": "Convert to a 32-character binary string, reverse it, and parse back to an integer.",
+  "optimal": "Shift the accumulator left and OR in the lowest bit of n across 32 fixed iterations: O(1) time, O(1) space.",
+  "pattern": "Bit shift & mask accumulation",
+  "examples": [
+    {
+      "input": [
+        43261596
+      ],
+      "output": 964176192
+    },
+    {
+      "input": [
+        0
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        1
+      ],
+      "output": 2147483648
+    }
+  ],
+  "fixed_cases": [
+    [
+      2147483647
+    ],
+    [
+      2147483648
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "int",
+      "min": 0,
+      "max": 2000000000
+    }
+  ],
+  "random_cases": 300
+}

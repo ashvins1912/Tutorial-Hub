@@ -1,0 +1,104 @@
+{
+  "slug": "advanced-data-structures-implement-segment-tree",
+  "title": "Implement Segment Tree",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "SegmentTree",
+  "statement": "Implement a SegmentTree supporting point update(idx, val), rangeSum(l, r), and rangeMax(l, r) inclusive.",
+  "brute": "Store a plain array; update in O(1) and scan [l..r] for sum/max in O(n).",
+  "optimal": "Iterative bottom-up segment tree storing both sum and max nodes: O(log n) update, rangeSum, and rangeMax.",
+  "pattern": "Iterative segment tree (sum + max)",
+  "examples": [
+    {
+      "input": [
+        [
+          "2,1,5,3,4,6",
+          "rangeSum 1 4",
+          "rangeMax 0 3",
+          "update 2 10",
+          "rangeSum 1 4",
+          "rangeMax 0 3"
+        ]
+      ],
+      "output": [
+        "13",
+        "5",
+        "null",
+        "18",
+        "10"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        "-5,-2,-9",
+        "rangeMax 0 2",
+        "rangeSum 0 2",
+        "update 1 7",
+        "rangeMax 0 2"
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [
+        {
+          "min_len": 6,
+          "max_len": 6,
+          "min": -10,
+          "max": 10
+        }
+      ],
+      "n": 16,
+      "ops": [
+        {
+          "name": "update",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": -10,
+              "max": 10
+            }
+          ],
+          "weight": 1
+        },
+        {
+          "name": "rangeSum",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": 0,
+              "max": 5
+            }
+          ],
+          "weight": 1
+        },
+        {
+          "name": "rangeMax",
+          "args": [
+            {
+              "min": 0,
+              "max": 5
+            },
+            {
+              "min": 0,
+              "max": 5
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

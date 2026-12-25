@@ -1,0 +1,90 @@
+{
+  "slug": "bst-two-sum-iv-input-is-a-bst",
+  "title": "Two Sum IV - Input Is a BST",
+  "output": "bool",
+  "inputs": [
+    "tree",
+    "int"
+  ],
+  "statement": "Given the root of a Binary Search Tree and an integer k, return true if there exist two distinct nodes whose values sum to k.",
+  "brute": "Collect all values via traversal and check every pair (i, j) with i < j: O(n^2).",
+  "optimal": "Inorder traversal yields a sorted array; run opposite-end two pointers in O(n) time and O(n) space.",
+  "pattern": "BST inorder sorted order + two pointers",
+  "examples": [
+    {
+      "input": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          7
+        ],
+        9
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          7
+        ],
+        28
+      ],
+      "output": false
+    },
+    {
+      "input": [
+        [
+          2,
+          1,
+          3
+        ],
+        4
+      ],
+      "output": true
+    }
+  ],
+  "fixed_cases": [
+    [
+      [],
+      0
+    ],
+    [
+      [
+        5
+      ],
+      10
+    ],
+    [
+      [
+        2,
+        1,
+        3
+      ],
+      3
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "bst_tree",
+      "max_len": 10,
+      "min": -10,
+      "max": 10
+    },
+    {
+      "kind": "int",
+      "min": -18,
+      "max": 18
+    }
+  ],
+  "random_cases": 250
+}

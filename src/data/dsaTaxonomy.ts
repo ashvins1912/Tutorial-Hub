@@ -23,7 +23,7 @@ export interface DsaDomainDefinition {
 /**
  * Single canonical 5-domain DSA & Pattern taxonomy bridging all five parallel
  * study collections in PatternForge without duplicating any content:
- *  - 14 Algorithm Studio categories (108 algorithms)
+ *  - 14 Algorithm Studio categories (113 algorithms)
  *  - 22 Curriculum Workbench topics
  *  - 28 Roadmap Patterns
  *  - 20 Senior Mastery Guide HTML topics (+ 450 problems)

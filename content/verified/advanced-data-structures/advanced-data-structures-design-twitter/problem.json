@@ -1,0 +1,110 @@
+{
+  "slug": "advanced-data-structures-design-twitter",
+  "title": "Design Twitter",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "Twitter",
+  "statement": "Implement Twitter with postTweet(userId, tweetId), follow(followerId, followeeId), unfollow(followerId, followeeId), and getNewsFeed(userId) returning up to 10 most recent tweet IDs from the user and followees.",
+  "brute": "Collect all tweets authored by userId and followees, sort descending by timestamp, take top 10.",
+  "optimal": "Merge the newest tails of user + followee tweet lists using a k-way max-heap to fetch up to 10 tweets in O(F log F).",
+  "pattern": "K-way merge with max-heap",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "postTweet 1 5",
+          "getNewsFeed 1",
+          "follow 1 2",
+          "postTweet 2 6",
+          "getNewsFeed 1",
+          "unfollow 1 2",
+          "getNewsFeed 1"
+        ]
+      ],
+      "output": [
+        "null",
+        "5",
+        "null",
+        "null",
+        "6,5",
+        "null",
+        "5"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "_",
+      "getNewsFeed 1",
+      "postTweet 1 10",
+      "follow 1 1",
+      "unfollow 1 1",
+      "getNewsFeed 1"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 18,
+      "ops": [
+        {
+          "name": "postTweet",
+          "args": [
+            {
+              "min": 1,
+              "max": 4
+            },
+            {
+              "min": 1,
+              "max": 99
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "follow",
+          "args": [
+            {
+              "min": 1,
+              "max": 4
+            },
+            {
+              "min": 1,
+              "max": 4
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "unfollow",
+          "args": [
+            {
+              "min": 1,
+              "max": 4
+            },
+            {
+              "min": 1,
+              "max": 4
+            }
+          ],
+          "weight": 1
+        },
+        {
+          "name": "getNewsFeed",
+          "args": [
+            {
+              "min": 1,
+              "max": 4
+            }
+          ],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

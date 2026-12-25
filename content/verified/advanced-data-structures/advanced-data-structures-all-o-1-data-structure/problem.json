@@ -1,0 +1,100 @@
+{
+  "slug": "advanced-data-structures-all-o-1-data-structure",
+  "title": "All O(1) Data Structure",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "AllOne",
+  "statement": "Implement AllOne supporting inc(key), dec(key), getMaxKey(), and getMinKey() in O(1). Return \"_\" when empty; when keys tie in count, return the oldest key currently in that count bucket (deterministic insertion order).",
+  "brute": "Maintain a map of counts and scan all keys on getMaxKey/getMinKey breaking ties by oldest entry in that count bucket: O(n).",
+  "optimal": "Doubly linked list of count buckets (each holding an insertion-ordered key set) plus a key-to-node map: O(1) for every operation.",
+  "pattern": "Doubly linked frequency buckets + hash map",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "inc a",
+          "inc b",
+          "inc a",
+          "getMaxKey",
+          "getMinKey",
+          "dec a",
+          "dec a",
+          "getMaxKey",
+          "getMinKey"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "null",
+        "a",
+        "b",
+        "null",
+        "null",
+        "b",
+        "b"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "_",
+      "getMaxKey",
+      "getMinKey",
+      "inc x",
+      "dec x",
+      "getMaxKey"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 18,
+      "ops": [
+        {
+          "name": "inc",
+          "args": [
+            {
+              "choice": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "name": "dec",
+          "args": [
+            {
+              "choice": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "getMaxKey",
+          "args": [],
+          "weight": 1
+        },
+        {
+          "name": "getMinKey",
+          "args": [],
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

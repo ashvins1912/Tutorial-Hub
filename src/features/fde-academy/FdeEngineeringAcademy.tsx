@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -21,6 +21,11 @@ import {
 } from 'lucide-react';
 import { useAccountState } from '../../hooks/useAccountState';
 import { usePatternForgeStore } from '../../store/usePatternForgeStore';
+import {
+  consumePendingGlobalSearchTarget,
+  GLOBAL_SEARCH_NAVIGATE_EVENT,
+  type GlobalSearchAction,
+} from '../../utils/globalSearchEngine';
 import {
   ALL_FDE_LESSONS,
   FDE_CODE_BLUEPRINTS,
@@ -111,6 +116,47 @@ export function FdeEngineeringAcademy({ initialLesson }: { initialLesson?: strin
   // Final assessment state
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [assessmentSubmitted, setAssessmentSubmitted] = useState(false);
+
+  useEffect(() => {
+    const validTabs = new Set(['course', 'blueprints', 'checklists', 'simulator', 'assessment']);
+    const applySub = (sub?: string) => {
+      if (!sub) return;
+      if (validTabs.has(sub)) {
+        setActiveTab(sub as typeof activeTab);
+        return;
+      }
+      const phaseMatch = FDE_PHASES.find((p) => p.id === sub);
+      if (phaseMatch) {
+        setPhaseId(phaseMatch.id);
+        if (phaseMatch.lessons[0]) setLessonId(phaseMatch.lessons[0].id);
+        setActiveTab('course');
+        setLessonChoice(null);
+        setLessonSubmitted(false);
+        return;
+      }
+      for (const p of FDE_PHASES) {
+        const lessonMatch = p.lessons.find((l) => l.id === sub);
+        if (lessonMatch) {
+          setPhaseId(p.id);
+          setLessonId(lessonMatch.id);
+          setActiveTab('course');
+          setLessonChoice(null);
+          setLessonSubmitted(false);
+          return;
+        }
+      }
+    };
+    const pending = consumePendingGlobalSearchTarget('fde-academy');
+    if (pending?.subSection) applySub(pending.subSection);
+    const onNav = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ action?: GlobalSearchAction }>).detail;
+      if (detail?.action?.type === 'view' && detail.action.view === 'fde-academy') {
+        applySub(detail.action.subSection);
+      }
+    };
+    window.addEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+    return () => window.removeEventListener(GLOBAL_SEARCH_NAVIGATE_EVENT, onNav);
+  }, []);
 
   const phase = FDE_PHASES.find((p) => p.id === phaseId) ?? FDE_PHASES[0];
   const lesson = phase.lessons.find((l) => l.id === lessonId) ?? phase.lessons[0];

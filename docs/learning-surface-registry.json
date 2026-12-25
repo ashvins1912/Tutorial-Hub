@@ -180,6 +180,7 @@
         "src/data/algorithmsFrontierMeta.ts",
         "src/data/algorithmsFrontierPartA.ts",
         "src/data/algorithmsFrontierPartB.ts",
+        "src/data/algorithmsMit6851Pack.ts",
         "src/data/dsaTaxonomy.ts"
       ],
       "apiRoutes": [],
@@ -687,6 +688,7 @@
         "src/features/start/StudioActivity.tsx"
       ],
       "dataSources": [
+        "src/data/unifiedProblemExplorer.ts",
         "src/data/dsa28Patterns.ts",
         "src/data/productCompanyMasterBank.ts",
         "src/data/highRoi45.ts",

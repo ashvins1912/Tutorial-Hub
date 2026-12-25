@@ -90,6 +90,7 @@ export const aiModes = {
   handbooks: 'ML & harness handbooks',
 };
 export const bankModes = {
+  explorer: 'Unified explorer',
   patterns28: '28 patterns',
   'product-master': 'Product companies',
   bigtech48: 'Big tech',

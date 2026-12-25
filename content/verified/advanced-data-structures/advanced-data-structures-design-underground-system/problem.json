@@ -1,0 +1,115 @@
+{
+  "slug": "advanced-data-structures-design-underground-system",
+  "title": "Design Underground System",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "UndergroundSystem",
+  "statement": "Implement UndergroundSystem with checkIn(id, stationName, t), checkOut(id, stationName, t), and getAverageTimeInt(start, end) returning the integer floor of the average travel time (exact integer arithmetic for deterministic cross-language comparison; return -1 if no trip recorded).",
+  "brute": "Store every completed trip in a list and filter by route on each query: O(T).",
+  "optimal": "Track active check-ins in one map and cumulative (totalTime, count) per route pair in another: O(1) per operation.",
+  "pattern": "Dual hash maps (in-flight + aggregate route stats)",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "checkIn 45 A 3",
+          "checkOut 45 B 15",
+          "checkIn 27 A 10",
+          "checkOut 27 B 20",
+          "getAverageTimeInt A B"
+        ]
+      ],
+      "output": [
+        "null",
+        "null",
+        "null",
+        "null",
+        "11"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "_",
+      "getAverageTimeInt A B",
+      "checkIn 1 A 2",
+      "checkOut 1 B 7",
+      "getAverageTimeInt A B"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 18,
+      "ops": [
+        {
+          "name": "checkIn",
+          "args": [
+            {
+              "min": 1,
+              "max": 4
+            },
+            {
+              "choice": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            {
+              "min": 1,
+              "max": 20
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "checkOut",
+          "args": [
+            {
+              "min": 1,
+              "max": 4
+            },
+            {
+              "choice": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            {
+              "min": 21,
+              "max": 50
+            }
+          ],
+          "weight": 2
+        },
+        {
+          "name": "getAverageTimeInt",
+          "args": [
+            {
+              "choice": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            {
+              "choice": [
+                "A",
+                "B",
+                "C"
+              ]
+            }
+          ],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

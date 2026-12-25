@@ -1,0 +1,74 @@
+{
+  "slug": "bit-manipulation-single-number-ii",
+  "title": "Single Number II",
+  "output": "int",
+  "inputs": [
+    "int_array"
+  ],
+  "statement": "Every element appears three times except for one element which appears once. Return that single element.",
+  "brute": "Count frequencies with a hash map and return the key with count 1: O(n) time, O(n) space.",
+  "optimal": "Track bit counts modulo 3 using two 32-bit state masks (ones, twos): O(n) time, O(1) space.",
+  "pattern": "Bitwise mod-3 state machine",
+  "examples": [
+    {
+      "input": [
+        [
+          2,
+          2,
+          3,
+          2
+        ]
+      ],
+      "output": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          99
+        ]
+      ],
+      "output": 99
+    },
+    {
+      "input": [
+        [
+          -2,
+          -2,
+          1,
+          -2
+        ]
+      ],
+      "output": 1
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        -5
+      ]
+    ],
+    [
+      [
+        -1,
+        -1,
+        -1,
+        -7
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "triple_plus_single",
+      "max_triples": 5,
+      "min": -15,
+      "max": 15
+    }
+  ],
+  "random_cases": 300
+}

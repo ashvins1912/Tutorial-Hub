@@ -816,4 +816,34 @@ export const cases: Record<string, [string, string, string, string]> = {
     'Set the count at height zero to zero',
     'There is one empty route. It contributes the direct jump to height two.',
   ],
+  'algo:dynamic-lca': [
+    'Answer LCA queries as new leaves are inserted online',
+    'Populate only the new leaf jump row from its parent ancestors',
+    'Rebuild the entire DFS Euler tour on every single leaf insertion',
+    'Parent ancestors never change on leaf append. Fill up[v][k] directly in O(log N).',
+  ],
+  'algo:cache-oblivious-veb-layout': [
+    'Minimize cache misses across every memory tier without knowing block size B',
+    'Recursively lay out the top half-height subtree followed by each bottom subtree',
+    'Store a complete BST in flat breadth-first level order for deep searches',
+    'BFS scatters near-leaf steps across pages. Recursive vEB layout keeps atoms contiguous for any B.',
+  ],
+  'algo:dynamic-euler-tour-tree': [
+    'Maintain forest connectivity under dynamic edge insertions and deletions',
+    'Store Euler tour sequences in join/split skip lists supporting link and cut',
+    'Keep walking upward in splitAfter only while cur.next is non-null',
+    'Upper levels may still link across the split boundary. Keep climbing until no upper node remains.',
+  ],
+  'algo:xy-fast-trie': [
+    'Answer predecessor and successor queries over w-bit integer keys in O(log w)',
+    'Binary search prefix hash tables and follow subtree min/max jump pointers',
+    'Scan every bit from MSB to LSB linearly instead of binary searching depth',
+    'Linear walk costs O(w). Binary searching prefix levels cuts query time to O(log w).',
+  ],
+  'algo:range-tree-2d': [
+    'Report all 2D points inside an orthogonal rectangle in guaranteed polylog time',
+    'Decompose [x1, x2] into canonical x-BST nodes and binary search each y-sorted array',
+    'Scan every point inside any subtree overlapping the x-query boundary',
+    'Only recurse on partially overlapping nodes; binary search y only inside fully contained x-subtrees.',
+  ],
 };

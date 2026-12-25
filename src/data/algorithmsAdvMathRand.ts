@@ -531,7 +531,7 @@ def quickselect(nums, k_idx):  # 0-based k-th smallest
       js: `function quickselectKthSmallest(nums, k) {
   let lo = 0, hi = nums.length - 1, target = k - 1;
   while (lo <= hi) {
-    const pivIdx = lo + ((hi - lo) >> 1);
+    const pivIdx = lo + Math.floor(Math.random() * (hi - lo + 1));
     [nums[pivIdx], nums[hi]] = [nums[hi], nums[pivIdx]];
     const pivot = nums[hi];
     let store = lo;
@@ -783,7 +783,7 @@ export const ADV_MATH_RAND_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
     solutionCode: `function kthLargestQuickselect(nums, k) {
   let lo = 0, hi = nums.length - 1, target = nums.length - k;
   while (lo <= hi) {
-    const mid = lo + ((hi - lo) >> 1);
+    const mid = lo + Math.floor(Math.random() * (hi - lo + 1));
     [nums[mid], nums[hi]] = [nums[hi], nums[mid]];
     const piv = nums[hi];
     let store = lo;

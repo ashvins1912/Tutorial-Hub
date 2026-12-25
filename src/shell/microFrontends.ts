@@ -95,6 +95,13 @@ export const MicroFrontends = {
       })),
     { studioName: 'Topic & Company Pattern Bank' }
   ),
+  UnifiedProblemExplorer: withLazyStudio(
+    () =>
+      import('../components/interview/UnifiedProblemExplorer').then((m) => ({
+        default: m.UnifiedProblemExplorer,
+      })),
+    { studioName: 'Unified Problem Bank Explorer' }
+  ),
   SprintWarRoomDashboard: withLazyStudio(
     () =>
       import('../components/sprint/SprintWarRoomDashboard').then((m) => ({

@@ -1,0 +1,132 @@
+{
+  "slug": "intervals-employee-free-time",
+  "title": "Employee Free Time",
+  "output": "matrix",
+  "inputs": [
+    "matrix"
+  ],
+  "statement": "Given all employees work intervals flattened as [start, end] rows (with start < end), return the finite positive-length intervals [gapStart, gapEnd] during which every employee is free, in sorted order.",
+  "brute": "Mark busy unit slots over [minStart, maxEnd) in a boolean array and scan contiguous free runs.",
+  "optimal": "Sort intervals by start time and track the running maximum end time; whenever start > curEnd, emit [curEnd, start]: O(m log m).",
+  "pattern": "Sort + sweep running max end",
+  "examples": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            10
+          ]
+        ]
+      ],
+      "output": [
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            9,
+            12
+          ]
+        ]
+      ],
+      "output": [
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          9
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      ],
+      "output": []
+    }
+  ],
+  "fixed_cases": [
+    [
+      [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          5,
+          8
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "intervals_pos",
+      "max_rows": 8,
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "random_cases": 250
+}

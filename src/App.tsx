@@ -113,8 +113,8 @@ export default function App() {
   const [solverExternalProblem, setSolverExternalProblem] =
     useState<ExternalSolverProblem | null>(null);
   const [bankSubTab, setBankSubTab] = useState<
-    'patterns28' | 'product-master' | 'bigtech48' | 'highroi45' | 'skilltree' | 'senior-guide'
-  >('patterns28');
+    'explorer' | 'patterns28' | 'product-master' | 'bigtech48' | 'highroi45' | 'skilltree' | 'senior-guide'
+  >('explorer');
   const [seniorGuideTopicId, setSeniorGuideTopicId] = useState<string | null>(null);
   const [hubSubTab, setHubSubTab] = useState<HubSubTab>('notes');
 
@@ -741,16 +741,57 @@ export default function App() {
                     <>
                       <SegmentedTabBar
                         ariaLabel="Topic Bank sheets"
-                        activeTab={bankSubTab === 'skilltree' ? null : bankSubTab}
+                        activeTab={
+                          bankSubTab === 'explorer' || bankSubTab === 'patterns28' || bankSubTab === 'senior-guide'
+                            ? bankSubTab
+                            : null
+                        }
                         onChange={setBankSubTab}
                         tabs={[
+                          { id: 'explorer', label: 'Unified Explorer (557)', shortLabel: 'Explorer' },
                           { id: 'patterns28', label: '28-Pattern Roadmap', shortLabel: '28 Patterns' },
-                          { id: 'product-master', label: 'Product 44 & Master 92', shortLabel: 'Master 92' },
-                          { id: 'bigtech48', label: 'Topic & Company (48)', shortLabel: 'Company 48' },
-                          { id: 'highroi45', label: 'High-ROI 50 Sheet', shortLabel: 'High-ROI 50' },
                           { id: 'senior-guide', label: 'Mastery Guide (20+450)', shortLabel: 'Guide 450' },
                         ]}
                       />
+                      {(bankSubTab === 'product-master' ||
+                        bankSubTab === 'bigtech48' ||
+                        bankSubTab === 'highroi45') && (
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/40 px-3 py-2 text-xs text-indigo-800 dark:text-indigo-200">
+                          <span>
+                            Viewing classic sheet:{' '}
+                            <strong>
+                              {bankSubTab === 'product-master'
+                                ? 'Product 44 & Master 92'
+                                : bankSubTab === 'bigtech48'
+                                  ? 'Topic & Company (48)'
+                                  : 'High-ROI 50 Sheet'}
+                            </strong>
+                            . All problems are deduplicated inside the Unified Explorer.
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setBankSubTab('explorer')}
+                            className="font-semibold underline hover:text-indigo-950 dark:hover:text-white"
+                          >
+                            ← Back to Unified Explorer
+                          </button>
+                        </div>
+                      )}
+                      {bankSubTab === 'explorer' && (
+                        <MicroFrontends.UnifiedProblemExplorer
+                          onOpenLabProblem={(labId) => {
+                            selectProblem(labId);
+                            setWorkspaceMode('classic-lab');
+                            setActiveView('workspace');
+                          }}
+                          onOpenCurriculumTopic={handleOpenCurriculumTopic}
+                          onAnalyzeInSolver={(prob) => {
+                            setSolverExternalProblem(prob);
+                            setActiveView('solver');
+                          }}
+                          onSwitchSheetView={(tab) => setBankSubTab(tab)}
+                        />
+                      )}
                       {bankSubTab === 'patterns28' && (
                         <MicroFrontends.Patterns28RoadmapView
                           customProblems={customProblems}
