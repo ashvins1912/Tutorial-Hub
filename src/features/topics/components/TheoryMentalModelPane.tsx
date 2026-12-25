@@ -40,6 +40,8 @@ import { usePatternForgeStore } from '../../../store/usePatternForgeStore';
 import { getGuideTopicForCurriculum } from '../../../data/seniorGuideCrossLinks';
 import { SeniorGuideTopicBanner } from '../../../components/shared/SeniorGuideEnhancementBanner';
 import { UnifiedDsaChapterExtras } from './UnifiedDsaChapterExtras';
+import { SixPillarLearningBar } from '../../../components/shared/SixPillarLearningBar';
+import { getSixPillarsForCurriculum } from '../../../data/sixPillarLearningMap';
 
 type ProgressiveTabId = 'full' | 'intuition' | 'dryrun' | 'recall' | 'solutions';
 
@@ -227,6 +229,20 @@ export function TheoryMentalModelPane({
           })}
         </nav>
       </section>
+
+      <SixPillarLearningBar
+        map={getSixPillarsForCurriculum(topic.id)}
+        context="curriculum"
+        onOpenExplain={() => setActiveTab('full')}
+        onOpenUnderstand={() => setActiveTab('intuition')}
+        onOpenVisualize={onFocusPlaygroundTab ? () => onFocusPlaygroundTab('dfd') : undefined}
+        onOpenAnimate={
+          onFocusPlaygroundTab
+            ? () => onFocusPlaygroundTab(isRecursionModule ? 'recursion-lab' : 'visualizer')
+            : undefined
+        }
+        onOpenSimulate={onFocusPlaygroundTab ? () => onFocusPlaygroundTab('code') : undefined}
+      />
 
       {/* =================================================================== */}
       {/* TAB 0: COMPLETE CHAPTER (SINGLE READABLE PLACE — NO TAB HOPPING)    */}

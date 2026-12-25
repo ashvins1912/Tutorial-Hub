@@ -72,6 +72,8 @@ import {
 import { getAlgorithmIntelligenceReport } from '../../core/intelligence-engine/dsaCodeIntelligence';
 import { setPendingGlobalSearchTarget } from '../../utils/globalSearchEngine';
 import { Network } from 'lucide-react';
+import { SixPillarLearningBar } from '../shared/SixPillarLearningBar';
+import { getSixPillarsForAlgorithm } from '../../data/sixPillarLearningMap';
 
 const ArchitectureVisualizer = withStudioBoundary(ArchitectureVisualizerBase, {
   studioName: 'Interactive Architecture Visualizer',
@@ -168,6 +170,7 @@ export function AlgorithmsStudio({
     Record<string, { results: TestCaseRunResult[]; compileError?: string; allPassed: boolean }>
   >({});
   const detailSectionRef = useRef<HTMLElement | null>(null);
+  const visualStageRef = useRef<HTMLDivElement | null>(null);
 
   const coreCount = useMemo(
     () => ALGORITHMS_CATALOG.filter((a) => CORE_ALGORITHM_CATEGORIES.includes(a.category)).length,
@@ -586,6 +589,34 @@ export function AlgorithmsStudio({
         />
       )}
 
+      {studioMode === 'studio' && (
+        <SixPillarLearningBar
+          map={getSixPillarsForAlgorithm(algorithm.id)}
+          context="algorithm"
+          onOpenExplain={() => {
+            setDetailTab('mental');
+            detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          onOpenUnderstand={() => {
+            setDetailTab('code');
+            detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          onOpenVisualize={() => {
+            setIsPlaying(false);
+            setFrameIndex(0);
+            visualStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }}
+          onOpenAnimate={() => {
+            visualStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setIsPlaying(true);
+          }}
+          onOpenSimulate={() => {
+            setDetailTab('practice');
+            detailSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+        />
+      )}
+
       {studioMode === 'master-73' ? (
         <Master73RoadmapView
           implementedIds={implementedIds}
@@ -864,7 +895,7 @@ export function AlgorithmsStudio({
           />
 
           {/* Animated Visualizer Stage */}
-          <div className="py-1">
+          <div ref={visualStageRef} className="py-1">
             <AlgorithmVisualStage algorithm={algorithm} frame={currentFrame} />
           </div>
 

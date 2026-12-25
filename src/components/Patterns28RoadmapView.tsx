@@ -40,6 +40,8 @@ import {
   findGuideProblemByTitle,
   getGuideTopicForPattern28,
 } from '../data/seniorGuideCrossLinks';
+import { SixPillarLearningBar } from './shared/SixPillarLearningBar';
+import { getSixPillarsForPattern28 } from '../data/sixPillarLearningMap';
 
 interface SolverHandoffProblem {
   id: string;
@@ -635,6 +637,12 @@ export const Patterns28RoadmapView: React.FC<Patterns28RoadmapViewProps> = ({
                 />
               ) : null;
             })()}
+
+            <SixPillarLearningBar
+              map={getSixPillarsForPattern28(activePattern.id)}
+              context="pattern28"
+              onOpenUnderstand={() => openTemplateForPattern(activePattern.id)}
+            />
 
             {/* Inline Line-by-Line Code, Dry-Run & Karumanchi Proof Drawer */}
             {activeLineByLineBlueprint && (

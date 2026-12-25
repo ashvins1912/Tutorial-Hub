@@ -1449,7 +1449,35 @@ def search(head, max_lvl, target):
     linkedTopics: ['Arrays & Prefix Sum'],
     linkedProblemSlugs: ['contains-duplicate'],
     templates: {
-      python: `# Redis uses p=14 (m=16,384 6-bit registers = 12 KB) for 0.81% standard error!
+      python: `import math
+
+def hll_estimate(items, p: int = 4) -> int:
+    m = 1 << p
+    regs = [0] * m
+    def fnv32(s: str) -> int:
+        h = 2166136261
+        for ch in s:
+            h ^= ord(ch)
+            h = (h * 16777619) & 0xFFFFFFFF
+        h ^= h >> 16
+        h = (h * 0x85EBCA6B) & 0xFFFFFFFF
+        h ^= h >> 13
+        h = (h * 0xC2B2AE35) & 0xFFFFFFFF
+        return (h ^ (h >> 16)) & 0xFFFFFFFF
+    for raw in items:
+        h = fnv32(str(raw))
+        bucket = h >> (32 - p)
+        w = (h << p) & 0xFFFFFFFF
+        rho = (32 - p + 1) if w == 0 else (32 - w.bit_length() + 1)
+        if rho > regs[bucket]:
+            regs[bucket] = rho
+    alpha = 0.673 if m == 16 else 0.697 if m == 32 else 0.709 if m == 64 else 0.7213 / (1 + 1.079 / m)
+    est = alpha * m * m / sum(2.0 ** -r for r in regs)
+    zeros = regs.count(0)
+    if est <= 2.5 * m and zeros > 0:
+        est = m * math.log(m / zeros)  # LinearCounting small-range correction
+    return round(est)
+
 def hll_merge(reg_a: list[int], reg_b: list[int]) -> list[int]:
     return [max(a, b) for a, b in zip(reg_a, reg_b)]`,
       js: `function hyperLogLogEstimate(items, p = 4) {
@@ -1461,6 +1489,11 @@ def hll_merge(reg_a: list[int], reg_b: list[int]) -> list[int]:
       h ^= str.charCodeAt(i);
       h = Math.imul(h, 16777619) >>> 0;
     }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
     return h >>> 0;
   };
   for (const raw of items) {
@@ -1477,7 +1510,39 @@ def hll_merge(reg_a: list[int], reg_b: list[int]) -> list[int]:
   if (est <= 2.5 * m && zeros > 0) est = m * Math.log(m / zeros); // LinearCounting small-range correction
   return Math.round(est);
 }`,
-      java: `// Union across shards: merged[j] = Math.max(hllA[j], hllB[j]) in O(m) with zero raw data!`,
+      java: `class HyperLogLog {
+    private final int p, m;
+    private final int[] regs;
+
+    HyperLogLog(int p) {
+        this.p = p; this.m = 1 << p; this.regs = new int[m];
+    }
+    private int fnv32(String s) {
+        int h = 0x811c9dc5;
+        for (int i = 0; i < s.length(); i++) {
+            h ^= s.charAt(i); h *= 0x01000193;
+        }
+        h ^= h >>> 16; h *= 0x85ebca6b;
+        h ^= h >>> 13; h *= 0xc2b2ae35;
+        return h ^ (h >>> 16);
+    }
+    void add(String item) {
+        int h = fnv32(item), bucket = h >>> (32 - p), w = h << p;
+        int rho = (w == 0) ? (32 - p + 1) : (Integer.numberOfLeadingZeros(w) + 1);
+        if (rho > regs[bucket]) regs[bucket] = rho;
+    }
+    long estimate() {
+        double alpha = m == 16 ? 0.673 : m == 32 ? 0.697 : m == 64 ? 0.709 : 0.7213 / (1 + 1.079 / m);
+        double sum = 0; int zeros = 0;
+        for (int r : regs) { sum += Math.pow(2.0, -r); if (r == 0) zeros++; }
+        double est = alpha * m * m / sum;
+        if (est <= 2.5 * m && zeros > 0) est = m * Math.log((double) m / zeros);
+        return Math.round(est);
+    }
+    void merge(HyperLogLog other) {
+        for (int i = 0; i < m; i++) regs[i] = Math.max(regs[i], other.regs[i]);
+    }
+}`,
     },
     frames: [
       {
@@ -1651,9 +1716,47 @@ class LRUCache:
     linkedTopics: ['Arrays & Prefix Sum'],
     linkedProblemSlugs: ['binary-search-classic', 'merge-intervals'],
     templates: {
-      python: `# Compute buddy address in O(1) using bitwise XOR!
-def buddy_address(addr: int, block_size: int) -> int:
-    return addr ^ block_size`,
+      python: `class BuddyAllocator:
+    def __init__(self, total_size: int):
+        self.total = total_size
+        self.free = {}
+        s = 1
+        while s <= total_size:
+            self.free[s] = []
+            s *= 2
+        self.free[total_size].append(0)
+        self.allocs = {}
+
+    def alloc(self, req_id: str, req_bytes: int) -> int:
+        need = 1
+        while need < req_bytes:
+            need *= 2
+        cur = need
+        while cur <= self.total and not self.free[cur]:
+            cur *= 2
+        if cur > self.total:
+            return -1
+        addr = self.free[cur].pop(0)
+        while cur > need:
+            cur //= 2
+            self.free[cur].append(addr + cur)
+            self.free[cur].sort()
+        self.allocs[req_id] = (addr, need)
+        return addr
+
+    def free_block(self, req_id: str) -> None:
+        if req_id not in self.allocs:
+            return
+        addr, size = self.allocs.pop(req_id)
+        while size < self.total:
+            buddy = addr ^ size
+            if buddy not in self.free[size]:
+                break
+            self.free[size].remove(buddy)
+            addr = min(addr, buddy)
+            size *= 2
+        self.free[size].append(addr)
+        self.free[size].sort()`,
       js: `function buddyAllocateAndFree(totalSize, ops) {
   // freeLists: map from blockSize -> sorted array of start addresses
   const free = new Map();
@@ -1694,7 +1797,49 @@ def buddy_address(addr: int, block_size: int) -> int:
   }
   return out;
 }`,
-      java: `// buddyAddr = addr ^ blockSize works in O(1) because blocks are power-of-2 aligned!`,
+      java: `class BuddyAllocator {
+    private final int total;
+    private final Map<Integer, TreeSet<Integer>> free = new HashMap<>();
+    private final Map<String, int[]> allocs = new HashMap<>();
+
+    BuddyAllocator(int totalSize) {
+        this.total = totalSize;
+        for (int s = 1; s <= totalSize; s *= 2) {
+            free.put(s, new TreeSet<>());
+        }
+        free.get(totalSize).add(0);
+    }
+
+    int alloc(String reqId, int reqBytes) {
+        int need = 1;
+        while (need < reqBytes) need *= 2;
+        int cur = need;
+        while (cur <= total && free.get(cur).isEmpty()) cur *= 2;
+        if (cur > total) return -1;
+        int addr = free.get(cur).pollFirst();
+        while (cur > need) {
+            cur /= 2;
+            free.get(cur).add(addr + cur);
+        }
+        allocs.put(reqId, new int[]{addr, need});
+        return addr;
+    }
+
+    void freeBlock(String reqId) {
+        int[] block = allocs.remove(reqId);
+        if (block == null) return;
+        int addr = block[0];
+        int size = block[1];
+        while (size < total) {
+            int buddy = addr ^ size;
+            TreeSet<Integer> list = free.get(size);
+            if (!list.remove(buddy)) break;
+            addr = Math.min(addr, buddy);
+            size *= 2;
+        }
+        free.get(size).add(addr);
+    }
+}`,
     },
     frames: [
       {

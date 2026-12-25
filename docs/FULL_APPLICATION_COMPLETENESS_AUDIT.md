@@ -79,3 +79,31 @@ All four backlog waves and all five MIT 6.851 reference topics are now implement
    - `range-tree-2d` — inspired by `6851-2021/range-trees-visualization` (2D Orthogonal Range Tree + fractional cascading upgrade)
 
 **Remaining explicit non-goals:** Secondary unassessed studios keep `verificationStatus: not_assessed` in `docs/learning-content-quality-audit.json`; `Insert Delete GetRandom O(1)` stays intentionally skipped in `content/verified/` because `getRandom` is non-deterministic.
+
+---
+
+## 5. Six-Pillar Pedagogical Consistency Audit & Improvements
+
+Every core DSA learning item was audited against the six learning pillars (**Explain**, **Understand**, **Visualize**, **Animate**, **Simulate / Playground**, and **Curriculum · 28 Patterns** linkage):
+
+| Surface / Dataset | Count | Explain | Understand | Visualize | Animate | Simulate / Lab | Curriculum · 28-Pattern Link |
+| --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Curriculum Topics (`CURRICULUM_TOPICS`) | 22 | 22/22 (`mentalModelSteps`, `eli5Analogy`) | 22/22 (`whenToUse`/`whenNotToUse`, `coreInvariant`, `commonBugsAndTraps`) | 22/22 (`visualizer`, DFD diagram) | 22/22 (dry-run stepper + Visualizer tab) | 22/22 (`problemLadder`, brute/optimal code) | **22/22** via [`sixPillarLearningMap.ts`](../src/data/sixPillarLearningMap.ts) & [`SixPillarLearningBar.tsx`](../src/components/shared/SixPillarLearningBar.tsx) |
+| 28-Pattern Roadmap (`DSA28_PATTERNS` + `DSA28_TRICKY_TEMPLATES`) | 28 | 28/28 (`summary`, `mentalModel`, `triggerSignals`) | **28/28** Python/TS/Java templates (**expanded `16 → 28`**) | 28/28 (linked visual stage) | 28/28 (linked 3+ frame algo animation) | 28/28 (linked interactive JS lab) | **28/28** linked to Curriculum & Algo Lab |
+| Algorithms Catalog (`ALGORITHMS_CATALOG`) | 113 | 113/113 (`ALGORITHM_TUTOR_GUIDES`, `coreIdea`) | 113/113 JS + 113/113 Python runnable (`0` stubs; **57 condensed Java stubs remain**) | 113/113 visual payloads | 113/113 (`3+` frames each) | 113/113 (`ALL_PRACTICE_CHALLENGES`) | **113/113** linked to Curriculum & 28 Patterns |
+| Complete DSA Course (`DSA_COMPLETE_LESSONS`) | 23 | 23/23 (`mentalModel`, `keyTerms`) | 23/23 (`concepts`, `recognition`, `method`) | 23/23 (`workedExample`) | 23/23 (`traceExercises`) | 23/23 (`codeExamples`, `assessment`) | Cross-linked from Curriculum Chapters |
+
+### Concrete Improvements Landed in This Wave
+1. **Completed 28/28 Pattern Code Templates (`src/data/dsa28PatternTemplates.ts`):** Added complete **Python, TypeScript, and Java** templates (with `whenToUse`, `keyInvariant`, `complexity`, and `commonPitfalls`) for the 12 core patterns that previously lacked templates (`#1`, `#3`, `#4`, `#5`, `#7`, `#8`, `#9`, `#10`, `#11`, `#17`, `#20`, `#21`). Existing `hasTrickyTemplate` badges stay intact to distinguish tricky vs. core patterns.
+2. **Eliminated ALL remaining Python stubs & upgraded matching Java implementations:**
+   - `hyperloglog` ([`src/data/algorithmsMasterAdvancedPack.ts`](../src/data/algorithmsMasterAdvancedPack.ts)): Full Python (`hll_estimate` + `hll_merge`) and Java (`class HyperLogLog`) implementations, plus added the Murmur3 `fmix32` avalanche finalizer across Python, JS, and Java so all three match `solutionCode` (`403` estimate on `u0..u499` at `p=6` across all three languages).
+   - `buddy-memory-allocator` ([`src/data/algorithmsMasterAdvancedPack.ts`](../src/data/algorithmsMasterAdvancedPack.ts)): Full Python (`class BuddyAllocator`) and Java (`class BuddyAllocator` with `TreeSet` free lists and XOR buddy coalescing) implementations.
+   - `raft-paxos-consensus` ([`src/data/algorithmsMasterSystemsPack.ts`](../src/data/algorithmsMasterSystemsPack.ts)): Full Python (`raft_elect_and_commit`) and Java (`class RaftNode`) implementations.
+3. **Unified 6-Pillar Navigation Bar across all 3 core DSA studios:**
+   - Created [`src/data/sixPillarLearningMap.ts`](../src/data/sixPillarLearningMap.ts) (canonical bidirectional map covering all `22` Curriculum topics, `28` Patterns, and `113` Algorithms; `0` invalid/missing links) and registered it in [`docs/learning-surface-registry.json`](learning-surface-registry.json).
+   - Created [`src/components/shared/SixPillarLearningBar.tsx`](../src/components/shared/SixPillarLearningBar.tsx) and mounted it in [`TheoryMentalModelPane.tsx`](../src/features/topics/components/TheoryMentalModelPane.tsx), [`Patterns28RoadmapView.tsx`](../src/components/Patterns28RoadmapView.tsx), and [`AlgorithmsStudio.tsx`](../src/components/algorithms/AlgorithmsStudio.tsx) with direct 1-click actions for Explain, Understand, Visualize, Animate, Simulate, and Pattern/Curriculum switching.
+
+### Honest Remaining Backlog
+- **`57 / 113` specialist/systems Java catalog templates** in `ALGORITHMS_CATALOG` remain condensed (`<= 3` non-empty reference lines; **JS is `0` stubs, Python is `0` stubs**). They remain an explicit future wave to expand to full standalone Java classes while preserving passing parity with Python/JS.
+- Secondary unassessed studios keep `verificationStatus: not_assessed` in [`docs/learning-content-quality-audit.json`](learning-content-quality-audit.json).
+

@@ -627,9 +627,29 @@ def consistent_route(ring_hashes: list[int], ring_nodes: list[str], key_hash: in
     linkedTopics: ['Graphs & Topo Sort'],
     linkedProblemSlugs: ['network-delay-time', 'course-schedule-ii'],
     templates: {
-      python: `# Raft Leader Election Vote Grant Rule:
-# Grant vote iff: candidate.term >= currentTerm AND (votedFor is None or == candidate)
-#                 AND candidate's log is at least as up-to-date as voter's log!`,
+      python: `def raft_elect_and_commit(nodes, candidate_id: str, term: int, new_entry: str):
+    majority = len(nodes) // 2 + 1
+    cand = next((n for n in nodes if n["id"] == candidate_id), None)
+    if cand is None:
+        return {"elected": False, "votes": 0, "committed_index": -1}
+    votes = 0
+    for peer in nodes:
+        up_to_date = (
+            cand["last_log_term"] > peer["last_log_term"]
+            or (cand["last_log_term"] == peer["last_log_term"]
+                and cand["last_log_index"] >= peer["last_log_index"])
+        )
+        if term > peer["term"] and up_to_date:
+            votes += 1
+    if votes < majority:
+        return {"elected": False, "votes": votes, "committed_index": -1}
+    acks = sum(1 for n in nodes if n.get("alive", True))
+    committed = acks >= majority
+    next_idx = cand["last_log_index"] + 1
+    return {
+        "elected": True, "votes": votes, "committed": committed,
+        "committed_index": next_idx if committed else -1, "entry": new_entry,
+    }`,
       js: `function raftElectAndCommit(nodes, candidateId, term, newEntry) {
   // nodes: { id, term, lastLogTerm, lastLogIndex, log }[]
   const majority = Math.floor(nodes.length / 2) + 1;
@@ -649,7 +669,25 @@ def consistent_route(ring_hashes: list[int], ring_nodes: list[str], key_hash: in
   const committed = acks >= majority;
   return { elected: true, votes, committed, committedIndex: committed ? nextIdx : -1, entry: newEntry };
 }`,
-      java: `// Paxos Phase 1 (Prepare/Promise) == Raft Leader Election; Phase 2 (Accept/Accepted) == AppendEntries!`,
+      java: `class RaftNode {
+    final String id; int term, lastLogTerm, lastLogIndex; boolean alive = true;
+    RaftNode(String id, int term, int lastLogTerm, int lastLogIndex, boolean alive) {
+        this.id = id; this.term = term; this.lastLogTerm = lastLogTerm;
+        this.lastLogIndex = lastLogIndex; this.alive = alive;
+    }
+    static boolean isUpToDate(RaftNode cand, RaftNode peer) {
+        return cand.lastLogTerm > peer.lastLogTerm ||
+            (cand.lastLogTerm == peer.lastLogTerm && cand.lastLogIndex >= peer.lastLogIndex);
+    }
+    static int tryElectAndCommit(List<RaftNode> nodes, RaftNode cand, int term) {
+        int majority = nodes.size() / 2 + 1, votes = 0, alive = 0;
+        for (RaftNode p : nodes) {
+            if (term > p.term && isUpToDate(cand, p)) votes++;
+            if (p.alive) alive++;
+        }
+        return (votes >= majority && alive >= majority) ? cand.lastLogIndex + 1 : -1;
+    }
+}`,
     },
     frames: [
       {

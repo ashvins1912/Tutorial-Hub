@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "baseline": {
     "registrySurfaceCount": 27,
-    "contentSourcePathCount": 416,
+    "contentSourcePathCount": 417,
     "testSourcePathCount": 51,
-    "allRegisteredPathCount": 467
+    "allRegisteredPathCount": 468
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -3682,6 +3682,20 @@
       ]
     },
     {
+      "path": "src/data/sixPillarLearningMap.ts",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "data"
+      ],
+      "surfaceIds": [
+        "workspace"
+      ]
+    },
+    {
       "path": "src/data/springAi2AdvancedDepthData.ts",
       "reviewStatus": "not_reviewed",
       "learnerUnitCount": null,
@@ -7322,9 +7336,9 @@
     }
   ],
   "counts": {
-    "registeredContentPathCount": 416,
+    "registeredContentPathCount": 417,
     "testPathCount": 51,
-    "allPathCount": 467,
+    "allPathCount": 468,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

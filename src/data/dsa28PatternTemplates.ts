@@ -1419,4 +1419,685 @@ public boolean canPartition(int[] nums) {
 }`,
     },
   },
+  {
+    patternId: 'hashmap-hashset-lookup',
+    patternNumber: 1,
+    title: 'HashMap / HashSet Lookup',
+    subtitle: 'Trade O(n) space to collapse nested complement/membership scans into O(1) expected lookups',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use when asked for pairs matching a target sum, duplicates, first unique item, frequency counts, or canonical grouping keys (e.g., anagrams) on unsorted input.',
+    keyInvariant:
+      'Invariant: before processing nums[i], the map holds every prior element nums[0..i-1] mapped to its latest index or frequency — query BEFORE inserting so an element never matches itself.',
+    complexity: 'Time O(n) expected · Space O(n)',
+    commonPitfalls: [
+      'Inserting nums[i] into the map before checking target - nums[i] wrongly pairs an element with itself when target == 2 * nums[i].',
+      'Watch 32-bit overflow when computing complement = target - nums[i] (use long in Java).',
+      'Mutating a key object (e.g., list) after hashing corrupts bucket lookup — always use immutable keys (tuple/string).',
+    ],
+    code: {
+      python: `def two_sum_indices(nums: list[int], target: int) -> list[int]:
+    seen: dict[int, int] = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i
+    return []`,
+      typescript: `export function twoSumIndices(nums: number[], target: number): number[] {
+  const seen = new Map<number, number>();
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) {
+      return [seen.get(need)!, i];
+    }
+    seen.set(nums[i], i);
+  }
+  return [];
+}`,
+      java: `public int[] twoSumIndices(int[] nums, int target) {
+    Map<Long, Integer> seen = new HashMap<>();
+    for (int i = 0; i < nums.length; i++) {
+        long need = (long) target - nums[i];
+        if (seen.containsKey(need)) {
+            return new int[]{seen.get(need), i};
+        }
+        seen.put((long) nums[i], i);
+    }
+    return new int[0];
+}`,
+    },
+  },
+  {
+    patternId: 'two-pointers-opposite-ends',
+    patternNumber: 3,
+    title: 'Two Pointers (Opposite Ends)',
+    subtitle: 'Shrink a sorted or wall-bounded interval inward by discarding the provably dominated endpoint',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for sorted pair/triplet sums, palindromes, or maximum-area container problems where moving the weaker side strictly eliminates all worse candidates.',
+    keyInvariant:
+      'Invariant: no discarded pair involving the abandoned endpoint can improve upon the best valid answer found so far.',
+    complexity: 'Time O(n) · Space O(1)',
+    commonPitfalls: [
+      'Using opposite-end pointers on an unsorted array without preserving original indices breaks pair-sum correctness.',
+      'For Container With Most Water, always advance the shorter wall — advancing the taller wall can only shrink width without raising height.',
+      'Pair l < r (not l <= r) for distinct element pairs so the middle element is never paired with itself.',
+    ],
+    code: {
+      python: `def max_area(heights: list[int]) -> int:
+    l, r = 0, len(heights) - 1
+    best = 0
+    while l < r:
+        area = min(heights[l], heights[r]) * (r - l)
+        if area > best:
+            best = area
+        if heights[l] < heights[r]:
+            l += 1
+        else:
+            r -= 1
+    return best`,
+      typescript: `export function maxArea(heights: number[]): number {
+  let l = 0;
+  let r = heights.length - 1;
+  let best = 0;
+  while (l < r) {
+    const area = Math.min(heights[l], heights[r]) * (r - l);
+    if (area > best) best = area;
+    if (heights[l] < heights[r]) l++;
+    else r--;
+  }
+  return best;
+}`,
+      java: `public int maxArea(int[] heights) {
+    int l = 0, r = heights.length - 1, best = 0;
+    while (l < r) {
+        int area = Math.min(heights[l], heights[r]) * (r - l);
+        best = Math.max(best, area);
+        if (heights[l] < heights[r]) l++;
+        else r--;
+    }
+    return best;
+}`,
+    },
+  },
+  {
+    patternId: 'two-pointers-same-direction',
+    patternNumber: 4,
+    title: 'Two Pointers (Same Direction / Dutch National Flag)',
+    subtitle: 'Partition or compact arrays in-place in one pass using read/write or 3-way boundaries',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for in-place deduplication, moving zeroes, or sorting arrays containing exactly 3 distinct categories (0s, 1s, 2s) in O(1) extra memory.',
+    keyInvariant:
+      'Invariant (3-way): [0..lo-1] are all 0s, [lo..mid-1] are all 1s, [mid..hi] are unknown, and [hi+1..n-1] are all 2s.',
+    complexity: 'Time O(n) · Space O(1)',
+    commonPitfalls: [
+      'When swapping nums[mid] == 2 with nums[hi], do NOT increment mid — the swapped-in value from hi has not been inspected yet!',
+      'Loop condition must be mid <= hi (inclusive), otherwise the final element at hi goes unclassified.',
+    ],
+    code: {
+      python: `def sort_colors(nums: list[int]) -> None:
+    lo = mid = 0
+    hi = len(nums) - 1
+    while mid <= hi:
+        if nums[mid] == 0:
+            nums[lo], nums[mid] = nums[mid], nums[lo]
+            lo += 1
+            mid += 1
+        elif nums[mid] == 2:
+            nums[mid], nums[hi] = nums[hi], nums[mid]
+            hi -= 1
+        else:
+            mid += 1`,
+      typescript: `export function sortColors(nums: number[]): void {
+  let lo = 0, mid = 0, hi = nums.length - 1;
+  while (mid <= hi) {
+    if (nums[mid] === 0) {
+      [nums[lo], nums[mid]] = [nums[mid], nums[lo]];
+      lo++; mid++;
+    } else if (nums[mid] === 2) {
+      [nums[mid], nums[hi]] = [nums[hi], nums[mid]];
+      hi--;
+    } else {
+      mid++;
+    }
+  }
+}`,
+      java: `public void sortColors(int[] nums) {
+    int lo = 0, mid = 0, hi = nums.length - 1;
+    while (mid <= hi) {
+        if (nums[mid] == 0) {
+            int t = nums[lo]; nums[lo++] = nums[mid]; nums[mid++] = t;
+        } else if (nums[mid] == 2) {
+            int t = nums[mid]; nums[mid] = nums[hi]; nums[hi--] = t;
+        } else {
+            mid++;
+        }
+    }
+}`,
+    },
+  },
+  {
+    patternId: 'fixed-sliding-window',
+    patternNumber: 5,
+    title: 'Fixed Sliding Window',
+    subtitle: 'Slide a constant-size window across an array by adding the incoming element and subtracting the outgoing one',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use when the problem specifies an exact contiguous window length k (maximum sum/average of size k, anagram match of length len(p)).',
+    keyInvariant:
+      'Invariant: after index i >= k - 1, windowSum equals the exact sum of nums[i - k + 1 .. i].',
+    complexity: 'Time O(n) · Space O(1)',
+    commonPitfalls: [
+      'Guard against k <= 0 or k > len(nums) before indexing the initial window.',
+      'Use long/64-bit accumulators in Java if element sums can exceed 32-bit signed integer limits.',
+    ],
+    code: {
+      python: `def max_average_subarray(nums: list[int], k: int) -> float:
+    win = sum(nums[:k])
+    best = win
+    for i in range(k, len(nums)):
+        win += nums[i] - nums[i - k]
+        if win > best:
+            best = win
+    return best / k`,
+      typescript: `export function maxAverageSubarray(nums: number[], k: number): number {
+  let win = 0;
+  for (let i = 0; i < k; i++) win += nums[i];
+  let best = win;
+  for (let i = k; i < nums.length; i++) {
+    win += nums[i] - nums[i - k];
+    if (win > best) best = win;
+  }
+  return best / k;
+}`,
+      java: `public double maxAverageSubarray(int[] nums, int k) {
+    long win = 0;
+    for (int i = 0; i < k; i++) win += nums[i];
+    long best = win;
+    for (int i = k; i < nums.length; i++) {
+        win += nums[i] - nums[i - k];
+        if (win > best) best = win;
+    }
+    return (double) best / k;
+}`,
+    },
+  },
+  {
+    patternId: 'kadanes-algorithm',
+    patternNumber: 7,
+    title: "Kadane's Algorithm",
+    subtitle: 'Decide at every element whether to extend the running subarray or restart fresh from nums[i]',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for maximum contiguous subarray sum (positive and negative numbers allowed) or maximum circular subarray (total - minSubarray).',
+    keyInvariant:
+      'Invariant: cur is the maximum sum of any non-empty subarray ending strictly at index i; best tracks max(cur) across 0..i.',
+    complexity: 'Time O(n) · Space O(1)',
+    commonPitfalls: [
+      'Initializing best = 0 breaks all-negative arrays like [-3, -1, -5] (must return -1, not 0). Always seed cur = best = nums[0].',
+      'For Maximum Product Subarray, track both curMin and curMax because a negative flips signs.',
+    ],
+    code: {
+      python: `def max_subarray(nums: list[int]) -> int:
+    cur = best = nums[0]
+    for x in nums[1:]:
+        cur = max(x, cur + x)
+        if cur > best:
+            best = cur
+    return best`,
+      typescript: `export function maxSubarray(nums: number[]): number {
+  let cur = nums[0];
+  let best = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    cur = Math.max(nums[i], cur + nums[i]);
+    if (cur > best) best = cur;
+  }
+  return best;
+}`,
+      java: `public int maxSubarray(int[] nums) {
+    int cur = nums[0], best = nums[0];
+    for (int i = 1; i < nums.length; i++) {
+        cur = Math.max(nums[i], cur + nums[i]);
+        best = Math.max(best, cur);
+    }
+    return best;
+}`,
+    },
+  },
+  {
+    patternId: 'cyclic-sort',
+    patternNumber: 8,
+    title: 'Cyclic Sort',
+    subtitle: 'Place each in-range value v directly at index v - 1 so mismatches expose missing or duplicate numbers',
+    frictionLevel: 'Interview Trap',
+    whenToUse:
+      'Use when values belong to range 1..n (or 0..n) and O(1) extra space is required to find missing positives, duplicates, or corrupted pairs.',
+    keyInvariant:
+      'Invariant: every swap puts at least one value into its permanent home index (nums[v - 1] == v), guaranteeing at most n total swaps.',
+    complexity: 'Time O(n) · Space O(1) auxiliary (mutates input)',
+    commonPitfalls: [
+      'Checking nums[i] != i + 1 instead of nums[v - 1] != v causes an infinite swap loop when duplicates exist.',
+      'Always verify 1 <= v <= n before indexing nums[v - 1] to avoid out-of-bounds crashes.',
+      'Inform the interviewer that cyclic sort mutates the input array in-place.',
+    ],
+    code: {
+      python: `def first_missing_positive(nums: list[int]) -> int:
+    n = len(nums)
+    i = 0
+    while i < n:
+        v = nums[i]
+        if 1 <= v <= n and nums[v - 1] != v:
+            nums[i], nums[v - 1] = nums[v - 1], nums[i]
+        else:
+            i += 1
+    for i, x in enumerate(nums):
+        if x != i + 1:
+            return i + 1
+    return n + 1`,
+      typescript: `export function firstMissingPositive(nums: number[]): number {
+  const n = nums.length;
+  let i = 0;
+  while (i < n) {
+    const v = nums[i];
+    if (v >= 1 && v <= n && nums[v - 1] !== v) {
+      [nums[i], nums[v - 1]] = [nums[v - 1], nums[i]];
+    } else {
+      i++;
+    }
+  }
+  for (let idx = 0; idx < n; idx++) {
+    if (nums[idx] !== idx + 1) return idx + 1;
+  }
+  return n + 1;
+}`,
+      java: `public int firstMissingPositive(int[] nums) {
+    int n = nums.length, i = 0;
+    while (i < n) {
+        int v = nums[i];
+        if (v >= 1 && v <= n && nums[v - 1] != v) {
+            int t = nums[i]; nums[i] = nums[v - 1]; nums[v - 1] = t;
+        } else {
+            i++;
+        }
+    }
+    for (int idx = 0; idx < n; idx++) {
+        if (nums[idx] != idx + 1) return idx + 1;
+    }
+    return n + 1;
+}`,
+    },
+  },
+  {
+    patternId: 'merge-intervals',
+    patternNumber: 9,
+    title: 'Merge Intervals',
+    subtitle: 'Sort intervals by start time and coalesce overlapping spans into the last emitted interval',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for calendar conflicts, overlapping meetings, inserting an interval, or computing total covered length on a timeline.',
+    keyInvariant:
+      'Invariant: all intervals in out[] are mutually disjoint and sorted ascending by start and end.',
+    complexity: 'Time O(n log n) · Space O(n) output',
+    commonPitfalls: [
+      'Writing out[-1][1] = c[1] instead of max(out[-1][1], c[1]) shrinks the merged span when one interval sits fully inside another (e.g., [1, 10] and [2, 4]).',
+      'Clarify whether touching endpoints like [1, 4] and [4, 5] count as overlapping (<= vs <).',
+    ],
+    code: {
+      python: `def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
+    if not intervals:
+        return []
+    iv = sorted(intervals, key=lambda x: x[0])
+    out = [iv[0][:]]
+    for s, e in iv[1:]:
+        if s <= out[-1][1]:
+            if e > out[-1][1]:
+                out[-1][1] = e
+        else:
+            out.append([s, e])
+    return out`,
+      typescript: `export function mergeIntervals(intervals: number[][]): number[][] {
+  if (!intervals.length) return [];
+  const iv = [...intervals].sort((a, b) => a[0] - b[0]);
+  const out: number[][] = [[iv[0][0], iv[0][1]]];
+  for (let i = 1; i < iv.length; i++) {
+    const [s, e] = iv[i];
+    const last = out[out.length - 1];
+    if (s <= last[1]) last[1] = Math.max(last[1], e);
+    else out.push([s, e]);
+  }
+  return out;
+}`,
+      java: `public int[][] mergeIntervals(int[][] intervals) {
+    if (intervals.length == 0) return new int[0][0];
+    int[][] iv = intervals.clone();
+    Arrays.sort(iv, (a, b) -> Integer.compare(a[0], b[0]));
+    List<int[]> out = new ArrayList<>();
+    out.add(iv[0].clone());
+    for (int i = 1; i < iv.length; i++) {
+        int[] last = out.get(out.size() - 1);
+        if (iv[i][0] <= last[1]) last[1] = Math.max(last[1], iv[i][1]);
+        else out.add(iv[i].clone());
+    }
+    return out.toArray(new int[0][]);
+}`,
+    },
+  },
+  {
+    patternId: 'matrix-traversal-simulation',
+    patternNumber: 10,
+    title: 'Matrix Traversal & Simulation',
+    subtitle: 'Walk 2D grids cleanly using shrinking boundaries (top/bottom/left/right) and direction vectors',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for spiral order, rotating a matrix in-place, diagonal traversal, or deterministic board simulations.',
+    keyInvariant:
+      'Invariant: after each layer pass, every cell outside [top..bottom] × [left..right] has been emitted exactly once.',
+    complexity: 'Time O(m · n) · Space O(1) auxiliary',
+    commonPitfalls: [
+      'For non-square matrices, always check top <= bottom before sweeping left and left <= right before sweeping up to avoid duplicate single-row/column elements.',
+    ],
+    code: {
+      python: `def spiral_order(matrix: list[list[int]]) -> list[int]:
+    if not matrix or not matrix[0]:
+        return []
+    top, bot = 0, len(matrix) - 1
+    left, right = 0, len(matrix[0]) - 1
+    out = []
+    while top <= bot and left <= right:
+        for c in range(left, right + 1): out.append(matrix[top][c])
+        top += 1
+        for r in range(top, bot + 1): out.append(matrix[r][right])
+        right -= 1
+        if top <= bot:
+            for c in range(right, left - 1, -1): out.append(matrix[bot][c])
+            bot -= 1
+        if left <= right:
+            for r in range(bot, top - 1, -1): out.append(matrix[r][left])
+            left += 1
+    return out`,
+      typescript: `export function spiralOrder(matrix: number[][]): number[] {
+  if (!matrix.length || !matrix[0].length) return [];
+  let top = 0, bot = matrix.length - 1, left = 0, right = matrix[0].length - 1;
+  const out: number[] = [];
+  while (top <= bot && left <= right) {
+    for (let c = left; c <= right; c++) out.push(matrix[top][c]);
+    top++;
+    for (let r = top; r <= bot; r++) out.push(matrix[r][right]);
+    right--;
+    if (top <= bot) {
+      for (let c = right; c >= left; c--) out.push(matrix[bot][c]);
+      bot--;
+    }
+    if (left <= right) {
+      for (let r = bot; r >= top; r--) out.push(matrix[r][left]);
+      left++;
+    }
+  }
+  return out;
+}`,
+      java: `public List<Integer> spiralOrder(int[][] matrix) {
+    List<Integer> out = new ArrayList<>();
+    if (matrix.length == 0 || matrix[0].length == 0) return out;
+    int top = 0, bot = matrix.length - 1, left = 0, right = matrix[0].length - 1;
+    while (top <= bot && left <= right) {
+        for (int c = left; c <= right; c++) out.add(matrix[top][c]);
+        top++;
+        for (int r = top; r <= bot; r++) out.add(matrix[r][right]);
+        right--;
+        if (top <= bot) {
+            for (int c = right; c >= left; c--) out.add(matrix[bot][c]);
+            bot--;
+        }
+        if (left <= right) {
+            for (int r = bot; r >= top; r--) out.add(matrix[r][left]);
+            left++;
+        }
+    }
+    return out;
+}`,
+    },
+  },
+  {
+    patternId: 'fast-slow-pointers',
+    patternNumber: 11,
+    title: "Fast & Slow Pointers (Floyd's Cycle)",
+    subtitle: 'Advance fast by 2 steps and slow by 1 to detect cycles, find cycle entry, or locate the midpoint in O(1) space',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for linked-list cycles (LC 141/142), duplicate number as a functional graph (LC 287), happy number, or finding the exact middle node.',
+    keyInvariant:
+      'Invariant: if a cycle exists of length C, fast closes the gap by 1 node per step and meets slow at distance k from cycle entry where distance(head, entry) ≡ C - k (mod C).',
+    complexity: 'Time O(n) · Space O(1)',
+    commonPitfalls: [
+      'Always check both fast != null && fast.next != null before advancing fast = fast.next.next.',
+      'To find the cycle ENTRY node (LC 142), reset a third pointer to head after collision and step both by 1 until they meet.',
+    ],
+    code: {
+      python: `def detect_cycle_entry(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            p = head
+            while p is not slow:
+                p = p.next
+                slow = slow.next
+            return p
+    return None`,
+      typescript: `export function detectCycleEntry<T extends { next: T | null }>(head: T | null): T | null {
+  let slow: T | null = head;
+  let fast: T | null = head;
+  while (fast && fast.next) {
+    slow = slow!.next;
+    fast = fast.next.next;
+    if (slow === fast) {
+      let p = head;
+      while (p !== slow) {
+        p = p!.next;
+        slow = slow!.next;
+      }
+      return p;
+    }
+  }
+  return null;
+}`,
+      java: `public ListNode detectCycleEntry(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) {
+            ListNode p = head;
+            while (p != slow) { p = p.next; slow = slow.next; }
+            return p;
+        }
+    }
+    return null;
+}`,
+    },
+  },
+  {
+    patternId: 'top-k-elements-heap',
+    patternNumber: 17,
+    title: 'Top K Elements (Bounded Heap)',
+    subtitle: 'Maintain a size-K Min-Heap for K largest (or Max-Heap for K smallest) in O(n log k)',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use when asked for the K largest/smallest/most-frequent/closest items when K << n or values arrive as a stream.',
+    keyInvariant:
+      'Invariant: the size-K min-heap always contains the K largest elements seen so far; its root is the K-th largest.',
+    complexity: 'Time O(n log k) · Space O(k)',
+    commonPitfalls: [
+      'Using a Max-Heap of size N wastes O(n log n) time and O(n) space — invert the heap polarity so the heap size stays bounded at K.',
+      'Java PriorityQueue is a Min-Heap by default; Python heapq is a Min-Heap by default.',
+    ],
+    code: {
+      python: `import heapq
+
+def kth_largest(nums: list[int], k: int) -> int:
+    heap: list[int] = []
+    for x in nums:
+        if len(heap) < k:
+            heapq.heappush(heap, x)
+        elif x > heap[0]:
+            heapq.heapreplace(heap, x)
+    return heap[0]`,
+      typescript: `export function kthLargest(nums: number[], k: number): number {
+  const heap: number[] = [];
+  const push = (x: number) => {
+    heap.push(x);
+    for (let i = heap.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (heap[p] <= heap[i]) break;
+      [heap[p], heap[i]] = [heap[i], heap[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) {
+        let s = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heap.length && heap[l] < heap[s]) s = l;
+        if (r < heap.length && heap[r] < heap[s]) s = r;
+        if (s === i) break;
+        [heap[i], heap[s]] = [heap[s], heap[i]];
+        i = s;
+      }
+    }
+    return top;
+  };
+  for (const x of nums) {
+    push(x);
+    if (heap.length > k) pop();
+  }
+  return heap[0];
+}`,
+      java: `public int kthLargest(int[] nums, int k) {
+    PriorityQueue<Integer> pq = new PriorityQueue<>(k + 1);
+    for (int x : nums) {
+        pq.offer(x);
+        if (pq.size() > k) pq.poll();
+    }
+    return pq.peek();
+}`,
+    },
+  },
+  {
+    patternId: 'tree-dfs',
+    patternNumber: 20,
+    title: 'Tree DFS (Post-Order Return & LCA)',
+    subtitle: 'Solve subproblems on left and right subtrees first, then combine answers on return',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for height, diameter, max path sum, balance check, or Lowest Common Ancestor (LCA) where a node answer depends on both child subtrees.',
+    keyInvariant:
+      'Invariant: lca(node, p, q) returns p or q if only one target lies in the subtree, their LCA if both lie in opposite children, or null if neither is present.',
+    complexity: 'Time O(n) · Space O(h) recursion stack',
+    commonPitfalls: [
+      'For max-path-sum or diameter, separate the global answer updated through the node (left + right + val) from the single-branch value returned to the parent.',
+      'Skewed trees of depth 10^5 can overflow recursion stacks — note iterative DFS as a production safeguard.',
+    ],
+    code: {
+      python: `def lowest_common_ancestor(root, p, q):
+    if root is None or root is p or root is q:
+        return root
+    left = lowest_common_ancestor(root.left, p, q)
+    right = lowest_common_ancestor(root.right, p, q)
+    if left and right:
+        return root
+    return left or right`,
+      typescript: `export function lowestCommonAncestor<T extends { left: T | null; right: T | null }>(
+  root: T | null,
+  p: T,
+  q: T
+): T | null {
+  if (!root || root === p || root === q) return root;
+  const left = lowestCommonAncestor(root.left, p, q);
+  const right = lowestCommonAncestor(root.right, p, q);
+  if (left && right) return root;
+  return left ?? right;
+}`,
+      java: `public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    if (root == null || root == p || root == q) return root;
+    TreeNode left = lowestCommonAncestor(root.left, p, q);
+    TreeNode right = lowestCommonAncestor(root.right, p, q);
+    if (left != null && right != null) return root;
+    return left != null ? left : right;
+}`,
+    },
+  },
+  {
+    patternId: 'tree-bfs',
+    patternNumber: 21,
+    title: 'Tree BFS (Level-Order Snapshot)',
+    subtitle: 'Freeze queue length at the start of each iteration to process one full tree depth level at a time',
+    frictionLevel: 'Core Engine',
+    whenToUse:
+      'Use for level-order traversal, zigzag order, right-side view, minimum depth, or level averages.',
+    keyInvariant:
+      'Invariant: before reading levelSize = queue.length, the queue contains every node at depth d in left-to-right order and zero nodes from depth d + 1.',
+    complexity: 'Time O(n) · Space O(w) max width (O(n) worst case)',
+    commonPitfalls: [
+      'Looping up to queue.length directly instead of snapshotting levelSize mixes nodes from two different depths.',
+      'Avoid Array.shift() inside hot loops in JS — use a head index pointer for true O(1) dequeue.',
+    ],
+    code: {
+      python: `from collections import deque
+
+def right_side_view(root) -> list[int]:
+    if not root:
+        return []
+    q = deque([root])
+    out = []
+    while q:
+        sz = len(q)
+        for i in range(sz):
+            node = q.popleft()
+            if i == sz - 1:
+                out.append(node.val)
+            if node.left: q.append(node.left)
+            if node.right: q.append(node.right)
+    return out`,
+      typescript: `export function rightSideView<T extends { val: number; left: T | null; right: T | null }>(
+  root: T | null
+): number[] {
+  if (!root) return [];
+  const q: T[] = [root];
+  let head = 0;
+  const out: number[] = [];
+  while (head < q.length) {
+    const end = q.length;
+    for (let i = head; i < end; i++) {
+      const node = q[i];
+      if (i === end - 1) out.push(node.val);
+      if (node.left) q.push(node.left);
+      if (node.right) q.push(node.right);
+    }
+    head = end;
+  }
+  return out;
+}`,
+      java: `public List<Integer> rightSideView(TreeNode root) {
+    List<Integer> out = new ArrayList<>();
+    if (root == null) return out;
+    Queue<TreeNode> q = new ArrayDeque<>();
+    q.offer(root);
+    while (!q.isEmpty()) {
+        int sz = q.size();
+        for (int i = 0; i < sz; i++) {
+            TreeNode node = q.poll();
+            if (i == sz - 1) out.add(node.val);
+            if (node.left != null) q.offer(node.left);
+            if (node.right != null) q.offer(node.right);
+        }
+    }
+    return out;
+}`,
+    },
+  },
 ];

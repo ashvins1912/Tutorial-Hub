@@ -871,6 +871,7 @@
       "dataSources": [
         "src/features/topics/data/curriculumIndex.ts",
         "src/data/dsaUnifiedChapterRegistry.ts",
+        "src/data/sixPillarLearningMap.ts",
         "src/data/teachingReferenceLenses.ts",
         "src/data/coreLinkedProblemsDeepDive.ts",
         "src/data/completeDsaRoadmap.ts",
