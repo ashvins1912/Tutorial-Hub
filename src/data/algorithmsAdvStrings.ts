@@ -47,7 +47,34 @@ export const ADV_STRING_ALGORITHMS: AlgorithmDefinition[] = [
   }
   return z;
 }`,
-      java: `if (i <= r) z[i] = Math.min(r - i + 1, z[i - l]);`,
+      java: `class ZAlgorithm {
+    static int[] buildZ(String s) {
+        int n = s.length();
+        int[] z = new int[n];
+        int l = 0, r = 0;
+        for (int i = 1; i < n; i++) {
+            if (i <= r) z[i] = Math.min(r - i + 1, z[i - l]);
+            while (i + z[i] < n && s.charAt(z[i]) == s.charAt(i + z[i])) z[i]++;
+            if (i + z[i] - 1 > r) {
+                l = i;
+                r = i + z[i] - 1;
+            }
+        }
+        return z;
+    }
+
+    static List<Integer> findMatches(String text, String pattern) {
+        List<Integer> hits = new ArrayList<>();
+        if (pattern.isEmpty()) return hits;
+        String combined = pattern + "\\0" + text;
+        int[] z = buildZ(combined);
+        int m = pattern.length();
+        for (int i = m + 1; i < z.length; i++) {
+            if (z[i] == m) hits.add(i - m - 1);
+        }
+        return hits;
+    }
+}`,
     },
     frames: [
       {
@@ -136,7 +163,33 @@ export const ADV_STRING_ALGORITHMS: AlgorithmDefinition[] = [
   }
   return best;
 }`,
-      java: `if (i < r) p[i] = Math.min(r - i, p[2 * c - i]);`,
+      java: `class ManachersAlgorithm {
+    static String longestPalindrome(String s) {
+        if (s.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder("^");
+        for (int i = 0; i < s.length(); i++) {
+            sb.append('#').append(s.charAt(i));
+        }
+        sb.append("#$");
+        char[] t = sb.toString().toCharArray();
+        int[] p = new int[t.length];
+        int center = 0, right = 0, bestLen = 0, bestCenter = 0;
+        for (int i = 1; i < t.length - 1; i++) {
+            if (i < right) p[i] = Math.min(right - i, p[2 * center - i]);
+            while (t[i + p[i] + 1] == t[i - p[i] - 1]) p[i]++;
+            if (i + p[i] > right) {
+                center = i;
+                right = i + p[i];
+            }
+            if (p[i] > bestLen) {
+                bestLen = p[i];
+                bestCenter = i;
+            }
+        }
+        int start = (bestCenter - bestLen) / 2;
+        return s.substring(start, start + bestLen);
+    }
+}`,
     },
     frames: [
       {
@@ -221,7 +274,58 @@ while q:
     q.push(v);
   }
 }`,
-      java: `out[v].addAll(out[fail[v]]); // Inherit suffix dictionary matches`,
+      java: `class AhoCorasick {
+    private final List<Map<Character, Integer>> next = new ArrayList<>();
+    private final List<Integer> fail = new ArrayList<>();
+    private final List<List<String>> out = new ArrayList<>();
+
+    AhoCorasick(String[] patterns) {
+        next.add(new HashMap<>());
+        fail.add(0);
+        out.add(new ArrayList<>());
+        for (String p : patterns) {
+            int u = 0;
+            for (int i = 0; i < p.length(); i++) {
+                char c = p.charAt(i);
+                int v = next.get(u).getOrDefault(c, -1);
+                if (v == -1) {
+                    v = next.size();
+                    next.get(u).put(c, v);
+                    next.add(new HashMap<>());
+                    fail.add(0);
+                    out.add(new ArrayList<>());
+                }
+                u = v;
+            }
+            out.get(u).add(p);
+        }
+        Deque<Integer> q = new ArrayDeque<>();
+        for (int v : next.get(0).values()) q.offer(v);
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            for (Map.Entry<Character, Integer> e : next.get(u).entrySet()) {
+                char c = e.getKey();
+                int v = e.getValue();
+                int f = fail.get(u);
+                while (f > 0 && !next.get(f).containsKey(c)) f = fail.get(f);
+                fail.set(v, next.get(f).getOrDefault(c, 0));
+                out.get(v).addAll(out.get(fail.get(v)));
+                q.offer(v);
+            }
+        }
+    }
+
+    int countMatches(String text) {
+        int u = 0, total = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            while (u > 0 && !next.get(u).containsKey(c)) u = fail.get(u);
+            u = next.get(u).getOrDefault(c, 0);
+            total += out.get(u).size();
+        }
+        return total;
+    }
+}`,
     },
     frames: [
       {
@@ -341,7 +445,58 @@ for (let i = 0, h = 0; i < n; i++) {
     if (h > 0) h--;
   }
 }`,
-      java: `// Distinct Substrings = n*(n+1)/2 - sum(lcp); Longest Repeat = max(lcp)`,
+      java: `class SuffixArrayLCP {
+    static int[] buildSA(String s) {
+        int n = s.length();
+        Integer[] sa = new Integer[n];
+        int[] rank = new int[n], tmp = new int[n];
+        for (int i = 0; i < n; i++) { sa[i] = i; rank[i] = s.charAt(i); }
+        for (int k = 1; k < n; k <<= 1) {
+            final int step = k;
+            final int[] r = rank;
+            Arrays.sort(sa, (a, b) -> {
+                if (r[a] != r[b]) return Integer.compare(r[a], r[b]);
+                int ra = (a + step < n) ? r[a + step] : -1;
+                int rb = (b + step < n) ? r[b + step] : -1;
+                return Integer.compare(ra, rb);
+            });
+            tmp[sa[0]] = 0;
+            for (int i = 1; i < n; i++) {
+                int a = sa[i - 1], b = sa[i];
+                int ra1 = (a + step < n) ? rank[a + step] : -1;
+                int rb1 = (b + step < n) ? rank[b + step] : -1;
+                tmp[b] = tmp[a] + (rank[a] != rank[b] || ra1 != rb1 ? 1 : 0);
+            }
+            System.arraycopy(tmp, 0, rank, 0, n);
+            if (rank[sa[n - 1]] == n - 1) break;
+        }
+        return Arrays.stream(sa).mapToInt(Integer::intValue).toArray();
+    }
+
+    static int[] buildLCP(String s, int[] sa) {
+        int n = s.length();
+        int[] rank = new int[n], lcp = new int[n];
+        for (int i = 0; i < n; i++) rank[sa[i]] = i;
+        int h = 0;
+        for (int i = 0; i < n; i++) {
+            if (rank[i] > 0) {
+                int j = sa[rank[i] - 1];
+                while (i + h < n && j + h < n && s.charAt(i + h) == s.charAt(j + h)) h++;
+                lcp[rank[i]] = h;
+                if (h > 0) h--;
+            }
+        }
+        return lcp;
+    }
+
+    static long countDistinctSubstrings(String s) {
+        int n = s.length();
+        int[] sa = buildSA(s), lcp = buildLCP(s, sa);
+        long lcpSum = 0;
+        for (int x : lcp) lcpSum += x;
+        return (long) n * (n + 1) / 2 - lcpSum;
+    }
+}`,
     },
     frames: [
       {

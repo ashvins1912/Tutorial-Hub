@@ -58,8 +58,24 @@ export const ADV_MATH_RAND_ALGORITHMS: AlgorithmDefinition[] = [
   for (let i = 2; i <= n; i++) if (isPrime[i]) out.push(i);
   return out;
 }`,
-      java: `for (int p = 2; p * p <= n; p++)
-  if (isPrime[p]) for (int m = p * p; m <= n; m += p) isPrime[m] = false;`,
+      java: `class SieveOfEratosthenes {
+    static List<Integer> primesUpTo(int n) {
+        List<Integer> primes = new ArrayList<>();
+        if (n < 2) return primes;
+        boolean[] isPrime = new boolean[n + 1];
+        Arrays.fill(isPrime, true);
+        isPrime[0] = isPrime[1] = false;
+        for (int p = 2; (long) p * p <= n; p++) {
+            if (isPrime[p]) {
+                for (int m = p * p; m <= n; m += p) isPrime[m] = false;
+            }
+        }
+        for (int i = 2; i <= n; i++) {
+            if (isPrime[i]) primes.add(i);
+        }
+        return primes;
+    }
+}`,
     },
     frames: [
       {
@@ -336,8 +352,40 @@ long[] extGcd(long a, long b) {
   lower.pop(); upper.pop();
   return lower.concat(upper);
 }`,
-      java: `long cross(int[] o, int[] a, int[] b) {
-  return (long)(a[0]-o[0])*(b[1]-o[1]) - (long)(a[1]-o[1])*(b[0]-o[0]);
+      java: `class ConvexHull {
+    static long cross(int[] o, int[] a, int[] b) {
+        return (long) (a[0] - o[0]) * (b[1] - o[1]) - (long) (a[1] - o[1]) * (b[0] - o[0]);
+    }
+
+    static List<int[]> monotoneChain(int[][] points) {
+        Arrays.sort(points, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        List<int[]> unique = new ArrayList<>();
+        for (int[] p : points) {
+            if (unique.isEmpty() || unique.get(unique.size() - 1)[0] != p[0] || unique.get(unique.size() - 1)[1] != p[1]) {
+                unique.add(p);
+            }
+        }
+        if (unique.size() <= 1) return unique;
+        List<int[]> lower = new ArrayList<>();
+        for (int[] p : unique) {
+            while (lower.size() >= 2 && cross(lower.get(lower.size() - 2), lower.get(lower.size() - 1), p) <= 0) {
+                lower.remove(lower.size() - 1);
+            }
+            lower.add(p);
+        }
+        List<int[]> upper = new ArrayList<>();
+        for (int i = unique.size() - 1; i >= 0; i--) {
+            int[] p = unique.get(i);
+            while (upper.size() >= 2 && cross(upper.get(upper.size() - 2), upper.get(upper.size() - 1), p) <= 0) {
+                upper.remove(upper.size() - 1);
+            }
+            upper.add(p);
+        }
+        lower.remove(lower.size() - 1);
+        upper.remove(upper.size() - 1);
+        lower.addAll(upper);
+        return lower;
+    }
 }`,
     },
     frames: [
@@ -447,8 +495,20 @@ def reservoir_sample(stream, k):
   }
   return res;
 }`,
-      java: `int j = rand.nextInt(i + 1);
-if (j < k) res[j] = stream[i];`,
+      java: `class ReservoirSampling {
+    static int[] sample(int[] stream, int k, Random rng) {
+        int[] res = new int[Math.min(k, stream.length)];
+        for (int i = 0; i < stream.length; i++) {
+            if (i < k) {
+                res[i] = stream[i];
+            } else {
+                int j = rng.nextInt(i + 1);
+                if (j < k) res[j] = stream[i];
+            }
+        }
+        return res;
+    }
+}`,
     },
     frames: [
       {
@@ -545,7 +605,35 @@ def quickselect(nums, k_idx):  # 0-based k-th smallest
   }
   return nums[target];
 }`,
-      java: `// Geometric series N + N/2 + N/4 + ... = 2N -> O(N) expected time`,
+      java: `class Quickselect {
+    private static final Random RNG = new Random();
+
+    static int kthSmallest(int[] nums, int k) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo <= hi) {
+            int p = partition(nums, lo, hi);
+            if (p == k) return nums[p];
+            if (p < k) lo = p + 1;
+            else hi = p - 1;
+        }
+        return -1;
+    }
+
+    private static int partition(int[] a, int lo, int hi) {
+        int pivIdx = lo + RNG.nextInt(hi - lo + 1);
+        swap(a, pivIdx, hi);
+        int pivot = a[hi], store = lo;
+        for (int i = lo; i < hi; i++) {
+            if (a[i] < pivot) swap(a, store++, i);
+        }
+        swap(a, store, hi);
+        return store;
+    }
+
+    private static void swap(int[] a, int i, int j) {
+        int t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+}`,
     },
     frames: [
       {

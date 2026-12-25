@@ -62,7 +62,31 @@ export const ADV_DP_ALGORITHMS: AlgorithmDefinition[] = [
   for (let u = 0; u < n; u++) ans = Math.min(ans, dp[FULL][u] + cost[u][0]);
   return ans;
 }`,
-      java: `dp[mask | (1 << v)][v] = Math.min(dp[mask | (1 << v)][v], dp[mask][u] + cost[u][v]);`,
+      java: `class BitmaskDP {
+    static int tspMinCost(int[][] cost) {
+        int n = cost.length;
+        int full = 1 << n;
+        int inf = 1_000_000_000;
+        int[][] dp = new int[full][n];
+        for (int[] row : dp) Arrays.fill(row, inf);
+        dp[1][0] = 0;
+        for (int mask = 1; mask < full; mask++) {
+            for (int u = 0; u < n; u++) {
+                if ((mask & (1 << u)) == 0 || dp[mask][u] >= inf) continue;
+                for (int v = 0; v < n; v++) {
+                    if ((mask & (1 << v)) != 0) continue;
+                    int next = mask | (1 << v);
+                    dp[next][v] = Math.min(dp[next][v], dp[mask][u] + cost[u][v]);
+                }
+            }
+        }
+        int best = inf;
+        for (int u = 1; u < n; u++) {
+            best = Math.min(best, dp[full - 1][u] + cost[u][0]);
+        }
+        return n <= 1 ? 0 : best;
+    }
+}`,
     },
     frames: [
       {
@@ -160,7 +184,31 @@ def count_digit_sum(n, target):
   }
   return dfs(0, target, true);
 }`,
-      java: `int lim = tight ? s.charAt(pos) - '0' : 9;`,
+      java: `class DigitDP {
+    private String s;
+    private Long[][][] memo;
+
+    long countWithoutAdjacentSame(long n) {
+        if (n < 0) return 0;
+        this.s = Long.toString(n);
+        this.memo = new Long[s.length()][11][2];
+        return dfs(0, 10, true);
+    }
+
+    private long dfs(int pos, int prev, boolean tight) {
+        if (pos == s.length()) return 1;
+        int t = tight ? 1 : 0;
+        if (memo[pos][prev][t] != null) return memo[pos][prev][t];
+        int lim = tight ? s.charAt(pos) - '0' : 9;
+        long total = 0;
+        for (int d = 0; d <= lim; d++) {
+            if (prev != 10 && d == prev) continue;
+            int nextPrev = (prev == 10 && d == 0) ? 10 : d;
+            total += dfs(pos + 1, nextPrev, tight && d == lim);
+        }
+        return memo[pos][prev][t] = total;
+    }
+}`,
     },
     frames: [
       {
@@ -259,7 +307,44 @@ def count_digit_sum(n, target):
   dfs1(0, -1); dfs2(0, -1);
   return ans;
 }`,
-      java: `ans[v] = ans[u] - sz[v] + (n - sz[v]); // O(1) root shift formula`,
+      java: `class TreeRerooting {
+    private List<List<Integer>> adj;
+    private int[] sub, ans;
+    private int n;
+
+    int[] sumOfDistancesInTree(int n, int[][] edges) {
+        this.n = n;
+        this.sub = new int[n];
+        this.ans = new int[n];
+        this.adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        dfsDown(0, -1);
+        dfsUp(0, -1);
+        return ans;
+    }
+
+    private void dfsDown(int u, int p) {
+        sub[u] = 1;
+        for (int v : adj.get(u)) {
+            if (v == p) continue;
+            dfsDown(v, u);
+            sub[u] += sub[v];
+            ans[u] += ans[v] + sub[v];
+        }
+    }
+
+    private void dfsUp(int u, int p) {
+        for (int v : adj.get(u)) {
+            if (v == p) continue;
+            ans[v] = ans[u] - sub[v] + (n - sub[v]);
+            dfsUp(v, u);
+        }
+    }
+}`,
     },
     frames: [
       {
@@ -358,8 +443,44 @@ def add_line(hull, m, b):
   return (l3[1] - l1[1]) * (l1[0] - l2[0]) <= (l2[1] - l1[1]) * (l1[0] - l3[0]);
 }
 function evalLine(l, x) { return l[0] * x + l[1]; }`,
-      java: `// Cross-product intersection test avoids floating-point precision bugs
-(l3.b - l1.b) * (l1.m - l2.m) <= (l2.b - l1.b) * (l1.m - l3.m)`,
+      java: `class ConvexHullTrick {
+    private static class Line {
+        final long m, b;
+        Line(long m, long b) { this.m = m; this.b = b; }
+        long eval(long x) { return m * x + b; }
+    }
+
+    private final Deque<Line> hull = new ArrayDeque<>();
+
+    private boolean bad(Line l1, Line l2, Line l3) {
+        return (l3.b - l1.b) * (l1.m - l2.m) <= (l2.b - l1.b) * (l1.m - l3.m);
+    }
+
+    void addLine(long m, long b) {
+        Line next = new Line(m, b);
+        while (hull.size() >= 2) {
+            Line l2 = hull.pollLast();
+            Line l1 = hull.peekLast();
+            if (!bad(l1, l2, next)) {
+                hull.offerLast(l2);
+                break;
+            }
+        }
+        hull.offerLast(next);
+    }
+
+    long query(long x) {
+        while (hull.size() >= 2) {
+            Line l1 = hull.pollFirst();
+            Line l2 = hull.peekFirst();
+            if (l1.eval(x) <= l2.eval(x)) {
+                hull.offerFirst(l1);
+                break;
+            }
+        }
+        return hull.peekFirst().eval(x);
+    }
+}`,
     },
     frames: [
       {

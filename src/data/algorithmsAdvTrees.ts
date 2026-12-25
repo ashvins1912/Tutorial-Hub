@@ -183,8 +183,34 @@ export const ADV_TREE_ALGORITHMS: AlgorithmDefinition[] = [
   add(i, d) { for (; i <= this.n; i += i & -i) this.bit[i] += d; }
   prefix(i) { let s = 0; for (; i > 0; i -= i & -i) s += this.bit[i]; return s; }
 }`,
-      java: `void add(int i, int d) { for (; i <= n; i += i & -i) bit[i] += d; }
-int pref(int i) { int s = 0; for (; i > 0; i -= i & -i) s += bit[i]; return s; }`,
+      java: `class FenwickTree {
+    private final int n;
+    private final long[] bit;
+
+    FenwickTree(int n) {
+        this.n = n;
+        this.bit = new long[n + 1];
+    }
+
+    FenwickTree(int[] nums) {
+        this(nums.length);
+        for (int i = 0; i < nums.length; i++) add(i + 1, nums[i]);
+    }
+
+    void add(int i, long delta) {
+        for (; i <= n; i += i & -i) bit[i] += delta;
+    }
+
+    long prefixSum(int i) {
+        long sum = 0;
+        for (; i > 0; i -= i & -i) sum += bit[i];
+        return sum;
+    }
+
+    long rangeSum(int l, int r) {
+        return prefixSum(r) - prefixSum(l - 1);
+    }
+}`,
     },
     frames: [
       {
@@ -262,9 +288,56 @@ int pref(int i) { int s = 0; for (; i > 0; i -= i & -i) s += bit[i]; return s; }
   }
   return u;
 }`,
-      java: `for (int j = 1; j < LOG; j++)
-  for (int i = 0; i < n; i++)
-    up[i][j] = up[i][j-1] == -1 ? -1 : up[up[i][j-1]][j-1];`,
+      java: `class BinaryLiftingLCA {
+    private final int log;
+    private final int[][] up;
+    private final int[] depth;
+
+    BinaryLiftingLCA(int n, List<List<Integer>> adj, int root) {
+        int l = 1;
+        while ((1 << l) <= n) l++;
+        this.log = l;
+        this.up = new int[n][log];
+        this.depth = new int[n];
+        for (int[] row : up) Arrays.fill(row, -1);
+        Deque<int[]> stack = new ArrayDeque<>();
+        stack.push(new int[]{root, -1});
+        while (!stack.isEmpty()) {
+            int[] cur = stack.pop();
+            int u = cur[0], p = cur[1];
+            up[u][0] = p;
+            for (int j = 1; j < log; j++) {
+                up[u][j] = up[u][j - 1] == -1 ? -1 : up[up[u][j - 1]][j - 1];
+            }
+            for (int v : adj.get(u)) {
+                if (v != p) {
+                    depth[v] = depth[u] + 1;
+                    stack.push(new int[]{v, u});
+                }
+            }
+        }
+    }
+
+    int lift(int u, int k) {
+        for (int j = 0; j < log && u != -1; j++) {
+            if (((k >> j) & 1) == 1) u = up[u][j];
+        }
+        return u;
+    }
+
+    int lca(int u, int v) {
+        if (depth[u] < depth[v]) { int t = u; u = v; v = t; }
+        u = lift(u, depth[u] - depth[v]);
+        if (u == v) return u;
+        for (int j = log - 1; j >= 0; j--) {
+            if (up[u][j] != up[v][j]) {
+                u = up[u][j];
+                v = up[v][j];
+            }
+        }
+        return up[u][0];
+    }
+}`,
     },
     frames: [
       {
@@ -485,7 +558,35 @@ for l, r, idx in queries:
   while (curR > r) rem(arr[curR--]);
   ans[idx] = distinct;
 }`,
-      java: `Arrays.sort(qs, (a, b) -> a.l/B != b.l/B ? a.l/B - b.l/B : a.r - b.r);`,
+      java: `class MosAlgorithm {
+    static int[] distinctCounts(int[] nums, int[][] queries) {
+        int n = nums.length, q = queries.length;
+        int block = Math.max(1, (int) Math.sqrt(n));
+        int[][] qs = new int[q][3];
+        for (int i = 0; i < q; i++) {
+            qs[i][0] = queries[i][0];
+            qs[i][1] = queries[i][1];
+            qs[i][2] = i;
+        }
+        Arrays.sort(qs, (a, b) -> {
+            int ba = a[0] / block, bb = b[0] / block;
+            if (ba != bb) return Integer.compare(ba, bb);
+            return (ba & 1) == 0 ? Integer.compare(a[1], b[1]) : Integer.compare(b[1], a[1]);
+        });
+        Map<Integer, Integer> freq = new HashMap<>();
+        int[] ans = new int[q];
+        int l = 0, r = -1, distinct = 0;
+        for (int[] qry : qs) {
+            int ql = qry[0], qr = qry[1];
+            while (r < qr) { int v = nums[++r]; if (freq.merge(v, 1, Integer::sum) == 1) distinct++; }
+            while (r > qr) { int v = nums[r--]; if (freq.merge(v, -1, Integer::sum) == 0) distinct--; }
+            while (l < ql) { int v = nums[l++]; if (freq.merge(v, -1, Integer::sum) == 0) distinct--; }
+            while (l > ql) { int v = nums[--l]; if (freq.merge(v, 1, Integer::sum) == 1) distinct++; }
+            ans[qry[2]] = distinct;
+        }
+        return ans;
+    }
+}`,
     },
     frames: [
       {

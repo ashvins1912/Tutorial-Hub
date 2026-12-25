@@ -338,7 +338,48 @@ export const ADV_GRAPH_ALGORITHMS: AlgorithmDefinition[] = [
   for (let i = 0; i < n; i++) if (disc[i] === -1) dfs(i);
   return sccs;
 }`,
-      java: `// Low-link root test: if (low[u] == disc[u]) pop stack until u`,
+      java: `class TarjanSCC {
+    private int timer = 0;
+    private int[] disc, low;
+    private boolean[] inStack;
+    private Deque<Integer> stack = new ArrayDeque<>();
+    private List<List<Integer>> sccs = new ArrayList<>();
+
+    List<List<Integer>> findSCCs(int n, List<List<Integer>> adj) {
+        disc = new int[n];
+        low = new int[n];
+        inStack = new boolean[n];
+        Arrays.fill(disc, -1);
+        for (int i = 0; i < n; i++) {
+            if (disc[i] == -1) dfs(i, adj);
+        }
+        return sccs;
+    }
+
+    private void dfs(int u, List<List<Integer>> adj) {
+        disc[u] = low[u] = timer++;
+        stack.push(u);
+        inStack[u] = true;
+        for (int v : adj.get(u)) {
+            if (disc[v] == -1) {
+                dfs(v, adj);
+                low[u] = Math.min(low[u], low[v]);
+            } else if (inStack[v]) {
+                low[u] = Math.min(low[u], disc[v]);
+            }
+        }
+        if (low[u] == disc[u]) {
+            List<Integer> comp = new ArrayList<>();
+            while (true) {
+                int w = stack.pop();
+                inStack[w] = false;
+                comp.add(w);
+                if (w == u) break;
+            }
+            sccs.add(comp);
+        }
+    }
+}`,
     },
     frames: [
       {
@@ -501,7 +542,34 @@ def a_star(grid):
   }
   return -1;
 }`,
-      java: `PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));`,
+      java: `class AStarSearch {
+    static int shortestPath(int[][] grid, int sr, int sc, int gr, int gc) {
+        int rows = grid.length, cols = grid[0].length;
+        int[][] gScore = new int[rows][cols];
+        for (int[] row : gScore) Arrays.fill(row, Integer.MAX_VALUE);
+        gScore[sr][sc] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        pq.offer(new int[]{Math.abs(gr - sr) + Math.abs(gc - sc), 0, sr, sc});
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int g = cur[1], r = cur[2], c = cur[3];
+            if (r == gr && c == gc) return g;
+            if (g > gScore[r][c]) continue;
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr < 0 || nc < 0 || nr >= rows || nc >= cols || grid[nr][nc] == 1) continue;
+                int ng = g + 1;
+                if (ng < gScore[nr][nc]) {
+                    gScore[nr][nc] = ng;
+                    int h = Math.abs(gr - nr) + Math.abs(gc - nc);
+                    pq.offer(new int[]{ng + h, ng, nr, nc});
+                }
+            }
+        }
+        return -1;
+    }
+}`,
     },
     frames: [
       {
@@ -620,7 +688,47 @@ def edmonds_karp(n, edges, s, t):
   }
   return maxFlow;
 }`,
-      java: `cap[prev][cur] -= pushed; cap[cur][prev] += pushed;`,
+      java: `class EdmondsKarp {
+    static int maxFlow(int n, int[][] edges, int s, int t) {
+        int[][] cap = new int[n][n];
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            cap[e[0]][e[1]] += e[2];
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        int flow = 0;
+        int[] parent = new int[n];
+        while (true) {
+            Arrays.fill(parent, -1);
+            parent[s] = s;
+            Deque<Integer> q = new ArrayDeque<>();
+            q.offer(s);
+            while (!q.isEmpty() && parent[t] == -1) {
+                int u = q.poll();
+                for (int v : adj.get(u)) {
+                    if (parent[v] == -1 && cap[u][v] > 0) {
+                        parent[v] = u;
+                        q.offer(v);
+                    }
+                }
+            }
+            if (parent[t] == -1) break;
+            int pushed = Integer.MAX_VALUE;
+            for (int cur = t; cur != s; cur = parent[cur]) {
+                pushed = Math.min(pushed, cap[parent[cur]][cur]);
+            }
+            for (int cur = t; cur != s; cur = parent[cur]) {
+                int prev = parent[cur];
+                cap[prev][cur] -= pushed;
+                cap[cur][prev] += pushed;
+            }
+            flow += pushed;
+        }
+        return flow;
+    }
+}`,
     },
     frames: [
       {
@@ -761,7 +869,27 @@ def prim_mst(n, adj):
   }
   return taken === n ? total : -1;
 }`,
-      java: `PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));`,
+      java: `class PrimsMST {
+    static int mstWeight(int n, List<List<int[]>> adj) {
+        boolean[] visited = new boolean[n];
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        pq.offer(new int[]{0, 0});
+        int total = 0, picked = 0;
+        while (!pq.isEmpty() && picked < n) {
+            int[] cur = pq.poll();
+            int w = cur[0], u = cur[1];
+            if (visited[u]) continue;
+            visited[u] = true;
+            total += w;
+            picked++;
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0], ew = edge[1];
+                if (!visited[v]) pq.offer(new int[]{ew, v});
+            }
+        }
+        return picked == n ? total : -1;
+    }
+}`,
     },
     frames: [
       {

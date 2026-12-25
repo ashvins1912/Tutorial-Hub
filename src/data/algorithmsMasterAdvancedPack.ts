@@ -75,8 +75,53 @@ def splay(x):
   if (nodes[target]) splay(nodes[target]);
   return { newRoot: root ? root.k : null, leftChild: root?.l?.k ?? null, rightChild: root?.r?.k ?? null };
 }`,
-      java: `// Zig-Zig rotates parent before x; Zig-Zag rotates x twice.
-// Zero extra balance bits needed per node!`,
+      java: `class SplayTree {
+    static class Node {
+        int key;
+        Node left, right;
+        Node(int key) { this.key = key; }
+    }
+
+    Node root;
+
+    private Node rotateRight(Node x) {
+        Node y = x.left; x.left = y.right; y.right = x; return y;
+    }
+
+    private Node rotateLeft(Node x) {
+        Node y = x.right; x.right = y.left; y.left = x; return y;
+    }
+
+    private Node splay(Node node, int key) {
+        if (node == null || node.key == key) return node;
+        if (key < node.key) {
+            if (node.left == null) return node;
+            if (key < node.left.key) {
+                node.left.left = splay(node.left.left, key);
+                node = rotateRight(node);
+            } else if (key > node.left.key) {
+                node.left.right = splay(node.left.right, key);
+                if (node.left.right != null) node.left = rotateLeft(node.left);
+            }
+            return node.left == null ? node : rotateRight(node);
+        } else {
+            if (node.right == null) return node;
+            if (key > node.right.key) {
+                node.right.right = splay(node.right.right, key);
+                node = rotateLeft(node);
+            } else if (key < node.right.key) {
+                node.right.left = splay(node.right.left, key);
+                if (node.right.left != null) node.right = rotateRight(node.right);
+            }
+            return node.right == null ? node : rotateLeft(node);
+        }
+    }
+
+    boolean find(int key) {
+        root = splay(root, key);
+        return root != null && root.key == key;
+    }
+}`,
     },
     frames: [
       {
@@ -187,7 +232,41 @@ def splay(x):
   search(root, 0);
   return bestPt;
 }`,
-      java: `// Prune far branch whenever (target[axis] - node.pt[axis])^2 >= bestDistSq`,
+      java: `class KDTree2D {
+    static class Node {
+        final double[] pt;
+        final int axis;
+        Node left, right;
+        Node(double[] pt, int axis) { this.pt = pt; this.axis = axis; }
+    }
+
+    Node build(List<double[]> pts, int depth) {
+        if (pts.isEmpty()) return null;
+        int axis = depth % 2;
+        pts.sort(Comparator.comparingDouble(p -> p[axis]));
+        int mid = pts.size() / 2;
+        Node node = new Node(pts.get(mid), axis);
+        node.left = build(new ArrayList<>(pts.subList(0, mid)), depth + 1);
+        node.right = build(new ArrayList<>(pts.subList(mid + 1, pts.size())), depth + 1);
+        return node;
+    }
+
+    double bestDistSq = Double.POSITIVE_INFINITY;
+    double[] bestPt = null;
+
+    double[] nearest(Node node, double[] target) {
+        if (node == null) return bestPt;
+        double dx = node.pt[0] - target[0], dy = node.pt[1] - target[1];
+        double d2 = dx * dx + dy * dy;
+        if (d2 < bestDistSq) { bestDistSq = d2; bestPt = node.pt; }
+        double diff = target[node.axis] - node.pt[node.axis];
+        Node near = diff < 0 ? node.left : node.right;
+        Node far = diff < 0 ? node.right : node.left;
+        nearest(near, target);
+        if (diff * diff < bestDistSq) nearest(far, target);
+        return bestPt;
+    }
+}`,
     },
     frames: [
       {
@@ -302,7 +381,42 @@ def splay(x):
   query(root);
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }`,
-      java: `// Octree extends Quadtree to 3D by splitting (x,y,z) midpoints into 8 child octants.`,
+      java: `class Quadtree {
+    private final double x, y, w, h;
+    private final int cap;
+    private final List<double[]> pts = new ArrayList<>();
+    private Quadtree[] children;
+
+    Quadtree(double x, double y, double w, double h, int cap) {
+        this.x = x; this.y = y; this.w = w; this.h = h; this.cap = cap;
+    }
+
+    boolean insert(double px, double py) {
+        if (px < x || px > x + w || py < y || py > y + h) return false;
+        if (pts.size() < cap && children == null) { pts.add(new double[]{px, py}); return true; }
+        if (children == null) subdivide();
+        for (Quadtree c : children) if (c.insert(px, py)) return true;
+        return false;
+    }
+
+    private void subdivide() {
+        double hw = w / 2, hh = h / 2;
+        children = new Quadtree[]{
+            new Quadtree(x, y, hw, hh, cap), new Quadtree(x + hw, y, hw, hh, cap),
+            new Quadtree(x, y + hh, hw, hh, cap), new Quadtree(x + hw, y + hh, hw, hh, cap)
+        };
+        for (double[] p : pts) for (Quadtree c : children) if (c.insert(p[0], p[1])) break;
+        pts.clear();
+    }
+
+    void query(double qx, double qy, double qw, double qh, List<double[]> out) {
+        if (qx > x + w || qx + qw < x || qy > y + h || qy + qh < y) return;
+        for (double[] p : pts) {
+            if (p[0] >= qx && p[0] <= qx + qw && p[1] >= qy && p[1] <= qy + qh) out.add(p);
+        }
+        if (children != null) for (Quadtree c : children) c.query(qx, qy, qw, qh, out);
+    }
+}`,
     },
     frames: [
       {
@@ -402,7 +516,30 @@ def splay(x):
   }
   return { bwt, decoded: chars.reverse().join('') };
 }`,
-      java: `// FM-Index Backward Search: [lo, hi] = [C[c] + Occ(c, lo), C[c] + Occ(c, hi)]`,
+      java: `class BWTTransform {
+    static String encode(String s) {
+        int n = s.length();
+        String[] rots = new String[n];
+        String dbl = s + s;
+        for (int i = 0; i < n; i++) rots[i] = dbl.substring(i, i + n);
+        Arrays.sort(rots);
+        StringBuilder out = new StringBuilder(n);
+        for (String r : rots) out.append(r.charAt(n - 1));
+        return out.toString();
+    }
+
+    static String decode(String bwt, char sentinel) {
+        int n = bwt.length();
+        String[] table = new String[n];
+        Arrays.fill(table, "");
+        for (int step = 0; step < n; step++) {
+            for (int i = 0; i < n; i++) table[i] = bwt.charAt(i) + table[i];
+            Arrays.sort(table);
+        }
+        for (String row : table) if (row.charAt(n - 1) == sentinel) return row;
+        return table[0];
+    }
+}`,
     },
     frames: [
       {
@@ -515,7 +652,43 @@ def splay(x):
   }
   return { codes, decoded: out };
 }`,
-      java: `// Note the classic KwKwK decoder edge case: if k == nextCode, entry = prev + prev.charAt(0)!`,
+      java: `class LZWCodec {
+    static List<Integer> encode(String input) {
+        Map<String, Integer> dict = new HashMap<>();
+        for (int i = 0; i < 256; i++) dict.put(String.valueOf((char) i), i);
+        int nextCode = 256;
+        String w = "";
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < input.length(); i++) {
+            String wc = w + input.charAt(i);
+            if (dict.containsKey(wc)) w = wc;
+            else {
+                out.add(dict.get(w));
+                dict.put(wc, nextCode++);
+                w = String.valueOf(input.charAt(i));
+            }
+        }
+        if (!w.isEmpty()) out.add(dict.get(w));
+        return out;
+    }
+
+    static String decode(List<Integer> codes) {
+        if (codes.isEmpty()) return "";
+        Map<Integer, String> dict = new HashMap<>();
+        for (int i = 0; i < 256; i++) dict.put(i, String.valueOf((char) i));
+        int nextCode = 256;
+        String prev = dict.get(codes.get(0));
+        StringBuilder out = new StringBuilder(prev);
+        for (int i = 1; i < codes.size(); i++) {
+            int k = codes.get(i);
+            String entry = dict.containsKey(k) ? dict.get(k) : (k == nextCode ? prev + prev.charAt(0) : "");
+            out.append(entry);
+            dict.put(nextCode++, prev + entry.charAt(0));
+            prev = entry;
+        }
+        return out.toString();
+    }
+}`,
     },
     frames: [
       {
@@ -655,7 +828,30 @@ def hopcroft_karp(n_left, n_right, adj):
   }
   return matched;
 }`,
-      java: `// Hungarian Algorithm maintains dual potentials u[i]+v[j] <= cost[i][j] for O(N^3) min-cost matching.`,
+      java: `class HopcroftKarp {
+    static int maxMatching(int nLeft, int nRight, List<List<Integer>> adj) {
+        int[] matchR = new int[nRight];
+        Arrays.fill(matchR, -1);
+        int matched = 0;
+        for (int u = 0; u < nLeft; u++) {
+            boolean[] vis = new boolean[nRight];
+            if (dfs(u, adj, vis, matchR)) matched++;
+        }
+        return matched;
+    }
+
+    private static boolean dfs(int u, List<List<Integer>> adj, boolean[] vis, int[] matchR) {
+        for (int v : adj.get(u)) {
+            if (vis[v]) continue;
+            vis[v] = true;
+            if (matchR[v] == -1 || dfs(matchR[v], adj, vis, matchR)) {
+                matchR[v] = u;
+                return true;
+            }
+        }
+        return false;
+    }
+}`,
     },
     frames: [
       {
@@ -753,7 +949,28 @@ def eulerian_itinerary(tickets: list[list[str]], start="JFK") -> list[str]:
   }
   return route.reverse();
 }`,
-      java: `// Reverse-sort adjacency lists so pop() takes lexicographically smallest edge in O(1)!`,
+      java: `class HierholzerEulerian {
+    static List<String> eulerianPath(Map<String, List<String>> graph, String start) {
+        Map<String, PriorityQueue<String>> adj = new HashMap<>();
+        for (Map.Entry<String, List<String>> e : graph.entrySet()) {
+            adj.put(e.getKey(), new PriorityQueue<>(e.getValue()));
+        }
+        List<String> path = new ArrayList<>();
+        Deque<String> stack = new ArrayDeque<>();
+        stack.push(start);
+        while (!stack.isEmpty()) {
+            String u = stack.peek();
+            PriorityQueue<String> nexts = adj.get(u);
+            if (nexts != null && !nexts.isEmpty()) {
+                stack.push(nexts.poll());
+            } else {
+                path.add(stack.pop());
+            }
+        }
+        Collections.reverse(path);
+        return path;
+    }
+}`,
     },
     frames: [
       {
@@ -866,7 +1083,33 @@ def eulerian_itinerary(tickets: list[list[str]], start="JFK") -> list[str]:
   for (let i = 0; i < n; i++) if (disc[i] === -1) dfs(i, -1);
   return bridges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }`,
-      java: `// Strict inequality low[v] > disc[u] flags a Bridge; low[v] >= disc[u] flags an Articulation Point.`,
+      java: `class TarjanBridges {
+    private int timer = 0;
+    private int[] disc, low;
+    private final List<int[]> bridges = new ArrayList<>();
+
+    List<int[]> findBridges(int n, List<List<Integer>> adj) {
+        disc = new int[n];
+        low = new int[n];
+        Arrays.fill(disc, -1);
+        for (int i = 0; i < n; i++) if (disc[i] == -1) dfs(i, -1, adj);
+        return bridges;
+    }
+
+    private void dfs(int u, int parent, List<List<Integer>> adj) {
+        disc[u] = low[u] = timer++;
+        for (int v : adj.get(u)) {
+            if (v == parent) continue;
+            if (disc[v] == -1) {
+                dfs(v, u, adj);
+                low[u] = Math.min(low[u], low[v]);
+                if (low[v] > disc[u]) bridges.add(new int[]{u, v});
+            } else {
+                low[u] = Math.min(low[u], disc[v]);
+            }
+        }
+    }
+}`,
     },
     frames: [
       {
@@ -975,7 +1218,47 @@ def eulerian_itinerary(tickets: list[list[str]], start="JFK") -> list[str]:
   }
   return res;
 }`,
-      java: `// Reweighted edge w'(u,v) = w(u,v) + h[u] - h[v] >= 0 by triangle inequality h[v] <= h[u] + w(u,v)!`,
+      java: `class JohnsonsAllPairs {
+    static long[][] allPairsShortestPaths(int n, int[][] edges) {
+        final long INF = Long.MAX_VALUE / 4;
+        long[] h = new long[n];
+        for (int i = 0; i < n; i++) {
+            boolean updated = false;
+            for (int[] e : edges) {
+                if (h[e[0]] + e[2] < h[e[1]]) {
+                    h[e[1]] = h[e[0]] + e[2];
+                    updated = true;
+                }
+            }
+            if (!updated) break;
+        }
+        for (int[] e : edges) {
+            if (h[e[0]] + e[2] < h[e[1]]) return null; // Negative cycle
+        }
+        List<List<long[]>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        for (int[] e : edges) g.get(e[0]).add(new long[]{e[1], e[2] + h[e[0]] - h[e[1]]});
+        long[][] dist = new long[n][n];
+        for (int s = 0; s < n; s++) {
+            Arrays.fill(dist[s], INF);
+            dist[s][s] = 0;
+            PriorityQueue<long[]> pq = new PriorityQueue<>(Comparator.comparingLong(a -> a[0]));
+            pq.offer(new long[]{0, s});
+            while (!pq.isEmpty()) {
+                long[] cur = pq.poll();
+                int u = (int) cur[1];
+                if (cur[0] != dist[s][u]) continue;
+                for (long[] edge : g.get(u)) {
+                    int v = (int) edge[0];
+                    long nd = cur[0] + edge[1];
+                    if (nd < dist[s][v]) { dist[s][v] = nd; pq.offer(new long[]{nd, v}); }
+                }
+            }
+            for (int v = 0; v < n; v++) if (dist[s][v] < INF) dist[s][v] += h[v] - h[s];
+        }
+        return dist;
+    }
+}`,
     },
     frames: [
       {
@@ -1077,7 +1360,46 @@ def eulerian_itinerary(tickets: list[list[str]], start="JFK") -> list[str]:
   decompose(0, -1);
   return parent;
 }`,
-      java: `// Height of centroid tree is strictly <= floor(log2 N), so every node has O(log N) centroid ancestors!`,
+      java: `class CentroidDecomposition {
+    private List<List<Integer>> adj;
+    private boolean[] removed;
+    private int[] sub, parent;
+
+    int[] buildCentroidTree(int n, List<List<Integer>> adj) {
+        this.adj = adj;
+        this.removed = new boolean[n];
+        this.sub = new int[n];
+        this.parent = new int[n];
+        Arrays.fill(parent, -1);
+        decompose(0, -1);
+        return parent;
+    }
+
+    private int computeSize(int u, int p) {
+        sub[u] = 1;
+        for (int v : adj.get(u)) {
+            if (v != p && !removed[v]) sub[u] += computeSize(v, u);
+        }
+        return sub[u];
+    }
+
+    private int findCentroid(int u, int p, int total) {
+        for (int v : adj.get(u)) {
+            if (v != p && !removed[v] && sub[v] > total / 2) return findCentroid(v, u, total);
+        }
+        return u;
+    }
+
+    private void decompose(int entry, int prevCentroid) {
+        int total = computeSize(entry, -1);
+        int c = findCentroid(entry, -1, total);
+        parent[c] = prevCentroid;
+        removed[c] = true;
+        for (int v : adj.get(c)) {
+            if (!removed[v]) decompose(v, c);
+        }
+    }
+}`,
     },
     frames: [
       {
@@ -1174,7 +1496,36 @@ def eulerian_itinerary(tickets: list[list[str]], start="JFK") -> list[str]:
   for (const key of inserts) for (const idx of hashes(key)) bits[idx] = 1;
   return queries.map((q) => hashes(q).every((idx) => bits[idx] === 1));
 }`,
-      java: `// Optimal bits m = -n * ln(p) / (ln 2)^2 (~9.6 bits/key for 1% false positive rate!)`,
+      java: `class BloomFilter {
+    private final BitSet bits;
+    private final int m, k;
+
+    BloomFilter(int m, int k) {
+        this.m = m;
+        this.k = k;
+        this.bits = new BitSet(m);
+    }
+
+    private int hash(String key, int seed) {
+        int h = 0x811c9dc5 ^ (seed * 0x9e3779b9);
+        for (int i = 0; i < key.length(); i++) {
+            h ^= key.charAt(i);
+            h *= 0x01000193;
+        }
+        return Math.floorMod(h, m);
+    }
+
+    void add(String key) {
+        for (int i = 0; i < k; i++) bits.set(hash(key, i));
+    }
+
+    boolean mightContain(String key) {
+        for (int i = 0; i < k; i++) {
+            if (!bits.get(hash(key, i))) return false;
+        }
+        return true;
+    }
+}`,
     },
     frames: [
       {
@@ -1281,7 +1632,47 @@ def search(head, max_lvl, target):
   const hit = curr.fwd[0] !== null && curr.fwd[0].val === target;
   return { found: hit, hops: steps };
 }`,
-      java: `// Java ConcurrentSkipListMap provides lock-free O(log N) concurrent ordered operations.`,
+      java: `class SkipList {
+    private static final int MAX_LEVEL = 16;
+    private static class Node {
+        final int val;
+        final Node[] next;
+        Node(int val, int level) { this.val = val; this.next = new Node[level]; }
+    }
+
+    private final Node head = new Node(Integer.MIN_VALUE, MAX_LEVEL);
+    private final Random rng = new Random();
+    private int level = 1;
+
+    boolean search(int target) {
+        Node cur = head;
+        for (int i = level - 1; i >= 0; i--) {
+            while (cur.next[i] != null && cur.next[i].val < target) cur = cur.next[i];
+        }
+        cur = cur.next[0];
+        return cur != null && cur.val == target;
+    }
+
+    void add(int num) {
+        Node[] update = new Node[MAX_LEVEL];
+        Node cur = head;
+        for (int i = level - 1; i >= 0; i--) {
+            while (cur.next[i] != null && cur.next[i].val < num) cur = cur.next[i];
+            update[i] = cur;
+        }
+        int lvl = 1;
+        while (lvl < MAX_LEVEL && rng.nextBoolean()) lvl++;
+        if (lvl > level) {
+            for (int i = level; i < lvl; i++) update[i] = head;
+            level = lvl;
+        }
+        Node node = new Node(num, lvl);
+        for (int i = 0; i < lvl; i++) {
+            node.next[i] = update[i].next[i];
+            update[i].next[i] = node;
+        }
+    }
+}`,
     },
     frames: [
       {
@@ -1378,7 +1769,35 @@ def search(head, max_lvl, target):
   }
   return queries.map((q) => Math.min(...seeds.map((seed, r) => grid[r][hashCol(q, seed)])));
 }`,
-      java: `// Combine Count-Min Sketch + Min-Heap of size K to track Streaming Heavy Hitters in O(1) RAM!`,
+      java: `class CountMinSketch {
+    private final int depth, width;
+    private final int[][] grid;
+
+    CountMinSketch(int depth, int width) {
+        this.depth = depth;
+        this.width = width;
+        this.grid = new int[depth][width];
+    }
+
+    private int hash(String key, int row) {
+        int h = 0x811c9dc5 ^ (row * 0x9e3779b9);
+        for (int i = 0; i < key.length(); i++) {
+            h ^= key.charAt(i);
+            h *= 0x01000193;
+        }
+        return Math.floorMod(h, width);
+    }
+
+    void add(String key, int delta) {
+        for (int r = 0; r < depth; r++) grid[r][hash(key, r)] += delta;
+    }
+
+    int estimate(String key) {
+        int best = Integer.MAX_VALUE;
+        for (int r = 0; r < depth; r++) best = Math.min(best, grid[r][hash(key, r)]);
+        return best;
+    }
+}`,
     },
     frames: [
       {
@@ -1643,7 +2062,52 @@ class LRUCache:
   }
   return out;
 }`,
-      java: `// For O(1) LFU: keyToNode + freqToDLL + int minFreq (incremented only when freqToDLL[minFreq] empties).`,
+      java: `class LFUCache {
+    private final int cap;
+    private int minFreq = 0;
+    private final Map<Integer, Integer> vals = new HashMap<>();
+    private final Map<Integer, Integer> freqs = new HashMap<>();
+    private final Map<Integer, LinkedHashSet<Integer>> buckets = new HashMap<>();
+
+    LFUCache(int capacity) {
+        this.cap = capacity;
+    }
+
+    int get(int key) {
+        if (!vals.containsKey(key)) return -1;
+        bump(key);
+        return vals.get(key);
+    }
+
+    void put(int key, int value) {
+        if (cap <= 0) return;
+        if (vals.containsKey(key)) {
+            vals.put(key, value);
+            bump(key);
+            return;
+        }
+        if (vals.size() >= cap) {
+            LinkedHashSet<Integer> minSet = buckets.get(minFreq);
+            int evict = minSet.iterator().next();
+            minSet.remove(evict);
+            vals.remove(evict);
+            freqs.remove(evict);
+        }
+        vals.put(key, value);
+        freqs.put(key, 1);
+        minFreq = 1;
+        buckets.computeIfAbsent(1, k -> new LinkedHashSet<>()).add(key);
+    }
+
+    private void bump(int key) {
+        int f = freqs.get(key);
+        freqs.put(key, f + 1);
+        LinkedHashSet<Integer> oldSet = buckets.get(f);
+        oldSet.remove(key);
+        if (f == minFreq && oldSet.isEmpty()) minFreq++;
+        buckets.computeIfAbsent(f + 1, k -> new LinkedHashSet<>()).add(key);
+    }
+}`,
     },
     frames: [
       {
@@ -1951,7 +2415,57 @@ def update_persistent(node, l, r, idx, new_val):
   for (const [ver, idx, val] of updates) roots.push(upd(roots[ver], 0, n - 1, idx, val));
   return queries.map(([ver, ql, qr]) => query(roots[ver], 0, n - 1, ql, qr));
 }`,
-      java: `// Path Copying allocates strictly O(log N) new nodes per version while sharing the other N - log N nodes!`,
+      java: `class PersistentSegTree {
+    static class Node {
+        final long sum;
+        final Node left, right;
+        Node(long sum, Node left, Node right) { this.sum = sum; this.left = left; this.right = right; }
+    }
+
+    private final int n;
+
+    PersistentSegTree(int n) {
+        this.n = n;
+    }
+
+    Node build(int[] nums) {
+        return buildRec(nums, 0, n - 1);
+    }
+
+    private Node buildRec(int[] nums, int l, int r) {
+        if (l == r) return new Node(nums[l], null, null);
+        int mid = (l + r) >>> 1;
+        Node left = buildRec(nums, l, mid), right = buildRec(nums, mid + 1, r);
+        return new Node(left.sum + right.sum, left, right);
+    }
+
+    Node update(Node prev, int idx, long newVal) {
+        return updateRec(prev, 0, n - 1, idx, newVal);
+    }
+
+    private Node updateRec(Node node, int l, int r, int idx, long val) {
+        if (l == r) return new Node(val, null, null);
+        int mid = (l + r) >>> 1;
+        if (idx <= mid) {
+            Node left = updateRec(node.left, l, mid, idx, val);
+            return new Node(left.sum + node.right.sum, left, node.right);
+        } else {
+            Node right = updateRec(node.right, mid + 1, r, idx, val);
+            return new Node(node.left.sum + right.sum, node.left, right);
+        }
+    }
+
+    long query(Node root, int ql, int qr) {
+        return queryRec(root, 0, n - 1, ql, qr);
+    }
+
+    private long queryRec(Node node, int l, int r, int ql, int qr) {
+        if (node == null || qr < l || r < ql) return 0;
+        if (ql <= l && r <= qr) return node.sum;
+        int mid = (l + r) >>> 1;
+        return queryRec(node.left, l, mid, ql, qr) + queryRec(node.right, mid + 1, r, ql, qr);
+    }
+}`,
     },
     frames: [
       {
@@ -2050,7 +2564,36 @@ def atomic_fetch_max(cell, candidate):
   }
   return { finalVal: state.val, version: state.ver, retries, log };
 }`,
-      java: `// Java AtomicStampedReference<T> pairs pointer + integer stamp to defeat the ABA problem!`,
+      java: `class LockFreeStack<T> {
+    private static class Node<T> {
+        final T val;
+        Node<T> next;
+        Node(T val, Node<T> next) { this.val = val; this.next = next; }
+    }
+
+    private final java.util.concurrent.atomic.AtomicStampedReference<Node<T>> head =
+        new java.util.concurrent.atomic.AtomicStampedReference<>(null, 0);
+
+    void push(T value) {
+        int[] stampHolder = new int[1];
+        while (true) {
+            Node<T> curHead = head.get(stampHolder);
+            int stamp = stampHolder[0];
+            Node<T> nextHead = new Node<>(value, curHead);
+            if (head.compareAndSet(curHead, nextHead, stamp, stamp + 1)) return;
+        }
+    }
+
+    T pop() {
+        int[] stampHolder = new int[1];
+        while (true) {
+            Node<T> curHead = head.get(stampHolder);
+            if (curHead == null) return null;
+            int stamp = stampHolder[0];
+            if (head.compareAndSet(curHead, curHead.next, stamp, stamp + 1)) return curHead.val;
+        }
+    }
+}`,
     },
     frames: [
       {

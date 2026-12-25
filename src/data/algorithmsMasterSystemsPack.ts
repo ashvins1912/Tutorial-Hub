@@ -53,7 +53,53 @@ def split_leaf(keys, max_keys):
   }
   return { separators, leaves };
 }`,
-      java: `// InnoDB uses 16 KB B+ Tree pages (fanout ~500) -> 500^3 = 125,000,000 rows in only 3 hops!`,
+      java: `class BPlusTreeLeafChain {
+    static class Leaf {
+        final List<Integer> keys = new ArrayList<>();
+        Leaf next;
+    }
+
+    private final int order;
+    private final List<Leaf> leaves = new ArrayList<>();
+
+    BPlusTreeLeafChain(int order) {
+        this.order = order;
+        leaves.add(new Leaf());
+    }
+
+    void insert(int key) {
+        Leaf target = leaves.get(0);
+        for (Leaf l : leaves) {
+            target = l;
+            if (l.next == null || key <= l.keys.get(l.keys.size() - 1)) break;
+        }
+        int pos = Collections.binarySearch(target.keys, key);
+        if (pos < 0) pos = -(pos + 1);
+        target.keys.add(pos, key);
+        if (target.keys.size() >= order) {
+            int mid = target.keys.size() / 2;
+            Leaf right = new Leaf();
+            right.keys.addAll(target.keys.subList(mid, target.keys.size()));
+            target.keys.subList(mid, target.keys.size()).clear();
+            right.next = target.next;
+            target.next = right;
+            leaves.add(leaves.indexOf(target) + 1, right);
+        }
+    }
+
+    List<Integer> rangeScan(int lo, int hi) {
+        List<Integer> out = new ArrayList<>();
+        Leaf cur = leaves.get(0);
+        while (cur != null) {
+            for (int k : cur.keys) {
+                if (k > hi) return out;
+                if (k >= lo) out.add(k);
+            }
+            cur = cur.next;
+        }
+        return out;
+    }
+}`,
     },
     frames: [
       {
@@ -151,8 +197,45 @@ def compact_sstables(newer_run, older_run):
     .sort((a, b) => a[0].localeCompare(b[0]));
   return { results: queryKeys.map(lookup), compacted: liveEntries };
 }`,
-      java: `// Size-Tiered Compaction (Cassandra): lower write-amp, higher space-amp (up to 50%).
-// Leveled Compaction (RocksDB): non-overlapping key ranges per level L1+, lower space-amp (~10%).`,
+      java: `class LSMTree {
+    private static final String TOMBSTONE = "__TOMBSTONE__";
+    private final TreeMap<String, String> memtable = new TreeMap<>();
+    private final List<TreeMap<String, String>> sstables = new ArrayList<>();
+    private final int flushLimit;
+
+    LSMTree(int flushLimit) { this.flushLimit = flushLimit; }
+
+    void put(String key, String value) {
+        memtable.put(key, value);
+        if (memtable.size() >= flushLimit) flush();
+    }
+
+    void delete(String key) { put(key, TOMBSTONE); }
+
+    void flush() {
+        if (memtable.isEmpty()) return;
+        sstables.add(new TreeMap<>(memtable));
+        memtable.clear();
+    }
+
+    String get(String key) {
+        String v = memtable.get(key);
+        if (v != null) return TOMBSTONE.equals(v) ? null : v;
+        for (int i = sstables.size() - 1; i >= 0; i--) {
+            v = sstables.get(i).get(key);
+            if (v != null) return TOMBSTONE.equals(v) ? null : v;
+        }
+        return null;
+    }
+
+    void compact() {
+        TreeMap<String, String> merged = new TreeMap<>();
+        for (TreeMap<String, String> sst : sstables) merged.putAll(sst);
+        merged.values().removeIf(TOMBSTONE::equals);
+        sstables.clear();
+        if (!merged.isEmpty()) sstables.add(merged);
+    }
+}`,
     },
     frames: [
       {
@@ -257,7 +340,23 @@ def external_kway_merge(runs: list[list[int]]) -> list[int]:
   }
   return { runCount: runs.length, sorted: out };
 }`,
-      java: `// With 1 GB RAM and 64 KB disk blocks, 1-pass merge handles up to ~16,000 runs (>10 TB in just 2 passes)!`,
+      java: `class ExternalKWayMerge {
+    static List<Integer> mergeRuns(List<List<Integer>> runs) {
+        PriorityQueue<int[]> minHeap = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        for (int r = 0; r < runs.size(); r++) {
+            if (!runs.get(r).isEmpty()) minHeap.offer(new int[]{runs.get(r).get(0), r, 0});
+        }
+        List<Integer> out = new ArrayList<>();
+        while (!minHeap.isEmpty()) {
+            int[] cur = minHeap.poll();
+            out.add(cur[0]);
+            int nextIdx = cur[2] + 1;
+            List<Integer> run = runs.get(cur[1]);
+            if (nextIdx < run.size()) minHeap.offer(new int[]{run.get(nextIdx), cur[1], nextIdx});
+        }
+        return out;
+    }
+}`,
     },
     frames: [
       {
@@ -361,7 +460,34 @@ def external_kway_merge(runs: list[list[int]]) -> list[int]:
   }
   return { pages, losers, redoOps, undoOps };
 }`,
-      java: `// CLR (Compensation Log Record) stores undoNextLSN so crashes mid-recovery NEVER undo the same op twice!`,
+      java: `class AriesRecovery {
+    static class LogRec {
+        final int lsn, txId;
+        final String type, key, beforeVal, afterVal;
+        LogRec(int lsn, int txId, String type, String key, String beforeVal, String afterVal) {
+            this.lsn = lsn; this.txId = txId; this.type = type;
+            this.key = key; this.beforeVal = beforeVal; this.afterVal = afterVal;
+        }
+    }
+
+    static Map<String, String> recover(List<LogRec> wal) {
+        Map<String, String> db = new HashMap<>();
+        Set<Integer> losers = new HashSet<>();
+        for (LogRec r : wal) {
+            if ("BEGIN".equals(r.type) || "WRITE".equals(r.type)) losers.add(r.txId);
+            if ("COMMIT".equals(r.type)) losers.remove(r.txId);
+            if ("WRITE".equals(r.type)) db.put(r.key, r.afterVal); // Redo phase
+        }
+        for (int i = wal.size() - 1; i >= 0; i--) {
+            LogRec r = wal.get(i);
+            if ("WRITE".equals(r.type) && losers.contains(r.txId)) {
+                if (r.beforeVal == null) db.remove(r.key);
+                else db.put(r.key, r.beforeVal); // Undo phase
+            }
+        }
+        return db;
+    }
+}`,
     },
     frames: [
       {
@@ -457,7 +583,26 @@ def external_kway_merge(runs: list[list[int]]) -> list[int]:
   }
   return out;
 }`,
-      java: `// Volcano Iterator Model: every operator implements open(), next(), close() pulling rows lazily!`,
+      java: `class HashJoinVolcano {
+    static List<String[]> innerJoin(List<String[]> left, int lKey, List<String[]> right, int rKey) {
+        Map<String, List<String[]>> build = new HashMap<>();
+        for (String[] row : left) {
+            build.computeIfAbsent(row[lKey], k -> new ArrayList<>()).add(row);
+        }
+        List<String[]> out = new ArrayList<>();
+        for (String[] rRow : right) {
+            List<String[]> matches = build.get(rRow[rKey]);
+            if (matches == null) continue;
+            for (String[] lRow : matches) {
+                String[] joined = new String[lRow.length + rRow.length];
+                System.arraycopy(lRow, 0, joined, 0, lRow.length);
+                System.arraycopy(rRow, 0, joined, lRow.length, rRow.length);
+                out.add(joined);
+            }
+        }
+        return out;
+    }
+}`,
     },
     frames: [
       {
@@ -556,7 +701,35 @@ def consistent_route(ring_hashes: list[int], ring_nodes: list[str], key_hash: in
   };
   return keys.map(route);
 }`,
-      java: `// Rendezvous Hashing (HRW): owner(k) = argmax_{node in S} hash(k, node) -> zero ring, exact K/N movement!`,
+      java: `class ConsistentHashRing {
+    private final TreeMap<Long, String> ring = new TreeMap<>();
+    private final int vnodes;
+
+    ConsistentHashRing(int virtualNodes) { this.vnodes = virtualNodes; }
+
+    private long hash(String key) {
+        long h = 0xcbf29ce484222325L;
+        for (int i = 0; i < key.length(); i++) {
+            h ^= key.charAt(i);
+            h *= 0x100000001b3L;
+        }
+        return h & 0x7fffffffffffffffL;
+    }
+
+    void addNode(String node) {
+        for (int i = 0; i < vnodes; i++) ring.put(hash(node + "#" + i), node);
+    }
+
+    void removeNode(String node) {
+        for (int i = 0; i < vnodes; i++) ring.remove(hash(node + "#" + i));
+    }
+
+    String getNode(String key) {
+        if (ring.isEmpty()) return null;
+        Map.Entry<Long, String> e = ring.ceilingEntry(hash(key));
+        return (e != null ? e : ring.firstEntry()).getValue();
+    }
+}`,
     },
     frames: [
       {
@@ -781,7 +954,32 @@ def phi_suspicion(elapsed_ms: float, mean_ms: float) -> float:
   const phi = Number((-Math.log10(Math.max(pLater, 1e-12))).toFixed(2));
   return { rounds, infectedCount: infected.size, phi, suspectedDown: phi >= 8 };
 }`,
-      java: `// Cassandra default threshold phi_convict_threshold = 8 (~1 in 100,000,000 false suspicion rate!).`,
+      java: `class PhiAccrualDetector {
+    private final List<Long> intervals = new ArrayList<>();
+    private Long lastHeartbeat = null;
+    private final double threshold;
+
+    PhiAccrualDetector(double threshold) { this.threshold = threshold; }
+
+    void heartbeat(long tsMillis) {
+        if (lastHeartbeat != null) intervals.add(tsMillis - lastHeartbeat);
+        lastHeartbeat = tsMillis;
+    }
+
+    double phi(long nowMillis) {
+        if (lastHeartbeat == null || intervals.isEmpty()) return 0.0;
+        double mean = 0;
+        for (long d : intervals) mean += d;
+        mean /= intervals.size();
+        double elapsed = Math.max(0, nowMillis - lastHeartbeat);
+        double prob = Math.exp(-elapsed / Math.max(1.0, mean));
+        return -Math.log10(Math.max(prob, 1e-12));
+    }
+
+    boolean isSuspected(long nowMillis) {
+        return phi(nowMillis) >= threshold;
+    }
+}`,
     },
     frames: [
       {
@@ -885,7 +1083,43 @@ def diff_merkle(node_a, node_b):
   walk(rootA, rootB);
   return { rootMatch: rootA.h === rootB.h, diffs, comparisons };
 }`,
-      java: `// SPV Merkle Proof size is strictly O(log2 N) sibling hashes (~640 bytes for 1,000,000 transactions)!`,
+      java: `class MerkleTree {
+    private static String hash(String s) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] dig = md.digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : dig) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    static String computeRoot(List<String> leaves) {
+        if (leaves.isEmpty()) return hash("");
+        List<String> level = new ArrayList<>();
+        for (String leaf : leaves) level.add(hash(leaf));
+        while (level.size() > 1) {
+            List<String> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i += 2) {
+                String left = level.get(i);
+                String right = (i + 1 < level.size()) ? level.get(i + 1) : left;
+                next.add(hash(left + ":" + right));
+            }
+            level = next;
+        }
+        return level.get(0);
+    }
+
+    static int firstDiffIndex(String[] a, String[] b) {
+        int n = Math.min(a.length, b.length);
+        for (int i = 0; i < n; i++) {
+            if (!hash(a[i]).equals(hash(b[i]))) return i;
+        }
+        return a.length == b.length ? -1 : n;
+    }
+}`,
     },
     frames: [
       {
@@ -975,7 +1209,43 @@ def diff_merkle(node_a, node_b):
   const relation = le && ge ? 'EQUAL' : le ? 'BEFORE' : ge ? 'AFTER' : 'CONCURRENT';
   return { relation, merged };
 }`,
-      java: `// Lamport receive rule: L = Math.max(L, msgL) + 1; Vector receive rule: V[i] = max(V[i], msgV[i]), V[self]++`,
+      java: `class VectorClock {
+    private final int selfId;
+    private final int[] clock;
+    int lamport = 0;
+
+    VectorClock(int nodes, int selfId) {
+        this.selfId = selfId;
+        this.clock = new int[nodes];
+    }
+
+    int[] tick() {
+        lamport++;
+        clock[selfId]++;
+        return clock.clone();
+    }
+
+    int[] receive(int[] msgVector, int msgLamport) {
+        lamport = Math.max(lamport, msgLamport) + 1;
+        for (int i = 0; i < clock.length; i++) {
+            clock[i] = Math.max(clock[i], msgVector[i]);
+        }
+        clock[selfId]++;
+        return clock.clone();
+    }
+
+    static String compare(int[] a, int[] b) {
+        boolean aLeB = true, bLeA = true;
+        for (int i = 0; i < a.length; i++) {
+            if (a[i] > b[i]) aLeB = false;
+            if (b[i] > a[i]) bLeA = false;
+        }
+        if (aLeB && bLeA) return "EQUAL";
+        if (aLeB) return "HAPPENS_BEFORE";
+        if (bLeA) return "HAPPENS_AFTER";
+        return "CONCURRENT";
+    }
+}`,
     },
     frames: [
       {
@@ -1071,7 +1341,55 @@ def gcounter_value(c: list[int]) -> int:
   const pnValue = mergedP.reduce((s, v) => s + v, 0) - mergedN.reduce((s, v) => s + v, 0);
   return { mergedG, gTotal, pnValue };
 }`,
-      java: `// OR-Set (Observed-Remove Set): add(x) generates unique tag; remove(x) tombstones ONLY currently observed tags!`,
+      java: `class GCounter {
+    private final Map<String, Integer> counts = new HashMap<>();
+
+    void increment(String replicaId) {
+        counts.merge(replicaId, 1, Integer::sum);
+    }
+
+    int value() {
+        int sum = 0;
+        for (int v : counts.values()) sum += v;
+        return sum;
+    }
+
+    void merge(GCounter other) {
+        for (Map.Entry<String, Integer> e : other.counts.entrySet()) {
+            counts.merge(e.getKey(), e.getValue(), Math::max);
+        }
+    }
+}
+
+class ORSet<T> {
+    private final Map<T, Set<String>> adds = new HashMap<>();
+    private final Set<String> tombstones = new HashSet<>();
+
+    void add(T item, String uniqueTag) {
+        adds.computeIfAbsent(item, k -> new HashSet<>()).add(uniqueTag);
+    }
+
+    void remove(T item) {
+        Set<String> tags = adds.get(item);
+        if (tags != null) tombstones.addAll(tags);
+    }
+
+    boolean contains(T item) {
+        Set<String> tags = adds.get(item);
+        if (tags == null) return false;
+        for (String tag : tags) {
+            if (!tombstones.contains(tag)) return true;
+        }
+        return false;
+    }
+
+    void merge(ORSet<T> other) {
+        for (Map.Entry<T, Set<String>> e : other.adds.entrySet()) {
+            adds.computeIfAbsent(e.getKey(), k -> new HashSet<>()).addAll(e.getValue());
+        }
+        tombstones.addAll(other.tombstones);
+    }
+}`,
     },
     frames: [
       {

@@ -409,8 +409,73 @@ class Dinic:
     while ((pushed = dfs(s, Infinity)) > 0) flow += pushed;
   }
 }`,
-      java: `// BFS builds level[], DFS uses ptr[u] current-arc pointer for O(V^2 * E) blocking flow.
-// Each residual pair links edge e with reverse edge g[v].get(rev).`,
+      java: `class Dinic {
+    private static class Edge {
+        final int to, rev;
+        int cap;
+        Edge(int to, int rev, int cap) { this.to = to; this.rev = rev; this.cap = cap; }
+    }
+
+    private final int n;
+    private final List<List<Edge>> g = new ArrayList<>();
+    private int[] level, ptr;
+
+    Dinic(int n) {
+        this.n = n;
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+    }
+
+    void addEdge(int u, int v, int cap) {
+        Edge a = new Edge(v, g.get(v).size(), cap);
+        Edge b = new Edge(u, g.get(u).size(), 0);
+        g.get(u).add(a);
+        g.get(v).add(b);
+    }
+
+    private boolean bfs(int s, int t) {
+        level = new int[n];
+        Arrays.fill(level, -1);
+        level[s] = 0;
+        Deque<Integer> q = new ArrayDeque<>();
+        q.offer(s);
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            for (Edge e : g.get(u)) {
+                if (e.cap > 0 && level[e.to] == -1) {
+                    level[e.to] = level[u] + 1;
+                    q.offer(e.to);
+                }
+            }
+        }
+        return level[t] != -1;
+    }
+
+    private int dfs(int u, int t, int pushed) {
+        if (pushed == 0 || u == t) return pushed;
+        for (; ptr[u] < g.get(u).size(); ptr[u]++) {
+            Edge e = g.get(u).get(ptr[u]);
+            if (e.cap > 0 && level[e.to] == level[u] + 1) {
+                int tr = dfs(e.to, t, Math.min(pushed, e.cap));
+                if (tr > 0) {
+                    e.cap -= tr;
+                    g.get(e.to).get(e.rev).cap += tr;
+                    return tr;
+                }
+            }
+        }
+        return 0;
+    }
+
+    int maxFlow(int s, int t) {
+        int flow = 0;
+        while (bfs(s, t)) {
+            ptr = new int[n];
+            int pushed;
+            while ((pushed = dfs(s, t, Integer.MAX_VALUE)) > 0) flow += pushed;
+        }
+        return flow;
+    }
+}`,
     },
     frames: [
       {
@@ -551,8 +616,62 @@ class Dinic:
   }
   return assign;
 }`,
-      java: `// Encode x as 2*x and !x as 2*x+1; add (!a->b) and (!b->a).
-// Run Tarjan SCC; UNSAT iff comp[2*i]==comp[2*i+1], else assign x = comp[2*i] < comp[2*i+1].`,
+      java: `class TwoSAT {
+    private final int n;
+    private final List<List<Integer>> g = new ArrayList<>();
+    private final List<List<Integer>> gr = new ArrayList<>();
+
+    TwoSAT(int vars) {
+        this.n = vars;
+        for (int i = 0; i < 2 * vars; i++) {
+            g.add(new ArrayList<>());
+            gr.add(new ArrayList<>());
+        }
+    }
+
+    private void addImp(int u, int v) {
+        g.get(u).add(v);
+        gr.get(v).add(u);
+    }
+
+    void addOr(int a, boolean valA, int b, boolean valB) {
+        int u = 2 * a + (valA ? 0 : 1);
+        int v = 2 * b + (valB ? 0 : 1);
+        addImp(u ^ 1, v);
+        addImp(v ^ 1, u);
+    }
+
+    boolean[] solve() {
+        int m = 2 * n;
+        boolean[] vis = new boolean[m];
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < m; i++) if (!vis[i]) dfs1(i, vis, order);
+        int[] comp = new int[m];
+        Arrays.fill(comp, -1);
+        int cid = 0;
+        for (int i = m - 1; i >= 0; i--) {
+            int u = order.get(i);
+            if (comp[u] == -1) dfs2(u, cid++, comp);
+        }
+        boolean[] ans = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            if (comp[2 * i] == comp[2 * i + 1]) return null;
+            ans[i] = comp[2 * i] > comp[2 * i + 1];
+        }
+        return ans;
+    }
+
+    private void dfs1(int u, boolean[] vis, List<Integer> order) {
+        vis[u] = true;
+        for (int v : g.get(u)) if (!vis[v]) dfs1(v, vis, order);
+        order.add(u);
+    }
+
+    private void dfs2(int u, int cid, int[] comp) {
+        comp[u] = cid;
+        for (int v : gr.get(u)) if (comp[v] == -1) dfs2(v, cid, comp);
+    }
+}`,
     },
     frames: [
       {
@@ -773,8 +892,50 @@ class Dinic:
   }
   return prev[n - 1];
 }`,
-      java: `// solve(l, r, optL, optR): evaluate mid, find bestJ in [optL..min(optR, mid)],
-// recurse left with [optL..bestJ] and right with [bestJ..optR].`,
+      java: `class DivideConquerDP {
+    private static final long INF = Long.MAX_VALUE / 4;
+    private long[] pref, prev, cur;
+
+    long minKPartitionCost(int[] nums, int k) {
+        int n = nums.length;
+        pref = new long[n + 1];
+        for (int i = 0; i < n; i++) pref[i + 1] = pref[i] + nums[i];
+        prev = new long[n + 1];
+        cur = new long[n + 1];
+        Arrays.fill(prev, INF);
+        prev[0] = 0;
+        for (int g = 1; g <= k; g++) {
+            Arrays.fill(cur, INF);
+            solve(g, n, g - 1, n - 1);
+            long[] tmp = prev; prev = cur; cur = tmp;
+        }
+        return prev[n];
+    }
+
+    private long cost(int l, int r) {
+        long s = pref[r] - pref[l];
+        return s * s;
+    }
+
+    private void solve(int l, int r, int optL, int optR) {
+        if (l > r) return;
+        int mid = (l + r) >>> 1;
+        long bestVal = INF;
+        int bestJ = optL;
+        int upper = Math.min(optR, mid - 1);
+        for (int j = optL; j <= upper; j++) {
+            if (prev[j] >= INF) continue;
+            long val = prev[j] + cost(j, mid);
+            if (val < bestVal) {
+                bestVal = val;
+                bestJ = j;
+            }
+        }
+        cur[mid] = bestVal;
+        solve(l, mid - 1, optL, bestJ);
+        solve(mid + 1, r, bestJ, optR);
+    }
+}`,
     },
     frames: [
       {
@@ -890,7 +1051,58 @@ class Dinic:
       : Math.min(res, this.query(x, node * 2 + 1, mid + 1, r));
   }
 }`,
-      java: `// Segment tree over X storing one winning line at mid; loser recurses into at most one half.`,
+      java: `class LiChaoTree {
+    private static class Line {
+        final long m, b;
+        Line(long m, long b) { this.m = m; this.b = b; }
+        long eval(long x) { return m * x + b; }
+    }
+
+    private static class Node {
+        Line line;
+        Node left, right;
+        Node(Line line) { this.line = line; }
+    }
+
+    private final long minX, maxX;
+    private Node root;
+
+    LiChaoTree(long minX, long maxX) {
+        this.minX = minX;
+        this.maxX = maxX;
+    }
+
+    void addLine(long m, long b) {
+        root = insert(root, minX, maxX, new Line(m, b));
+    }
+
+    private Node insert(Node node, long l, long r, Line line) {
+        if (node == null) return new Node(line);
+        long mid = l + (r - l) / 2;
+        boolean leftBetter = line.eval(l) < node.line.eval(l);
+        boolean midBetter = line.eval(mid) < node.line.eval(mid);
+        if (midBetter) {
+            Line tmp = node.line; node.line = line; line = tmp;
+        }
+        if (l == r) return node;
+        if (leftBetter != midBetter) node.left = insert(node.left, l, mid, line);
+        else node.right = insert(node.right, mid + 1, r, line);
+        return node;
+    }
+
+    long query(long x) {
+        return query(root, minX, maxX, x);
+    }
+
+    private long query(Node node, long l, long r, long x) {
+        if (node == null) return Long.MAX_VALUE / 4;
+        long res = node.line.eval(x);
+        if (l == r) return res;
+        long mid = l + (r - l) / 2;
+        long sub = x <= mid ? query(node.left, l, mid, x) : query(node.right, mid + 1, r, x);
+        return Math.min(res, sub);
+    }
+}`,
     },
     frames: [
       {

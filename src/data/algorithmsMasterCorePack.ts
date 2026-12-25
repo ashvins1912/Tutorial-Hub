@@ -1121,15 +1121,42 @@ class Trie:
   dfs(cur, prefix);
   return out;
 }`,
-      java: `class TrieNode {
-    Map<Character, TrieNode> next = new HashMap<>();
-    boolean isWord;
-}
-void insert(TrieNode root, String w) {
-    TrieNode cur = root;
-    for (char c : w.toCharArray())
-        cur = cur.next.computeIfAbsent(c, k -> new TrieNode());
-    cur.isWord = true;
+      java: `class TrieAutocomplete {
+    static class TrieNode {
+        Map<Character, TrieNode> next = new HashMap<>();
+        boolean isWord;
+    }
+
+    private final TrieNode root = new TrieNode();
+
+    void insert(String word) {
+        TrieNode cur = root;
+        for (char c : word.toCharArray()) {
+            cur = cur.next.computeIfAbsent(c, k -> new TrieNode());
+        }
+        cur.isWord = true;
+    }
+
+    List<String> autocomplete(String prefix) {
+        TrieNode cur = root;
+        for (char c : prefix.toCharArray()) {
+            cur = cur.next.get(c);
+            if (cur == null) return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        dfs(cur, new StringBuilder(prefix), out);
+        Collections.sort(out);
+        return out;
+    }
+
+    private void dfs(TrieNode node, StringBuilder sb, List<String> out) {
+        if (node.isWord) out.add(sb.toString());
+        for (Map.Entry<Character, TrieNode> e : node.next.entrySet()) {
+            sb.append(e.getKey());
+            dfs(e.getValue(), sb, out);
+            sb.deleteCharAt(sb.length() - 1);
+        }
+    }
 }`,
     },
     frames: [
@@ -1225,8 +1252,62 @@ void insert(TrieNode root, String w) {
   }
   return { table, collisions };
 }`,
-      java: `// Double hashing avoids primary clustering and reduces secondary clustering with a suitable non-zero step; collisions can still occur:
-// index(i) = (h1(k) + i * h2(k)) % M   where h2(k) = R - (k % R) != 0`,
+      java: `class HashTableProbing {
+    private static final int EMPTY = Integer.MIN_VALUE;
+    private static final int TOMBSTONE = Integer.MIN_VALUE + 1;
+    private final int[] table;
+    private final int m;
+    int collisions = 0;
+
+    HashTableProbing(int size) {
+        this.m = size;
+        this.table = new int[size];
+        Arrays.fill(this.table, EMPTY);
+    }
+
+    private int h1(int key) {
+        return Math.floorMod(key, m);
+    }
+
+    private int h2(int key) {
+        int r = Math.max(1, m - 1);
+        return r - Math.floorMod(key, r);
+    }
+
+    int insertLinear(int key) {
+        for (int i = 0; i < m; i++) {
+            int idx = (h1(key) + i) % m;
+            if (table[idx] == EMPTY || table[idx] == TOMBSTONE || table[idx] == key) {
+                table[idx] = key;
+                return idx;
+            }
+            collisions++;
+        }
+        return -1;
+    }
+
+    int insertDoubleHash(int key) {
+        int step = h2(key);
+        for (int i = 0; i < m; i++) {
+            int idx = (h1(key) + i * step) % m;
+            if (table[idx] == EMPTY || table[idx] == TOMBSTONE || table[idx] == key) {
+                table[idx] = key;
+                return idx;
+            }
+            collisions++;
+        }
+        return -1;
+    }
+
+    boolean contains(int key) {
+        for (int i = 0; i < m; i++) {
+            int idx = (h1(key) + i) % m;
+            if (table[idx] == EMPTY) return false;
+            if (table[idx] == key) return true;
+        }
+        return false;
+    }
+}`,
     },
     frames: [
       {

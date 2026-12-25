@@ -64,8 +64,30 @@ export const FRONTIER_PART_B_ALGORITHMS: AlgorithmDefinition[] = [
     return Math.min(st[k][l], st[k][r - (1 << k) + 1]);
   });
 }`,
-      java: `// Precompute lg[i] and st[k][i] = min(st[k-1][i], st[k-1][i + (1 << (k-1))]).
-// Answer [l, r] in O(1): min(st[k][l], st[k][r - (1 << k) + 1]).`,
+      java: `class SparseTable {
+    private final int[][] st;
+    private final int[] log;
+
+    SparseTable(int[] nums) {
+        int n = nums.length;
+        log = new int[n + 1];
+        for (int i = 2; i <= n; i++) log[i] = log[i / 2] + 1;
+        int kMax = log[n] + 1;
+        st = new int[kMax][n];
+        System.arraycopy(nums, 0, st[0], 0, n);
+        for (int k = 1; k < kMax; k++) {
+            int span = 1 << (k - 1);
+            for (int i = 0; i + (1 << k) <= n; i++) {
+                st[k][i] = Math.min(st[k - 1][i], st[k - 1][i + span]);
+            }
+        }
+    }
+
+    int queryMin(int l, int r) {
+        int k = log[r - l + 1];
+        return Math.min(st[k][l], st[k][r - (1 << k) + 1]);
+    }
+}`,
     },
     frames: [
       {
@@ -167,8 +189,31 @@ export const FRONTIER_PART_B_ALGORITHMS: AlgorithmDefinition[] = [
   for (let i = 0; i < n; i++) pref[i + 1] = pref[i] + flat[i];
   return Array.from({ length: n }, (_, u) => pref[tout[u] + 1] - pref[tin[u]]);
 }`,
-      java: `// tin[u] = timer++; dfs children; tout[u] = timer - 1.
-// Subtree(u) maps exactly to flat[tin[u] .. tout[u]].`,
+      java: `class EulerTourFlattening {
+    int[] tin, tout, flat;
+    private int timer = 0;
+
+    void flatten(int n, List<List<Integer>> adj, int root) {
+        tin = new int[n];
+        tout = new int[n];
+        flat = new int[n];
+        timer = 0;
+        dfs(root, -1, adj);
+    }
+
+    private void dfs(int u, int p, List<List<Integer>> adj) {
+        tin[u] = timer;
+        flat[timer++] = u;
+        for (int v : adj.get(u)) {
+            if (v != p) dfs(v, u, adj);
+        }
+        tout[u] = timer - 1;
+    }
+
+    boolean isAncestor(int u, int v) {
+        return tin[u] <= tin[v] && tout[v] <= tout[u];
+    }
+}`,
     },
     frames: [
       {
@@ -282,7 +327,53 @@ def merge(a, b):
   }
   return -1;
 }`,
-      java: `// split(t, k) and merge(a, b) maintain BST key order + random max-heap priority order.`,
+      java: `class Treap {
+    static class Node {
+        int key, priority, size = 1;
+        Node left, right;
+        Node(int key, int priority) { this.key = key; this.priority = priority; }
+    }
+
+    private static final Random RNG = new Random();
+    Node root;
+
+    private static int sz(Node n) { return n == null ? 0 : n.size; }
+    private static void pull(Node n) { if (n != null) n.size = 1 + sz(n.left) + sz(n.right); }
+
+    static Node[] split(Node t, int key) {
+        if (t == null) return new Node[]{null, null};
+        if (t.key <= key) {
+            Node[] res = split(t.right, key);
+            t.right = res[0];
+            pull(t);
+            return new Node[]{t, res[1]};
+        } else {
+            Node[] res = split(t.left, key);
+            t.left = res[1];
+            pull(t);
+            return new Node[]{res[0], t};
+        }
+    }
+
+    static Node merge(Node a, Node b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        if (a.priority > b.priority) {
+            a.right = merge(a.right, b);
+            pull(a);
+            return a;
+        } else {
+            b.left = merge(a, b.left);
+            pull(b);
+            return b;
+        }
+    }
+
+    void insert(int key) {
+        Node[] p = split(root, key);
+        root = merge(merge(p[0], new Node(key, RNG.nextInt())), p[1]);
+    }
+}`,
     },
     frames: [
       {
@@ -384,7 +475,46 @@ def merge(a, b):
   }
   return true;
 }`,
-      java: `// Write n - 1 = d * 2^s; test witness bases a via modPow(a, d, n) and repeated squaring.`,
+      java: `class MillerRabinCRT {
+    static boolean isPrime(long n) {
+        if (n < 2) return false;
+        long[] small = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37};
+        for (long p : small) {
+            if (n == p) return true;
+            if (n % p == 0) return false;
+        }
+        long d = n - 1;
+        int s = 0;
+        while ((d & 1) == 0) { d >>= 1; s++; }
+        java.math.BigInteger mod = java.math.BigInteger.valueOf(n);
+        java.math.BigInteger exp = java.math.BigInteger.valueOf(d);
+        java.math.BigInteger nMinus1 = java.math.BigInteger.valueOf(n - 1);
+        for (long a : small) {
+            if (a >= n) break;
+            java.math.BigInteger x = java.math.BigInteger.valueOf(a).modPow(exp, mod);
+            if (x.equals(java.math.BigInteger.ONE) || x.equals(nMinus1)) continue;
+            boolean composite = true;
+            for (int r = 1; r < s; r++) {
+                x = x.multiply(x).mod(mod);
+                if (x.equals(nMinus1)) { composite = false; break; }
+            }
+            if (composite) return false;
+        }
+        return true;
+    }
+
+    static long crt(long[] rem, long[] mod) {
+        long x = rem[0], m = mod[0];
+        for (int i = 1; i < rem.length; i++) {
+            long inv = java.math.BigInteger.valueOf(m).modInverse(java.math.BigInteger.valueOf(mod[i])).longValue();
+            long t = Math.floorMod(rem[i] - x, mod[i]);
+            long k = Math.floorMod(java.math.BigInteger.valueOf(t).multiply(java.math.BigInteger.valueOf(inv)).mod(java.math.BigInteger.valueOf(mod[i])).longValue(), mod[i]);
+            x += m * k;
+            m *= mod[i];
+        }
+        return Math.floorMod(x, m);
+    }
+}`,
     },
     frames: [
       {
@@ -515,7 +645,58 @@ def multiply_polys_fft(a, b):
   fft(reA, imA, true);
   return Array.from({ length: outLen }, (_, i) => Math.round(reA[i]));
 }`,
-      java: `// Bit-reverse + iterative butterfly stages evaluate/invert at Nth roots of unity in O(N log N).`,
+      java: `class FFTConvolution {
+    static void fft(double[] re, double[] im, boolean invert) {
+        int n = re.length;
+        for (int i = 1, j = 0; i < n; i++) {
+            int bit = n >> 1;
+            for (; (j & bit) != 0; bit >>= 1) j ^= bit;
+            j ^= bit;
+            if (i < j) {
+                double tr = re[i]; re[i] = re[j]; re[j] = tr;
+                double ti = im[i]; im[i] = im[j]; im[j] = ti;
+            }
+        }
+        for (int len = 2; len <= n; len <<= 1) {
+            double ang = 2.0 * Math.PI / len * (invert ? -1 : 1);
+            double wlenR = Math.cos(ang), wlenI = Math.sin(ang);
+            for (int i = 0; i < n; i += len) {
+                double wr = 1.0, wi = 0.0;
+                for (int j = 0; j < len / 2; j++) {
+                    int u = i + j, v = u + len / 2;
+                    double vr = re[v] * wr - im[v] * wi;
+                    double vi = re[v] * wi + im[v] * wr;
+                    re[v] = re[u] - vr; im[v] = im[u] - vi;
+                    re[u] += vr; im[u] += vi;
+                    double nwr = wr * wlenR - wi * wlenI;
+                    wi = wr * wlenI + wi * wlenR;
+                    wr = nwr;
+                }
+            }
+        }
+        if (invert) {
+            for (int i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+        }
+    }
+
+    static long[] multiply(long[] a, long[] b) {
+        int n = 1;
+        while (n < a.length + b.length) n <<= 1;
+        double[] faR = new double[n], faI = new double[n], fbR = new double[n], fbI = new double[n];
+        for (int i = 0; i < a.length; i++) faR[i] = a[i];
+        for (int i = 0; i < b.length; i++) fbR[i] = b[i];
+        fft(faR, faI, false); fft(fbR, fbI, false);
+        for (int i = 0; i < n; i++) {
+            double r = faR[i] * fbR[i] - faI[i] * fbI[i];
+            double im = faR[i] * fbI[i] + faI[i] * fbR[i];
+            faR[i] = r; faI[i] = im;
+        }
+        fft(faR, faI, true);
+        long[] res = new long[a.length + b.length - 1];
+        for (int i = 0; i < res.length; i++) res[i] = Math.round(faR[i]);
+        return res;
+    }
+}`,
     },
     frames: [
       {
@@ -631,7 +812,43 @@ def closest_pair_dist(pts):
   };
   return rec(0, pts.length);
 }`,
-      java: `// Sort by x, solve halves for d, check y-sorted strip |x - midX| < d (<= 7 neighbors each).`,
+      java: `class ClosestPair {
+    static double closestDist(double[][] pts) {
+        double[][] sorted = Arrays.copyOf(pts, pts.length);
+        Arrays.sort(sorted, Comparator.comparingDouble(p -> p[0]));
+        return solve(sorted, 0, sorted.length - 1);
+    }
+
+    private static double dist(double[] a, double[] b) {
+        return Math.hypot(a[0] - b[0], a[1] - b[1]);
+    }
+
+    private static double solve(double[][] pts, int l, int r) {
+        if (r - l <= 3) {
+            double best = Double.POSITIVE_INFINITY;
+            for (int i = l; i <= r; i++) {
+                for (int j = i + 1; j <= r; j++) {
+                    best = Math.min(best, dist(pts[i], pts[j]));
+                }
+            }
+            return best;
+        }
+        int mid = (l + r) >>> 1;
+        double midX = pts[mid][0];
+        double d = Math.min(solve(pts, l, mid), solve(pts, mid + 1, r));
+        List<double[]> strip = new ArrayList<>();
+        for (int i = l; i <= r; i++) {
+            if (Math.abs(pts[i][0] - midX) < d) strip.add(pts[i]);
+        }
+        strip.sort(Comparator.comparingDouble(p -> p[1]));
+        for (int i = 0; i < strip.size(); i++) {
+            for (int j = i + 1; j < strip.size() && (strip.get(j)[1] - strip.get(i)[1]) < d; j++) {
+                d = Math.min(d, dist(strip.get(i), strip.get(j)));
+            }
+        }
+        return d;
+    }
+}`,
     },
     frames: [
       {
@@ -746,7 +963,27 @@ function fisherYatesShuffle(arr) {
   }
   return arr;
 }`,
-      java: `// Keep (cand, count); cancel distinct pairs. Verify count > n/2 on pass 2.`,
+      java: `class BoyerMooreFisherYates {
+    static int majorityElement(int[] nums) {
+        int cand = 0, count = 0;
+        for (int x : nums) {
+            if (count == 0) cand = x;
+            count += (x == cand) ? 1 : -1;
+        }
+        int freq = 0;
+        for (int x : nums) if (x == cand) freq++;
+        return freq > nums.length / 2 ? cand : -1;
+    }
+
+    static void shuffle(int[] nums, Random rng) {
+        for (int i = nums.length - 1; i > 0; i--) {
+            int j = rng.nextInt(i + 1);
+            int tmp = nums[i];
+            nums[i] = nums[j];
+            nums[j] = tmp;
+        }
+    }
+}`,
     },
     frames: [
       {
