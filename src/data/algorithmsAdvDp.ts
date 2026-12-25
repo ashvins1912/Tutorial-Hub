@@ -231,7 +231,7 @@ def count_digit_sum(n, target):
     def dfs1(u, p):
         for v in adj[u]:
             if v == p: continue
-            dfs1(v, u); sz[u] += sz[v]; ans[0] += ans[v] + sz[v]
+            dfs1(v, u); sz[u] += sz[v]; ans[u] += ans[v] + sz[v]
     def dfs2(u, p):
         for v in adj[u]:
             if v == p: continue

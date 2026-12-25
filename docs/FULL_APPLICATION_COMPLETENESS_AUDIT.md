@@ -1,0 +1,72 @@
+# Full Application Content & Completeness Audit
+
+**Scope:** Deep programmatic completeness scan across all static content datasets (`src/data/`, `src/features/topics/data/`, `src/features/dsa-games/data/`, `src/features/ai-academy/data/`, `src/features/fde-academy/`, `shared/`, and `server/seed/`).  
+**Honesty note:** Structural completeness, cross-link parity, and executable checks do **not** replace human semantic review across all ~1.7M words. Per [`docs/learning-content-quality-audit.json`](learning-content-quality-audit.json), unassessed secondary surfaces remain honestly labeled `not_assessed`.
+
+---
+
+## 1. Verified Dataset Inventory & Structural Completeness
+
+| Surface / Dataset | Count | Structural Check | Result |
+| --- | ---: | --- | --- |
+| Registered `TopView` surfaces | 27 | `audit:learning-surfaces` & `audit:learning-content` | PASS (`465` unique paths, `51` test files) |
+| Static content files scanned for empty strings / placeholders | 206 | Empty `explanation`/`summary`/`mentalModel`/`tagline`/`coreIdea`/`plainEnglish`/`whatIs`/`analogy`/`title`/`prompt`, `FIXME`/`TBD`/`COMING SOON` | **0 empty fields, 0 placeholder tokens** |
+| Curriculum Topics (`CURRICULUM_TOPICS`) | 22 | Blueprints, analogies, `whenToUse`/`whenNotToUse`, bug traps, brute & optimal code | **22 / 22 complete** |
+| Complete DSA Course Lessons (`DSA_COMPLETE_LESSONS`) | 23 | Key terms, concepts, method, deep dive, worked example, code, traces | **23 / 23 complete** (dense sentences split) |
+| Senior Mastery Guide (`seniorMasteryGuide.json`) | 20 topics, 12 SD core, 15 apps, 12 custom DS, 450 bank | Schema parity vs source HTML + 85 technical errata + simplified `whatIs` | **100% parity** |
+| 9-Book Teaching Lenses (`teachingReferenceLenses.ts`) | 9 writers, 22 DSA, 12 SD, 12 acronyms | Original plain-English study lenses (Bhargava, Wengrow, Karumanchi, Christian & Griffiths, Cormen, Alex Xu Vol. 1, Vitillo, Kleppmann, Gaurav Sen) | **100% coverage** |
+| Core Array & Boyer-Moore Java Guide (`coreArrayPatternsGuide.ts`) | 13 patterns, 12 LC classics | Executable `javac`/`java` tests + `plainWhy` + `example` + `lineByLine` | **13 / 13 pass & explained** |
+| Core Linked Problems Deep Dive (`coreLinkedProblemsDeepDive.ts`) | 7 cards (`#1`, `#41`, `#49`, `#53/#169`, `#128`, `#238`, `#560`) | Constraints, dry-run tables, overflow/mutation/sentinel caveats, T1/T2 twist answers | **7 / 7 complete** |
+| Classic Lab Problems (`PROBLEMS`) | 23 | `topicQuizId` → `SEED_TOPIC_QUIZZES`, `patternId`/`topicQuizId` → `TOPIC_RESOURCES`, signals & summary | **23 / 23 mapped** (fixed 18 broken quiz routes & 8 missing resource matches!) |
+| Topic Pattern Quizzes (`SEED_TOPIC_QUIZZES`) | 13 | Previously only 5 (18 problems silently fell back to Sliding Window!) | **Expanded 5 → 13 (`0` broken)** |
+| Concept Academy Resources (`TOPIC_RESOURCES`) | 11 | Previously only 4 (13 problems silently fell back to Arrays & Hashing!) | **Expanded 4 → 11 (`0` broken)** |
+| Visual Algorithms Catalog (`ALGORITHMS_CATALOG`) | 108 | Unique IDs, Python/JS/Java templates, `coreIdea`, `loopInvariant`, `whenToUse`, `whenItFails`, `linkedProblemSlugs` | **108 / 108 templates & linked problems** (fixed 3 empty `linkedProblemSlugs`) |
+| 28-Pattern Roadmap (`DSA28_PATTERNS`) | 28 patterns / 168 problems | Summaries & problem counts | **28 / 28 complete** |
+| System Design Handbook (`systemDesignHandbookData.ts`) | 10 case studies, 18 HLD, 24 OOP, 12 arch, 10 DS | `plainEnglish` coverage | **Complete** |
+
+---
+
+## 2. Critical Real Bugs Found & Fixed in This Deep Audit
+
+1. **Silent wrong-quiz routing on 18 / 23 Classic Lab problems:** `SEED_TOPIC_QUIZZES` contained only 5 topics (`sliding-window`, `monotonic-stack`, `binary-search-answer`, `graph-topo-sort`, `dp-1d`), so clicking **Topic Pattern Quiz** on `#1 Two Sum`, `#560 Subarray Sum Equals K`, `#146 LRU Cache`, `#200 Number of Islands`, `#207 Course Schedule`, `#215 Kth Largest Element`, `#102 Binary Tree Level Order`, `#70 Climbing Stairs`, etc. silently fell back to the **Sliding Window** quiz. Added 8 real topic quizzes (`arrays-hashing`, `two-pointers`, `linked-lists`, `binary-search`, `graphs-dfs-bfs`, `trees-dfs-bfs`, `heaps-intervals`, `dynamic-programming`) and corrected 10 mismatched `topicQuizId` fields across [`src/data/problems.ts`](../src/data/problems.ts), [`src/data/topInterviewProblemsB.ts`](../src/data/topInterviewProblemsB.ts), and [`src/data/topInterviewProblemsC.ts`](../src/data/topInterviewProblemsC.ts).
+2. **Silent wrong-resource fallback on 13 / 23 Classic Lab problems:** `TOPIC_RESOURCES` only covered 4 topics, causing `ConceptAcademyDrawer` to silently show `arrays-hashing` on `#42 Trapping Rain Water`, `#15 3Sum`, `#11 Container With Most Water`, `#206 Reverse Linked List`, `#141 Linked List Cycle`, `#33 Search Rotated Sorted Array`, `#200 Number of Islands`, `#207 Course Schedule`, `#215 Kth Largest Element`, `#102 Binary Tree Level Order`, `#53 Maximum Subarray`, `#70 Climbing Stairs`, and `#198 House Robber`. Added 7 missing resources (`two-pointers`, `linked-lists`, `dynamic-programming`, `binary-search`, `graphs-dfs-bfs`, `trees-dfs-bfs`, `heaps-intervals`) to [`src/data/academyResources.ts`](../src/data/academyResources.ts), and renamed the misleading tab label `'100% Sub-Concepts'` → `'Core Sub-Concepts'` in [`src/components/cognitive/ConceptAcademyDrawer.tsx`](../src/components/cognitive/ConceptAcademyDrawer.tsx).
+3. **3 catalog algorithms missing practice links:** Added `linkedProblemSlugs` to `li-chao-tree` ([`src/data/algorithmsFrontierPartA.ts`](../src/data/algorithmsFrontierPartA.ts)), `miller-rabin-crt`, and `fft-ntt-convolution` ([`src/data/algorithmsFrontierPartB.ts`](../src/data/algorithmsFrontierPartB.ts)).
+4. **8-area UX, accuracy & mobile viewport fixes** (drawer overlay, bottom nav clipping, `PracticeInGameBar` truncation/overflow, DSA-first nav ordering, gated admin DB sync controls, telemetry clarity, Binary Search first exercise, Prefix Sum Count vs Longest separation + verified `nums=[1,-1,1,1]` trace `k=1 → 5, k=0 → 2`, Dijkstra `O((V+E) log V)`, weak heatmap starter links, analogy deduplication, numeric `1–5` self-rating controls).
+
+---
+
+## 3. Second-Pass Semantic Analysis & Real Correctness Fixes (61+ Fixes)
+
+A dedicated semantic audit across 9 DSA algorithm packs and 8 Systems/DB/OS/DevOps/OOD data files identified and resolved:
+
+### DSA Algorithm Packs (26 fixes + 14×3-frame expansion)
+- **Bellman-Ford Java** (`src/data/algorithmsAdvGraphs.ts`): Added `d[e[0]] < 1_000_000_000` reachability guard so unreachable negative edges do not corrupt distances or trigger false negative-cycle reports.
+- **Floyd-Warshall Py/JS/Java** (`src/data/algorithmsAdvGraphs.ts`): Added `< INF` guards so `INF + (-w) < INF` cannot relax unreachable pairs.
+- **D&C DP `minKPartitionCost` Py/JS** (`src/data/algorithmsFrontierPartA.ts`): Initialized rows with `Infinity` and started `solve` at index `g` to enforce strictly non-empty partitions (e.g., `[-5, 5], k=2` returns `50` instead of `0`).
+- **Extended GCD JS** (`src/data/algorithmsAdvMathRand.ts`): Switched `Math.floor(a / b)` → `Math.trunc(a / b)` so Bezout coefficients match JS truncation semantics on negative inputs.
+- **Mod Exponentiation JS** (`src/data/algorithmsAdvMathRand.ts`): Initialized `res = 1n % m` and normalized negative bases `((b % m) + m) % m` (fixes `mod === 1` returning `1`).
+- **Convex Hull JS** (`src/data/algorithmsAdvMathRand.ts`): Deduplicated input points so identical-point inputs return `[[x, y]]` instead of `[]`.
+- **Kruskal Python** (`src/data/algorithmsSpecialistPack.ts`): Added `n <= 1` return `0` guard (matching JS/Java).
+- **2-SAT** (`src/data/algorithmsFrontierPartA.ts`): Resolved Tarjan (`comp[2x] < comp[2x+1]`) vs Kosaraju (`>`) sign contradiction.
+- **Binary Lifting frame 1** (`src/data/algorithmsAdvTrees.ts`): Fixed `up[6][2]` from `0` to `-1` (above root; node 6 has depth 3).
+- **Tree Rerooting Python** (`src/data/algorithmsAdvDp.ts`): Fixed `ans[0] +=` → `ans[u] +=`.
+- **Lazy Segment Tree Py/JS** (`src/data/algorithmsAdvTrees.ts`): Guarded empty array construction (`n == 0`) and switched Java midpoint to `l + (r - l) / 2`.
+- **Complexity, links & caveats:** Fixed Edmonds-Karp space (`O(V²)` matrix), Myers Diff trace space (`O(D²)`), Dijkstra frame 5 (`O((V + E) log V)`), Kasai lemma (`LCP[rank[i + 1]]`), Java `Integer.compare`, Merge Sort title (`Merge Sort (Divide & Conquer)`), and Euler Tour LCA slug (`lowest-common-ancestor`).
+- **14 frontier/specialist algorithms expanded to 3 step-by-step animated frames each:** `108 / 108` catalog entries now ship with **3+ frames**, Python/JS/Java templates, and linked practice problems.
+
+### Systems, Database, DevOps, OS & OOD (35 fixes)
+- **Broken quiz distractor** (`src/data/databaseInternalsData.ts`, `q-cdc-dual-write`): Replaced factually correct option `b` with a genuine misconception (claiming dual writes form a single atomic ACID transaction).
+- **100× capacity-math contradiction** (`src/data/systemDesignHandbookData.ts`): Clarified URL Shortener preset distinguishes redirect log volume (~1.1 PB / 5 yr 3×) from new-link metadata (~11 TB at 100:1 R:W).
+- **Quorum / DynamoDB accuracy** (`src/data/databaseInternalsData.ts`, `src/data/systemDesignMasterRoadmapData.ts`): Scoped `W + R > N` to replica overlap under strict non-sloppy quorums (not unconditional linearizability), clarified AWS DynamoDB is leader-based per partition, and updated Raft odd-node wording (`typically use`).
+- **Inverted Terraform drift command** (`src/data/devopsCloudCurriculumData.ts`, Incident 03): Changed `terraform plan -refresh-only` → `terraform plan` and flipped diff signs to match restoring `35.235.240.0/20`.
+- **PG, Security, K8s & OOD accuracy:** Scoped RLS guarantees (`FORCE ROW LEVEL SECURITY`, `BYPASSRLS`), marked `uuidv7()` as PG 18+, changed `statement_timeout = '30s'` → `'0'` for `CREATE INDEX CONCURRENTLY`, noted `184,920 × 8 KiB ≈ 1.41 GiB`, noted CodeCommit/CSR deprecation & Terraform 1.10+ native S3 lockfile, qualified Blue-Green/Shadow/HTTP 302/Singleton/Prototype/`IdempotentGateway` claims, fixed Flyweight key collision (`name + ":" + color`), clarified JVM `klass` pointer & `CrashLoopBackOff` pod status, and noted fixed 32-bit ISA on `PC <- PC + 4`.
+
+---
+
+## 4. Honest Remaining Backlog (Next Waves)
+
+1. **Swap demo JS `.sort()`/`.shift()` queues for binary heaps / index deques** inside selected illustrative snippets (`Dual Heaps`, `0-1 BFS`, `A*`, `Prim`, `Suffix Array` JS) and add a random pivot to Quickselect JS so code matches asymptotic bounds literally (not just conceptually).
+2. **Verified problem pack expansion:** 245 / 293 problem directories live in `content/verified/`; run `npm run audit:verified` per-topic in CI.
+3. **Problem Bank consolidation:** Merge the 5 overlapping tabs inside `roadmap` (`28-Pattern`, `Product 44 / Master 92`, `Big-Tech 48`, `High-ROI 50`, `Top-450`) into one deduplicated, filterable Problem Explorer.
+4. **Deep-link wiring:** Wire `GLOBAL_SEARCH_NAVIGATE_EVENT` `subSection` listeners in the remaining 3 studios (`NGramFuzzyStudio.tsx`, `AIEngineeringAcademy.tsx`, `FdeEngineeringAcademy.tsx`).
+

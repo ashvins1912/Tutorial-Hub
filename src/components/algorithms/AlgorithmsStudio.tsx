@@ -646,8 +646,8 @@ export function AlgorithmsStudio({
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
         <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-mono text-sky-600 dark:text-sky-400 tabular-nums">
-              Visual Algorithm Studio · {ALGORITHMS_CATALOG.length} Algorithms ({coreCount} Core · {advancedCount} Advanced · {systemsCount} Systems &amp; DB) · Implemented: {implementedIds.length} / {ALGORITHMS_CATALOG.length}
+            <p className="text-xs font-mono text-sky-600 dark:text-sky-400 tabular-nums leading-relaxed">
+              Visual Algorithm Studio · {ALGORITHMS_CATALOG.length} Catalog Entries ({coreCount} Core · {advancedCount} Advanced · {systemsCount} Systems &amp; DB) · Your Coded Progress: {implementedIds.length} / {ALGORITHMS_CATALOG.length}
             </p>
             <h1 className="text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Step-by-Step Animated Algorithm &amp; Implementation Studio

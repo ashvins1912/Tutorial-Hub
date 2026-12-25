@@ -314,7 +314,7 @@ while q:
       'Kasai’s O(N) LCP: sweep original i = 0..N-1, comparing with SA[rank[i]-1], decrementing h by 1 each step.',
       'Distinct Substrings = N*(N+1)/2 - Σ LCP[i]; Longest Duplicate = max(LCP).',
     ],
-    loopInvariant: 'Kasai’s Lemma: LCP at original index i + 1 is ALWAYS ≥ LCP at index i minus 1, proving O(N) time.',
+    loopInvariant: 'Kasai’s Lemma: LCP[rank[i + 1]] is always ≥ LCP[rank[i]] − 1 (when rank[i + 1] > 0), proving O(N) total time.',
     whenToUse: [
       'Longest Duplicate Substring (LC 1044 — max(LCP))',
       'Count Distinct Substrings = N(N+1)/2 - Σ LCP',
@@ -368,6 +368,19 @@ for (let i = 0, h = 0; i < n; i++) {
           rowLabels: ['r0', 'r1', 'r2', 'r3', 'r4', 'r5'], colLabels: ['SA[i]', 'Suffix', 'LCP'],
           cells: [[5, 'a', 0], [3, 'ana', 1], [1, 'anana', 3], [0, 'banana', 0], [4, 'na', 0], [2, 'nana', 2]],
           matchedCells: [[2, 1], [2, 2]], activeCells: [[5, 2]],
+        },
+      },
+      {
+        step: 3,
+        title: 'Binary-Search "ana" on Sorted SA[] in O(M log N)!',
+        explanation: 'All occurrences of pattern "ana" sit side by side in SA[1..2] (indices 3 and 1). Total distinct substrings follow N(N+1)/2 − sum(LCP) = 21 − 6 = 15 in O(N) after building SA.',
+        invariantCheck: 'Every match of any pattern P forms one contiguous range [L, R] inside SA.',
+        variables: [{ name: 'pattern', value: '"ana"' }, { name: 'matches', value: 'SA[1]=3, SA[2]=1' }],
+        matrix: {
+          subtitle: 'Matches for "ana" occupy contiguous rows r1..r2',
+          rowLabels: ['r0', 'r1', 'r2', 'r3', 'r4', 'r5'], colLabels: ['SA[i]', 'Suffix', 'LCP'],
+          cells: [[5, 'a', 0], [3, 'ana', 1], [1, 'anana', 3], [0, 'banana', 0], [4, 'na', 0], [2, 'nana', 2]],
+          matchedCells: [[1, 1], [2, 1]],
         },
       },
     ],

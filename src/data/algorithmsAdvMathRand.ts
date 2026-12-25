@@ -138,7 +138,7 @@ def mod_inverse(a, m):
       js: `function extendedGcd(a, b) {
   if (b === 0) return [a, 1, 0];
   const [g, x1, y1] = extendedGcd(b, a % b);
-  return [g, y1, x1 - Math.floor(a / b) * y1];
+  return [g, y1, x1 - Math.trunc(a / b) * y1];
 }
 function modInverse(a, m) {
   const [g, x] = extendedGcd(a, m);
@@ -227,7 +227,8 @@ long[] extGcd(long a, long b) {
         exp >>= 1
     return res`,
       js: `function modPow(base, exp, mod) {
-  let res = 1n, b = BigInt(base) % BigInt(mod), e = BigInt(exp), m = BigInt(mod);
+  const m = BigInt(mod);
+  let res = 1n % m, b = ((BigInt(base) % m) + m) % m, e = BigInt(exp);
   while (e > 0n) {
     if (e & 1n) res = (res * b) % m;
     b = (b * b) % m;
@@ -319,7 +320,7 @@ long[] extGcd(long a, long b) {
         upper.append(p)
     return lower[:-1] + upper[:-1]`,
       js: `function convexHull(points) {
-  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const pts = [...new Map(points.map((p) => [p[0] + ',' + p[1], p])).values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   if (pts.length <= 2) return pts;
   const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower = [], upper = [];
@@ -638,7 +639,7 @@ export const ADV_MATH_RAND_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
   function extGcd(x, y) {
     if (y === 0) return [x, 1, 0];
     const [g, x1, y1] = extGcd(y, x % y);
-    return [g, y1, x1 - Math.floor(x / y) * y1];
+    return [g, y1, x1 - Math.trunc(x / y) * y1];
   }
   const [g, x] = extGcd(a, m);
   return g === 1 ? ((x % m) + m) % m : -1;
@@ -669,7 +670,8 @@ export const ADV_MATH_RAND_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
   return 0;
 }`,
     solutionCode: `function modPow(base, exp, mod) {
-  let res = 1n, b = BigInt(base) % BigInt(mod), e = BigInt(exp), m = BigInt(mod);
+  const m = BigInt(mod);
+  let res = 1n % m, b = ((BigInt(base) % m) + m) % m, e = BigInt(exp);
   while (e > 0n) {
     if (e & 1n) res = (res * b) % m;
     b = (b * b) % m;

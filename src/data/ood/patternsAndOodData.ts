@@ -255,7 +255,7 @@ export const PATTERNS_AND_OOD_CONCEPTS: OodConcept[] = [
           { from: 'lock', to: 'pool', label: 'returns 0x9F0', style: 'solid', active: true },
         ],
         stateWatch: [
-          { key: 'Instances Created', value: '1 (Guaranteed)', tone: 'good' },
+          { key: 'Instances Created', value: '1 (per classloader; use enum in Java against reflection/serialization)', tone: 'good' },
           { key: 'Steady-State Lock Cost', value: '0 (Fast Path)', tone: 'good' },
         ],
       },
@@ -1061,7 +1061,7 @@ export const PATTERNS_AND_OOD_CONCEPTS: OodConcept[] = [
           { from: 'idem', to: 'fac', label: 'forward once', style: 'solid', active: true },
         ],
         stateWatch: [
-          { key: 'Double-Charge Risk', value: 'Eliminated', tone: 'good' },
+          { key: 'Double-Charge Risk', value: 'Toy single-process demo (prod needs durable DB unique key + in-flight lock)', tone: 'good' },
         ],
       },
       {
@@ -1091,7 +1091,7 @@ export const PATTERNS_AND_OOD_CONCEPTS: OodConcept[] = [
       badLabel: 'All-In-One Risky Checkout Function',
       goodLabel: 'Idempotent Decorator + Factory + EventBus',
       explanation:
-        'Composing IdempotencyDecorator around a Factory-selected Gateway and emitting events keeps payments atomic, safe, and extensible.',
+        'Toy single-process demo only: in production, replace in-memory dicts/HashMaps with ConcurrentHashMap or a durable DB unique constraint, and store an in-flight Promise/PROCESSING row before awaiting so concurrent retries cannot double-charge.',
       python: {
         bad: `def pay(req):\n    stripe.charge(req.amount)  # Double-charges on retry!\n    smtp.send(req.email)       # Email crash fails payment!`,
         good: `class IdempotentGateway(PaymentGateway):\n    def __init__(self, inner: PaymentGateway, store: dict, bus: EventBus):\n        self._inner, self._store, self._bus = inner, store, bus\n    def charge(self, key: str, amount: int) -> Receipt:\n        if key in self._store: return self._store[key]\n        receipt = self._inner.charge(key, amount)\n        self._store[key] = receipt\n        self._bus.publish(receipt)\n        return receipt`,

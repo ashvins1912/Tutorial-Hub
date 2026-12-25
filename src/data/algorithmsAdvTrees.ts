@@ -34,6 +34,7 @@ export const ADV_TREE_ALGORITHMS: AlgorithmDefinition[] = [
     def __init__(self, arr):
         self.n = len(arr)
         self.t = [0] * (4 * self.n); self.lz = [0] * (4 * self.n)
+        if self.n == 0: return
         self._build(1, 0, self.n - 1, arr)
     def _build(self, u, l, r, a):
         if l == r: self.t[u] = a[l]; return
@@ -57,7 +58,7 @@ export const ADV_TREE_ALGORITHMS: AlgorithmDefinition[] = [
       build(u * 2, l, m); build(u * 2 + 1, m + 1, r);
       this.t[u] = this.t[u * 2] + this.t[u * 2 + 1];
     };
-    build(1, 0, this.n - 1);
+    if (this.n > 0) build(1, 0, this.n - 1);
   }
   push(u, l, r) {
     if (!this.lz[u]) return;
@@ -69,7 +70,7 @@ export const ADV_TREE_ALGORITHMS: AlgorithmDefinition[] = [
 }`,
       java: `void push(int u, int l, int r) {
   if (lz[u] == 0) return;
-  int m = (l + r) / 2, v = lz[u];
+  int m = l + (r - l) / 2, v = lz[u];
   t[2*u] += v*(m-l+1); lz[2*u] += v; t[2*u+1] += v*(r-m); lz[2*u+1] += v; lz[u] = 0;
 }`,
     },
@@ -270,7 +271,7 @@ int pref(int i) { int s = 0; for (; i > 0; i -= i & -i) s += bit[i]; return s; }
         step: 1,
         title: 'Query LCA(6, 5): Depths d[6]=3, d[5]=2',
         explanation: 'Table up[u][j] stores 1st, 2nd, 4th ancestors. First equalize depth difference (3 - 2 = 1).',
-        invariantCheck: 'up[6][0]=3, up[6][1]=1, up[6][2]=0.',
+        invariantCheck: 'up[6][0]=3, up[6][1]=1, up[6][2]=-1 (above root).',
         variables: [{ name: 'query', value: 'LCA(6, 5)' }, { name: 'diff', value: '3 - 2 = 1 (2⁰)' }],
         activeNodes: ['6', '5'],
         nodeBadges: { '0': 'd=0', '1': 'd=1', '2': 'd=1', '3': 'd=2', '4': 'd=2', '5': 'd=2', '6': 'd=3' },
@@ -408,6 +409,28 @@ ans += rangeQuery(pos[u], pos[v]);`,
           caption: 'Flat array [0,1,3,6 | 4 | 2,5] answers Path(6,5) in 2 queries',
           nodes: [
             { id: '0', x: 250, y: 28, group: 1 }, { id: '1', x: 150, y: 84, group: 1 }, { id: '2', x: 355, y: 84, group: 1 },
+            { id: '3', x: 95, y: 142, group: 1 }, { id: '4', x: 215, y: 142 }, { id: '5', x: 355, y: 142, group: 1 }, { id: '6', x: 95, y: 198, group: 1 },
+          ],
+          edges: [
+            { u: '0', v: '1' }, { u: '0', v: '2', dashed: true },
+            { u: '1', v: '3' }, { u: '1', v: '4', dashed: true },
+            { u: '2', v: '5' }, { u: '3', v: '6' },
+          ],
+        },
+      },
+      {
+        step: 3,
+        title: 'Merge Both Chain Results → Exact Path(6, 5) Answer in O(log² N)',
+        explanation: 'Every time you jump across a light edge to the next chain head, subtree size at least doubles—capping chain hops at ⌊log₂ N⌋. Combine SegTree[5..6] and SegTree[0..3] (e.g. sum or max) without touching unrelated branches.',
+        invariantCheck: 'At most O(log N) chain segments × O(log N) per Segment Tree query = O(log² N).',
+        variables: [{ name: 'light jumps', value: '≤ ⌊log₂ N⌋' }, { name: 'query time', value: 'O(log² N)' }],
+        visitedNodes: ['0', '1', '3', '6', '2', '5'],
+        activeEdges: ['0->2'],
+        nodeBadges: { '0': 'LCA', '1': 'p:1', '3': 'p:2', '6': 'p:3', '4': 'p:4', '2': 'head B', '5': 'p:6' },
+        graphSpec: {
+          caption: 'Climbing from deeper chain head stops cleanly at shared Chain A',
+          nodes: [
+            { id: '0', x: 250, y: 28, group: 2 }, { id: '1', x: 150, y: 84, group: 1 }, { id: '2', x: 355, y: 84, group: 1 },
             { id: '3', x: 95, y: 142, group: 1 }, { id: '4', x: 215, y: 142 }, { id: '5', x: 355, y: 142, group: 1 }, { id: '6', x: 95, y: 198, group: 1 },
           ],
           edges: [

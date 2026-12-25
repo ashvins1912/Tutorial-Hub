@@ -197,6 +197,244 @@ export const TOPIC_RESOURCES: TopicResourceRecord[] = [
       bottleneckPattern: 'Exponential O(C^A) recursion recomputing identical sub-amounts.',
     },
   },
+  {
+    topicId: 'two-pointers',
+    topicTitle: 'Two Pointers & In-Place Partitioning',
+    tier: 'Practitioner',
+    coverageChecklist: [
+      { subConcept: 'Opposite-End Pointers on Sorted Data', isCore: true, intuitionSummary: 'Move the smaller sum side inward to discard dominated pairs in O(1).' },
+      { subConcept: 'Duplicate Skipping (3Sum / 4Sum)', isCore: true, intuitionSummary: 'Skip equal consecutive anchors and partners after recording a valid match.' },
+      { subConcept: 'Prefix/Wall Bounding (Trapping Rain Water)', isCore: false, intuitionSummary: 'Advance the shorter side because its max wall strictly caps trapped water.' },
+    ],
+    curatedLinks: {
+      academicLecture: {
+        institution: 'Princeton University',
+        courseCode: 'COS 226',
+        professor: 'Robert Sedgewick & Kevin Wayne',
+        title: 'Sorting, Partitioning & Two-Pointer Scans',
+        url: 'https://algs4.cs.princeton.edu/home/',
+        watchForBullets: ['Loop invariants for partitioning arrays in place', 'Why monotone pointer motion stays O(N)'],
+      },
+      visualExplainer: {
+        educator: 'NeetCode',
+        title: 'Two Pointers Roadmap',
+        url: 'https://neetcode.io/roadmap',
+        bestFor: 'Comparing sorted pair, 3Sum, and water-trapping pointer moves.',
+      },
+      sheetsAndRoadmaps: [
+        { platform: 'Striver A2Z Sheet', title: 'Two Pointers & Arrays', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+      ],
+    },
+    analyticalBlueprint: {
+      constraintRule: 'Sorted pair/triplet or trapped area with N <= 10^5 -> O(N) or O(N^2) two pointers.',
+      loopInvariant: 'All discarded index pairs outside [l, r] are provably invalid or dominated.',
+      bottleneckPattern: 'Nested pair scans repeating comparisons that order already settles.',
+    },
+  },
+  {
+    topicId: 'linked-lists',
+    topicTitle: 'Linked Lists, Cycles & LRU Cache',
+    tier: 'Practitioner',
+    coverageChecklist: [
+      { subConcept: 'Save-Next-Before-Rewire Discipline', isCore: true, intuitionSummary: 'Always cache curr.next before overwriting it.' },
+      { subConcept: 'Sentinel / Dummy Head Nodes', isCore: true, intuitionSummary: 'Eliminate special-case branches for head insert/delete.' },
+      { subConcept: 'Fast/Slow Floyd Cycle Detection', isCore: true, intuitionSummary: 'Relative speed 1 guarantees meeting inside any cycle in O(N) time, O(1) space.' },
+    ],
+    curatedLinks: {
+      academicLecture: {
+        institution: 'MIT OpenCourseWare',
+        courseCode: '6.006',
+        professor: 'Erik Demaine & Jason Ku',
+        title: 'Sequences & Linked Lists',
+        url: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/',
+        watchForBullets: ['O(1) local splice vs O(N) index traversal', 'Combining hash maps with doubly linked lists (LRU)'],
+      },
+      visualExplainer: {
+        educator: 'VisuAlgo',
+        title: 'Linked List Operations',
+        url: 'https://visualgo.net/en/list',
+        bestFor: 'Stepping through pointer rewiring visually.',
+      },
+      sheetsAndRoadmaps: [
+        { platform: 'Striver A2Z Sheet', title: 'Step 6: Learn LinkedList', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+      ],
+    },
+    analyticalBlueprint: {
+      constraintRule: 'Node head input asking for reverse, cycle, merge, or O(1) LRU splice.',
+      loopInvariant: 'prev is the finished prefix; curr is the first untouched node.',
+      bottleneckPattern: 'Copying nodes into an extra array when in-place link updates suffice.',
+    },
+  },
+  {
+    topicId: 'dynamic-programming',
+    topicTitle: 'Dynamic Programming (1D, 2D & Space Compression)',
+    tier: 'Practitioner -> Senior',
+    coverageChecklist: [
+      { subConcept: 'Plain-English State Definition', isCore: true, intuitionSummary: 'State exactly what dp[i] means before writing any transition.' },
+      { subConcept: 'Base Cases & Topological Evaluation Order', isCore: true, intuitionSummary: 'Ensure every dependency is finalized before computing dp[i].' },
+      { subConcept: 'Rolling-Variable Space Compression', isCore: false, intuitionSummary: 'Drop O(N) tables to O(1) when transitions read only the last 2 states.' },
+    ],
+    curatedLinks: {
+      academicLecture: {
+        institution: 'MIT OpenCourseWare',
+        courseCode: '6.006',
+        professor: 'Erik Demaine & Jason Ku',
+        title: 'Dynamic Programming (SRTBOT Framework)',
+        url: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/',
+        watchForBullets: ['Subproblems, Relate, Topological order, Base cases, Original, Time'],
+      },
+      visualExplainer: {
+        educator: 'NeetCode',
+        title: '1D & 2D Dynamic Programming',
+        url: 'https://neetcode.io/roadmap',
+        bestFor: 'Turning brute-force decision trees into clean recurrence tables.',
+      },
+      sheetsAndRoadmaps: [
+        { platform: 'Striver A2Z Sheet', title: 'Step 16: Dynamic Programming', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+      ],
+    },
+    analyticalBlueprint: {
+      constraintRule: 'Count ways or min/max cost with overlapping subproblems.',
+      loopInvariant: 'After iteration i, dp[0..i] stores exact optimal answers for prefixes up to i.',
+      bottleneckPattern: 'Exponential recursion recomputing identical subproblem states.',
+    },
+  },
+  {
+    topicId: 'binary-search',
+    topicTitle: 'Binary Search & Monotonic Answer Space',
+    tier: 'Practitioner',
+    coverageChecklist: [
+      { subConcept: 'Closed [lo, hi] vs Half-Open [lo, hi) Intervals', isCore: true, intuitionSummary: 'Pick one loop condition (lo <= hi vs lo < hi) and stick to it.' },
+      { subConcept: 'Overflow-Safe Midpoint Formula', isCore: true, intuitionSummary: 'Use lo + (hi - lo) // 2 instead of (lo + hi) // 2.' },
+      { subConcept: 'Rotated Sorted Half Check', isCore: true, intuitionSummary: 'With distinct values, at least one half is strictly sorted; duplicates can degrade worst case to O(N).' },
+    ],
+    curatedLinks: {
+      academicLecture: {
+        institution: 'MIT OpenCourseWare',
+        courseCode: '6.006',
+        professor: 'Erik Demaine & Jason Ku',
+        title: 'Binary Search & Searching Sorted Arrays',
+        url: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/',
+        watchForBullets: ['Loop invariants proving target is never discarded', 'Boundary search for first-true predicates'],
+      },
+      visualExplainer: {
+        educator: 'VisuAlgo',
+        title: 'Binary Search & Bisection',
+        url: 'https://cp-algorithms.com/num_methods/binary_search.html',
+        bestFor: 'Comparing boundary updates and termination guarantees.',
+      },
+      sheetsAndRoadmaps: [
+        { platform: 'Striver A2Z Sheet', title: 'Step 4: Binary Search (1D, 2D & Search Space)', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+      ],
+    },
+    analyticalBlueprint: {
+      constraintRule: 'Sorted data or monotone True/False answer range -> O(log N) search.',
+      loopInvariant: 'If a valid answer exists, it remains inside [lo, hi] after every update.',
+      bottleneckPattern: 'Scanning linearly in O(N) when order lets you discard half per step.',
+    },
+  },
+  {
+    topicId: 'graphs-dfs-bfs',
+    topicTitle: 'Graphs: BFS, DFS, Grids & Topological Sort',
+    tier: 'Practitioner -> Senior',
+    coverageChecklist: [
+      { subConcept: 'Mark Visited on Enqueue (BFS)', isCore: true, intuitionSummary: 'Prevents duplicate queue pushes on dense or grid graphs.' },
+      { subConcept: 'Kahn’s Algorithm (In-Degree Queue)', isCore: true, intuitionSummary: 'Emit fewer than V nodes iff a directed cycle exists.' },
+      { subConcept: 'Adjacency List vs Matrix Storage', isCore: false, intuitionSummary: 'Sparse graphs use O(V + E) adjacency lists rather than O(V^2) matrices.' },
+    ],
+    curatedLinks: {
+      academicLecture: {
+        institution: 'MIT OpenCourseWare',
+        courseCode: '6.006',
+        professor: 'Erik Demaine & Jason Ku',
+        title: 'Breadth-First & Depth-First Search',
+        url: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/',
+        watchForBullets: ['Shortest unweighted paths via BFS waves', 'Cycle detection and topological ordering via DFS / Kahn'],
+      },
+      visualExplainer: {
+        educator: 'VisuAlgo',
+        title: 'Graph Traversal & Shortest Paths',
+        url: 'https://visualgo.net/en/dfsbfs',
+        bestFor: 'Visualizing queue waves vs recursion stack traversal.',
+      },
+      sheetsAndRoadmaps: [
+        { platform: 'Striver A2Z Sheet', title: 'Step 15: Graphs (BFS/DFS, Topo, Shortest Path)', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+      ],
+    },
+    analyticalBlueprint: {
+      constraintRule: 'Connected components, prerequisites, or shortest unweighted steps -> BFS/DFS/Topo in O(V + E).',
+      loopInvariant: 'Every visited vertex is discovered at most once with its valid reachability state.',
+      bottleneckPattern: 'Re-visiting nodes on cyclic graphs or using DFS for unweighted shortest paths.',
+    },
+  },
+  {
+    topicId: 'trees-dfs-bfs',
+    topicTitle: 'Binary Trees: Level-Order BFS & Recursive DFS',
+    tier: 'Practitioner',
+    coverageChecklist: [
+      { subConcept: 'Level-Size Snapshot Queue (BFS)', isCore: true, intuitionSummary: 'Capture queue.length before each inner loop to freeze depth d.' },
+      { subConcept: 'Pre/In/Post-Order Traversal Uses', isCore: true, intuitionSummary: 'Post-order combines child answers bottom-up; in-order reads BSTs sorted.' },
+      { subConcept: 'Min/Max Bounds for BST Validation', isCore: true, intuitionSummary: 'Checking only immediate parent vs child misses deep subtree violations.' },
+    ],
+    curatedLinks: {
+      academicLecture: {
+        institution: 'Princeton University',
+        courseCode: 'COS 226',
+        professor: 'Robert Sedgewick & Kevin Wayne',
+        title: 'Binary Trees & Balanced Search Trees',
+        url: 'https://algs4.cs.princeton.edu/home/',
+        watchForBullets: ['Recursive structural induction on subtrees', 'Worst-case skewed height O(N) vs balanced O(log N)'],
+      },
+      visualExplainer: {
+        educator: 'VisuAlgo',
+        title: 'Binary Tree Traversal',
+        url: 'https://visualgo.net/en/bst',
+        bestFor: 'Watching node visit order across DFS and BFS.',
+      },
+      sheetsAndRoadmaps: [
+        { platform: 'Striver A2Z Sheet', title: 'Step 13: Binary Trees', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+      ],
+    },
+    analyticalBlueprint: {
+      constraintRule: 'Rooted hierarchy asking for depth groups, paths, or subtree aggregates -> O(N) BFS/DFS.',
+      loopInvariant: 'Each recursive call returns the exact contract answer for its entire subtree.',
+      bottleneckPattern: 'Recomputing subtree heights or scans from scratch at every node in O(N^2).',
+    },
+  },
+  {
+    topicId: 'heaps-intervals',
+    topicTitle: 'Heaps, Top-K Selection & Interval Sweeps',
+    tier: 'Practitioner',
+    coverageChecklist: [
+      { subConcept: 'Min-Heap of Size K for K Largest', isCore: true, intuitionSummary: 'Keep the weakest survivor at the root so eviction takes O(log K).' },
+      { subConcept: 'Overflow-Safe Interval Sort', isCore: true, intuitionSummary: 'Compare starts with Integer.compare rather than subtraction.' },
+      { subConcept: 'Sweep & Extend Merged End', isCore: true, intuitionSummary: 'Only the last merged interval needs end-overlap checks after sorting by start.' },
+    ],
+    curatedLinks: {
+      academicLecture: {
+        institution: 'MIT OpenCourseWare',
+        courseCode: '6.006',
+        professor: 'Erik Demaine & Jason Ku',
+        title: 'Binary Heaps & Priority Queues',
+        url: 'https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/',
+        watchForBullets: ['Complete-tree array indexing', 'Why build-heap runs in O(N) instead of O(N log N)'],
+      },
+      visualExplainer: {
+        educator: 'VisuAlgo',
+        title: 'Binary Heap Visualization',
+        url: 'https://visualgo.net/en/heap',
+        bestFor: 'Tracing bubble-up and sift-down operations.',
+      },
+      sheetsAndRoadmaps: [
+        { platform: 'Striver A2Z Sheet', title: 'Step 11: Heaps', url: 'https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/' },
+      ],
+    },
+    analyticalBlueprint: {
+      constraintRule: 'Top-K / streaming median -> Heap O(N log K). Overlapping ranges -> Sort + merge O(N log N).',
+      loopInvariant: 'Heap root is always the smallest (or largest) active candidate; merged intervals are disjoint and sorted.',
+      bottleneckPattern: 'Fully sorting all N elements repeatedly on every stream insert.',
+    },
+  },
 ];
 
 export interface GoldenPatternTemplate {

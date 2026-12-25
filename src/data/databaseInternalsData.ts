@@ -582,7 +582,7 @@ export const EXPLAIN_BOTTLENECKS: ExplainBottleneck[] = [
     title: 'Non-SARGable Predicate: LOWER(customer_email)',
     signalInPlan: 'Seq Scan on orders · Rows Removed by Filter: 19,905,790 · read=184,920',
     impact:
-      'Wrapping an indexed column in a function invalidates any standard B-Tree index on customer_email, forcing a full scan across 20M rows (~1.44 GB of disk blocks).',
+      'Wrapping an indexed column in a function invalidates any standard B-Tree index on customer_email, forcing a full scan across 20M rows (~1.41 GiB / ~1.52 GB of disk blocks).',
     remediation:
       'Index the exact expression: ON orders (LOWER(customer_email), created_at DESC) or migrate the column to citext / normalized lowercase on write.',
   },
@@ -628,7 +628,7 @@ export const STACK_CHEAT_SHEETS: StackCheatSheet[] = [
       },
       {
         title: 'Zero-Downtime DDL Guardrails',
-        metricOrCommand: "SET lock_timeout = '2s'; SET statement_timeout = '30s'; CREATE INDEX CONCURRENTLY ...",
+        metricOrCommand: "SET lock_timeout = '2s'; SET statement_timeout = '0'; CREATE INDEX CONCURRENTLY ...",
         guidance: 'Never run blocking CREATE INDEX or NOT NULL rewrites without lock_timeout; blocked DDL queues all subsequent queries.',
       },
       {
@@ -728,7 +728,7 @@ db.orders.createIndex(
       {
         title: 'Enforce Strong Local Quorum Consistency',
         metricOrCommand: 'RF = 3 · Write = LOCAL_QUORUM (2) · Read = LOCAL_QUORUM (2)',
-        guidance: '2 + 2 = 4 > 3 guarantees read-after-write consistency while surviving 1 node outage per datacenter.',
+        guidance: '2 + 2 = 4 > 3 ensures replica overlap within the local datacenter while tolerating 1 outage—but LWW timestamps mean clock skew, concurrent writes, or partial failures can still break strict read-after-write/linearizability.',
       },
     ],
     goldenConfig: `CREATE TABLE orders_by_customer_month (
@@ -779,7 +779,7 @@ export const PRODUCTION_CHECKLIST: ProductionChecklistItem[] = [
     title: 'Use time-ordered UUIDv7 or ULID instead of random UUIDv4',
     rationale:
       'Random UUIDv4 inserts scatter across B+ Tree leaf pages, causing 50/50 page splits, buffer cache misses, and WAL bloat. UUIDv7 appends monotonically to the rightmost leaf.',
-    commandSnippet: 'id UUID PRIMARY KEY DEFAULT uuidv7() -- 48-bit ms timestamp + 74-bit randomness',
+    commandSnippet: 'id UUID PRIMARY KEY DEFAULT uuidv7() -- built-in in PG 18+ (use extension/app gen on PG 16/17); 48-bit ms + 74-bit rand',
   },
   {
     id: 'range-partitioning',
@@ -1235,7 +1235,7 @@ export const DATABASE_MASTERY_QUIZ: DatabaseQuizQuestion[] = [
     id: 'q-quorum-consistency',
     topic: 'Distributed Databases: Quorum Consistency',
     question:
-      'A leaderless distributed database (such as Cassandra or DynamoDB-style architecture) replicates data across N = 5 nodes. Which combination of Write Quorum (W) and Read Quorum (R) guarantees strong consistency?',
+      'A leaderless distributed database (such as Cassandra, or a Dynamo-style ring; note AWS DynamoDB itself uses leader-based replication per partition) replicates data across N = 5 nodes. Which combination of Write Quorum (W) and Read Quorum (R) guarantees at least one overlapping replica under strict non-sloppy quorums?',
     hint: 'Apply the quorum consistency inequality: W + R > N.',
     options: [
       {
@@ -1257,7 +1257,7 @@ export const DATABASE_MASTERY_QUIZ: DatabaseQuizQuestion[] = [
         text: 'W = 3, R = 3',
         isCorrect: true,
         reason:
-          'Correct! Strong consistency in quorum systems requires W + R > N. With N = 5, W = 3 and R = 3 gives W + R = 6 > 5, guaranteeing at least one overlapping node holds the latest write.',
+          'Correct! Replica overlap under strict quorums requires W + R > N (3 + 3 = 6 > 5). Note: overlap alone does NOT guarantee linearizability under concurrent writes, sloppy quorums, clock skew/LWW, or failed read-repair—true linearizability needs consensus or strict single-leader protocols.',
       },
       {
         id: 'd',
@@ -1423,7 +1423,7 @@ export const DATABASE_MASTERY_QUIZ: DatabaseQuizQuestion[] = [
         text: 'RLS injects the tenant predicate inside the Analyzer/Query Tree at the engine level, and SET LOCAL scopes the tenant variable strictly to the current pooled transaction.',
         isCorrect: true,
         reason:
-          'Correct! Engine-level RLS guarantees zero cross-tenant leaks even on raw SELECTs or vector similarity queries, while SET LOCAL automatically resets when the transaction ends in PgBouncer.',
+          'Correct! Engine-level RLS mitigates cross-tenant leaks even on raw SELECTs or vector queries (enable FORCE ROW LEVEL SECURITY so table owners obey it, and avoid BYPASSRLS roles or unguarded SECURITY DEFINER functions), while SET LOCAL resets when the transaction ends in PgBouncer.',
       },
       {
         id: 'b',
@@ -1462,10 +1462,10 @@ export const DATABASE_MASTERY_QUIZ: DatabaseQuizQuestion[] = [
       },
       {
         id: 'b',
-        text: 'A dual write can reduce latency in some simple flows, but writes to two independent systems are not one atomic ACID transaction. A partial failure can leave them inconsistent. Prefer a transactional outbox or log-based CDC where appropriate, and make downstream processing idempotent; use a saga when multiple services need coordinated business steps.',
+        text: 'Application-level dual writes form a single atomic ACID transaction across PostgreSQL, Pinecone, and Kafka, so a pod crash mid-request rolls back all three automatically.',
         isCorrect: false,
         reason:
-          'Incorrect. Dual writes add network work and can leave partial state if a crash or timeout occurs between writes. The inconsistency may be detected by logs or reconciliation; it is not inevitable on every request.',
+          'Incorrect. PostgreSQL, Pinecone, and Kafka do not share one atomic ACID transaction. A crash or timeout after Postgres commits leaves downstream stores out of sync unless you use an outbox, log-based CDC, or reconciliation.',
       },
       {
         id: 'c',

@@ -91,7 +91,7 @@ export function AppHeader({
           <button
             type="button"
             onClick={onBrandClick}
-            className="truncate whitespace-nowrap shrink-0 text-left text-base font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg"
+            className="min-w-0 truncate whitespace-nowrap text-left text-base font-display font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg"
           >
             {libraryEnabled ? 'Tutorial Hub · V2' : 'PatternForge DSA'}
           </button>

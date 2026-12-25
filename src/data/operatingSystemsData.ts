@@ -88,7 +88,7 @@ export const VON_NEUMANN_STAGES = [
     title: '1. Fetch',
     component: 'Main Memory -> IR',
     detail: 'CPU places the Program Counter (PC) address on the Address Bus; Main Memory returns the instruction word into the Instruction Register (IR).',
-    registers: 'MAR <- PC, MDR <- Mem[MAR], IR <- MDR, PC <- PC + 4',
+    registers: 'MAR <- PC, MDR <- Mem[MAR], IR <- MDR, PC <- PC + 4 (for fixed 32-bit instructions; varies on variable-length ISAs like x86)',
   },
   {
     id: 'decode',

@@ -823,7 +823,7 @@ export const HANDBOOK_EXTRA_CATEGORIES: HandbookAcademyCategory[] = [
         '100:1 read/write ratio lets Redis + Bloom filter serve >95% of redirects in single-digit milliseconds while PostgreSQL remains the durable mapping store.',
         'Compare 301 vs 302 redirects and random vs counter-based short-code generation.',
         'Design key generation, cache invalidation on URL expiry and abuse rate limiting for a URL shortener.',
-        '301 is cached by browsers (faster, less server load, hides analytics); 302 hits server every time (accurate analytics, easy target updates). Use encrypted/scrambled counters or collision-checked Base62 with TTL + rate limits.',
+        '301 is cached by browsers (faster, less server load, hides analytics); 302 avoids permanent browser caching (include Cache-Control: no-store if you need guaranteed origin hits for accurate analytics and easy target updates). Use encrypted/scrambled counters or collision-checked Base62 with TTL + rate limits.',
         'HTTP redirects, hashing, DB indexes and cache-aside.',
         'A coat-check ticket maps a tiny token number to a stored coat location so you retrieve it instantly.',
         'Can you size storage and QPS for 100M links and defend your choice of 301 vs 302?'
@@ -1179,7 +1179,7 @@ export const CAPACITY_PRESETS: CapacityPreset[] = [
   {
     id: 'url-shortener',
     name: 'URL Shortener Redirects',
-    subtitle: '50M DAU · 4 redirects/day · 1 KB payload · 5-year retention',
+    subtitle: '50M DAU · 4 redirects/day (est. ~2M new links/day at 100:1 R:W) · 1 KB payload · 5-year retention',
     dauMillions: 50,
     actionsPerUserPerDay: 4,
     peakFactor: 3,
@@ -1187,7 +1187,7 @@ export const CAPACITY_PRESETS: CapacityPreset[] = [
     payloadKb: 1,
     retentionDays: 1825,
     replicationFactor: 3,
-    takeaway: 'Read-heavy (~6,900 Peak RPS) with tiny records: Redis hot-key cache absorbs >90% of traffic while a single well-indexed DB + replicas easily holds metadata.',
+    takeaway: 'Read-heavy (~6,900 Peak RPS). Note: logging every redirect (200M/day × 1 KB × 5 yr × 3× ≈ 1.1 PB) requires columnar analytics storage, whereas storing only new links (~2M/day ≈ 11 TB 3× replicated) fits easily in an indexed DB + Redis hot-key cache.',
   },
   {
     id: 'flash-sale-20x',
@@ -1280,7 +1280,7 @@ export const HANDBOOK_CASE_STUDIES_10: HandbookCaseStudy[] = [
     title: 'UPI-Style Payment Workflow',
     group: 'Indian Real-World Walkthroughs',
     disclaimer: 'Educational architecture model only — not actual NPCI internal specifications.',
-    plainEnglish: 'Move money safely across banks and network services with zero duplicate debits even when mobile networks drop.',
+    plainEnglish: 'Move money safely across banks and network services while preventing duplicate debits across retries when mobile networks drop.',
     whyItMatters: 'Teaches payment state machines, idempotency, uncertain timeout handling, immutable audit ledgers and reconciliation.',
     prerequisites: 'APIs, ACID transactions, distributed failures, security and state machines.',
     analogy: 'Paying a local shop via QR code: the payer wants exactly one debit and the merchant wants one confirmed credit even if mobile data drops mid-request.',
@@ -1295,7 +1295,7 @@ export const HANDBOOK_CASE_STUDIES_10: HandbookCaseStudy[] = [
     designDecisions: 'Separate payment intent, execution attempts and immutable ledger entries. Enforce strict authorization, encryption, rate limits and idempotency. Never treat a client timeout as proof of failure.',
     failureModes: 'Duplicate debit on retry, delayed bank callback, uncertain timeout after commit, replay attacks, fraud and ledger reconciliation backlog.',
     practiceTask: 'Define legal state transitions among CREATED, PROCESSING, SUCCESS, FAILED and REVERSED and specify which actor may perform each.',
-    masteryTest: 'Can you guarantee that retrying with the same transaction reference can never trigger a second financial debit?',
+    masteryTest: 'Can you explain what atomic DB/PSP guarantees are required so retrying with the same transaction reference does not trigger a second debit within the key retention window?',
   },
   {
     id: 'irctc-seat-reservation',
@@ -1362,7 +1362,7 @@ export const HANDBOOK_CASE_STUDIES_10: HandbookCaseStudy[] = [
     id: 'apartment-multitenant',
     title: 'Apartment Community Multi-Tenant SaaS',
     group: 'Indian Real-World Walkthroughs',
-    plainEnglish: 'Serve thousands of apartment societies on one SaaS platform while making cross-society data leakage impossible.',
+    plainEnglish: 'Serve thousands of apartment societies on one SaaS platform with defense-in-depth isolation to prevent cross-society data leakage.',
     whyItMatters: 'Teaches strict multi-tenant isolation, RBAC, composite tenant indexing, audit trails and noisy-neighbor protection.',
     prerequisites: 'Authentication, authorization, relational schemas, API gateway and audit logs.',
     analogy: 'A gated community app serves residents, guards, facility staff and committees across hundreds of societies—Society A must never see Society B’s visitor logs.',

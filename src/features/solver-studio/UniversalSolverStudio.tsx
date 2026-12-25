@@ -692,58 +692,66 @@ export const UniversalSolverStudio: React.FC<UniversalSolverStudioProps> = ({
           )}
         </div>
 
-        {/* Flag-Controlled DB Content Push & Startup Pull Strip */}
-        <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
-            <Database className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-            <span className="font-sans font-semibold text-slate-800 dark:text-slate-200">
-              Startup DB Content Pull Flag:
-            </span>
-            <button
-              type="button"
-              onClick={() => void setPullFlagEnabled(!pullFlagEnabled)}
-              className={`px-2 py-0.5 rounded font-semibold border transition-colors ${
-                pullFlagEnabled
-                  ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
-                  : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              {pullFlagEnabled ? 'ENABLED' : 'DISABLED'}
-            </button>
-            <span>·</span>
-            <span>
-              Source: {bootstrapStorageMode} ({bootstrapStatus})
-            </span>
-            {bootstrapTotalItems > 0 && (
-              <>
-                <span>·</span>
-                <span>
-                  {bootstrapCollections.length} collections ({bootstrapTotalItems} synced docs)
-                </span>
-              </>
-            )}
-          </div>
+        {/* Internal / Admin DB Sync Controls (collapsed by default; open via ?admin=1) */}
+        <details
+          open={typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('admin') === '1'}
+          className="pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs"
+        >
+          <summary className="cursor-pointer select-none inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
+            <Database className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Admin &amp; Content Sync Controls</span>
+          </summary>
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 p-2.5">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
+              <span className="font-sans font-semibold text-slate-800 dark:text-slate-200">
+                Startup DB Pull Flag:
+              </span>
+              <button
+                type="button"
+                onClick={() => void setPullFlagEnabled(!pullFlagEnabled)}
+                className={`px-2 py-0.5 rounded font-semibold border transition-colors ${
+                  pullFlagEnabled
+                    ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                    : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                {pullFlagEnabled ? 'ENABLED' : 'DISABLED'}
+              </button>
+              <span>·</span>
+              <span>
+                Source: {bootstrapStorageMode} ({bootstrapStatus})
+              </span>
+              {bootstrapTotalItems > 0 && (
+                <>
+                  <span>·</span>
+                  <span>
+                    {bootstrapCollections.length} collections ({bootstrapTotalItems} synced docs)
+                  </span>
+                </>
+              )}
+            </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void pushToDb(true)}
-              disabled={isPushingContent}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-500 disabled:opacity-50"
-            >
-              <UploadCloud className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-              <span>{isPushingContent ? 'Pushing...' : 'Push All Content to DB'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void pullFromDb(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-500"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Pull Now</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void pushToDb(true)}
+                disabled={isPushingContent}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-500 disabled:opacity-50"
+              >
+                <UploadCloud className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <span>{isPushingContent ? 'Pushing...' : 'Push All Content to DB'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void pullFromDb(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-500"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span>Pull Now</span>
+              </button>
+            </div>
           </div>
-        </div>
+        </details>
 
         {/* Expandable Full System Problem Catalog Browser */}
         {catalogOpen && (

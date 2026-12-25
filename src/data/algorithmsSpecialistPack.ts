@@ -577,7 +577,7 @@ def zero_one_bfs(n: int, adj: list[list[tuple[int, int]]], src: int) -> list[int
             used += 1
             if used == n - 1:
                 return total
-    return -1`,
+    return 0 if n <= 1 else -1`,
       js: `function kruskalMst(n, edges) {
   const sorted = [...edges].sort((a, b) => a[2] - b[2]);
   const parent = Array.from({ length: n }, (_, i) => i);

@@ -190,13 +190,16 @@ export function CategoryMasteryHeatmap({
           <div className="flex items-center gap-2 text-xs font-mono text-sky-600 dark:text-sky-400 tabular-nums">
             <Grid2X2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
-              Category Mastery Heatmap · {rows.length} Categories · Overall {overallStats.avg}% ·{' '}
+              Category Mastery Heatmap · {rows.length} Categories · Your Mastery {overallStats.avg}% ·{' '}
               {overallStats.masteredCats}/{rows.length} Mastered
             </span>
           </div>
           <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Visual Mastery Matrix &amp; Weak-Area Radar
           </h2>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Learner progress only (separate from catalog completeness): 60% unit-tested code · 25% linked problems · 15% self-rated confidence.
+          </p>
         </div>
 
         {/* Accessible Dual-Coded Intensity Scale */}
@@ -357,6 +360,20 @@ export function CategoryMasteryHeatmap({
                         );
                       })}
                     </div>
+
+                    {row.masteryPercent < 25 && row.nextWeakAlgoId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectCategory(row.category);
+                          onSelectAlgorithm(row.nextWeakAlgoId);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-sky-400 hover:underline pt-0.5"
+                      >
+                        <span>Start weak-area lab</span>
+                        <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 );
               })}

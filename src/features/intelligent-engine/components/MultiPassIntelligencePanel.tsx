@@ -230,7 +230,11 @@ export function MultiPassIntelligencePanel({
             <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
             <span className="whitespace-nowrap">{telemetry.clusterCount} clusters</span>
             <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
-            <span className="whitespace-nowrap">Cache {telemetry.cacheHitRatePct}%</span>
+            <span className="whitespace-nowrap">
+              {telemetry.cacheHits + telemetry.cacheNearHits === 0
+                ? 'Cache: Cold (0 hits)'
+                : `Cache ${telemetry.cacheHitRatePct}%`}
+            </span>
             <span aria-hidden="true" className="hidden text-slate-300 sm:inline dark:text-slate-700">·</span>
             <span className="whitespace-nowrap">{runResult.totalDurationMs.toFixed(1)} ms</span>
           </div>
@@ -500,7 +504,9 @@ export function MultiPassIntelligencePanel({
                     Prerequisites
                   </div>
                   {runResult.synthesis.prerequisites.length === 0 ? (
-                    <p className="text-[11px] text-slate-400">None linked</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Foundational node — no prior concept required
+                    </p>
                   ) : (
                     runResult.synthesis.prerequisites.slice(0, 3).map((link) => (
                       <button
@@ -520,7 +526,9 @@ export function MultiPassIntelligencePanel({
                     Deep Dives
                   </div>
                   {runResult.synthesis.deepDives.length === 0 ? (
-                    <p className="text-[11px] text-slate-400">None linked</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      No direct deep-dive edge yet
+                    </p>
                   ) : (
                     runResult.synthesis.deepDives.slice(0, 3).map((link) => (
                       <button
@@ -540,7 +548,9 @@ export function MultiPassIntelligencePanel({
                     Practice Games
                   </div>
                   {runResult.synthesis.practiceLinks.length === 0 ? (
-                    <p className="text-[11px] text-slate-400">None linked</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Open Games Arcade for general drills
+                    </p>
                   ) : (
                     runResult.synthesis.practiceLinks.slice(0, 3).map((link) => (
                       <button
@@ -648,7 +658,9 @@ export function MultiPassIntelligencePanel({
                                     : ''
                               }
                             >
-                              {b.confidencePct}% ({b.agreementCount}/{b.agreementTotal} passes)
+                              <span title="Active retrieval passes that matched this node">
+                                {b.confidencePct}% ({b.agreementCount} of {b.agreementTotal} matching passes)
+                              </span>
                             </span>
                             <span aria-hidden="true">·</span>
                             <span>hop {b.hopDistance}</span>

@@ -557,7 +557,7 @@ export const INTERMEDIATE_TOPICS: CurriculumTopic[] = [
           ],
           javascript: [
             { code: 'function lowerBound(a, p) {', annotation: 'O(L log N) sorted lookup' },
-            { code: '  let l = 0, r = a.length; while (l < r) { const m = (l + r) >> 1; if (a[m] < p) l = m + 1; else r = m; }', annotation: 'Binary search' },
+            { code: '  let l = 0, r = a.length; while (l < r) { const m = l + ((r - l) >> 1); if (a[m] < p) l = m + 1; else r = m; }', annotation: 'Binary search' },
             { code: '  return l;', annotation: 'First candidate' },
             { code: '}', annotation: 'End function' },
           ],

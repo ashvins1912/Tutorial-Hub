@@ -11,7 +11,7 @@ interface MobileBottomNavProps {
 
 /**
  * Native-app-ready Thumb-Zone Bottom Tab Bar (< 1024px viewports only).
- * Sized to stay compact (h-16 + safe-area inset) with ≥44px touch targets per tab.
+ * Uses flexible vertical padding + safe-area inset so icons and labels never clip or overlap.
  */
 export function MobileBottomNav({
   activeView,
@@ -27,25 +27,28 @@ export function MobileBottomNav({
   const isArcadeActive = activeView === 'dsa-games';
   const isProfileActive = activeView === 'profile';
 
+  const tabClass = (active: boolean) =>
+    `flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none font-medium transition-colors ${
+      active
+        ? 'text-sky-600 dark:text-sky-400'
+        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+    }`;
+
   return (
     <nav
       aria-label="Mobile quick navigation"
       className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md pb-safe dark:border-slate-800 dark:bg-slate-950/95 lg:hidden"
     >
-      <div className="grid h-16 grid-cols-5 items-center">
+      <div className="grid min-h-[60px] grid-cols-5 items-stretch">
         <button
           type="button"
           onClick={() => onSelectNav('pattern-forge')}
           onTouchStart={() => prefetchMicroFrontend('pattern-forge')}
           aria-current={isLearnActive ? 'page' : undefined}
-          className={`flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-            isLearnActive
-              ? 'text-sky-600 dark:text-sky-400'
-              : 'text-slate-600 dark:text-slate-400'
-          }`}
+          className={tabClass(isLearnActive)}
         >
-          <BookOpen className="h-5 w-5" aria-hidden="true" />
-          <span>Learn</span>
+          <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="max-w-full truncate">Learn</span>
         </button>
 
         <button
@@ -53,32 +56,28 @@ export function MobileBottomNav({
           onClick={() => onSelectNav('dsa-games')}
           onTouchStart={() => prefetchMicroFrontend('dsa-games')}
           aria-current={isArcadeActive ? 'page' : undefined}
-          className={`flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-            isArcadeActive
-              ? 'text-sky-600 dark:text-sky-400'
-              : 'text-slate-600 dark:text-slate-400'
-          }`}
+          className={tabClass(isArcadeActive)}
         >
-          <Gamepad2 className="h-5 w-5" aria-hidden="true" />
-          <span>Arcade</span>
+          <Gamepad2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="max-w-full truncate">Arcade</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenStudios}
-          className="flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400"
+          className={tabClass(false)}
         >
-          <LayoutGrid className="h-5 w-5" aria-hidden="true" />
-          <span>Studios</span>
+          <LayoutGrid className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="max-w-full truncate">Studios</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400"
+          className={tabClass(false)}
         >
-          <Search className="h-5 w-5" aria-hidden="true" />
-          <span>Search</span>
+          <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="max-w-full truncate">Search</span>
         </button>
 
         <button
@@ -86,14 +85,10 @@ export function MobileBottomNav({
           onClick={() => onSelectNav('profile')}
           onTouchStart={() => prefetchMicroFrontend('profile')}
           aria-current={isProfileActive ? 'page' : undefined}
-          className={`flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-            isProfileActive
-              ? 'text-sky-600 dark:text-sky-400'
-              : 'text-slate-600 dark:text-slate-400'
-          }`}
+          className={tabClass(isProfileActive)}
         >
-          <User className="h-5 w-5" aria-hidden="true" />
-          <span>Profile</span>
+          <User className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="max-w-full truncate">Profile</span>
         </button>
       </div>
     </nav>

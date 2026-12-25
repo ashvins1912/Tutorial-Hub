@@ -3,33 +3,33 @@ import type { LogicBoardEnrichment } from './logicBoardMathTypes';
 export const CORE_A_LOGIC_BOARDS: Record<string, LogicBoardEnrichment> = {
   'prefix-sum-hash': {
     formalDefinition:
-      'Prefix Sum + Hash Map combines cumulative sums P[i] = ∑_{k=0}^{i-1} A[k] with a frequency/earliest-index hash table to detect any contiguous subarray [l, r] satisfying P[r+1] - P[l] = K (or modular congruence) in O(n) time even when A contains negative values.',
+      'Prefix Sum + Hash Map combines cumulative sums P[i] = ∑_{k=0}^{i-1} A[k] with an O(N)-space hash map to find contiguous subarrays [l, r] where P[r+1] - P[l] = K in expected O(N) time—even when negatives and zeros appear. Keep TWO separate modes straight: Mode A (Count) stores frequencies seeded with freq = {0: 1}; Mode B (Longest length) stores earliest indices seeded with first = {0: -1}.',
     problemStatementForm:
-      'Given an integer array A[0..n-1] (possibly negative) and target K, count or maximize the length of subarrays whose sum equals K or is divisible by K.',
+      'Given an integer array A[0..n-1] (negatives and zeros allowed) and target K, either (A) count all subarrays summing to K or (B) find the longest subarray summing to K (or divisible by K). Auxiliary space: O(N) (unlike O(1) sliding window, which breaks on negatives).',
     logicBoard: [
       {
-        step: '01 · Seed Identity',
+        step: '01 · Seed Empty Prefix (Pick One Mode)',
         condition: 'Before scanning index 0',
-        action: 'Initialize prefix = 0 and map M = {0: 1} (count) or {0: -1} (longest length)',
-        invariant: 'Empty prefix accounts for valid subarrays starting at index 0',
+        action: 'Mode A (Count): freq = {0: 1} · Mode B (Longest): first = {0: -1}. Never mix both values in one map.',
+        invariant: 'Empty prefix sum 0 represents valid subarrays that start at index 0',
       },
       {
-        step: '02 · Advance Prefix',
+        step: '02 · Advance Running Sum',
         condition: 'Processing A[i]',
-        action: 'Update prefix += A[i] and compute required past prefix need = prefix - K',
-        invariant: 'prefix equals exact cumulative sum ∑_{k=0}^{i} A[k]',
+        action: 'prefix += A[i]; need = prefix - K (or for divisibility: rem = ((prefix % K) + K) % K)',
+        invariant: 'prefix equals exact sum A[0] + A[1] + ... + A[i]',
       },
       {
-        step: '03 · Query Prior Prefix',
-        condition: 'M.has(need) is true',
-        action: 'Add M.get(need) to count OR update bestLen = max(bestLen, i - M.get(need))',
-        invariant: 'Every stored entry represents a strictly earlier index j < i',
+        step: '03 · Query Strictly Earlier Prefixes',
+        condition: 'Before inserting current prefix',
+        action: 'Mode A: count += freq.get(need, 0) · Mode B: if need in first, bestLen = max(bestLen, i - first[need])',
+        invariant: 'Query-before-insert ensures matched index j < i (prevents empty self-match when K = 0)',
       },
       {
-        step: '04 · Record Current Prefix',
-        condition: 'After querying M',
-        action: 'Increment M[prefix]++ (count) OR set M[prefix] = i ONLY if absent (longest)',
-        invariant: 'Keeping earliest index strictly maximizes future span i - j',
+        step: '04 · Update Map (Mode-Specific)',
+        condition: 'After querying',
+        action: 'Mode A: freq[prefix] = freq.get(prefix, 0) + 1 (always increment) · Mode B: if prefix not in first, first[prefix] = i (earliest index only)',
+        invariant: 'Mode A counts every matching start; Mode B keeps the earliest start to maximize i - j',
       },
     ],
     mathematics: {
@@ -38,38 +38,43 @@ export const CORE_A_LOGIC_BOARDS: Record<string, LogicBoardEnrichment> = {
         {
           name: 'Prefix Difference Equivalence',
           formula: '∑_{k=l}^{r} A[k] = K  ⟺  P[r + 1] - P[l] = K  ⟺  P[l] = P[r + 1] - K',
-          meaning: 'Transforms O(n²) subarray enumeration into O(1) complement lookup.',
+          meaning: 'Replaces O(N²) subarray loops with expected O(1) map lookups using O(N) extra space.',
         },
         {
-          name: 'Non-Negative Modulo Normalization',
-          formula: 'rem = ((P[i] % K) + K) % K   ∈ [0, K - 1]',
-          meaning: 'Handles negative remainders so congruent prefixes map to one bucket.',
+          name: 'Negative-Modulo Normalization',
+          formula: 'rem = ((P[i] % K) + K) % K   ∈ [0, K - 1]   (Ex: P[i] = -3, K = 5 → ((-3 % 5) + 5) % 5 = (-3 + 5) % 5 = 2)',
+          meaning: 'Python already yields 2 for -3 % 5, while Java/JS yield -3; normalizing puts -3 and +2 in bucket 2.',
+        },
+        {
+          name: 'Worked Negative & Zero Trace (Mode A Count)',
+          formula: 'nums = [1, -1, 1, 1] → prefixes [0, 1, 0, 1, 2]: K=1 ⇒ 5 subarrays ([1], [1,-1,1], [-1,1,1], [1], [1]); K=0 ⇒ 2 subarrays ([1,-1], [-1,1])',
+          meaning: 'At index 1 (sum 0), querying need=0 before inserting finds seed {0: 1} (+1 match for [1,-1]); at index 2 (sum 1), freq[0]=2 counts both [1,-1,1] and [1].',
         },
       ],
       proofSketch:
-        'Each valid subarray [l, r] corresponds uniquely to an ordered pair (l, r+1) with l < r+1 and P[r+1] - P[l] = K. Querying M before inserting P[r+1] ensures only earlier indices l are matched.',
+        'Each valid subarray [l, r] maps uniquely to a pair (l, r+1) with l < r+1 and P[r+1] - P[l] = K. Querying before inserting forbids l == r+1 when K = 0. Mode B never overwrites an existing key because an earlier index j1 < j2 always yields a longer span i - j1 > i - j2. Auxiliary space is O(N) in the worst case when all prefix sums are distinct.',
     },
     patternRecommendations: [
       {
-        ifYouSee: 'Subarray sum == K or contiguous 0/1 balance with negative values',
-        recommendedPattern: 'Prefix Sum + Hash Map',
+        ifYouSee: 'Subarray sum == K or contiguous 0/1 balance with negative values or zeros',
+        recommendedPattern: 'Prefix Sum + Hash Map (O(N) time, O(N) space)',
         linkedId: 'prefix-sum-hash',
         linkedKind: 'algorithm',
         whyItFits: 'Works unconditionally with negative numbers where sliding window fails.',
       },
       {
         ifYouSee: 'All elements ≥ 0 asking for shortest/longest subarray with sum ≤ K',
-        recommendedPattern: 'Sliding Window',
+        recommendedPattern: 'Sliding Window (O(N) time, O(1) space)',
         linkedId: 'sliding-window',
         linkedKind: 'algorithm',
-        whyItFits: 'Non-negative monotonicity drops extra space from O(n) to O(1).',
+        whyItFits: 'Non-negative monotonicity drops extra space from O(N) to O(1).',
       },
       {
         ifYouSee: 'Point updates interleaved with range sum queries',
         recommendedPattern: 'Fenwick Tree (BIT)',
         linkedId: 'fenwick-tree-bit',
         linkedKind: 'algorithm',
-        whyItFits: 'Maintains dynamic prefix sums in O(log n) per update and query.',
+        whyItFits: 'Maintains dynamic prefix sums in O(log N) per update and query.',
       },
     ],
   },

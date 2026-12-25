@@ -206,7 +206,7 @@ export const FRONTIER_PART_A_ALGORITHMS: AlgorithmDefinition[] = [
     visualType: 'dp-table',
     tagline: 'Powering `git diff`: find the shortest insert/delete edit script in O((N + M) · D) when files are mostly alike.',
     timeComplexity: 'O((N + M) · D)',
-    spaceComplexity: 'O(D · (N + M)) trace · O(D) length',
+    spaceComplexity: 'O(D²) trace · O(D) length (O(N + M) with linear-space D&C)',
     complexityLeap: 'O(N·M) full LCS grid → O((N+M)·D) greedy diagonal snake search',
     coreIdea:
       'Instead of filling all N×M cells, explore edit graph states by increasing edit count d = 0, 1, 2, ... along diagonals k = x - y. For each diagonal, pick the furthest x reached from k-1 (delete) or k+1 (insert), then slide greedily down free matching diagonals ("snakes") until reaching (N, M).',
@@ -296,6 +296,16 @@ export const FRONTIER_PART_A_ALGORITHMS: AlgorithmDefinition[] = [
         explanation: 'From (2,2) insert "X" to (2,3), then snake through "C" straight to (3,4) — done in D = 1 edit!',
         invariantCheck: 'Only 2 diagonals inspected instead of a full 12-cell grid.',
         variables: [{ name: 'd', value: '1 (HIT!)' }, { name: 'script', value: 'keep AB, +X, keep C' }],
+        array: ['A', 'B', 'C'],
+        secondaryArray: ['A', 'B', 'X', 'C'],
+        matchedIndices: [0, 1, 2],
+      },
+      {
+        step: 3,
+        title: 'Backtrack Saved V[] Snapshots to Emit Minimal Diff',
+        explanation: 'Walking backward from (3,4) through saved diagonal snapshots emits git-style hunks: =A, =B, +X, =C with exact minimum edit distance D = 1.',
+        invariantCheck: 'Output script transforms source into target using exactly D inserts/deletes.',
+        variables: [{ name: 'total edits', value: '1 (+X)' }, { name: 'complexity', value: 'O((N+M)·D)' }],
         array: ['A', 'B', 'C'],
         secondaryArray: ['A', 'B', 'X', 'C'],
         matchedIndices: [0, 1, 2],
@@ -435,6 +445,15 @@ class Dinic:
         variables: [{ name: 'flow', value: '12' }, { name: 'blocked', value: 'A→T, B→T' }],
         activeNodes: ['T'],
       },
+      {
+        step: 3,
+        title: 'Phase 2 BFS Fails to Reach T → Max Flow = Min Cut = 12!',
+        explanation: 'Residual edges from S reach {S, A, B}, while T is unreachable because A→T (4/4) and B→T (8/8) are both saturated. By Max-Flow Min-Cut, 12 is provably optimal.',
+        invariantCheck: 'Cut ({S, A, B}, {T}) has exact capacity 4 + 8 = 12.',
+        variables: [{ name: 'max flow', value: '12' }, { name: 'min cut', value: '{A→T, B→T}' }],
+        visitedNodes: ['S', 'A', 'B'],
+        activeNodes: ['T'],
+      },
     ],
   },
 
@@ -450,7 +469,7 @@ class Dinic:
     spaceComplexity: 'O(V + E)',
     complexityLeap: 'O(2^N) truth-table brute force → O(N + M) SCC topological assignment',
     coreIdea:
-      'Every clause (A ∨ B) is logically identical to two directed implications: (¬A → B) and (¬B → A). Encode variable x as node 2x and ¬x as 2x+1, run Tarjan/Kosaraju SCCs: if x and ¬x share an SCC, the formula is UNSAT; otherwise assign x = (comp[x] > comp[¬x]) in reverse topological order!',
+      'Every clause (A ∨ B) is logically identical to two directed implications: (¬A → B) and (¬B → A). Encode variable x as node 2x and ¬x as 2x+1, run Tarjan/Kosaraju SCCs: if x and ¬x share an SCC, the formula is UNSAT; otherwise assign x = (comp[2x] < comp[2x+1]) in Tarjan reverse-topological IDs (or > in Kosaraju forward-topological IDs)!',
     mentalModelSteps: [
       'Create 2N vertices: node(x, true) = 2x, node(x, false) = 2x^1.',
       'For each clause (A ∨ B), add directed edges (¬A → B) and (¬B → A).',
@@ -565,6 +584,14 @@ class Dinic:
         explanation: 'Literal x₁ lies in a sink SCC (lowest Tarjan comp ID), so setting x₁ = true satisfies every clause.',
         invariantCheck: 'comp[x] !== comp[!x] for all x.',
         variables: [{ name: 'status', value: 'SAT' }, { name: 'x1', value: 'true' }],
+        matchedIndices: [0, 1],
+      },
+      {
+        step: 3,
+        title: 'Verify Assignment Against Every Original Clause',
+        explanation: 'With x₀ = false (or true) and x₁ = true: (x₀ ∨ true) = true AND (¬x₀ ∨ true) = true. Tarjan SCC computes all assignments in strictly O(V + E) linear time.',
+        invariantCheck: 'Choosing the later topological SCC avoids any x → ¬x contradiction.',
+        variables: [{ name: 'x0', value: 'true/false' }, { name: 'x1', value: 'true' }, { name: 'all clauses', value: 'PASS' }],
         matchedIndices: [0, 1],
       },
     ],
@@ -699,8 +726,8 @@ class Dinic:
         s = pref[r + 1] - pref[l]
         return s * s
     prev = [cost(0, i) for i in range(n)]
-    for _ in range(1, k):
-        cur = [0] * n
+    for g in range(1, k):
+        cur = [float('inf')] * n
         def solve(l, r, opt_l, opt_r):
             if l > r: return
             mid = (l + r) // 2
@@ -712,7 +739,7 @@ class Dinic:
             cur[mid] = best_v
             solve(l, mid - 1, opt_l, best_j)
             solve(mid + 1, r, best_j, opt_r)
-        solve(0, n - 1, 0, n - 1)
+        solve(g, n - 1, g, n - 1)
         prev = cur
     return prev[n - 1]`,
       js: `function minKPartitionCost(nums, k) {
@@ -727,21 +754,21 @@ class Dinic:
   for (let i = 0; i < n; i++) prev[i] = cost(0, i);
 
   for (let g = 1; g < k; g++) {
-    const cur = new Float64Array(n);
+    const cur = new Float64Array(n).fill(Infinity);
     const solve = (l, r, optL, optR) => {
       if (l > r) return;
-      const mid = (l + r) >> 1;
+      const mid = l + ((r - l) >> 1);
       let bestV = Infinity, bestJ = optL;
       const hi = Math.min(optR, mid);
       for (let j = optL; j <= hi; j++) {
-        const cand = (j > 0 ? prev[j - 1] : 0) + cost(j, mid);
+        const cand = prev[j - 1] + cost(j, mid);
         if (cand < bestV) { bestV = cand; bestJ = j; }
       }
       cur[mid] = bestV;
       solve(l, mid - 1, optL, bestJ);
       solve(mid + 1, r, bestJ, optR);
     };
-    solve(0, n - 1, 0, n - 1);
+    solve(g, n - 1, g, n - 1);
     prev = cur;
   }
   return prev[n - 1];
@@ -768,6 +795,16 @@ class Dinic:
         array: [2, 3, 1, 2, 4, 3, 2, 1],
         windowRange: [0, 3],
         matchedIndices: [3],
+      },
+      {
+        step: 3,
+        title: 'Base Case Leaves Finalize Row dp[k][0..N-1]',
+        explanation: 'Repeat the divide-and-conquer split for each layer k = 1..K. Each layer finishes in O(N log N) instead of O(N²), saving a full factor of N/log N when cost is convex.',
+        invariantCheck: 'Requires monotone opt[k][i] ≤ opt[k][i+1] (verify quadrangle inequality first!).',
+        variables: [{ name: 'total', value: 'O(K·N log N)' }, { name: 'vs naive', value: 'O(K·N²)' }],
+        array: [2, 3, 1, 2, 4, 3, 2, 1],
+        windowRange: [3, 7],
+        matchedIndices: [3, 7],
       },
     ],
   },
@@ -799,7 +836,7 @@ class Dinic:
     ],
     whenItFails: 'For huge floating/int ranges (e.g., X up to 10^9) without coordinate compression, use dynamically allocated nodes to keep memory O(N log X).',
     linkedTopics: ['Dynamic Programming', 'Modified Binary Search'],
-    linkedProblemSlugs: [],
+    linkedProblemSlugs: ['frog-jump-cht', 'acquire-land-cht'],
     templates: {
       python: `class LiChaoTree:
     def __init__(self, lo, hi):
@@ -871,6 +908,40 @@ class Dinic:
             { m: 1, b: 2, label: 'y = x + 2', status: 'hull' },
             { m: -1, b: 10, label: 'y = -x + 10', status: 'active' },
             { m: 0, b: 9, label: 'y = 9', status: 'pruned' },
+          ],
+        },
+      },
+      {
+        step: 2,
+        title: 'Keep Midpoint Winner; Push Loser to One Half Only',
+        explanation: 'At mid = 4, y = -x + 10 (6) ties y = x + 2 (6). Comparing at left endpoint x = 0 shows y = -x + 10 (10) beats y = x + 2 (2), so recurse into [0, 4] for the competing line.',
+        invariantCheck: 'A line crossing at most once can overturn the stored winner on at most one child interval.',
+        variables: [{ name: 'mid', value: '4' }, { name: 'winner at x=0', value: '-x+10 (10)' }],
+        geometrySpec: {
+          mode: 'lines',
+          caption: 'Only the single losing side receives a recursive insert',
+          queryX: 2,
+          points: [],
+          lines: [
+            { m: 1, b: 2, label: 'y = x + 2', status: 'active' },
+            { m: -1, b: 10, label: 'y = -x + 10', status: 'hull' },
+          ],
+        },
+      },
+      {
+        step: 3,
+        title: 'Answer Query(x = 5) by Taking Best Along Root-to-Leaf Path',
+        explanation: 'Walk from root to x = 5, evaluating the single stored line at every visited node (~log₂ X nodes). Take min (or max) across those candidates in O(log X) time.',
+        invariantCheck: 'Best line at x is guaranteed to live on the unique root-to-x path.',
+        variables: [{ name: 'query x', value: '5' }, { name: 'insert/query', value: 'O(log X)' }],
+        geometrySpec: {
+          mode: 'lines',
+          caption: 'Evaluate each ancestor node line once along path to x = 5',
+          queryX: 5,
+          points: [],
+          lines: [
+            { m: 1, b: 2, label: 'y = x + 2 (7)', status: 'hull' },
+            { m: -1, b: 10, label: 'y = -x + 10 (5)', status: 'active' },
           ],
         },
       },
@@ -1123,21 +1194,21 @@ export const FRONTIER_PART_A_PRACTICE: Record<string, AlgorithmPracticeSpec> = {
   let prev = new Float64Array(n);
   for (let i = 0; i < n; i++) prev[i] = cost(0, i);
   for (let g = 1; g < k; g++) {
-    const cur = new Float64Array(n);
+    const cur = new Float64Array(n).fill(Infinity);
     const solve = (l, r, optL, optR) => {
       if (l > r) return;
-      const mid = (l + r) >> 1;
+      const mid = l + ((r - l) >> 1);
       let bestV = Infinity, bestJ = optL;
       const hi = Math.min(optR, mid);
       for (let j = optL; j <= hi; j++) {
-        const cand = (j > 0 ? prev[j - 1] : 0) + cost(j, mid);
+        const cand = prev[j - 1] + cost(j, mid);
         if (cand < bestV) { bestV = cand; bestJ = j; }
       }
       cur[mid] = bestV;
       solve(l, mid - 1, optL, bestJ);
       solve(mid + 1, r, bestJ, optR);
     };
-    solve(0, n - 1, 0, n - 1);
+    solve(g, n - 1, g, n - 1);
     prev = cur;
   }
   return prev[n - 1];

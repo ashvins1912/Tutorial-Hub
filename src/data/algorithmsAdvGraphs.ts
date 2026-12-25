@@ -64,8 +64,8 @@ export const ADV_GRAPH_ALGORITHMS: AlgorithmDefinition[] = [
       java: `public int[] bellmanFord(int n, int[][] edges, int src) {
   int[] d = new int[n]; Arrays.fill(d, 1_000_000_000); d[src] = 0;
   for (int i = 0; i < n - 1; i++)
-    for (int[] e : edges) if (d[e[0]] + e[2] < d[e[1]]) d[e[1]] = d[e[0]] + e[2];
-  for (int[] e : edges) if (d[e[0]] + e[2] < d[e[1]]) return null;
+    for (int[] e : edges) if (d[e[0]] < 1_000_000_000 && d[e[0]] + e[2] < d[e[1]]) d[e[1]] = d[e[0]] + e[2];
+  for (int[] e : edges) if (d[e[0]] < 1_000_000_000 && d[e[0]] + e[2] < d[e[1]]) return null;
   return d;
 }`,
     },
@@ -195,7 +195,7 @@ export const ADV_GRAPH_ALGORITHMS: AlgorithmDefinition[] = [
     for k in range(n):
         for i in range(n):
             for j in range(n):
-                if d[i][k] + d[k][j] < d[i][j]:
+                if d[i][k] < INF and d[k][j] < INF and d[i][k] + d[k][j] < d[i][j]:
                     d[i][j] = d[i][k] + d[k][j]
     return d`,
       js: `function floydWarshall(n, edges) {
@@ -207,13 +207,13 @@ export const ADV_GRAPH_ALGORITHMS: AlgorithmDefinition[] = [
   for (let k = 0; k < n; k++)
     for (let i = 0; i < n; i++)
       for (let j = 0; j < n; j++)
-        if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];
+        if (d[i][k] < INF && d[k][j] < INF && d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];
   return d;
 }`,
       java: `for (int k = 0; k < n; k++)
   for (int i = 0; i < n; i++)
     for (int j = 0; j < n; j++)
-      if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];`,
+      if (d[i][k] < INF && d[k][j] < INF && d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];`,
     },
     frames: [
       {
@@ -528,7 +528,7 @@ def a_star(grid):
     visualType: 'weighted-network',
     tagline: 'Solve Maximum Flow & Minimum Cut via shortest BFS residual augmenting paths in O(V · E²).',
     timeComplexity: 'O(V · E²)',
-    spaceComplexity: 'O(V + E)',
+    spaceComplexity: 'O(V²) (dense matrix; O(V + E) with adjacency residual lists)',
     complexityLeap: 'Reverse residual edges cleanly undo suboptimal greedy flow assignments',
     coreIdea:
       'Run BFS in the residual graph to find the shortest augmenting path from Source S to Sink T. Push bottleneck capacity f along forward edges (cap -= f) and add f to reverse edges (cap += f).',

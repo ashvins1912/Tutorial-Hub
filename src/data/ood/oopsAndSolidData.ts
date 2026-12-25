@@ -12,7 +12,7 @@ export const OOPS_AND_SOLID_CONCEPTS: OodConcept[] = [
     shortTitle: 'Classes & Memory',
     difficulty: 'Beginner',
     oneSentenceRule:
-      'A Class is a zero-memory blueprint; calling its constructor allocates an actual Object on the Heap and stores a reference pointer on the Stack.',
+      'A Class is a lightweight metadata blueprint (stored once in class/Metaspace memory regardless of instance count); calling its constructor allocates an actual Object on the Heap and stores a reference pointer on the Stack.',
     realWorldAnalogy:
       'An architectural house blueprint (Class) takes almost no space. Each real house built from it (Object) sits on its own plot of land (Heap), and your GPS address card (Stack reference) points to that house.',
     whyItMatters:
@@ -650,7 +650,7 @@ export const OOPS_AND_SOLID_CONCEPTS: OodConcept[] = [
       {
         question: 'How does the JVM or C++ runtime implement runtime polymorphism under the hood?',
         answer:
-          'Every object header carries a hidden pointer to its class’s virtual method table (vtable). Calling an overridden method indexes into that vtable at runtime to jump to the concrete implementation.',
+          'In C++, objects typically hold a hidden vtable pointer (vptr); on HotSpot JVM, each object header points to class metadata (`klass` pointer) holding the method tables. Calling an overridden method indexes into that vtable at runtime to jump to the concrete implementation.',
       },
       {
         question: 'Overloading vs Overriding — what is the core difference?',

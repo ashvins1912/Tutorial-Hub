@@ -1323,7 +1323,7 @@ def min_meeting_rooms(intervals):
   return rooms;
 }`,
       java: `public int minMeetingRooms(int[][] intervals) {
-  Arrays.sort(intervals, (a, b) -> a[0] - b[0]);
+  Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
   PriorityQueue<Integer> minHeap = new PriorityQueue<>();
   for (int[] m : intervals) {
     if (!minHeap.isEmpty() && minHeap.peek() <= m[0]) minHeap.poll();
@@ -1586,9 +1586,9 @@ def topo_sort(n, prereqs):
     category: 'Tree & Graph Traversal',
     visualType: 'dijkstra-graph',
     tagline: 'Greedily settle the closest unvisited vertex via Min-Heap edge relaxation.',
-    timeComplexity: 'O(V + E log(E + 1)) with a binary min-heap and lazy duplicate entries',
+    timeComplexity: 'O((V + E) log V) with a binary min-heap and lazy deletion (heap up to O(E); log E = O(log V) on simple graphs)',
     spaceComplexity: 'O(V + E)',
-    complexityLeap: 'O(V²) dense scan → O(V + E log(E + 1)) heap-based relaxation',
+    complexityLeap: 'O(V²) dense linear scan → O((V + E) log V) min-heap lazy relaxation',
     coreIdea:
       'Maintain a min-heap of (distance, node) entries, starting with (0, source). With non-negative edge weights, a node popped with a distance equal to its current best distance is settled: no later path can improve it. Lazy heaps may contain older entries, so skip a popped entry when its distance is greater than dist[node].',
     mentalModelSteps: [
@@ -1756,7 +1756,7 @@ def dijkstra(graph, src):
         step: 5,
         title: 'Settle E (4) → Relax D (4+1=5) → All Shortest Paths Locked!',
         explanation: 'Pop (4, E) and improve D from 6 → 5 via A→C→B→E→D! Final shortest distances: A:0, C:1, B:3, E:4, D:5.',
-        invariantCheck: 'Shortest distances finalized; with a lazy binary heap the bound is O(V + E log(E + 1)).',
+        invariantCheck: 'Shortest distances finalized; with a lazy binary heap the bound is O((V + E) log V) on simple graphs.',
         variables: [
           { name: 'distances', value: 'A:0 C:1 B:3 E:4 D:5' },
         ],
@@ -2048,8 +2048,8 @@ def dijkstra(graph, src):
   // 13. Divide & Conquer (Merge Sort)
   {
     id: 'merge-sort-divide-conquer',
-    name: 'Merge Sort & Quick Sort',
-    shortName: 'Merge / Quick Sort',
+    name: 'Merge Sort (Divide & Conquer)',
+    shortName: 'Merge Sort',
     category: 'Searching & Sorting',
     visualType: 'merge-sort',
     tagline: 'Split until each part has at most one item, then merge sorted halves in O(N log N).',

@@ -69,13 +69,13 @@ export const activities: Record<Studio, Activity> = {
   ],
   algorithms: [
     'Count comparisons before estimating speed',
-    'A comparison tests one candidate against the target. Binary search uses order to remove an entire range of candidates after a comparison.',
+    'A comparison tests one candidate against the target. Linear scan checks every slot in O(n) time; binary search uses sorted order to discard half the range each step in O(log n) time. Always pick one loop rule—closed [lo, hi] uses while lo <= hi (return when equal), while half-open [lo, hi) uses while lo < hi (stops at the boundary)—and compute an overflow-safe midpoint: mid = lo + (hi - lo) // 2.',
     'Find 14 in [2, 4, 6, 8, 10, 12, 14]. Compare a scan from the left with choosing the middle each time.',
-    'The scan visits all seven entries. Binary search tests 8, then 12, then 14. After 8, every number to its left is also too small. The same rule removes 10 after testing 12.',
-    'Move 14 to the front and replace its old spot with 2. The midpoint rule can now discard the target. Recheck the sorted-input assumption.',
+    'Linear scan O(n) visits all 7 entries (2, 4, 6, 8, 10, 12, 14). Binary search O(log n) takes just 3 checks using lo = 0, hi = 6 (while lo <= hi): (1) mid = 0 + (6 - 0) // 2 = 3 → value 8 < 14, so discard [0..3] and set lo = 4; (2) mid = 4 + (6 - 4) // 2 = 5 → value 12 < 14, so discard [4..5] and set lo = 6; (3) mid = 6 + (6 - 6) // 2 = 6 → value 14 == 14, found at index 6.',
+    'Move 14 to the front and put 2 in its old spot: [14, 4, 6, 8, 10, 12, 2]. Step 1 still picks mid = 3 (value 8). Because 14 > 8, binary search wrongly trusts the sorted rule, discards the entire left half [14, 4, 6], searches only [10, 12, 2], and returns -1 (not found) even though 14 sits at index 0. Unsorted input breaks the invariant.',
     'Binary search',
     'https://cp-algorithms.com/num_methods/binary_search.html',
-    'Follow the interval updates and identify the condition that guarantees termination.',
+    'Follow the interval updates and compare closed [lo, hi] (lo <= hi) vs. half-open [lo, hi) (lo < hi) termination.',
   ],
   'fuzzy-search': [
     'Measure spelling overlap',

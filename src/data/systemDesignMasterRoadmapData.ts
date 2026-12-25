@@ -196,7 +196,7 @@ export const CORE_ROADMAP_MODULES: RoadmapModule[] = [
           {
             label: 'Leaderless (Dynamo-Style)',
             detail:
-              'Writes and reads contact W and R nodes out of N replicas. Strong consistency is achieved when W + R > N.',
+              'Writes and reads contact W and R nodes out of N replicas. W + R > N ensures replica overlap under strict quorums, though linearizability still needs conflict handling/consensus beyond simple LWW.',
           },
         ],
       },
@@ -477,7 +477,7 @@ export const DISTRIBUTED_ALGORITHMS: DistributedAlgoDeepDive[] = [
     timeComplexity: 'Minimum 1 network round-trip (RTT) to a majority quorum per write',
     spaceComplexity: 'O(Log Entries) durable WAL + periodic state snapshots',
     limitation:
-      'Write throughput is serialized through the single Leader; clusters require an odd node count (3, 5, 7) to tolerate (N − 1)/2 node failures.',
+      'Write throughput is serialized through the single Leader; clusters typically use an odd node count (3, 5, 7) because an even count like 4 tolerates only 1 failure—the same as 3—at higher cost.',
   },
   {
     id: 'quadtree-geohash',

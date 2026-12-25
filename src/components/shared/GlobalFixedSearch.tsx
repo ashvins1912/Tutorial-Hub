@@ -560,8 +560,8 @@ export function GlobalFixedSearch({ customProblems, onNavigate, inlineLauncher }
                           {query.trim() && item.agreementCount !== undefined && item.agreementTotal !== undefined && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-mono tabular-nums">
-                                {item.agreementCount}/{item.agreementTotal} passes · hop {item.hopDistance ?? 0}
+                              <span className="font-mono tabular-nums" title="Number of active retrieval signals agreeing on this result">
+                                {item.agreementCount} of {item.agreementTotal} matching passes · hop {item.hopDistance ?? 0}
                               </span>
                             </>
                           )}

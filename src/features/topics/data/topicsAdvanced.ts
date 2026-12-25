@@ -493,7 +493,7 @@ export const ADVANCED_TOPICS: CurriculumTopic[] = [
         'function query(node, l, r, ql, qr) {',
         '  if (qr < l || r < ql) return 0;',
         '  if (ql <= l && r <= qr) return tree[node];',
-        '  const mid = (l + r) >> 1;',
+        '  const mid = l + ((r - l) >> 1);',
         '  return query(2*node, l, mid, ql, qr) + query(2*node+1, mid+1, r, ql, qr);',
         '}',
       ],

@@ -264,6 +264,366 @@ export const SEED_TOPIC_QUIZZES: TopicQuiz[] = [
       },
     ],
   },
+  {
+    topicId: 'arrays-hashing',
+    topicTitle: 'Arrays, Prefix Sums & Hash Maps',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'ah-q1',
+        scenarioText:
+          'You are given an unsorted integer array (with negative numbers and zeros) and asked to count subarrays summing to k in O(N) expected time.',
+        constraintHint: 'N <= 2 × 10^4, values in [-1000, 1000]',
+        questionPrompt: 'Why must you seed the prefix frequency map with {0: 1} and query (sum - k) BEFORE inserting sum?',
+        options: [
+          {
+            id: 'ah-q1-a',
+            text: '{0: 1} counts subarrays starting at index 0, and querying first stops k = 0 from matching the current prefix with itself',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Exact! Every valid subarray [l, r] requires l < r + 1. Seeding empty prefix 0 handles l = 0, and querying before updating blocks empty self-matches.',
+          },
+          {
+            id: 'ah-q1-b',
+            text: 'Hash maps throw errors if queried before having at least one entry',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Hash maps return undefined/default safely when empty; {0: 1} is purely for mathematical correctness.',
+          },
+          {
+            id: 'ah-q1-c',
+            text: 'It keeps auxiliary space at O(1) instead of O(N)',
+            isCorrect: false,
+            cognitiveFeedback:
+              'The frequency map can still store up to O(N) distinct prefix sums.',
+          },
+          {
+            id: 'ah-q1-d',
+            text: 'It automatically sorts the prefix sums',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Hash maps are unordered; ordering is not needed for equality lookups.',
+          },
+        ],
+        optimalComplexity: { time: 'O(N)', space: 'O(N)' },
+      },
+    ],
+  },
+  {
+    topicId: 'two-pointers',
+    topicTitle: 'Two Pointers & Converging Bounds',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'tp-q1',
+        scenarioText:
+          'You have a sorted array of integers and want two indices whose sum equals target using O(1) extra space.',
+        constraintHint: 'Sorted ascending, N <= 10^5',
+        questionPrompt: 'When nums[l] + nums[r] is smaller than target, why is it safe to increment l?',
+        options: [
+          {
+            id: 'tp-q1-a',
+            text: 'nums[r] is the largest remaining partner, so pairing nums[l] with any smaller index is even smaller than target',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Spot on! Incrementing l discards an entire row of provably too-small pairs in O(1).',
+          },
+          {
+            id: 'tp-q1-b',
+            text: 'Because negative numbers are forbidden in sorted arrays',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Two pointers works seamlessly with negative numbers as long as the array is sorted.',
+          },
+          {
+            id: 'tp-q1-c',
+            text: 'Because moving r would cause an out-of-bounds error',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Moving r left makes the sum even smaller, away from target.',
+          },
+          {
+            id: 'tp-q1-d',
+            text: 'To keep the loop invariant identical to binary search',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Two pointers narrows by 1 per step in O(N), not by half.',
+          },
+        ],
+        optimalComplexity: { time: 'O(N)', space: 'O(1)' },
+      },
+    ],
+  },
+  {
+    topicId: 'linked-lists',
+    topicTitle: 'Linked Lists, Cycles & Sentinels',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'll-q1',
+        scenarioText:
+          'You are reversing a singly linked list iteratively in O(1) extra space using prev, curr, and next pointers.',
+        constraintHint: 'List length 0 to 10^5',
+        questionPrompt: 'Which pointer update order prevents losing the rest of the list?',
+        options: [
+          {
+            id: 'll-q1-a',
+            text: 'Save next = curr.next BEFORE setting curr.next = prev, then advance prev = curr and curr = next',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Correct! Overwriting curr.next first cuts off the untouched suffix permanently.',
+          },
+          {
+            id: 'll-q1-b',
+            text: 'Set curr.next = prev first, then read curr.next to advance',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Reading curr.next afterward jumps back to prev instead of forward to the remaining list.',
+          },
+          {
+            id: 'll-q1-c',
+            text: 'Swap prev.next and curr.next directly without a temp variable',
+            isCorrect: false,
+            cognitiveFeedback:
+              'When prev starts as null, dereferencing prev.next throws a NullPointerException.',
+          },
+          {
+            id: 'll-q1-d',
+            text: 'Return the original head pointer at the end',
+            isCorrect: false,
+            cognitiveFeedback:
+              'After reversal, the old head is the new tail; return prev instead.',
+          },
+        ],
+        optimalComplexity: { time: 'O(N)', space: 'O(1)' },
+      },
+    ],
+  },
+  {
+    topicId: 'binary-search',
+    topicTitle: 'Binary Search & Rotated Halves',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'bsx-q1',
+        scenarioText:
+          'You search a rotated sorted array with distinct integers for a target in O(log N) time.',
+        constraintHint: 'Distinct values, N <= 10^5',
+        questionPrompt: 'What invariant holds at every midpoint inside a rotated sorted array with distinct elements?',
+        options: [
+          {
+            id: 'bsx-q1-a',
+            text: 'At least one of the two halves [lo..mid] or [mid..hi] is strictly sorted and lets you test whether target lies inside it',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Correct! Duplicates can make boundary comparisons ambiguous, which degrades worst-case time to O(N).',
+          },
+          {
+            id: 'bsx-q1-b',
+            text: 'Both halves are always independently sorted in descending order',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Only one side is guaranteed to avoid the rotation pivot when values are distinct.',
+          },
+          {
+            id: 'bsx-q1-c',
+            text: 'Target must always be greater than nums[mid]',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Target can lie in either half depending on the sorted range bounds.',
+          },
+          {
+            id: 'bsx-q1-d',
+            text: 'Unsorted arrays work identically if mid uses overflow-safe math',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Overflow-safe mid only fixes integer arithmetic; binary search still requires order/monotonicity.',
+          },
+        ],
+        optimalComplexity: { time: 'O(log N)', space: 'O(1)' },
+      },
+    ],
+  },
+  {
+    topicId: 'graphs-dfs-bfs',
+    topicTitle: 'Graphs: BFS, DFS & Grid Traversal',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'g-q1',
+        scenarioText:
+          'You count connected land islands in an R × C grid using BFS.',
+        constraintHint: '1 <= R, C <= 300',
+        questionPrompt: 'When should you mark a land cell visited to avoid blowing up the queue?',
+        options: [
+          {
+            id: 'g-q1-a',
+            text: 'Immediately when enqueueing the cell, so multiple neighbors do not push the same cell repeatedly',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Exact! Marking only upon pop lets the same cell enter the queue up to 4 times per wave.',
+          },
+          {
+            id: 'g-q1-b',
+            text: 'Only after BFS finishes traversing the entire grid',
+            isCorrect: false,
+            cognitiveFeedback:
+              'That causes infinite cycling back and forth between adjacent land cells.',
+          },
+          {
+            id: 'g-q1-c',
+            text: 'Never — BFS automatically ignores duplicates',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Standard queues do not deduplicate entries; you must track visited state explicitly.',
+          },
+          {
+            id: 'g-q1-d',
+            text: 'Only for diagonal cells',
+            isCorrect: false,
+            cognitiveFeedback:
+              '4-directional grids connect up/down/left/right neighbors and still need visited checks.',
+          },
+        ],
+        optimalComplexity: { time: 'O(R · C)', space: 'O(min(R, C)) queue / O(R · C) visited' },
+      },
+    ],
+  },
+  {
+    topicId: 'trees-dfs-bfs',
+    topicTitle: 'Binary Trees: Level-Order & DFS',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'tr-q1',
+        scenarioText:
+          'You want to return a binary tree grouped level by level from top to bottom using BFS.',
+        constraintHint: '0 <= N <= 2000 nodes',
+        questionPrompt: 'How do you keep nodes from depth d separate from their children at depth d + 1?',
+        options: [
+          {
+            id: 'tr-q1-a',
+            text: 'Snapshot levelSize = queue.length before each inner loop and pop exactly levelSize nodes',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Spot on! Freezing levelSize marks the exact boundary between depth d and depth d + 1.',
+          },
+          {
+            id: 'tr-q1-b',
+            text: 'Use a stack instead of a queue',
+            isCorrect: false,
+            cognitiveFeedback:
+              'A stack produces DFS ordering rather than level-by-level BFS.',
+          },
+          {
+            id: 'tr-q1-c',
+            text: 'Check queue.length dynamically as the loop termination condition',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Children pushed during the loop grow queue.length, merging multiple levels together.',
+          },
+          {
+            id: 'tr-q1-d',
+            text: 'Sort node values after traversal',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Sorting destroys level and left-to-right tree structure.',
+          },
+        ],
+        optimalComplexity: { time: 'O(N)', space: 'O(N)' },
+      },
+    ],
+  },
+  {
+    topicId: 'heaps-intervals',
+    topicTitle: 'Heaps, Top-K & Interval Merging',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'hi-q1',
+        scenarioText:
+          'You need the Kth largest element in an unsorted stream of N numbers using minimal extra space.',
+        constraintHint: '1 <= K <= N <= 10^5',
+        questionPrompt: 'Which heap orientation keeps memory at O(K) and runs in O(N log K)?',
+        options: [
+          {
+            id: 'hi-q1-a',
+            text: 'A MIN-heap of size K — the smallest of the K survivors sits at the root ready to be evicted',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Correct! Using a max-heap would store all N items instead of only the K largest.',
+          },
+          {
+            id: 'hi-q1-b',
+            text: 'A MAX-heap capped at size K',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Evicting the root of a max-heap accidentally throws away your largest element!',
+          },
+          {
+            id: 'hi-q1-c',
+            text: 'A FIFO queue of size K',
+            isCorrect: false,
+            cognitiveFeedback:
+              'FIFO evicts by arrival time, not value.',
+          },
+          {
+            id: 'hi-q1-d',
+            text: 'A HashSet of size K',
+            isCorrect: false,
+            cognitiveFeedback:
+              'HashSets are unordered and drop duplicate values.',
+          },
+        ],
+        optimalComplexity: { time: 'O(N log K)', space: 'O(K)' },
+      },
+    ],
+  },
+  {
+    topicId: 'dynamic-programming',
+    topicTitle: 'Dynamic Programming Fundamentals',
+    tier: 'Practitioner',
+    questions: [
+      {
+        id: 'dpf-q1',
+        scenarioText:
+          'In Climbing Stairs or House Robber, state dp[i] depends only on dp[i - 1] and dp[i - 2].',
+        constraintHint: 'N <= 10^5',
+        questionPrompt: 'How can you reduce auxiliary space from O(N) to O(1) without losing correctness?',
+        options: [
+          {
+            id: 'dpf-q1-a',
+            text: 'Keep only two rolling variables (prev2, prev1) because earlier states dp[0..i-3] are never read again',
+            isCorrect: true,
+            cognitiveFeedback:
+              'Correct! Space compression works whenever the transition only reads a fixed window of prior states.',
+          },
+          {
+            id: 'dpf-q1-b',
+            text: 'Switch to uncached recursion',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Uncached recursion blows up time to O(2^N) and still uses O(N) call-stack space.',
+          },
+          {
+            id: 'dpf-q1-c',
+            text: 'Replace the DP array with a HashMap',
+            isCorrect: false,
+            cognitiveFeedback:
+              'A HashMap storing every index still consumes O(N) space plus hashing overhead.',
+          },
+          {
+            id: 'dpf-q1-d',
+            text: 'Skip the base cases dp[0] and dp[1]',
+            isCorrect: false,
+            cognitiveFeedback:
+              'Without base cases, the rolling recurrence produces incorrect values.',
+          },
+        ],
+        optimalComplexity: { time: 'O(N)', space: 'O(1)' },
+      },
+    ],
+  },
 ];
 
 export const INITIAL_BRAIN_PROFILE: UserBrainProfile = {

@@ -48,7 +48,7 @@ export function ConceptAcademyDrawer({
         <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
           {(
             [
-              { id: 'checklist', label: '100% Sub-Concepts' },
+              { id: 'checklist', label: 'Core Sub-Concepts' },
               { id: 'lectures', label: 'MIT / Sheets / Visuals' },
               { id: 'blueprint', label: 'Analytical Blueprint' },
             ] as const

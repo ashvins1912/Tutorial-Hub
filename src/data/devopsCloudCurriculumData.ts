@@ -164,7 +164,7 @@ export const DEVOPS_CLOUD_MAPPING_MATRIX: CloudDomainRow[] = [
     awsEquivalent: 'AWS CloudFormation, AWS CDK, Terraform / OpenTofu',
     gcpEquivalent: 'Infrastructure Manager, Terraform / OpenTofu',
     inHouseEquivalent: 'Terraform (vSphere/Proxmox), Ansible, Packer, SaltStack',
-    architectureNote: 'Always isolate Terraform state per environment with remote state locking (S3+DynamoDB, GCS, or Consul/Postgres).',
+    architectureNote: 'Always isolate Terraform state per environment with remote state locking (S3 native lockfile in Terraform 1.10+ or S3+DynamoDB, GCS, or Consul/Postgres).',
   },
   {
     domain: 'Observability & AIOps',
@@ -231,8 +231,8 @@ export const SDLC_PIPELINE_MODULES: SdlcPipelineModule[] = [
         args: [--branch, main]`,
     },
     implementations: {
-      aws: 'GitHub Enterprise / AWS CodeCommit with AWS CodeBuild PR webhook triggers and Amazon CodeGuru Reviewer.',
-      gcp: 'GitHub / Cloud Source Repositories triggering Cloud Build pull-request checks with Binary Authorization attestations.',
+      aws: 'GitHub Enterprise / AWS CodeBuild (note: AWS CodeCommit closed to new customers in 2024) with PR webhook triggers.',
+      gcp: 'GitHub / Cloud Build (note: Cloud Source Repositories closed to new customers in 2024) with Binary Authorization attestations.',
       inHouse: 'Self-hosted GitLab EE or Gitea with local pre-commit framework, Gitleaks, SonarQube Community, and mandatory CODEOWNERS merge rules.',
     },
     dfd: {
@@ -925,7 +925,7 @@ export const DEPLOYMENT_STRATEGIES: DeploymentStrategy[] = [
     rollbackSpeed: 'Instant (< 2s LB flip)',
     complexity: 'Medium',
     dbSchemaStrategy: 'Use an Expand-Contract migration so both blue and green versions can operate during the overlap. Rollback still requires compatible data writes, migration sequencing and validation; a traffic switch alone cannot undo a destructive schema change.',
-    bestFor: 'High-stakes stateful cutovers, regulatory releases requiring pre-cutover smoke verification, and instant rollback guarantees.',
+    bestFor: 'High-stakes releases needing pre-cutover smoke verification and fast LB rollback (note: destructive stateful DB changes still block simple traffic rollback).',
     avoidWhen: 'Massive compute fleets where temporarily doubling cluster capacity (2x cost) is prohibitive.',
     configTitle: 'argo-blue-green.yaml',
     configSnippet: `spec:
@@ -968,7 +968,7 @@ export const DEPLOYMENT_STRATEGIES: DeploymentStrategy[] = [
     id: 'shadow',
     code: '3.5',
     name: 'Shadow / Dark Launch',
-    summary: 'Asynchronously mirrors real production HTTP requests to v2 while discarding v2 responses—zero customer impact.',
+    summary: 'Asynchronously mirrors real production HTTP requests to v2 while discarding v2 responses (isolate shared DBs/pools so load cannot impact live latency).',
     downtime: 'Zero',
     infraCost: '1.5x - 2.0x',
     rollbackSpeed: 'N/A (No live user traffic)',
@@ -1278,9 +1278,9 @@ export const CLI_OUTAGE_SCENARIOS: CliOutageScenario[] = [
         hint: 'List running pods in the prod-checkout namespace to spot crash loops.',
         output: `NAME                                READY   STATUS             RESTARTS      AGE
 checkout-api-6f9c7b8d4-2k9lm        0/1     CrashLoopBackOff   5 (38s ago)   4m
-checkout-api-6f9c7b8d4-8v2qp        0/1     OOMKilled          4 (51s ago)   4m
+checkout-api-6f9c7b8d4-8v2qp        0/1     CrashLoopBackOff   4 (51s ago)   4m
 checkout-api-5b4d8a1c9-9x4zt        1/1     Running            0             6d`,
-        insight: 'Notice the new ReplicaSet (6f9c7b8d4) is cycling between OOMKilled and CrashLoopBackOff while 1 old pod stays Running.',
+        insight: 'Notice the new ReplicaSet (6f9c7b8d4) is stuck in CrashLoopBackOff (check `describe pod` Last State for OOMKilled) while 1 old pod stays Running.',
       },
       {
         id: 's2',
@@ -1377,15 +1377,15 @@ prod-temp-ssh-debug     prod-vpc  INGRESS    tcp:22      0.0.0.0/0   <-- DRIFT`,
       },
       {
         id: 's2',
-        command: 'terraform plan -refresh-only',
+        command: 'terraform plan',
         aliases: ['terraform plan', 'tf plan'],
-        hint: 'Compare live GCP infrastructure state against the version-controlled Terraform state.',
+        hint: 'Detect drift between live GCP infrastructure and the Git-tracked Terraform configuration (plain `terraform plan` reverts drift; `-refresh-only` would instead adopt it into state).',
         output: `Note: Objects have changed outside of Terraform
 
   # google_compute_firewall.prod_ssh_guard has changed
   ~ source_ranges = [
-      - "35.235.240.0/20" # IAP Zero-Trust Tunnel Only
-      + "0.0.0.0/0"       # Public Internet (Unauthorized)
+      - "0.0.0.0/0"       # Public Internet (Unauthorized live drift)
+      + "35.235.240.0/20" # IAP Zero-Trust Tunnel Only (Git source of truth)
     ]
 
 Plan: 0 to add, 1 to change, 0 to destroy.`,

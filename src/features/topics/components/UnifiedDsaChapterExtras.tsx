@@ -18,6 +18,7 @@ import {
   CORE_ARRAY_CLUE_TABLE,
 } from '../../../data/coreArrayPatternsGuide';
 import { DSA_WRITER_LENSES, getDsaTopicLensNote } from '../../../data/teachingReferenceLenses';
+import { getLinkedProblemDeepDivesForTopic } from '../../../data/coreLinkedProblemsDeepDive';
 import { GuideCodeBlock } from '../../senior-mastery/GuideCodeBlock';
 
 interface UnifiedDsaChapterExtrasProps {
@@ -66,6 +67,10 @@ export function UnifiedDsaChapterExtras({ curriculumTopicId }: UnifiedDsaChapter
     [curriculumTopicId]
   );
   const topicLens = useMemo(() => getDsaTopicLensNote(curriculumTopicId), [curriculumTopicId]);
+  const linkedDeepDives = useMemo(
+    () => getLinkedProblemDeepDivesForTopic(curriculumTopicId),
+    [curriculumTopicId]
+  );
   const [probQuery, setProbQuery] = useState('');
   const [showAllProbs, setShowAllProbs] = useState(false);
   const [showBookGuide, setShowBookGuide] = useState(false);
@@ -464,14 +469,14 @@ export function UnifiedDsaChapterExtras({ curriculumTopicId }: UnifiedDsaChapter
                 </div>
 
                 <div className="space-y-4">
-                  <div className="border-l-2 border-slate-300 dark:border-slate-700 pl-4 space-y-1 max-w-[72ch]">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      Simple Analogy
-                    </h3>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-7">
+                  <details className="rounded-lg bg-slate-50/70 dark:bg-slate-950/50 px-4 py-2.5 max-w-[72ch]">
+                    <summary className="cursor-pointer text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+                      Alternate analogy (optional, if the main mental model did not click)
+                    </summary>
+                    <p className="mt-2 text-sm text-slate-700 dark:text-slate-300 leading-7">
                       {gTopic.analogy}
                     </p>
-                  </div>
+                  </details>
 
                   {mentalIsDiagram ? (
                     <GuideCodeBlock
@@ -844,6 +849,102 @@ export function UnifiedDsaChapterExtras({ curriculumTopicId }: UnifiedDsaChapter
                 </article>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {/* 5b. Core Linked Problems Deep Dive (Constraints, Dry Run, Caveats & T1/T2 Twists) */}
+      {linkedDeepDives.length > 0 && (
+        <section
+          id="chapter-linked-deep-dives"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5 min-w-0 scroll-mt-28"
+        >
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+              Linked Core Problems: Constraints, Traces &amp; Twists ({linkedDeepDives.length})
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Inline constraints, step-by-step traces, overflow/mutation caveats, and follow-up twist answers (T1, T2) so nothing is hidden across tabs.
+            </p>
+          </div>
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            {linkedDeepDives.map((prob) => (
+              <article key={prob.id} className="py-5 first:pt-1 last:pb-1 space-y-3 min-w-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                    {prob.leetcode} {prob.title}{' '}
+                    <span className="ml-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                      · {prob.difficulty}
+                    </span>
+                  </h3>
+                  <span className="text-xs font-mono text-sky-700 dark:text-sky-400">
+                    {prob.complexity}
+                  </span>
+                </div>
+                <p className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                  Constraints: {prob.constraints}
+                </p>
+                <p className="text-sm text-slate-700 dark:text-slate-300 leading-6 border-l-2 border-amber-500 pl-3.5 max-w-[72ch]">
+                  <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                    Caveat:{' '}
+                  </strong>
+                  {prob.caveat}
+                </p>
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Dry run on <span className="font-mono">{prob.dryRunInput}</span>
+                  </div>
+                  <div className="overflow-x-auto max-w-full rounded-lg border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead className="bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400">
+                        <tr>
+                          <th className="py-1.5 px-3 font-semibold border-b border-slate-200 dark:border-slate-800 whitespace-nowrap">
+                            Step
+                          </th>
+                          <th className="py-1.5 px-3 font-semibold border-b border-slate-200 dark:border-slate-800">
+                            State
+                          </th>
+                          <th className="py-1.5 px-3 font-semibold border-b border-slate-200 dark:border-slate-800">
+                            Why
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                        {prob.dryRunSteps.map((st, idx) => (
+                          <tr key={idx}>
+                            <td className="py-1.5 px-3 font-mono whitespace-nowrap text-slate-900 dark:text-slate-100">
+                              {st.step}
+                            </td>
+                            <td className="py-1.5 px-3 font-mono text-sky-700 dark:text-sky-400">
+                              {st.state}
+                            </td>
+                            <td className="py-1.5 px-3 text-slate-700 dark:text-slate-300">
+                              {st.note}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  {prob.twists.map((twist) => (
+                    <details
+                      key={twist.label}
+                      open
+                      className="rounded-lg bg-slate-50 dark:bg-slate-950/60 p-3 text-xs space-y-1"
+                    >
+                      <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                        {twist.label}: {twist.prompt}
+                      </summary>
+                      <p className="text-slate-700 dark:text-slate-300 leading-5 pt-1">
+                        {twist.answer}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </article>
+            ))}
           </div>
         </section>
       )}

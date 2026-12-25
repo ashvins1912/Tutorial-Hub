@@ -16,7 +16,7 @@ export const EXTENDED_GOF_PATTERNS: OodConcept[] = [
     realWorldAnalogy:
       'Instead of redrawing a complex resume layout from scratch for every job application, you click "Duplicate Document" on your master template and edit only the company name.',
     whyItMatters:
-      'When object initialization requires DB queries, file parsing, or dozens of private config fields, cloning a ready-made prototype gives O(1) instantiation and preserves encapsulation.',
+      'When object initialization requires DB queries, file parsing, or dozens of private config fields, cloning a ready-made prototype avoids heavy constructors (O(1) for shallow copy; O(N) for deep copy of nested fields) and preserves encapsulation.',
     keyTakeaways: [
       'The object itself implements clone(), so callers never need to know its concrete subclass or private fields.',
       'Always distinguish Shallow Copy (shares nested object pointers!) from Deep Copy (clones nested objects safely).',
@@ -931,7 +931,7 @@ class Tree {
 class TreeFactory {
     private static final Map<String, TreeType> POOL = new HashMap<>();
     static TreeType get(String name, String color) {
-        return POOL.computeIfAbsent(name + color, k -> new TreeType(name, color));
+        return POOL.computeIfAbsent(name + ":" + color, k -> new TreeType(name, color));
     }
 }
 
