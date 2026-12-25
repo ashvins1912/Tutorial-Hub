@@ -339,13 +339,28 @@ export const EXTRA_6_ALGORITHMS: AlgorithmDefinition[] = [
   dfs(root);
   return best;
 }`,
-      java: `int best = 0;
-int dfs(TreeNode node) {
-  if (node == null) return 0;
-  int left = dfs(node.left);
-  int right = dfs(node.right);
-  best = Math.max(best, left + right);
-  return 1 + Math.max(left, right);
+      java: `class TreeDiameterDFS {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int val) { this.val = val; }
+    }
+
+    private int best = 0;
+
+    int diameterOfBinaryTree(TreeNode root) {
+        best = 0;
+        dfs(root);
+        return best;
+    }
+
+    private int dfs(TreeNode node) {
+        if (node == null) return 0;
+        int left = dfs(node.left);
+        int right = dfs(node.right);
+        best = Math.max(best, left + right);
+        return 1 + Math.max(left, right);
+    }
 }`,
     },
     frames: [
@@ -630,10 +645,25 @@ function countSetBits(n) {
   }
   return bits;
 }`,
-      java: `public int singleNumber(int[] nums) {
-  int acc = 0;
-  for (int x : nums) acc ^= x;
-  return acc;
+      java: `class BitManipulation {
+    static int singleNumber(int[] nums) {
+        int acc = 0;
+        for (int x : nums) acc ^= x;
+        return acc;
+    }
+
+    static int countSetBits(int x) {
+        int count = 0;
+        while (x != 0) {
+            x &= (x - 1);
+            count++;
+        }
+        return count;
+    }
+
+    static boolean isPowerOfTwo(int x) {
+        return x > 0 && (x & (x - 1)) == 0;
+    }
 }`,
     },
     frames: [

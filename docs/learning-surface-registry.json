@@ -36,7 +36,9 @@
     "tests/ai-academy-advanced-rag-lab.test.mjs",
     "tests/ai-academy-production-rag.test.mjs",
     "tests/ai-academy-end-to-end-rag.test.mjs",
-    "tests/ai-academy-persistent-rag.test.mjs"
+    "tests/ai-academy-persistent-rag.test.mjs",
+    "tests/content-authoring/surface-integrity-p0.test.mjs",
+    "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
   ],
   "surfaces": [
     {
@@ -135,7 +137,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "algorithms",
@@ -185,7 +189,8 @@
       ],
       "apiRoutes": [],
       "testFiles": [
-        "tests/dsa/arrays-batch-01.test.mjs"
+        "tests/dsa/arrays-batch-01.test.mjs",
+        "tests/content-authoring/surface-integrity-p0.test.mjs"
       ]
     },
     {
@@ -207,7 +212,9 @@
       "apiRoutes": [
         "server/routes/communityRoutes.ts"
       ],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "db-internals",
@@ -238,7 +245,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p0.test.mjs"
+      ]
     },
     {
       "id": "devops-cloud",
@@ -268,7 +277,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "dsa-games",
@@ -370,7 +381,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "full-stack",
@@ -398,7 +411,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "fuzzy-search",
@@ -422,7 +437,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "knowledge-engine",
@@ -508,7 +525,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "microservices",
@@ -527,7 +546,9 @@
         "src/features/library/microservicesCurriculum.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "ood",
@@ -551,7 +572,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "os-internals",
@@ -571,7 +594,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "pattern-forge",
@@ -669,7 +694,9 @@
       "apiRoutes": [
         "server/routes/cognitiveRoutes.ts"
       ],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "roadmap",
@@ -733,7 +760,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "skill-tree",
@@ -754,7 +783,9 @@
         "src/features/start/studioActivities.ts"
       ],
       "apiRoutes": [],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "solver",
@@ -784,7 +815,9 @@
         "server/routes/universalSolverRoutes.ts",
         "server/routes/problemRoutes.ts"
       ],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "sprint",
@@ -808,7 +841,9 @@
       "apiRoutes": [
         "server/routes/sprintRoutes.ts"
       ],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p1-p2.test.mjs"
+      ]
     },
     {
       "id": "system-design",
@@ -846,7 +881,9 @@
       "apiRoutes": [
         "server/routes/systemDesignAiRoutes.ts"
       ],
-      "testFiles": []
+      "testFiles": [
+        "tests/content-authoring/surface-integrity-p0.test.mjs"
+      ]
     },
     {
       "id": "workspace",

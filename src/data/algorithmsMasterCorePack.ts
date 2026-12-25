@@ -39,11 +39,24 @@ export const MASTER_CORE_11_ALGORITHMS: AlgorithmDefinition[] = hydrateMasterAlg
   }
   return -1;
 }`,
-      java: `int linearSearch(int[] nums, int target) {
-    for (int i = 0; i < nums.length; i++) {
-        if (nums[i] == target) return i;
+      java: `class LinearSearch {
+    static int indexOf(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] == target) return i;
+        }
+        return -1;
     }
-    return -1;
+
+    static int indexOfWithSentinel(int[] nums, int target) {
+        int n = nums.length;
+        if (n == 0) return -1;
+        int last = nums[n - 1];
+        nums[n - 1] = target;
+        int i = 0;
+        while (nums[i] != target) i++;
+        nums[n - 1] = last;
+        return (i < n - 1 || last == target) ? i : -1;
+    }
 }`,
     },
     frames: [
@@ -600,15 +613,24 @@ void siftDown(int[] a, int i, int size) {
   for (let p = prev; p !== -1; p = nextPtr[p]) out.push(values[p]);
   return out;
 }`,
-      java: `ListNode reverseList(ListNode head) {
-    ListNode prev = null, curr = head;
-    while (curr != null) {
-        ListNode nxt = curr.next;
-        curr.next = prev;
-        prev = curr;
-        curr = nxt;
+      java: `class LinkedListReversal {
+    static class ListNode {
+        int val;
+        ListNode next;
+        ListNode(int val) { this.val = val; }
+        ListNode(int val, ListNode next) { this.val = val; this.next = next; }
     }
-    return prev;
+
+    static ListNode reverseList(ListNode head) {
+        ListNode prev = null, curr = head;
+        while (curr != null) {
+            ListNode nxt = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = nxt;
+        }
+        return prev;
+    }
 }`,
     },
     frames: [
@@ -862,14 +884,47 @@ void siftDown(int[] a, int i, int size) {
   walk(root);
   return { root: root ? root.k : null, height: h(root), preorder: pre };
 }`,
-      java: `Node rotateLeft(Node z) {
-    Node y = z.right;
-    Node t2 = y.left;
-    y.left = z;
-    z.right = t2;
-    z.h = 1 + Math.max(h(z.left), h(z.right));
-    y.h = 1 + Math.max(h(y.left), h(y.right));
-    return y;
+      java: `class AVLTree {
+    static class Node {
+        int key, h = 1;
+        Node left, right;
+        Node(int key) { this.key = key; }
+    }
+
+    private static int h(Node n) { return n == null ? 0 : n.h; }
+    private static int balance(Node n) { return n == null ? 0 : h(n.left) - h(n.right); }
+
+    private static Node rotateRight(Node y) {
+        Node x = y.left, t2 = x.right;
+        x.right = y;
+        y.left = t2;
+        y.h = 1 + Math.max(h(y.left), h(y.right));
+        x.h = 1 + Math.max(h(x.left), h(x.right));
+        return x;
+    }
+
+    private static Node rotateLeft(Node z) {
+        Node y = z.right, t2 = y.left;
+        y.left = z;
+        z.right = t2;
+        z.h = 1 + Math.max(h(z.left), h(z.right));
+        y.h = 1 + Math.max(h(y.left), h(y.right));
+        return y;
+    }
+
+    Node insert(Node node, int key) {
+        if (node == null) return new Node(key);
+        if (key < node.key) node.left = insert(node.left, key);
+        else if (key > node.key) node.right = insert(node.right, key);
+        else return node;
+        node.h = 1 + Math.max(h(node.left), h(node.right));
+        int bf = balance(node);
+        if (bf > 1 && key < node.left.key) return rotateRight(node);
+        if (bf < -1 && key > node.right.key) return rotateLeft(node);
+        if (bf > 1 && key > node.left.key) { node.left = rotateLeft(node.left); return rotateRight(node); }
+        if (bf < -1 && key < node.right.key) { node.right = rotateRight(node.right); return rotateLeft(node); }
+        return node;
+    }
 }`,
     },
     frames: [

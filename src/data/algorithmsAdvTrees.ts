@@ -68,10 +68,59 @@ export const ADV_TREE_ALGORITHMS: AlgorithmDefinition[] = [
     this.lz[u] = 0;
   }
 }`,
-      java: `void push(int u, int l, int r) {
-  if (lz[u] == 0) return;
-  int m = l + (r - l) / 2, v = lz[u];
-  t[2*u] += v*(m-l+1); lz[2*u] += v; t[2*u+1] += v*(r-m); lz[2*u+1] += v; lz[u] = 0;
+      java: `class LazySegmentTree {
+    private final int n;
+    private final long[] tree, lazy;
+
+    LazySegmentTree(int[] nums) {
+        this.n = nums.length;
+        this.tree = new long[Math.max(1, 4 * n)];
+        this.lazy = new long[Math.max(1, 4 * n)];
+        if (n > 0) build(nums, 1, 0, n - 1);
+    }
+
+    private void build(int[] nums, int u, int l, int r) {
+        if (l == r) { tree[u] = nums[l]; return; }
+        int m = l + (r - l) / 2;
+        build(nums, 2 * u, l, m);
+        build(nums, 2 * u + 1, m + 1, r);
+        tree[u] = tree[2 * u] + tree[2 * u + 1];
+    }
+
+    private void push(int u, int l, int r) {
+        if (lazy[u] == 0 || l == r) return;
+        int m = l + (r - l) / 2;
+        long v = lazy[u];
+        tree[2 * u] += v * (m - l + 1); lazy[2 * u] += v;
+        tree[2 * u + 1] += v * (r - m); lazy[2 * u + 1] += v;
+        lazy[u] = 0;
+    }
+
+    void rangeAdd(int ql, int qr, long val) {
+        if (n > 0) update(1, 0, n - 1, ql, qr, val);
+    }
+
+    private void update(int u, int l, int r, int ql, int qr, long val) {
+        if (qr < l || r < ql) return;
+        if (ql <= l && r <= qr) { tree[u] += val * (r - l + 1); lazy[u] += val; return; }
+        push(u, l, r);
+        int m = l + (r - l) / 2;
+        update(2 * u, l, m, ql, qr, val);
+        update(2 * u + 1, m + 1, r, ql, qr, val);
+        tree[u] = tree[2 * u] + tree[2 * u + 1];
+    }
+
+    long rangeSum(int ql, int qr) {
+        return n == 0 ? 0 : query(1, 0, n - 1, ql, qr);
+    }
+
+    private long query(int u, int l, int r, int ql, int qr) {
+        if (qr < l || r < ql) return 0;
+        if (ql <= l && r <= qr) return tree[u];
+        push(u, l, r);
+        int m = l + (r - l) / 2;
+        return query(2 * u, l, m, ql, qr) + query(2 * u + 1, m + 1, r, ql, qr);
+    }
 }`,
     },
     frames: [
@@ -443,9 +492,62 @@ export const ADV_TREE_ALGORITHMS: AlgorithmDefinition[] = [
 }
 if (depth[u] > depth[v]) [u, v] = [v, u];
 ans += rangeQuery(pos[u], pos[v]);`,
-      java: `while (head[u] != head[v]) {
-  if (depth[head[u]] < depth[head[v]]) { int t = u; u = v; v = t; }
-  ans += seg.query(pos[head[u]], pos[u]); u = parent[head[u]];
+      java: `class HeavyLightDecomposition {
+    private final int n;
+    private final List<List<Integer>> adj;
+    private final int[] parent, depth, heavy, head, pos, size;
+    private int curPos = 0;
+
+    HeavyLightDecomposition(int n, List<List<Integer>> adj, int root) {
+        this.n = n;
+        this.adj = adj;
+        this.parent = new int[n];
+        this.depth = new int[n];
+        this.heavy = new int[n];
+        this.head = new int[n];
+        this.pos = new int[n];
+        this.size = new int[n];
+        Arrays.fill(heavy, -1);
+        dfsSize(root, -1);
+        decompose(root, root);
+    }
+
+    private int dfsSize(int u, int p) {
+        parent[u] = p;
+        size[u] = 1;
+        int maxSub = 0;
+        for (int v : adj.get(u)) {
+            if (v == p) continue;
+            depth[v] = depth[u] + 1;
+            int sub = dfsSize(v, u);
+            size[u] += sub;
+            if (sub > maxSub) { maxSub = sub; heavy[u] = v; }
+        }
+        return size[u];
+    }
+
+    private void decompose(int u, int h) {
+        head[u] = h;
+        pos[u] = curPos++;
+        if (heavy[u] != -1) decompose(heavy[u], h);
+        for (int v : adj.get(u)) {
+            if (v != parent[u] && v != heavy[u]) decompose(v, v);
+        }
+    }
+
+    int[] pathRangeQuery(int u, int v, int[] baseByNode) {
+        long sum = 0;
+        int[] valAtPos = new int[n];
+        for (int i = 0; i < n; i++) valAtPos[pos[i]] = baseByNode[i];
+        while (head[u] != head[v]) {
+            if (depth[head[u]] < depth[head[v]]) { int t = u; u = v; v = t; }
+            for (int i = pos[head[u]]; i <= pos[u]; i++) sum += valAtPos[i];
+            u = parent[head[u]];
+        }
+        if (depth[u] > depth[v]) { int t = u; u = v; v = t; }
+        for (int i = pos[u]; i <= pos[v]; i++) sum += valAtPos[i];
+        return new int[]{u, (int) sum}; // {lca, pathSum}
+    }
 }`,
     },
     frames: [

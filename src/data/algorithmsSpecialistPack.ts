@@ -601,20 +601,31 @@ def zero_one_bfs(n: int, adj: list[list[tuple[int, int]]], src: int) -> list[int
   }
   return n <= 1 ? 0 : -1;
 }`,
-      java: `public int kruskalMst(int n, int[][] edges) {
-    Arrays.sort(edges, Comparator.comparingInt(e -> e[2]));
-    int[] p = new int[n];
-    for (int i = 0; i < n; i++) p[i] = i;
-    int total = 0, used = 0;
-    for (int[] e : edges) {
-        int ru = find(p, e[0]), rv = find(p, e[1]);
-        if (ru != rv) {
-            p[ru] = rv;
-            total += e[2];
-            if (++used == n - 1) return total;
+      java: `class KruskalsMST {
+    private static int find(int[] p, int x) {
+        while (p[x] != x) {
+            p[x] = p[p[x]];
+            x = p[x];
         }
+        return x;
     }
-    return n <= 1 ? 0 : -1;
+
+    static int mstWeight(int n, int[][] edges) {
+        if (n <= 1) return 0;
+        Arrays.sort(edges, Comparator.comparingInt(e -> e[2]));
+        int[] p = new int[n];
+        for (int i = 0; i < n; i++) p[i] = i;
+        int total = 0, used = 0;
+        for (int[] e : edges) {
+            int ru = find(p, e[0]), rv = find(p, e[1]);
+            if (ru != rv) {
+                p[ru] = rv;
+                total += e[2];
+                if (++used == n - 1) return total;
+            }
+        }
+        return -1;
+    }
 }`,
     },
     frames: [
@@ -1366,19 +1377,34 @@ def min_abs_difference(nums: list[int], goal: int) -> int:
   }
   return best;
 }`,
-      java: `public int minAbsDifference(int[] nums, int goal) {
-    int n = nums.length, mid = n / 2;
-    int[] left = gen(nums, 0, mid), right = gen(nums, mid, n);
-    Arrays.sort(right);
-    int best = Math.abs(goal);
-    for (int s : left) {
-        int idx = Arrays.binarySearch(right, goal - s);
-        if (idx >= 0) return 0;
-        int ins = -idx - 1;
-        if (ins < right.length) best = Math.min(best, Math.abs(s + right[ins] - goal));
-        if (ins > 0) best = Math.min(best, Math.abs(s + right[ins - 1] - goal));
+      java: `class MeetInTheMiddle {
+    private static int[] subsetSums(int[] nums, int lo, int hi) {
+        int len = hi - lo;
+        int[] sums = new int[1 << len];
+        for (int i = 0; i < len; i++) {
+            int size = 1 << i;
+            for (int m = 0; m < size; m++) {
+                sums[size + m] = sums[m] + nums[lo + i];
+            }
+        }
+        return sums;
     }
-    return best;
+
+    static int minAbsDifference(int[] nums, int goal) {
+        int n = nums.length, mid = n / 2;
+        int[] left = subsetSums(nums, 0, mid);
+        int[] right = subsetSums(nums, mid, n);
+        Arrays.sort(right);
+        int best = Math.abs(goal);
+        for (int s : left) {
+            int idx = Arrays.binarySearch(right, goal - s);
+            if (idx >= 0) return 0;
+            int ins = -idx - 1;
+            if (ins < right.length) best = Math.min(best, Math.abs(s + right[ins] - goal));
+            if (ins > 0) best = Math.min(best, Math.abs(s + right[ins - 1] - goal));
+        }
+        return best;
+    }
 }`,
     },
     frames: [

@@ -210,10 +210,31 @@ export const ADV_GRAPH_ALGORITHMS: AlgorithmDefinition[] = [
         if (d[i][k] < INF && d[k][j] < INF && d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];
   return d;
 }`,
-      java: `for (int k = 0; k < n; k++)
-  for (int i = 0; i < n; i++)
-    for (int j = 0; j < n; j++)
-      if (d[i][k] < INF && d[k][j] < INF && d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];`,
+      java: `class FloydWarshall {
+    static final long INF = Long.MAX_VALUE / 4;
+
+    static long[][] allPairsShortestPaths(int n, int[][] edges) {
+        long[][] d = new long[n][n];
+        for (int i = 0; i < n; i++) {
+            Arrays.fill(d[i], INF);
+            d[i][i] = 0;
+        }
+        for (int[] e : edges) {
+            d[e[0]][e[1]] = Math.min(d[e[0]][e[1]], e[2]);
+        }
+        for (int k = 0; k < n; k++) {
+            for (int i = 0; i < n; i++) {
+                if (d[i][k] >= INF) continue;
+                for (int j = 0; j < n; j++) {
+                    if (d[k][j] < INF && d[i][k] + d[k][j] < d[i][j]) {
+                        d[i][j] = d[i][k] + d[k][j];
+                    }
+                }
+            }
+        }
+        return d;
+    }
+}`,
     },
     frames: [
       {

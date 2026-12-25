@@ -882,14 +882,36 @@ const BASE_14_ALGORITHMS: AlgorithmDefinition[] = [
   }
   return false;
 }`,
-      java: `public boolean hasCycle(ListNode head) {
-  ListNode slow = head, fast = head;
-  while (fast != null && fast.next != null) {
-    slow = slow.next;
-    fast = fast.next.next;
-    if (slow == fast) return true;
-  }
-  return false;
+      java: `class FastSlowPointers {
+    static class ListNode {
+        int val;
+        ListNode next;
+        ListNode(int val) { this.val = val; }
+    }
+
+    static boolean hasCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+
+    static ListNode detectCycleStart(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) {
+                ListNode p = head;
+                while (p != slow) { p = p.next; slow = slow.next; }
+                return p;
+            }
+        }
+        return null;
+    }
 }`,
     },
     frames: [
@@ -1190,23 +1212,31 @@ def level_order(root):
   }
   return levels;
 }`,
-      java: `public List<List<Integer>> levelOrder(TreeNode root) {
-  List<List<Integer>> res = new ArrayList<>();
-  if (root == null) return res;
-  Deque<TreeNode> q = new ArrayDeque<>();
-  q.offer(root);
-  while (!q.isEmpty()) {
-    int sz = q.size();
-    List<Integer> wave = new ArrayList<>();
-    for (int i = 0; i < sz; i++) {
-      TreeNode cur = q.poll();
-      wave.add(cur.val);
-      if (cur.left != null) q.offer(cur.left);
-      if (cur.right != null) q.offer(cur.right);
+      java: `class TreeBFS {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int val) { this.val = val; }
     }
-    res.add(wave);
-  }
-  return res;
+
+    static List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> res = new ArrayList<>();
+        if (root == null) return res;
+        Deque<TreeNode> q = new ArrayDeque<>();
+        q.offer(root);
+        while (!q.isEmpty()) {
+            int sz = q.size();
+            List<Integer> wave = new ArrayList<>();
+            for (int i = 0; i < sz; i++) {
+                TreeNode cur = q.poll();
+                wave.add(cur.val);
+                if (cur.left != null) q.offer(cur.left);
+                if (cur.right != null) q.offer(cur.right);
+            }
+            res.add(wave);
+        }
+        return res;
+    }
 }`,
     },
     frames: [
@@ -2102,12 +2132,30 @@ def dijkstra(graph, src):
   }
   return out.concat(L.slice(i), R.slice(j));
 }`,
-      java: `void mergeSort(int[] a, int l, int r) {
-  if (l >= r) return;
-  int m = l + (r - l) / 2;
-  mergeSort(a, l, m);
-  mergeSort(a, m + 1, r);
-  merge(a, l, m, r);
+      java: `class MergeSort {
+    static void sort(int[] a) {
+        if (a.length <= 1) return;
+        int[] buf = new int[a.length];
+        mergeSort(a, buf, 0, a.length - 1);
+    }
+
+    private static void mergeSort(int[] a, int[] buf, int l, int r) {
+        if (l >= r) return;
+        int m = l + (r - l) / 2;
+        mergeSort(a, buf, l, m);
+        mergeSort(a, buf, m + 1, r);
+        merge(a, buf, l, m, r);
+    }
+
+    private static void merge(int[] a, int[] buf, int l, int m, int r) {
+        int i = l, j = m + 1, k = l;
+        while (i <= m && j <= r) {
+            buf[k++] = a[i] <= a[j] ? a[i++] : a[j++];
+        }
+        while (i <= m) buf[k++] = a[i++];
+        while (j <= r) buf[k++] = a[j++];
+        System.arraycopy(buf, l, a, l, r - l + 1);
+    }
 }`,
     },
     frames: [

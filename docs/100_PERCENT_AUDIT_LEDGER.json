@@ -3,8 +3,8 @@
   "baseline": {
     "registrySurfaceCount": 27,
     "contentSourcePathCount": 417,
-    "testSourcePathCount": 51,
-    "allRegisteredPathCount": 468
+    "testSourcePathCount": 53,
+    "allRegisteredPathCount": 470
   },
   "purpose": "Exhaustive path-level audit ledger. Registry membership is inventory only. No path is marked reviewed unless every relevant unit and behavior is dispositioned with evidence.",
   "status": "in_progress",
@@ -6845,6 +6845,52 @@
       ]
     },
     {
+      "path": "tests/content-authoring/surface-integrity-p0.test.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "algorithms",
+        "db-internals",
+        "system-design"
+      ]
+    },
+    {
+      "path": "tests/content-authoring/surface-integrity-p1-p2.test.mjs",
+      "reviewStatus": "not_reviewed",
+      "learnerUnitCount": null,
+      "dispositionedUnitCount": 0,
+      "findings": [],
+      "evidence": [],
+      "roles": [
+        "global-test",
+        "test"
+      ],
+      "surfaceIds": [
+        "ai-engineering",
+        "community",
+        "devops-cloud",
+        "flight-simulator",
+        "full-stack",
+        "fuzzy-search",
+        "languages",
+        "microservices",
+        "ood",
+        "os-internals",
+        "revision",
+        "schemas",
+        "skill-tree",
+        "solver",
+        "sprint"
+      ]
+    },
+    {
       "path": "tests/content-authoring/visualization-renderer.test.mjs",
       "roles": [
         "global-test"
@@ -7337,8 +7383,8 @@
   ],
   "counts": {
     "registeredContentPathCount": 417,
-    "testPathCount": 51,
-    "allPathCount": 468,
+    "testPathCount": 53,
+    "allPathCount": 470,
     "reviewedPaths": 0,
     "reviewedUnits": 37,
     "verifiedUnits": 0,

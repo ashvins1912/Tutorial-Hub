@@ -160,11 +160,19 @@ function modInverse(a, m) {
   const [g, x] = extendedGcd(a, m);
   return g === 1 ? ((x % m) + m) % m : -1;
 }`,
-      java: `// Returns {g, x, y} where a*x + b*y = g
-long[] extGcd(long a, long b) {
-  if (b == 0) return new long[]{a, 1, 0};
-  long[] r = extGcd(b, a % b);
-  return new long[]{r[0], r[2], r[1] - (a / b) * r[2]};
+      java: `class ExtendedGCD {
+    // Returns {g, x, y} where a*x + b*y = g
+    static long[] extGcd(long a, long b) {
+        if (b == 0) return new long[]{a, 1, 0};
+        long[] r = extGcd(b, a % b);
+        return new long[]{r[0], r[2], r[1] - (a / b) * r[2]};
+    }
+
+    static long modInverse(long a, long mod) {
+        long[] r = extGcd(Math.floorMod(a, mod), mod);
+        if (r[0] != 1) throw new IllegalArgumentException("Inverse does not exist");
+        return Math.floorMod(r[1], mod);
+    }
 }`,
     },
     frames: [
@@ -252,10 +260,19 @@ long[] extGcd(long a, long b) {
   }
   return Number(res);
 }`,
-      java: `long modPow(long a, long b, long m) {
-  long res = 1 % m; a %= m;
-  while (b > 0) { if ((b & 1) == 1) res = (res * a) % m; a = (a * a) % m; b >>= 1; }
-  return res;
+      java: `class ModularExponentiation {
+    static long modPow(long base, long exp, long mod) {
+        if (mod <= 0) throw new IllegalArgumentException("mod must be positive");
+        long res = 1 % mod;
+        long a = Math.floorMod(base, mod);
+        long b = exp;
+        while (b > 0) {
+            if ((b & 1) == 1) res = (res * a) % mod;
+            a = (a * a) % mod;
+            b >>= 1;
+        }
+        return res;
+    }
 }`,
     },
     frames: [

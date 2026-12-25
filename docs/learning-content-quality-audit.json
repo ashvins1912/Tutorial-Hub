@@ -84,7 +84,7 @@
         "mappedComponents": 3,
         "mappedDataSources": 14,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -122,7 +122,7 @@
         "mappedComponents": 4,
         "mappedDataSources": 30,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 1
+        "mappedTestFiles": 2
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -154,7 +154,7 @@
         "mappedComponents": 3,
         "mappedDataSources": 1,
         "mappedApiRoutes": 1,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -192,7 +192,7 @@
         "mappedComponents": 6,
         "mappedDataSources": 10,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -229,7 +229,7 @@
         "mappedComponents": 5,
         "mappedDataSources": 10,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -301,7 +301,7 @@
         "mappedComponents": 3,
         "mappedDataSources": 2,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -338,7 +338,7 @@
         "mappedComponents": 5,
         "mappedDataSources": 8,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -375,7 +375,7 @@
         "mappedComponents": 4,
         "mappedDataSources": 5,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -451,7 +451,7 @@
         "mappedComponents": 6,
         "mappedDataSources": 9,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -481,7 +481,7 @@
         "mappedComponents": 2,
         "mappedDataSources": 2,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -515,7 +515,7 @@
         "mappedComponents": 4,
         "mappedDataSources": 5,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -543,7 +543,7 @@
         "mappedComponents": 2,
         "mappedDataSources": 3,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -655,7 +655,7 @@
         "mappedComponents": 3,
         "mappedDataSources": 3,
         "mappedApiRoutes": 1,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -725,7 +725,7 @@
         "mappedComponents": 2,
         "mappedDataSources": 2,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -759,7 +759,7 @@
         "mappedComponents": 3,
         "mappedDataSources": 3,
         "mappedApiRoutes": 0,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -797,7 +797,7 @@
         "mappedComponents": 6,
         "mappedDataSources": 6,
         "mappedApiRoutes": 2,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -832,7 +832,7 @@
         "mappedComponents": 4,
         "mappedDataSources": 3,
         "mappedApiRoutes": 1,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
@@ -870,7 +870,7 @@
         "mappedComponents": 6,
         "mappedDataSources": 15,
         "mappedApiRoutes": 1,
-        "mappedTestFiles": 0
+        "mappedTestFiles": 1
       },
       "requiredEvidence": [
         "topic-and-subtopic inventory",
