@@ -3,6 +3,7 @@ import { FRONTIER_14_TUTOR_GUIDES } from './algorithmsFrontierMeta';
 import { MIT_6851_TUTOR_GUIDES } from './algorithmsMit6851Pack';
 import { GRAPH_MASTERY_A_TUTOR_GUIDES } from './algorithmsGraphMasteryPartA';
 import { GRAPH_MASTERY_B_TUTOR_GUIDES } from './algorithmsGraphMasteryPartB';
+import { GRAPH_FRONTIER_TUTOR_GUIDES } from './algorithmsGraphFrontierPack';
 
 export interface AlgorithmFollowUpTwist {
   question: string;
@@ -1159,6 +1160,7 @@ export const ALGORITHM_TUTOR_GUIDES: Record<string, AlgorithmTutorGuide> = {
   ...MIT_6851_TUTOR_GUIDES,
   ...GRAPH_MASTERY_A_TUTOR_GUIDES,
   ...GRAPH_MASTERY_B_TUTOR_GUIDES,
+  ...GRAPH_FRONTIER_TUTOR_GUIDES,
 };
 
 export function getAlgorithmTutorGuide(algorithmId: string): AlgorithmTutorGuide | null {

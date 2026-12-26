@@ -738,6 +738,43 @@ def alien_ok(args, got_text, exists):
     return True
 
 
+def randomized_set_ok(args, got_text):
+    ops = args[0]
+    parts = got_text.split('|') if got_text != '' else []
+    if len(parts) != len(ops) - 1:
+        return False
+    live = set()
+    for op, out in zip(ops[1:], parts):
+        tokens = op.split()
+        cmd = tokens[0]
+        if cmd == 'insert':
+            val = int(tokens[1])
+            want = 'false' if val in live else 'true'
+            if out != want:
+                return False
+            live.add(val)
+        elif cmd == 'remove':
+            val = int(tokens[1])
+            want = 'true' if val in live else 'false'
+            if out != want:
+                return False
+            live.discard(val)
+        elif cmd == 'getRandom':
+            if not live:
+                if out != 'null':
+                    return False
+            else:
+                try:
+                    val = int(out)
+                except ValueError:
+                    return False
+                if val not in live:
+                    return False
+        else:
+            return False
+    return True
+
+
 def ok(spec, args, got_text, want_text, exists, kind):
     checker = spec.get('checker')
     if checker == 'topo_order':
@@ -760,6 +797,8 @@ def ok(spec, args, got_text, want_text, exists, kind):
         return k_closest_ok(args, got_text, want_text)
     if checker == 'k_pairs':
         return k_pairs_ok(args, got_text, want_text)
+    if checker == 'randomized_set':
+        return randomized_set_ok(args, got_text)
     return got_text == want_text
 
 

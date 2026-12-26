@@ -14,6 +14,7 @@ import { FRONTIER_PART_B_ALGORITHMS, FRONTIER_PART_B_PRACTICE } from './algorith
 import { MIT_6851_ALGORITHMS, MIT_6851_PRACTICE } from './algorithmsMit6851Pack';
 import { GRAPH_MASTERY_A_ALGORITHMS, GRAPH_MASTERY_A_PRACTICE } from './algorithmsGraphMasteryPartA';
 import { GRAPH_MASTERY_B_ALGORITHMS, GRAPH_MASTERY_B_PRACTICE } from './algorithmsGraphMasteryPartB';
+import { GRAPH_FRONTIER_ALGORITHMS, GRAPH_FRONTIER_PRACTICE } from './algorithmsGraphFrontierPack';
 
 export type AlgorithmCategory =
   | 'Array & String Patterns'
@@ -2380,6 +2381,7 @@ const ALL_RAW_ALGORITHMS: AlgorithmDefinition[] = [
   ...MIT_6851_ALGORITHMS,
   ...GRAPH_MASTERY_A_ALGORITHMS,
   ...GRAPH_MASTERY_B_ALGORITHMS,
+  ...GRAPH_FRONTIER_ALGORITHMS,
 ];
 
 export const ALGORITHMS_CATALOG: AlgorithmDefinition[] = ORDERED_CATEGORY_SEQUENCE.flatMap((cat) =>
@@ -2402,5 +2404,6 @@ export const ALL_PRACTICE_CHALLENGES: Record<string, AlgorithmPracticeSpec> = {
   ...MIT_6851_PRACTICE,
   ...GRAPH_MASTERY_A_PRACTICE,
   ...GRAPH_MASTERY_B_PRACTICE,
+  ...GRAPH_FRONTIER_PRACTICE,
 };
 

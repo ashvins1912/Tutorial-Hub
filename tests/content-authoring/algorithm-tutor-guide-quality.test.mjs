@@ -2,6 +2,7 @@ import { FRONTIER_14_TUTOR_GUIDES } from '../../src/data/algorithmsFrontierMeta.
 import { MIT_6851_TUTOR_GUIDES } from '../../src/data/algorithmsMit6851Pack.ts';
 import { GRAPH_MASTERY_A_TUTOR_GUIDES } from '../../src/data/algorithmsGraphMasteryPartA.ts';
 import { GRAPH_MASTERY_B_TUTOR_GUIDES } from '../../src/data/algorithmsGraphMasteryPartB.ts';
+import { GRAPH_FRONTIER_TUTOR_GUIDES } from '../../src/data/algorithmsGraphFrontierPack.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALGORITHM_TUTOR_GUIDES } from '../../src/data/algorithmTutorGuides.ts';
@@ -72,6 +73,7 @@ test('algorithm tutor guides have complete, non-empty teaching contracts', () =>
   assert.equal(Object.keys(MIT_6851_TUTOR_GUIDES).length, 5);
   assert.equal(Object.keys(GRAPH_MASTERY_A_TUTOR_GUIDES).length, 7);
   assert.equal(Object.keys(GRAPH_MASTERY_B_TUTOR_GUIDES).length, 7);
+  assert.equal(Object.keys(GRAPH_FRONTIER_TUTOR_GUIDES).length, 8);
   const expectedMergedGuideIds = [...new Set([
     ...expectedGuideIds,
     ...Object.keys(MASTER_40_TUTOR_GUIDES),
@@ -79,8 +81,9 @@ test('algorithm tutor guides have complete, non-empty teaching contracts', () =>
     ...Object.keys(MIT_6851_TUTOR_GUIDES),
     ...Object.keys(GRAPH_MASTERY_A_TUTOR_GUIDES),
     ...Object.keys(GRAPH_MASTERY_B_TUTOR_GUIDES),
+    ...Object.keys(GRAPH_FRONTIER_TUTOR_GUIDES),
   ])].sort();
-  assert.deepEqual(Object.keys(ALGORITHM_TUTOR_GUIDES).sort(), expectedMergedGuideIds, 'merged guide inventory must equal local, master, frontier, MIT 6.851 and Graph Mastery guide sources');
+  assert.deepEqual(Object.keys(ALGORITHM_TUTOR_GUIDES).sort(), expectedMergedGuideIds, 'merged guide inventory must equal local, master, frontier, MIT 6.851, Graph Mastery and Graph Frontier guide sources');
   for (const [key, guide] of Object.entries(ALGORITHM_TUTOR_GUIDES)) {
     assert.equal(guide.algorithmId, key, `algorithmId mismatch for ${key}`);
     for (const field of ['simpleAnalogy', 'interviewScript30s', 'chooseWhen', 'avoidWhen']) {

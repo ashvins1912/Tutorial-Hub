@@ -100,7 +100,7 @@
       "title": "Algorithms studio",
       "priority": "P0",
       "inventoryStatus": "mapped",
-      "contentStatus": "not_assessed",
+      "contentStatus": "topic_review_in_progress",
       "verificationStatus": "not_assessed",
       "reviewedSourcePaths": [
         "src/components/algorithms/AlgorithmsStudio.tsx",
@@ -120,7 +120,7 @@
       ],
       "knownEvidence": {
         "mappedComponents": 4,
-        "mappedDataSources": 32,
+        "mappedDataSources": 33,
         "mappedApiRoutes": 0,
         "mappedTestFiles": 2
       },
@@ -170,7 +170,7 @@
       "title": "Database internals studio",
       "priority": "P0",
       "inventoryStatus": "mapped",
-      "contentStatus": "not_assessed",
+      "contentStatus": "topic_review_in_progress",
       "verificationStatus": "not_assessed",
       "reviewedSourcePaths": [
         "src/components/database/DatabaseInternalsStudio.tsx",
@@ -671,7 +671,7 @@
       "title": "Topic and interview problem bank",
       "priority": "P1",
       "inventoryStatus": "mapped",
-      "contentStatus": "not_assessed",
+      "contentStatus": "topic_review_in_progress",
       "verificationStatus": "not_assessed",
       "reviewedSourcePaths": [
         "src/components/Patterns28RoadmapView.tsx",
@@ -848,7 +848,7 @@
       "title": "System design studio",
       "priority": "P0",
       "inventoryStatus": "mapped",
-      "contentStatus": "not_assessed",
+      "contentStatus": "topic_review_in_progress",
       "verificationStatus": "not_assessed",
       "reviewedSourcePaths": [
         "src/components/SystemDesignStudio.tsx",
@@ -886,7 +886,7 @@
       "title": "DSA curriculum workspace",
       "priority": "P0",
       "inventoryStatus": "mapped",
-      "contentStatus": "not_assessed",
+      "contentStatus": "topic_review_in_progress",
       "verificationStatus": "not_assessed",
       "reviewedSourcePaths": [
         "src/features/topics/components/CurriculumWorkbench.tsx",

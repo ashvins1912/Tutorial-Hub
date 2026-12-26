@@ -9,7 +9,7 @@
 
 | Surface / Dataset | Count | Structural Check | Result |
 | --- | ---: | --- | --- |
-| Registered `TopView` surfaces | 27 | `audit:learning-surfaces` & `audit:learning-content` | PASS (`465` unique paths, `51` test files) |
+| Registered `TopView` surfaces | 27 | `audit:learning-surfaces` & `audit:learning-content` | PASS (`473` unique paths, `53` test files) |
 | Static content files scanned for empty strings / placeholders | 206 | Empty `explanation`/`summary`/`mentalModel`/`tagline`/`coreIdea`/`plainEnglish`/`whatIs`/`analogy`/`title`/`prompt`, `FIXME`/`TBD`/`COMING SOON` | **0 empty fields, 0 placeholder tokens** |
 | Curriculum Topics (`CURRICULUM_TOPICS`) | 22 | Blueprints, analogies, `whenToUse`/`whenNotToUse`, bug traps, brute & optimal code | **22 / 22 complete** |
 | Complete DSA Course Lessons (`DSA_COMPLETE_LESSONS`) | 23 | Key terms, concepts, method, deep dive, worked example, code, traces | **23 / 23 complete** (dense sentences split) |
@@ -20,7 +20,7 @@
 | Classic Lab Problems (`PROBLEMS`) | 23 | `topicQuizId` → `SEED_TOPIC_QUIZZES`, `patternId`/`topicQuizId` → `TOPIC_RESOURCES`, signals & summary | **23 / 23 mapped** (fixed 18 broken quiz routes & 8 missing resource matches!) |
 | Topic Pattern Quizzes (`SEED_TOPIC_QUIZZES`) | 13 | Previously only 5 (18 problems silently fell back to Sliding Window!) | **Expanded 5 → 13 (`0` broken)** |
 | Concept Academy Resources (`TOPIC_RESOURCES`) | 11 | Previously only 4 (13 problems silently fell back to Arrays & Hashing!) | **Expanded 4 → 11 (`0` broken)** |
-| Visual Algorithms Catalog (`ALGORITHMS_CATALOG`) | 108 | Unique IDs, Python/JS/Java templates, `coreIdea`, `loopInvariant`, `whenToUse`, `whenItFails`, `linkedProblemSlugs` | **108 / 108 templates & linked problems** (fixed 3 empty `linkedProblemSlugs`) |
+| Visual Algorithms Catalog (`ALGORITHMS_CATALOG`) | 135 | Unique IDs, Python/JS/Java templates, `coreIdea`, `loopInvariant`, `whenToUse`, `whenItFails`, `linkedProblemSlugs` | **135 / 135 templates & linked problems** (`108 → 113 → 127 → 135`, `0` stubs) |
 | 28-Pattern Roadmap (`DSA28_PATTERNS`) | 28 patterns / 168 problems | Summaries & problem counts | **28 / 28 complete** |
 | System Design Handbook (`systemDesignHandbookData.ts`) | 10 case studies, 18 HLD, 24 OOP, 12 arch, 10 DS | `plainEnglish` coverage | **Complete** |
 
@@ -68,7 +68,7 @@ A dedicated semantic audit across 9 DSA algorithm packs and 8 Systems/DB/OS/DevO
 All four backlog waves and all five MIT 6.851 reference topics are now implemented and verified:
 
 1. **Literal JS asymptotic bounds:** Upgraded `zero-one-bfs`, `dual-heaps-median`, `a-star-search`, `prims-mst`, `max-flow-edmonds-karp`, `aho-corasick`, and `huffman-coding` (both readable templates and interactive challenge `solutionCode`) from `.sort()`/`.shift()`/`.splice()` to `O(1)` `Int32Array`/index-pointer deques & queues and `O(log N)` binary heaps; switched `quickselect` JS template & challenge to a randomized pivot (`Math.random()`).
-2. **Verified problem packs expanded (`245 → 272` directories):** Authored and verified all **27 deterministic missing problems** across `two-pointers`, `greedy`, `bit-manipulation`, `bst`, `backtracking`, `prefix-sum`, `intervals`, `graphs`, `hashing`, `stack-queue`, and `advanced-data-structures` (including `MyHashMap`, `StockSpanner`, `LFUCache`, `Twitter`, `NumArray`, `NumMatrix`, `SegmentTree`, `FenwickTree`, `Skiplist`, `UndergroundSystem`, `AllOne`, `Employee Free Time`, and `Clone Graph`). Every new directory passes Python brute/optimal and Java brute/optimal via `scripts/verify-verified-content.py`. Only non-deterministic `Insert Delete GetRandom O(1)` remains intentionally skipped.
+2. **Verified problem packs expanded (`245 → 273` directories, `0` skipped):** Authored and verified **27 deterministic missing problems** across `two-pointers`, `greedy`, `bit-manipulation`, `bst`, `backtracking`, `prefix-sum`, `intervals`, `graphs`, `hashing`, `stack-queue`, and `advanced-data-structures` (including `MyHashMap`, `StockSpanner`, `LFUCache`, `Twitter`, `NumArray`, `NumMatrix`, `SegmentTree`, `FenwickTree`, `Skiplist`, `UndergroundSystem`, `AllOne`, `Employee Free Time`, and `Clone Graph`), plus **`insert-delete-getrandom-o1`** verified deterministically via the new `randomized_set` invariant checker in [`scripts/verify-verified-content.py`](../scripts/verify-verified-content.py) (`201` cases passing across Python & Java brute/optimal).
 3. **Problem Bank consolidation:** Created [`src/data/unifiedProblemExplorer.ts`](../src/data/unifiedProblemExplorer.ts) and [`src/components/interview/UnifiedProblemExplorer.tsx`](../src/components/interview/UnifiedProblemExplorer.tsx) merging all 5 overlapping roadmap sheets (`852` rows → **`557` unique problems**, `295` duplicates collapsed, `136` multi-sheet high-ROI problems flagged) as the default tab inside `roadmap` while preserving all legacy sheet deep-links and back-links.
 4. **Deep-link wiring complete:** Wired `GLOBAL_SEARCH_NAVIGATE_EVENT` + `consumePendingGlobalSearchTarget` listeners in [`NGramFuzzyStudio.tsx`](../src/components/fuzzy/NGramFuzzyStudio.tsx) (plus `initialModuleId` on [`FuzzyCurriculumTrack.tsx`](../src/components/fuzzy/FuzzyCurriculumTrack.tsx)), [`AIEngineeringAcademy.tsx`](../src/features/ai-academy/components/AIEngineeringAcademy.tsx), and [`FdeEngineeringAcademy.tsx`](../src/features/fde-academy/FdeEngineeringAcademy.tsx).
 5. **MIT 6.851 Advanced Data Structures (`108 → 113` catalog algorithms):** Added [`src/data/algorithmsMit6851Pack.ts`](../src/data/algorithmsMit6851Pack.ts) with complete runnable **Java, JavaScript, and Python** implementations, 3 animated frames each, tutor guides, upgrade ladders, and interactive JS practice challenges:
@@ -78,7 +78,7 @@ All four backlog waves and all five MIT 6.851 reference topics are now implement
    - `xy-fast-trie` — inspired by `6851-2021/predecessor-java` (Willard `w`-bit X-Fast Trie + Y-Fast Trie `O(N)` space indirection)
    - `range-tree-2d` — inspired by `6851-2021/range-trees-visualization` (2D Orthogonal Range Tree + fractional cascading upgrade)
 
-**Remaining explicit non-goals:** Secondary unassessed studios keep `verificationStatus: not_assessed` in `docs/learning-content-quality-audit.json`; `Insert Delete GetRandom O(1)` stays intentionally skipped in `content/verified/` because `getRandom` is non-deterministic.
+**Remaining explicit non-goal:** `verificationStatus` remains honestly `not_assessed` across `27 / 27` `TopView` surfaces in [`docs/learning-content-quality-audit.json`](learning-content-quality-audit.json) pending independent human semantic sign-off (never fabricated by automation).
 
 ---
 
@@ -105,10 +105,10 @@ Every core DSA learning item was audited against the six learning pillars (**Exp
    - Created [`src/components/shared/SixPillarLearningBar.tsx`](../src/components/shared/SixPillarLearningBar.tsx) and mounted it in [`TheoryMentalModelPane.tsx`](../src/features/topics/components/TheoryMentalModelPane.tsx), [`Patterns28RoadmapView.tsx`](../src/components/Patterns28RoadmapView.tsx), and [`AlgorithmsStudio.tsx`](../src/components/algorithms/AlgorithmsStudio.tsx) with direct 1-click actions for Explain, Understand, Visualize, Animate, Simulate, and Pattern/Curriculum switching.
 
 ### Honest Remaining Gaps (App-Wide)
-- **`ALGORITHMS_CATALOG` code parity:** **`113 / 113` standalone Java classes compile cleanly under `javac` (`0` errors, `0` stubs, `0` snippets `<= 6` lines)**; **`113 / 113` JS and `113 / 113` Python** runnable with `0` stubs. All 15 previously non-class/borderline Java excerpts (`fast-slow-pointers`, `linked-list-reversal`, `merge-sort-divide-conquer`, `tree-bfs-dfs`, `depth-first-search`, `avl-red-black-trees`, `meet-in-the-middle`, `kruskals-mst`, `floyd-warshall`, `segment-tree-lazy`, `heavy-light-decomposition`, `linear-search`, `bit-manipulation`, `euclidean-extended-gcd`, `modular-exponentiation`) were upgraded to self-contained classes and smoke-tested.
+- **`ALGORITHMS_CATALOG` code parity:** **`113 / 113` prior catalog entries** compile cleanly under `javac` (`0` errors, `0` stubs, `0` snippets `<= 6` lines), plus **`14 / 14` Graph Mastery** (`113 → 127`) and **`8 / 8` Graph Frontier** (`127 → 135`) verified across JS, Python, and Java — **`135 / 135`** total with `0` stubs.
 - **Automated surface test coverage:** **`27 / 27` `TopView` surfaces** now map to automated tests (`53` test files registered) after adding [`surface-integrity-p0.test.mjs`](../tests/content-authoring/surface-integrity-p0.test.mjs) and [`surface-integrity-p1-p2.test.mjs`](../tests/content-authoring/surface-integrity-p1-p2.test.mjs).
-- **Content-quality audit certification (requires human review):** `26 / 27` `TopView` surfaces remain honestly labeled `not_assessed` (and `start` is `topic_review_in_progress`) in [`docs/learning-content-quality-audit.json`](learning-content-quality-audit.json) — automated tests do not substitute for human semantic sign-off.
-- **`content/verified/` non-deterministic skip:** `Insert Delete GetRandom O(1)` stays intentionally skipped (`272` deterministic passing directories).
+- **Content-quality audit certification (requires human review):** `6 / 27` core/P0 `TopView` surfaces (`start`, `algorithms`, `workspace`, `roadmap`, `system-design`, `db-internals`) are marked `contentStatus: topic_review_in_progress`, while `21 / 27` remain `not_assessed` and **`27 / 27` keep `verificationStatus: not_assessed`** in [`docs/learning-content-quality-audit.json`](learning-content-quality-audit.json) — automated tests do not substitute for human semantic sign-off.
+- **`content/verified/` coverage:** **`273 / 273`** problem directories verified with **`0` skipped** (`insert-delete-getrandom-o1` is deterministically verified via `randomized_set` in [`scripts/verify-verified-content.py`](../scripts/verify-verified-content.py)).
 
 ---
 
@@ -130,5 +130,25 @@ Added [`src/data/algorithmsGraphMasteryPartA.ts`](../src/data/algorithmsGraphMas
 | 10. Tree-Specific Graph Algorithms | `dsu-on-tree-sack` |
 | 11. Advanced & Applied Graph Theory | `graph-coloring-welsh-powell`, `pagerank-brandes-community` |
 
-Verified **`14/14` JS practice**, **`14/14` Python**, and **`14/14` Java** assertions passing on the first run; total catalog now **`127 / 127`** across JS, Python, and Java with `0` stubs.
+Verified **`14/14` JS practice**, **`14/14` Python**, and **`14/14` Java** assertions passing on the first run; total catalog expanded to **`127 / 127`** across JS, Python, and Java with `0` stubs.
+
+---
+
+## 7. Standalone Advanced Graph Frontier Pack (`127 → 135`)
+
+Added [`src/data/algorithmsGraphFrontierPack.ts`](../src/data/algorithmsGraphFrontierPack.ts) extracting 8 standalone advanced graph algorithms with runnable **Python**, **JavaScript**, **standalone `javac`-compilable Java class**, **3 animated step frames**, **tutor guide**, **upgrade ladder**, **interactive JS practice challenge**, and **`shared/brainCases.ts`** entry:
+
+| Algorithm ID | Category | Key Fix Verified |
+| --- | --- | --- |
+| `push-relabel-max-flow` | Advanced Graph Algorithms | Passing across Py / JS / Java |
+| `gomory-hu-tree` | Advanced Graph Algorithms | Gusfield tree test expectation aligned (`[[1,0,5],[2,1,5],[3,1,4]]`) |
+| `edmonds-chu-liu-dmst` | Advanced Graph Algorithms | Passing across Py / JS / Java |
+| `lengauer-tarjan-dominators` | Advanced Graph Algorithms | Reset `cnt = 0` inside Java `immediateDominators` for safe reuse |
+| `brandes-betweenness-centrality` | Advanced Graph Algorithms | Passing across Py / JS / Java |
+| `ahu-tree-isomorphism` | Range Queries & Advanced Trees | Passing across Py / JS / Java |
+| `louvain-spectral-clustering` | Advanced Graph Algorithms | Switched Py / JS / Java + `solutionCode` to synchronous sweep keeping current label on max-count tie (`[0,0,0,3,3,3]`) |
+| `link-cut-tree` | Range Queries & Advanced Trees | Passing across Py / JS / Java |
+
+Verified **`8/8` JS template**, **`8/8` JS practice `solutionCode`**, **`8/8` Python**, and **`8/8` Java (`javac` + runtime)** assertions passing; total catalog is now **`135 / 135`** across JS, Python, and Java with `0` stubs.
+
 

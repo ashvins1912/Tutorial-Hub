@@ -930,4 +930,52 @@ export const cases: Record<string, [string, string, string, string]> = {
     'Drop dead-end vertices with zero out-degree from probability redistribution',
     'Dangling nodes leak total probability mass toward zero over iterations.',
   ],
+  'algo:push-relabel-max-flow': [
+    'Push excess flow downhill locally without global augmenting-path searches',
+    'Saturate source outgoing edges and push only when height[u] == height[v] + 1',
+    'Enqueue the source or sink vertices for excess discharge',
+    'Only intermediate nodes discharge excess; relabeling drains back toward source naturally.',
+  ],
+  'algo:gomory-hu-tree': [
+    'Compress all undirected s-t min-cuts into a single weighted tree',
+    'Run V-1 Gusfield max-flows and reparent later s-side nodes sharing parent[i]',
+    'Build a Gomory-Hu tree on a directed graph',
+    'Cut-tree symmetry holds strictly for undirected non-negative weighted graphs.',
+  ],
+  'algo:edmonds-chu-liu-dmst': [
+    'Find the minimum-weight directed spanning arborescence rooted at r',
+    'Pick minimum incoming edges, contract cycles, and reweight crossing edges w - in[v]',
+    'Keep self-loops created after contracting a directed cycle',
+    'Self-loops must be ignored when selecting the next minimum incoming edge.',
+  ],
+  'algo:lengauer-tarjan-dominators': [
+    'Compute immediate dominators in near-linear time on large CFGs',
+    'Use reverse DFS semidominators and a weighted path-min link-eval DSU',
+    'Include unreachable predecessors (dfn[p] == 0) in semidominator updates',
+    'Unreachable predecessors corrupt sdom computations.',
+  ],
+  'algo:brandes-betweenness-centrality': [
+    'Compute exact betweenness centrality for all vertices in O(V*E)',
+    'Count shortest paths forward via BFS and back-propagate dependencies delta[] in reverse order',
+    'Accumulate delta[s] into the source node’s own betweenness score',
+    'Endpoints do not lie strictly between other pairs passing through them.',
+  ],
+  'algo:ahu-tree-isomorphism': [
+    'Check if two unrooted trees share identical structure regardless of labels',
+    'Root at the 1 or 2 invariant tree centers and compare sorted canonical encodings',
+    'Root both trees arbitrarily at vertex 0',
+    'Arbitrary relabeling moves vertex 0 and breaks structural equality.',
+  ],
+  'algo:louvain-spectral-clustering': [
+    'Uncover dense graph communities in near-linear time',
+    'Update vertices to the most frequent neighbor label with deterministic tie-breaking',
+    'Break neighbor label frequency ties arbitrarily without ordering',
+    'Arbitrary tie flips can oscillate endlessly on symmetric graphs.',
+  ],
+  'algo:link-cut-tree': [
+    'Support dynamic forest link, cut, reroot, and path-sum queries in O(log N) amortized',
+    'Push lazy reversal flags top-down before rotating inside splay()',
+    'Rotate splay nodes before propagating lazy reversal flags',
+    'Unpushed flips swap left/right children and corrupt depth ordering.',
+  ],
 };

@@ -45,7 +45,7 @@ import {
 import { DB_QUERY_DATA_FLOW_SCENARIOS } from '../../src/data/dbQueryDataFlowData.ts';
 
 test('algorithms catalog has zero JS/Python/Java stubs and complete 6-pillar links', () => {
-  assert.ok(ALGORITHMS_CATALOG.length >= 127, `expected >=127 algorithms, got ${ALGORITHMS_CATALOG.length}`);
+  assert.ok(ALGORITHMS_CATALOG.length >= 135, `expected >=135 algorithms, got ${ALGORITHMS_CATALOG.length}`);
   const ids = new Set();
   for (const algo of ALGORITHMS_CATALOG) {
     assert.ok(!ids.has(algo.id), `duplicate algorithm id: ${algo.id}`);

@@ -1,0 +1,85 @@
+{
+  "slug": "insert-delete-getrandom-o1",
+  "title": "Insert Delete GetRandom O(1)",
+  "output": "string_array",
+  "inputs": [
+    "string_array"
+  ],
+  "design": "RandomizedSet",
+  "checker": "randomized_set",
+  "statement": "Implement RandomizedSet supporting insert(val), remove(val), and getRandom() (returning a random element uniformly from the current set, or null when empty) in average O(1) time.",
+  "brute": "Store values in a list and scan linearly on insert/remove; pick a random index for getRandom: O(n) insert/remove, O(1) getRandom.",
+  "optimal": "Maintain a dynamic array of active values plus a value -> index hash map; remove swaps the target with the last element and pops in O(1).",
+  "pattern": "Dynamic array + swap-with-last index map",
+  "examples": [
+    {
+      "input": [
+        [
+          "_",
+          "insert 1",
+          "remove 2",
+          "insert 2",
+          "getRandom",
+          "remove 1",
+          "insert 2",
+          "getRandom"
+        ]
+      ],
+      "output": [
+        "true",
+        "false",
+        "true",
+        "2",
+        "true",
+        "false",
+        "2"
+      ]
+    },
+    {
+      "input": [
+        [
+          "_",
+          "getRandom",
+          "insert 7",
+          "getRandom",
+          "remove 7",
+          "remove 7"
+        ]
+      ],
+      "output": [
+        "null",
+        "true",
+        "7",
+        "true",
+        "false"
+      ]
+    }
+  ],
+  "fixed_cases": [
+    [
+      "_",
+      "insert 10",
+      "insert 20",
+      "insert 30",
+      "remove 20",
+      "insert 20",
+      "getRandom",
+      "remove 10",
+      "remove 30",
+      "getRandom"
+    ]
+  ],
+  "gen": [
+    {
+      "kind": "design_ops",
+      "ctor": [],
+      "n": 20,
+      "ops": [
+        { "name": "insert", "args": [{ "min": -5, "max": 12 }], "weight": 4 },
+        { "name": "remove", "args": [{ "min": -5, "max": 12 }], "weight": 3 },
+        { "name": "getRandom", "args": [], "weight": 2 }
+      ]
+    }
+  ],
+  "random_cases": 200
+}

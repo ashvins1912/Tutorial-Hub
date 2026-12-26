@@ -4,6 +4,7 @@ import { FRONTIER_14_UPGRADE_SPECS } from './algorithmsFrontierMeta';
 import { MIT_6851_METADATA } from './algorithmsMit6851Pack';
 import { GRAPH_MASTERY_A_METADATA } from './algorithmsGraphMasteryPartA';
 import { GRAPH_MASTERY_B_METADATA } from './algorithmsGraphMasteryPartB';
+import { GRAPH_FRONTIER_METADATA } from './algorithmsGraphFrontierPack';
 
 export interface UpgradeStage {
   label: string;
@@ -29,6 +30,7 @@ const BESPOKE_UPGRADE_SPECS: Record<string, AlgorithmUpgradeAndArchitectSpec> = 
   ...MIT_6851_METADATA,
   ...GRAPH_MASTERY_A_METADATA,
   ...GRAPH_MASTERY_B_METADATA,
+  ...GRAPH_FRONTIER_METADATA,
   'prefix-sum-hash': {
     algorithmId: 'prefix-sum-hash',
     brute: { label: 'Brute Force', approach: 'Sum every contiguous slice [L..R] via nested loops.', time: 'O(N²)', space: 'O(1)', bottleneckOrWin: 'Re-adds overlapping slices millions of times; TLEs at N = 10^5.' },
