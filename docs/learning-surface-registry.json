@@ -185,7 +185,9 @@
         "src/data/algorithmsFrontierPartA.ts",
         "src/data/algorithmsFrontierPartB.ts",
         "src/data/algorithmsMit6851Pack.ts",
-        "src/data/dsaTaxonomy.ts"
+        "src/data/dsaTaxonomy.ts",
+        "src/data/algorithmsGraphMasteryPartA.ts",
+        "src/data/algorithmsGraphMasteryPartB.ts"
       ],
       "apiRoutes": [],
       "testFiles": [

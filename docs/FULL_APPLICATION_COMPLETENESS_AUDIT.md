@@ -110,3 +110,25 @@ Every core DSA learning item was audited against the six learning pillars (**Exp
 - **Content-quality audit certification (requires human review):** `26 / 27` `TopView` surfaces remain honestly labeled `not_assessed` (and `start` is `topic_review_in_progress`) in [`docs/learning-content-quality-audit.json`](learning-content-quality-audit.json) — automated tests do not substitute for human semantic sign-off.
 - **`content/verified/` non-deterministic skip:** `Insert Delete GetRandom O(1)` stays intentionally skipped (`272` deterministic passing directories).
 
+---
+
+## 6. Complete 11-Domain Graph Theory & Algorithms Coverage (`113 → 127`)
+
+Added [`src/data/algorithmsGraphMasteryPartA.ts`](../src/data/algorithmsGraphMasteryPartA.ts) (Domains 1–6, 7 algorithms) and [`src/data/algorithmsGraphMasteryPartB.ts`](../src/data/algorithmsGraphMasteryPartB.ts) (Domains 7–11, 7 algorithms) — each with runnable **Python**, **JavaScript**, **standalone `javac`-compilable Java class**, **3 animated step frames**, **tutor guide**, **upgrade ladder**, **interactive JS practice challenge**, and **`shared/brainCases.ts`** entry:
+
+| Domain | New Algorithm IDs |
+| --- | --- |
+| 1. Fundamentals & Representations | `csr-graph-representation` |
+| 2. Traversal & Search | `iddfs-ida-star` |
+| 3. Shortest Paths | `spfa-dial-dag-shortest`, `yens-k-shortest-paths` |
+| 4. Connectivity & Components | `dsu-rollback-block-cut` |
+| 5. DAGs & Ordering | `dominator-tree-dag-dp` |
+| 6. Spanning Trees | `boruvka-second-mst-dmst` |
+| 7. Network Flow & Cuts | `min-cost-max-flow`, `stoer-wagner-min-cut` |
+| 8. Graph Matching & Covering | `edmonds-blossom-matching` |
+| 9. Cycles, Tours & Permutations | `brent-cycle-de-bruijn` |
+| 10. Tree-Specific Graph Algorithms | `dsu-on-tree-sack` |
+| 11. Advanced & Applied Graph Theory | `graph-coloring-welsh-powell`, `pagerank-brandes-community` |
+
+Verified **`14/14` JS practice**, **`14/14` Python**, and **`14/14` Java** assertions passing on the first run; total catalog now **`127 / 127`** across JS, Python, and Java with `0` stubs.
+
